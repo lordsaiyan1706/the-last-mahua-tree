@@ -17,6 +17,7 @@ ART = os.path.join(ROOT, "Assets", "Art")
 
 import traveller
 import environment as env
+import chapter1 as ch1
 import ui
 
 manifest = {}
@@ -63,6 +64,29 @@ def main():
     save(env.mid_trees(), "Backgrounds/Forest/bg_2_mid_trees.png", ppu=100, wrap="repeat", full_rect=True)
     save(env.foreground_foliage(), "Backgrounds/Forest/fg_foliage.png", ppu=100, pivot=(0.5, 0.0), wrap="repeat", full_rect=True)
     save(env.mahua_hero_tree(), "Environments/Forest/mahua_tree_hero.png", ppu=100, pivot=(0.5, 0.0))
+
+    print("Chapter 1")
+    save(ch1.hut(0), "Environments/Forest/hut_a.png", ppu=100, pivot=(0.5, 12 / 512))
+    save(ch1.hut(1), "Environments/Forest/hut_b.png", ppu=100, pivot=(0.5, 12 / 512))
+    save(ch1.mahua_bare_tree(), "Environments/Forest/mahua_tree_bare.png", ppu=100, pivot=(0.5, 20 / 1024))
+    save(ch1.lever(False), "Props/Puzzles/lever_off.png", pivot=(0.5, 6 / 256))
+    save(ch1.lever(True), "Props/Puzzles/lever_on.png", pivot=(0.5, 6 / 256))
+    save(ch1.pressure_plate(False), "Props/Puzzles/pressure_plate_up.png", pivot=(0.5, 0.5))
+    save(ch1.pressure_plate(True), "Props/Puzzles/pressure_plate_down.png", pivot=(0.5, 0.5))
+    save(ch1.pushable_block(), "Props/Puzzles/pushable_block.png")
+    save(ch1.bamboo_gate(), "Props/Puzzles/bamboo_gate.png")
+    save(ch1.pattern_shrine(False), "Props/Puzzles/pattern_shrine_faded.png", pivot=(0.5, 8 / 384))
+    save(ch1.pattern_shrine(True), "Props/Puzzles/pattern_shrine_vivid.png", pivot=(0.5, 8 / 384))
+    for i in range(3):
+        save(ch1.root_bridge_segment(i), f"Props/Puzzles/root_bridge_{i}.png", pivot=(0.5, 1 - 12 / 96))
+    save(ch1.interact_prompt(), "UI/interact_prompt.png", ppu=128)
+    for i, f in enumerate(ch1.deer_graze()):
+        save(f, f"Characters/Wildlife/Deer/deer_graze_{i:02d}.png", pivot=(0.5, 8 / 256))
+    save(ch1.deer_alert(), "Characters/Wildlife/Deer/deer_alert.png", pivot=(0.5, 8 / 256))
+    for i, f in enumerate(ch1.deer_run()):
+        save(f, f"Characters/Wildlife/Deer/deer_run_{i:02d}.png", pivot=(0.5, 8 / 256))
+    for name in ("perch", "peck", "up", "mid", "down"):
+        save(ch1.bird(name), f"Characters/Wildlife/Bird/bird_{name}.png")
 
     print("VFX")
     save(env.soft_dot(), "VFX/soft_dot.png", ppu=128)

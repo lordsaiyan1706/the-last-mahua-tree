@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using MahuaTree.Audio;
 using MahuaTree.CameraSystem;
 using MahuaTree.Gameplay;
 using MahuaTree.SaveSystem;
@@ -28,6 +29,8 @@ namespace MahuaTree.Core
         public bool IsPaused { get; private set; }
         public bool HasSave => saves.HasProgress;
         public bool IsTransitioning => transitioning;
+        /// <summary>Set by full-screen moments (chapter complete) to stop the pause menu opening.</summary>
+        public bool PauseBlocked { get; set; }
 
         public event Action<bool> PauseChanged;
         public event Action ProgressChanged;
@@ -55,6 +58,7 @@ namespace MahuaTree.Core
             ApplySettings();
 
             fader = ScreenFader.Create(transform);
+            AudioManager.Create(transform);
             sessionStartTime = Time.realtimeSinceStartup;
         }
 
@@ -110,10 +114,11 @@ namespace MahuaTree.Core
             transitioning = true;
             yield return fader.FadeTo(1f, 0.45f);
             SetPaused(false);
+            PauseBlocked = false;
             var op = SceneManager.LoadSceneAsync(sceneName);
             if (op == null)
             {
-                Debug.LogError($"Scene '{sceneName}' is not in Build Settings. Run Mahua Tree ▸ Build Milestone 1 Content.");
+                Debug.LogError($"Scene '{sceneName}' is not in Build Settings. Run Mahua Tree ▸ Build All Content.");
                 yield return fader.FadeTo(0f, 0.3f);
                 transitioning = false;
                 yield break;
@@ -169,6 +174,23 @@ namespace MahuaTree.Core
             else Progress.feathers++;
             ProgressChanged?.Invoke();
             // Collectibles are committed at the next checkpoint/menu save, like most platformers.
+        }
+
+        public bool IsPuzzleComplete(string puzzleId) =>
+            !string.IsNullOrEmpty(puzzleId) && Progress.completedPuzzles.Contains(puzzleId);
+
+        /// <summary>Recorded in memory now and written at the next save, like collectibles.</summary>
+        public void CompletePuzzle(string puzzleId)
+        {
+            if (string.IsNullOrEmpty(puzzleId) || Progress.completedPuzzles.Contains(puzzleId)) return;
+            Progress.completedPuzzles.Add(puzzleId);
+        }
+
+        /// <summary>Marks a chapter complete and saves immediately.</summary>
+        public void CompleteChapter(int chapter)
+        {
+            if (!Progress.completedChapters.Contains(chapter)) Progress.completedChapters.Add(chapter);
+            SaveNow();
         }
 
         public void SaveNow()

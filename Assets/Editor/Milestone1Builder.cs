@@ -16,15 +16,16 @@ using UnityEngine.SceneManagement;
 namespace MahuaTree.EditorTools
 {
     /// <summary>
-    /// One-click generator for Milestone 1 content, so the repository does not depend on
+    /// One-click generator for all game content, so the repository does not depend on
     /// hand-merged scene/prefab YAML:
-    ///   Mahua Tree ▸ Build Milestone 1 Content
-    /// Creates (or refreshes) the movement config, UI theme, Traveller animations + animator,
-    /// prefabs, the MainMenu and MovementGym scenes, and Build Settings.
-    /// Safe to re-run: tuning assets (MovementConfig, UiTheme) are never overwritten;
-    /// generated scenes and prefabs are rebuilt in place (GUIDs are kept).
+    ///   Mahua Tree ▸ Build All Content
+    /// Creates (or refreshes) the movement config, UI theme, sound library, Traveller
+    /// animations + animator, prefabs, the MainMenu, Chapter01 and MovementGym scenes, and
+    /// Build Settings. Chapter 1 lives in Chapter01Builder.cs (same partial class).
+    /// Safe to re-run: tuning assets (MovementConfig, UiTheme, SoundLibrary entries) are never
+    /// overwritten; generated scenes and prefabs are rebuilt in place (GUIDs are kept).
     /// </summary>
-    public static class Milestone1Builder
+    public static partial class Milestone1Builder
     {
         const string Art = "Assets/Art";
         const string GymScenePath = "Assets/Scenes/Testing/MovementGym.unity";
@@ -43,7 +44,7 @@ namespace MahuaTree.EditorTools
         static readonly Color Ivory = new Color32(0xE9, 0xD9, 0xB8, 0xFF);
         static readonly Color Mustard = new Color32(0xD6, 0xA2, 0x3C, 0xFF);
 
-        sealed class Kit
+        sealed partial class Kit
         {
             public MovementConfig config;
             public RuntimeAnimatorController travellerController;
@@ -51,7 +52,7 @@ namespace MahuaTree.EditorTools
             public GameObject traveller, flower, feather, checkpoint, branch, vine, log, thorns;
         }
 
-        [MenuItem("Mahua Tree/Build Milestone 1 Content", priority = 0)]
+        [MenuItem("Mahua Tree/Build All Content", priority = 0)]
         public static void BuildAll()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -66,6 +67,7 @@ namespace MahuaTree.EditorTools
                 EditorUtility.DisplayProgressBar("Mahua Tree", "Settings & theme…", 0.15f);
                 kit.config = EnsureMovementConfig();
                 EnsureUiTheme();
+                EnsureSoundLibrary();
 
                 EditorUtility.DisplayProgressBar("Mahua Tree", "Traveller animations…", 0.3f);
                 kit.travellerController = BuildTravellerAnimations();
@@ -73,17 +75,21 @@ namespace MahuaTree.EditorTools
                 EditorUtility.DisplayProgressBar("Mahua Tree", "Materials & prefabs…", 0.45f);
                 BuildMaterials(kit);
                 BuildPrefabs(kit);
+                BuildChapterPrefabs(kit);
 
-                EditorUtility.DisplayProgressBar("Mahua Tree", "Main menu scene…", 0.6f);
+                EditorUtility.DisplayProgressBar("Mahua Tree", "Main menu scene…", 0.55f);
                 BuildMainMenuScene(kit);
 
-                EditorUtility.DisplayProgressBar("Mahua Tree", "Movement gym scene…", 0.8f);
+                EditorUtility.DisplayProgressBar("Mahua Tree", "Movement gym scene…", 0.65f);
                 BuildMovementGymScene(kit);
+
+                EditorUtility.DisplayProgressBar("Mahua Tree", "Chapter 1 scene…", 0.8f);
+                BuildChapter01Scene(kit);
 
                 SetBuildScenes();
                 AssetDatabase.SaveAssets();
-                EditorSceneManager.OpenScene(GymScenePath);
-                Debug.Log("Mahua Tree: Milestone 1 content built. Press Play in MovementGym, or open MainMenu for the full flow.");
+                EditorSceneManager.OpenScene(Chapter01ScenePath);
+                Debug.Log("Mahua Tree: content built. Press Play in Chapter01, or open MainMenu for the full flow.");
             }
             finally
             {
@@ -99,6 +105,7 @@ namespace MahuaTree.EditorTools
                      {
                          "Assets/Settings", "Assets/Resources", AnimFolder, "Assets/Materials", "Assets/Prefabs/Player",
                          "Assets/Prefabs/Gameplay", "Assets/Prefabs/Environment", "Assets/Scenes/Testing", "Assets/Scenes/MainMenu",
+                         "Assets/Prefabs/Puzzles", "Assets/Prefabs/Wildlife", "Assets/Scenes/Chapter01",
                      })
                 EnsureFolder(f);
         }
@@ -324,6 +331,15 @@ namespace MahuaTree.EditorTools
             Set(feedback, "controller", controller);
             Set(feedback, "dust", dust);
             Set(feedback, "splash", splash);
+
+            // Interact prompt floats over whatever the Traveller can use (positioned by PlayerInteractor).
+            var prompt = new GameObject("InteractPrompt").AddComponent<SpriteRenderer>();
+            prompt.transform.SetParent(root.transform, false);
+            prompt.sprite = S("UI/interact_prompt.png");
+            prompt.sortingOrder = OrderForeground - 1;
+            prompt.color = new Color(1f, 1f, 1f, 0f);
+            prompt.transform.localScale = Vector3.one * 0.8f;
+            root.AddComponent<PlayerInteractor>().EditorSetup(prompt);
             return root;
         }
 
@@ -664,6 +680,9 @@ namespace MahuaTree.EditorTools
             fg.color = new Color(1f, 1f, 1f, 0.95f);
 
             new GameObject("MainMenu").AddComponent<MainMenuController>();
+            var amb = new GameObject("Ambience").AddComponent<MahuaTree.Audio.AmbiencePlayer>();
+            amb.ambience = AssetDatabase.LoadAssetAtPath<AudioClip>(ForestAmbiencePath);
+            amb.ambienceVolume = 0.4f;
             SaveScene(scene, MenuScenePath);
         }
 
@@ -910,6 +929,7 @@ namespace MahuaTree.EditorTools
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(MenuScenePath, true),
+                new EditorBuildSettingsScene(Chapter01ScenePath, true),
                 new EditorBuildSettingsScene(GymScenePath, true),
             };
         }

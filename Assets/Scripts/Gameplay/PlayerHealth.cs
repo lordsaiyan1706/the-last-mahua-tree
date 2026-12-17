@@ -1,4 +1,5 @@
 using System;
+using MahuaTree.Audio;
 using MahuaTree.Core;
 using MahuaTree.Player;
 using UnityEngine;
@@ -48,6 +49,7 @@ namespace MahuaTree.Gameplay
             Hearts = Mathf.Max(0, Hearts - amount);
             HeartsChanged?.Invoke(Hearts, maxHearts);
             LevelContext.Current?.CameraRig?.AddTrauma(0.35f);
+            AudioManager.Play(Sfx.Hurt, transform.position);
 
             if (Hearts == 0)
             {

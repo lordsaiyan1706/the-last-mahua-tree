@@ -331,6 +331,66 @@
    "fullRect": false
   },
   {
+   "path": "Assets/Art/Characters/Traveller/Push/traveller_push_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Push/traveller_push_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Push/traveller_push_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Push/traveller_push_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Push/traveller_push_04.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Push/traveller_push_05.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
    "path": "Assets/Art/Characters/Traveller/Run/traveller_run_00.png",
    "ppu": 150,
    "pivot": [
@@ -551,6 +611,156 @@
    "fullRect": false
   },
   {
+   "path": "Assets/Art/Characters/Wildlife/Bird/bird_down.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Bird/bird_mid.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Bird/bird_peck.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Bird/bird_perch.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Bird/bird_up.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_alert.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_graze_00.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_graze_01.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_run_00.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_run_01.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_run_02.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Wildlife/Deer/deer_run_03.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Environments/Forest/hut_a.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.0234375
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Environments/Forest/hut_b.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.0234375
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Environments/Forest/mahua_tree_bare.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.01953125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
    "path": "Assets/Art/Environments/Forest/mahua_tree_hero.png",
    "ppu": 100,
    "pivot": [
@@ -629,6 +839,116 @@
    ],
    "wrap": "repeat",
    "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/bamboo_gate.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/lever_off.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.0234375
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/lever_on.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.0234375
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/pattern_shrine_faded.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.020833333333333332
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/pattern_shrine_vivid.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.020833333333333332
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/pressure_plate_down.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/pressure_plate_up.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/pushable_block.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/root_bridge_0.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.875
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/root_bridge_1.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.875
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Puzzles/root_bridge_2.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.875
+   ],
+   "wrap": "clamp",
+   "fullRect": false
   },
   {
    "path": "Assets/Art/Tilesets/Forest/branch_platform.png",
@@ -749,6 +1069,16 @@
   {
    "path": "Assets/Art/UI/icon_pause.png",
    "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/interact_prompt.png",
+   "ppu": 128,
    "pivot": [
     0.5,
     0.5
@@ -946,6 +1276,12 @@
    "name": "Celebrate",
    "fps": 8,
    "frames": 4,
+   "loop": true
+  },
+  {
+   "name": "Push",
+   "fps": 7,
+   "frames": 6,
    "loop": true
   }
  ]

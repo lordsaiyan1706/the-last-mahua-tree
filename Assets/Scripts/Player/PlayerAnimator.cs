@@ -83,8 +83,9 @@ namespace MahuaTree.Player
             {
                 // Hold the climb/swim pose when not moving instead of looping in place.
                 bool holdPose = (state == PlayerAnimState.Climb && controller.Velocity.sqrMagnitude < 0.05f) ||
-                                (state == PlayerAnimState.Swim && controller.MoveInput.sqrMagnitude < 0.02f);
-                animator.speed = holdPose ? (state == PlayerAnimState.Swim ? 0.35f : 0f) : 1f;
+                                (state == PlayerAnimState.Swim && controller.MoveInput.sqrMagnitude < 0.02f) ||
+                                (state == PlayerAnimState.Push && Mathf.Abs(controller.Velocity.x) < 0.1f);
+                animator.speed = holdPose ? (state == PlayerAnimState.Climb ? 0f : 0.35f) : 1f;
             }
 
             if (spriteRenderer != null) spriteRenderer.flipX = !controller.FacingRight;

@@ -1,3 +1,4 @@
+using MahuaTree.Audio;
 using MahuaTree.Core;
 using MahuaTree.Player;
 using UnityEngine;
@@ -65,6 +66,7 @@ namespace MahuaTree.Gameplay
             if (collected || other.GetComponent<PlayerController>() == null) return;
             collected = true;
             GameManager.Instance.Collect(this);
+            AudioManager.Play(kind == CollectibleKind.MahuaFlower ? Sfx.CollectFlower : Sfx.CollectFeather, transform.position);
         }
 
 #if UNITY_EDITOR

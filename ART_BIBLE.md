@@ -156,3 +156,15 @@ the concept sheet. Closing that gap needs an illustrator (ideally a Gond artist 
 working to these specs. See ASSET_REGISTER.md.
 
 ![M1 art mock-up](docs/reference/m1_art_mockup.png)
+
+### Milestone 2 additions (Chapter 1)
+Huts, the bare Mahua, lever, pressure plate, pushable block, bamboo gate, pattern shrine
+(faded / restored), root-bridge segments, interact prompt, deer (graze, alert, run), small
+birds (perch, peck, three flight frames) and the Traveller's Push cycle (6 frames).
+Puzzle props follow one rule: **anything you can use carries mustard**, which glows when
+active (lit lever knob, glowing pressed plate, restored shrine). Static scenery doesn't.
+The deer uses Gond-style body infill (dot field plus ochre bands); the gate sorts behind the
+terrain so it vanishes into the rock as it opens.
+**[REVIEW]:** hut depiction and the shrine motif are placeholders (see GDD §11).
+
+![M2 Chapter 1 pieces](docs/reference/m2_chapter1_props.png)

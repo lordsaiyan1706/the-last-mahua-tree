@@ -10,7 +10,7 @@ namespace MahuaTree.Player
         public Vector2 Move;
         public bool JumpPressed;
         public bool JumpHeld;
-        public bool InteractPressed;
+        public bool InteractHeld;
     }
 
     /// <summary>
@@ -67,6 +67,7 @@ namespace MahuaTree.Player
 
         Vector2 RawMove => move.ReadValue<Vector2>();
         bool RawJumpHeld => jump.IsPressed();
+        bool RawInteractHeld => interact.IsPressed();
 
         void Update()
         {
@@ -77,6 +78,7 @@ namespace MahuaTree.Player
 #else
         Vector2 RawMove => new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         bool RawJumpHeld => Input.GetButton("Jump");
+        bool RawInteractHeld => Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.J);
 
         void Update()
         {
@@ -95,11 +97,22 @@ namespace MahuaTree.Player
                 frame.Move = Vector2.ClampMagnitude(RawMove, 1f);
                 frame.JumpPressed = jumpLatched;
                 frame.JumpHeld = RawJumpHeld;
-                frame.InteractPressed = interactLatched;
+                frame.InteractHeld = RawInteractHeld;
             }
             jumpLatched = false;
-            interactLatched = false;
+            // Interact presses are consumed by PlayerInteractor (Update rate), not the physics step.
             return frame;
+        }
+
+        /// <summary>Interact state for Update-rate readers (the interactor), without consuming latches.</summary>
+        public bool InteractHeldNow => InputEnabled && RawInteractHeld;
+
+        /// <summary>Consumes a buffered interact press (used by <see cref="PlayerInteractor"/>).</summary>
+        public bool ConsumeInteract()
+        {
+            bool p = interactLatched && InputEnabled;
+            interactLatched = false;
+            return p;
         }
 
         /// <summary>Drop any buffered presses (e.g. after unpausing or a respawn).</summary>

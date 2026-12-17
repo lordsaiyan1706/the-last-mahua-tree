@@ -115,6 +115,7 @@ namespace MahuaTree.UI
             colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
             colors.fadeDuration = 0.08f;
             button.colors = colors;
+            button.onClick.AddListener(() => MahuaTree.Audio.AudioManager.Play(MahuaTree.Audio.Sfx.UiClick));
             button.onClick.AddListener(onClick);
 
             var text = CreateText("Label", img.transform, label, 40, theme.ivory, TextAnchor.MiddleCenter, theme.bodyFont);

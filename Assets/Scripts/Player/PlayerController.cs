@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using MahuaTree.Core;
 using MahuaTree.Environment;
+using MahuaTree.Gameplay;
 using UnityEngine;
 
 namespace MahuaTree.Player
 {
     public enum PlayerMode { Normal, Climbing, Swimming, Locked }
 
-    public enum PlayerAnimState { Idle, Walk, Run, Jump, Fall, Land, Climb, Swim, Interact, Hurt, Celebrate }
+    public enum PlayerAnimState { Idle, Walk, Run, Jump, Fall, Land, Climb, Swim, Interact, Hurt, Celebrate, Push }
 
     /// <summary>
     /// The Traveller's physics body. Owns modes (ground/air, climbing, swimming), collision
@@ -48,6 +49,13 @@ namespace MahuaTree.Player
         public MovementConfig Config => config;
         public PlayerMode Mode { get; private set; } = PlayerMode.Normal;
         public bool IsGrounded { get; private set; }
+        /// <summary>True while walking into a <see cref="PushableBlock"/> on the ground.</summary>
+        public bool IsPushing { get; private set; }
+        /// <summary>
+        /// Zeroes movement and jump input while true (e.g. holding Interact at a shrine) without
+        /// leaving Normal mode, so gravity, ground and platform handling keep working.
+        /// </summary>
+        public bool HoldStill { get; set; }
         public bool FacingRight { get; private set; } = true;
         public Vector2 Velocity => body.GetVelocity();
         public Vector2 MoveInput => frame.Move;
@@ -104,6 +112,12 @@ namespace MahuaTree.Player
 #endif
             frame = Mode == PlayerMode.Locked ? default : input.ReadFrame();
             if (Mode == PlayerMode.Locked) input.ReadFrame(); // discard presses while locked
+            if (HoldStill)
+            {
+                frame.Move = Vector2.zero;
+                frame.JumpPressed = false;
+                frame.JumpHeld = false;
+            }
 
             regrabTimer = Mathf.Max(0f, regrabTimer - dt);
             landTimer = Mathf.Max(0f, landTimer - dt);
@@ -171,12 +185,27 @@ namespace MahuaTree.Player
                 Jumped?.Invoke();
             }
 
-            // Walls: never push into them (prevents sticking and jitter).
+            // Walls: never push into them (prevents sticking and jitter). Pushable blocks are the
+            // exception: walking into one on the ground moves it at pushSpeed.
             float vx = model.VelocityX;
+            IsPushing = false;
             if (Mathf.Abs(vx) > 0.01f && probe.ProbeWall(vx, config.wallProbeDistance))
             {
-                model.VelocityX = 0f;
-                vx = 0f;
+                float dir = Mathf.Sign(vx);
+                var block = grounded ? PushableBlockOf(probe.WallCollider) : null;
+                bool pushingToward = Mathf.Abs(frame.Move.x) > config.inputDeadZone && Mathf.Sign(frame.Move.x) == dir;
+                if (block != null && pushingToward)
+                {
+                    IsPushing = true;
+                    float speed = Mathf.Min(Mathf.Abs(model.VelocityX), config.pushSpeed);
+                    if (block.RequestPush(dir * speed)) model.VelocityX = dir * speed;
+                    else model.VelocityX = 0f; // block is wedged: strain against it
+                }
+                else
+                {
+                    model.VelocityX = 0f;
+                }
+                vx = model.VelocityX;
             }
 
             // Ceilings, with corner correction so near-misses slide past ledges instead of bonking.
@@ -210,6 +239,12 @@ namespace MahuaTree.Player
             carriedPlatformVelocity = platformVelocity;
             IsGrounded = grounded;
             wasGrounded = grounded;
+        }
+
+        static PushableBlock PushableBlockOf(Collider2D c)
+        {
+            if (c == null || c.attachedRigidbody == null) return null;
+            return c.attachedRigidbody.TryGetComponent(out PushableBlock block) ? block : null;
         }
 
         static readonly float[] CornerDirections = { 1f, -1f };
@@ -464,6 +499,9 @@ namespace MahuaTree.Player
             Teleported?.Invoke();
         }
 
+        /// <summary>Turn to face a direction (used by scripted moments while locked).</summary>
+        public void Face(bool right) => FacingRight = right;
+
         /// <summary>Knock the player away from a hazard.</summary>
         public void Knockback(Vector2 direction, float strength)
         {
@@ -485,6 +523,7 @@ namespace MahuaTree.Player
         {
             if (Mode == mode) return;
             Mode = mode;
+            IsPushing = false;
             ModeChanged?.Invoke(mode);
         }
 
@@ -497,6 +536,7 @@ namespace MahuaTree.Player
                 case PlayerMode.Swimming: return PlayerAnimState.Swim;
             }
             if (!IsGrounded) return model.VelocityY > 0.1f ? PlayerAnimState.Jump : PlayerAnimState.Fall;
+            if (IsPushing) return PlayerAnimState.Push;
             float speed = Mathf.Abs(model.VelocityX);
             if (speed < 0.2f) return landTimer > 0f ? PlayerAnimState.Land : PlayerAnimState.Idle;
             return speed < config.maxRunSpeed * config.walkAnimationThreshold ? PlayerAnimState.Walk : PlayerAnimState.Run;

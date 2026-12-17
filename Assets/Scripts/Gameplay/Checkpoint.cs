@@ -1,3 +1,4 @@
+using MahuaTree.Audio;
 using MahuaTree.Core;
 using MahuaTree.Player;
 using UnityEngine;
@@ -40,6 +41,7 @@ namespace MahuaTree.Gameplay
             if (gm.Progress.checkpointId == id) return;
             gm.ReachCheckpoint(this);
             if (activateBurst != null) activateBurst.Play();
+            AudioManager.Play(Sfx.Checkpoint, transform.position);
             if (other.TryGetComponent(out PlayerHealth health)) health.RestoreFull();
             MahuaTree.UI.HudController.Toast("Progress saved");
         }

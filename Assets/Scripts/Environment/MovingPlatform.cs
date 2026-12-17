@@ -1,3 +1,4 @@
+using MahuaTree.Gameplay;
 using UnityEngine;
 
 namespace MahuaTree.Environment
@@ -9,7 +10,7 @@ namespace MahuaTree.Environment
     /// </summary>
     [DefaultExecutionOrder(-50)]
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class MovingPlatform : MonoBehaviour
+    public sealed class MovingPlatform : MonoBehaviour, ISwitchable
     {
         [Tooltip("Waypoints relative to the start position. The platform starts at the first.")]
         public Vector2[] localWaypoints = { Vector2.zero, new Vector2(4f, 0f) };
@@ -41,6 +42,9 @@ namespace MahuaTree.Environment
 
         public void Activate() => active = true;
         public void Deactivate() => active = false;
+
+        /// <summary>Puzzle hook: a lever or plate starts and stops the platform.</summary>
+        public void SetSwitched(bool on, bool instant) => active = on;
 
         int NextIndex()
         {

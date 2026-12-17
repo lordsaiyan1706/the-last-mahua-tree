@@ -59,6 +59,9 @@ namespace MahuaTree.Player
         [Range(0.5f, 1.2f)] public float climbJumpMultiplier = 0.85f;
         public float climbRegrabDelay = 0.25f;
 
+        [Header("Pushing")]
+        [Tooltip("Speed while pushing a block (u/s).")] public float pushSpeed = 2.4f;
+
         [Header("Swimming")]
         public float swimSpeed = 4.2f;
         public float swimAcceleration = 14f;

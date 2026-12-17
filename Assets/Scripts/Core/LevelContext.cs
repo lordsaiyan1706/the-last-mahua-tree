@@ -20,12 +20,18 @@ namespace MahuaTree.Core
         [SerializeField] Transform defaultSpawn;
 
         readonly Dictionary<string, Checkpoint> checkpoints = new Dictionary<string, Checkpoint>();
+        readonly List<string> flowerIds = new List<string>();
+        readonly List<string> featherIds = new List<string>();
 
         public static LevelContext Current { get; private set; }
         public int Chapter => chapter;
         public string DisplayName => displayName;
         public PlayerController Player => player;
         public CameraRig2D CameraRig => cameraRig;
+        public int FlowerTotal => flowerIds.Count;
+        public int FeatherTotal => featherIds.Count;
+        public int FlowersFound => CountCollected(flowerIds);
+        public int FeathersFound => CountCollected(featherIds);
 
         void Awake()
         {
@@ -38,6 +44,22 @@ namespace MahuaTree.Core
                 if (checkpoints.ContainsKey(cp.Id)) Debug.LogWarning($"Duplicate checkpoint id '{cp.Id}'", cp);
                 else checkpoints.Add(cp.Id, cp);
             }
+            // Count this scene's collectibles before any hide themselves (Collectible.Start).
+            foreach (var c in FindObjectsByType<Collectible>(FindObjectsSortMode.None))
+            {
+                if (string.IsNullOrEmpty(c.Id)) continue;
+                (c.Kind == CollectibleKind.MahuaFlower ? flowerIds : featherIds).Add(c.Id);
+            }
+        }
+
+        static int CountCollected(List<string> ids)
+        {
+            var progress = GameManager.Instance != null ? GameManager.Instance.Progress : null;
+            if (progress == null) return 0;
+            int n = 0;
+            foreach (var id in ids)
+                if (progress.HasCollected(id)) n++;
+            return n;
         }
 
         void OnDestroy()

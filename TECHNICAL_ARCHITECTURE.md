@@ -46,7 +46,9 @@ Assemblies: `MahuaTree.Runtime` (Assets/Scripts), `MahuaTree.Editor` (Assets/Edi
 - `GameManager`: created by `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`, `DontDestroyOnLoad`. Owns progress/settings, pause (timeScale 0), fade transitions, respawn coroutine, scene loading.
 - `LevelContext`: one per gameplay scene (order −200). Registers checkpoints, places the player at the saved checkpoint, exposes the player and camera rig.
 - `ScreenFader`: overlay canvas created in code.
-- `SceneNames`: constants (MainMenu, MovementGym; FirstLevel → Chapter01 in M2).
+- `SceneNames`: constants (MainMenu, Chapter01, MovementGym; FirstLevel = Chapter01; `AfterChapter` returns the next scene or null).
+- `LevelContext` also counts the scene's flowers/feathers (for the chapter-complete card).
+- `DesignNote`: editor-only marker for placeholders and [REVIEW] spots.
 - `PhysicsCompat`: `linearVelocity` (Unity 6) vs `velocity` (2022).
 
 ### Player
@@ -56,7 +58,9 @@ Assemblies: `MahuaTree.Runtime` (Assets/Scripts), `MahuaTree.Editor` (Assets/Edi
 - `CollisionProbe`: `Collider2D.Cast` for ground (slope limit), walls and ceilings; one-way platforms (effector colliders) count as ground only.
 - `PlayerController`: modes Normal/Climbing/Swimming/Locked; slopes via tangent projection + stick velocity; moving-platform carry and momentum inheritance; drop-through via `Physics2D.IgnoreCollision`; ceiling corner correction; teleport/knockback/locking; `AnimState` resolution.
 - `PlayerAnimator` (order 50): plays Animator states named after `PlayerAnimState`; flip; squash & stretch.
-- `PlayerFeedback`: dust/splash particles, landing shake.
+- `PlayerFeedback`: dust/splash particles, landing shake, footsteps (by distance travelled), jump/land/splash sounds.
+- Pushing: `CollisionProbe.ProbeWall` records the wall collider; if it belongs to a `PushableBlock` and the Traveller is grounded and pressing toward it, the controller asks the block to move (`RequestPush`) and caps its own speed at `pushSpeed`. Anim state `Push` (appended to the enum to keep serialized values).
+- `HoldStill`: zeroes move/jump input without leaving Normal mode (used while holding Interact).
 
 ### Camera
 - `CameraRig2D` (order 100): dead zone, look-ahead (holds on stop), ground-snapped vertical tracking, fast-fall damping, bounds, zoom, trauma shake (accessibility toggle), snap on teleport.
@@ -68,7 +72,22 @@ Assemblies: `MahuaTree.Runtime` (Assets/Scripts), `MahuaTree.Editor` (Assets/Edi
 - `Climbable`, `WaterVolume` (current, adjustable level), `MovingPlatform` (order −50, waypoints, ping-pong, wait, activate/deactivate), `CameraDrift` (menu).
 
 ### Gameplay
-`Checkpoint`, `Collectible` (flower/feather, persistent ids), `PlayerHealth`, `Hazard`, `KillZone`, `StoryTrigger`.
+`Checkpoint`, `Collectible` (flower/feather, persistent ids), `PlayerHealth`, `Hazard`, `KillZone`, `StoryTrigger`, `ChapterExit` (locks the player, closing caption, `CompleteChapter`, completion card).
+
+### Interaction and puzzles (M2)
+- `IInteractable` (CanInteract, HoldDuration, PromptPosition, Interact, SetHoldProgress) + `PlayerInteractor` on the Traveller: tracks interactables by trigger, focuses the nearest, shows the floating prompt, handles tap and hold (hold sets `HoldStill`). Interact presses are consumed only by the interactor (`PlayerInputReader.ConsumeInteract`).
+- `ISwitchable` (`SetSwitched(on, instant)`) for things that react: `Gate`, `GrowingBridge`, `MovingPlatform`.
+- `SwitchSource` base (puzzle id, targets as `MonoBehaviour[]` because Unity can't serialize interfaces, UnityEvents). Persistent sources write the id to `SaveData.completedPuzzles` and restore instantly on load. Subclasses: `Lever`, `PressurePlate` (momentary, not persistent), `PatternShrine` (hold to restore).
+- `PushableBlock` (order −40): dynamic body, horizontal speed only set by pushes, brakes otherwise; refuses pushes when airborne or wedged; resets if it falls out of the world.
+- `Gate`: kinematic, `MovePosition`; while closing, waits instead of overlapping a dynamic body.
+
+### Wildlife (M2)
+`FleeingAnimal` (graze → alert → bolt and fade; background plane, no collision), `BirdFlock` (perch, scatter up and away, return after a cooldown when the Traveller is far).
+
+### Audio (M2)
+- `AudioManager`: created by `GameManager`. Pooled one-shots (14 sources) with pan and distance fade from the camera, per-cue minimum interval and pitch jitter; two crossfading loop channels (ambience, music). Master volume = `AudioListener.volume`; music and effects sliders scale their channels (ambience follows effects). No AudioMixer yet (add when ducking is needed in M3).
+- `SoundLibrary` (Resources): `Sfx` enum → clips/volume/jitter. Missing clips are silent.
+- `AmbiencePlayer` (per scene) and `AmbientEmitter` (positional loop, e.g. the stream).
 
 ### UI
 `UiTheme` (Resources), `UiFactory`, `MainMenuController`, `PauseMenu`, `SettingsPanel`, `HudController` (hearts, counters, pause button, toasts).
@@ -83,6 +102,7 @@ Assemblies: `MahuaTree.Runtime` (Assets/Scripts), `MahuaTree.Editor` (Assets/Edi
 | −200 | LevelContext | registers checkpoints, places player in Start before others |
 | −100 | PlayerInputReader | latch input before consumers |
 | −50 | MovingPlatform | platform velocity known before the player's step |
+| −40 | PushableBlock | brakes before the player's step can re-push it |
 | 0 | PlayerController and others | |
 | 50 | PlayerAnimator | reads the state resolved this frame |
 | 100 | CameraRig2D | follows the interpolated player |
@@ -92,10 +112,16 @@ Assemblies: `MahuaTree.Runtime` (Assets/Scripts), `MahuaTree.Editor` (Assets/Edi
 - **Checkpoint:** trigger → `GameManager.ReachCheckpoint` → `SaveData.checkpointId` → `LevelContext.OnCheckpointActivated` (visuals) → `SaveService.SaveProgress` → HUD toast.
 - **Respawn:** KillZone → `PlayerHealth.FellOut` → `GameManager.RespawnPlayer` (lock, fade out, `Teleport` → `Teleported` → camera snap, fade in, unlock).
 - **Continue:** menu → `GameManager.ContinueGame` → load saved scene → `LevelContext.Start` → teleport to saved checkpoint.
+- **Lever → gate:** `PlayerInteractor` (press) → `Lever.Interact` → `SwitchSource.SetOn` → `Gate.SetSwitched(true)` + `GameManager.CompletePuzzle(id)` (saved at next save). On reload: `SwitchSource.Start` sees the id → `SetOn(true, instant)`.
+- **Chapter end:** `ChapterExit` → lock → caption → `GameManager.CompleteChapter` (saves) → `ChapterCompleteScreen` → Continue → next chapter or main menu.
 
 ## 6. Dependencies
 Unity 6000.0 LTS; com.unity.inputsystem 1.11.2; com.unity.ugui 2.0.0; com.unity.2d.sprite; com.unity.2d.tilemap; com.unity.test-framework 1.4.5.
-Tooling: Python 3 + Pillow (art generator); .NET 8 SDK (headless compile/test).
+Tooling: Python 3 + Pillow (art generator); Python 3 + numpy (audio generator); .NET 8 SDK (headless compile/test).
+
+**URP still deferred.** Switching to the URP 2D renderer needs a `Renderer2DData` asset and
+pipeline asset created and assigned in the Editor, and converting every material; doing that
+blind risks a pink-screen project on first open. It moves to the first Editor session (M2 polish).
 
 ## 7. Verification
 | Layer | How | Status |

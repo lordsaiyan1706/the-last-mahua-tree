@@ -19,6 +19,9 @@ namespace MahuaTree.Player
         public Vector2 GroundNormal { get; private set; } = Vector2.up;
         public Collider2D GroundCollider { get; private set; }
 
+        /// <summary>The collider hit by the last successful <see cref="ProbeWall"/>.</summary>
+        public Collider2D WallCollider { get; private set; }
+
         /// <summary>A collider temporarily ignored (dropping through a one-way platform).</summary>
         public Collider2D Ignored { get; set; }
 
@@ -63,12 +66,17 @@ namespace MahuaTree.Player
         /// <summary>True if a solid wall blocks movement in <paramref name="direction"/> (±1).</summary>
         public bool ProbeWall(float direction, float distance)
         {
+            WallCollider = null;
             int count = shape.Cast(new Vector2(Mathf.Sign(direction), 0f), filter, hits, distance);
             for (int i = 0; i < count; i++)
             {
                 var h = hits[i];
                 if (h.collider == Ignored || h.collider.usedByEffector) continue;
-                if (Mathf.Abs(h.normal.x) > 0.75f) return true;
+                if (Mathf.Abs(h.normal.x) > 0.75f)
+                {
+                    WallCollider = h.collider;
+                    return true;
+                }
             }
             return false;
         }

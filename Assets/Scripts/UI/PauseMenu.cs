@@ -31,7 +31,7 @@ namespace MahuaTree.UI
         void Update()
         {
             var level = LevelContext.Current;
-            if (level == null || GameManager.Instance.IsTransitioning) return;
+            if (level == null || GameManager.Instance.IsTransitioning || GameManager.Instance.PauseBlocked) return;
             if (level.Player.Input.ConsumePause())
             {
                 if (settingsPanel != null) CloseSettings();

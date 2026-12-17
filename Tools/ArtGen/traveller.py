@@ -427,6 +427,26 @@ def celebrate(n=4):
     return out
 
 
+def push(n=6):
+    """Leaning into a heavy block: arms straight ahead, short driving steps, staff on the back."""
+    out = []
+    for i in range(n):
+        ph = i / n * 2 * math.pi
+        s = math.sin(ph)
+        p = Pose(lean=24, staffStowed=True, scarf=ph, scarfLift=0.1, mouth="neutral")
+        p.thighF = 18 * s + 8
+        p.thighB = -18 * s - 14
+        p.kneeF = 16 + 26 * max(0.0, math.sin(ph + math.pi * 0.6))
+        p.kneeB = 16 + 26 * max(0.0, math.sin(ph + math.pi * 1.6))
+        p.armF = 92 + 4 * s
+        p.elbowF = -8
+        p.armB = 86 - 4 * s
+        p.elbowB = -6
+        p.bob = -abs(math.cos(ph)) * 1.2
+        out.append(draw_traveller(ground_pose(p)))
+    return out
+
+
 ANIMATIONS = {
     "Idle": (idle, 8),
     "Walk": (walk, 10),
@@ -439,4 +459,5 @@ ANIMATIONS = {
     "Interact": (interact, 10),
     "Hurt": (hurt, 10),
     "Celebrate": (celebrate, 8),
+    "Push": (push, 7),
 }
