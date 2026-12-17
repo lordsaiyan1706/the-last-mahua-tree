@@ -36,7 +36,7 @@ Dependencies: M1 accepted; decision on the Traveller's identity [REVIEW].
 - ⬜ Landing/footstep audio + VFX polish
 
 ## Milestone 3: Tiger encounter
-Dependencies: 🔒 Baghdev design and appearance rules approved by the project lead.
+Dependencies: 🔒 Baghdev design and appearance rules, written by the project lead (decided 2026-12-17).
 - ⬜ Baghdev art: idle breathing, walk, head turn, sit, tail layer, eye blink
 - ⬜ `GuardianDirector`: scripted appearances (watch from distance, cross background, lead to a passage, react to restoration); never follows constantly; no combat
 - ⬜ Cinematic sequencing (Timeline or a light custom sequencer) + Cinemachine blend from `CameraRig2D`

@@ -39,6 +39,9 @@ moments (landmarks, Baghdev, chapter endings).
 | **The Bamboo Guardian** | Proposed original character for Chapter 3 who maintains the bamboo bridges and mechanisms. | **Original fictional character.** Role **[REVIEW]**. |
 
 ### Baghdev design rules (proposed; for the lead's approval)
+> **Decision (2026-12-17):** the project lead will write Baghdev's design and appearance rules
+> personally. No tiger art, behaviour or cinematic work starts until those rules are in this
+> document. The list below is only a starting placeholder and is replaced by the lead's rules.
 - Never hunted, chased, attacked or used as a boss. No damage from or to the tiger.
 - Never follows the player around. Each appearance is scripted with a purpose.
 - Framing is respectful: the camera slows and widens; the Traveller stops and looks; music thins.
