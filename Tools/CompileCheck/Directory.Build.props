@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <Root>$(MAHUA_ROOT)</Root>
+    <Cache>$(MAHUA_CACHE)</Cache>
+    <BaseIntermediateOutputPath>$(MAHUA_CACHE)/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0649;CS1701;CS1702</NoWarn>
+    <UnityDefines>UNITY_2019_4_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_3_OR_NEWER;ENABLE_INPUT_SYSTEM;UNITY_STANDALONE</UnityDefines>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Tests'">
+    <Reference Include="$(Cache)/unityengine.modules/lib/**/*.dll" />
+    <Reference Include="$(Cache)/unity3d.unityengine.ui/lib/UnityEngine.UI.dll" />
+  </ItemGroup>
+</Project>

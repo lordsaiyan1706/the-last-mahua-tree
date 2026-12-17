@@ -1,0 +1,952 @@
+{
+ "sprites": [
+  {
+   "path": "Assets/Art/Backgrounds/Forest/bg_0_sky.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Backgrounds/Forest/bg_1_far_trees.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Backgrounds/Forest/bg_2_mid_trees.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Backgrounds/Forest/fg_foliage.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Celebrate/traveller_celebrate_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Celebrate/traveller_celebrate_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Celebrate/traveller_celebrate_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Celebrate/traveller_celebrate_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Climb/traveller_climb_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Climb/traveller_climb_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Climb/traveller_climb_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Climb/traveller_climb_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Climb/traveller_climb_04.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Climb/traveller_climb_05.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Fall/traveller_fall_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Fall/traveller_fall_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Fall/traveller_fall_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Hurt/traveller_hurt_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Hurt/traveller_hurt_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Idle/traveller_idle_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Idle/traveller_idle_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Idle/traveller_idle_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Idle/traveller_idle_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Idle/traveller_idle_04.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Idle/traveller_idle_05.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Interact/traveller_interact_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Interact/traveller_interact_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Interact/traveller_interact_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Jump/traveller_jump_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Jump/traveller_jump_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Jump/traveller_jump_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Land/traveller_land_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Land/traveller_land_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_04.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_05.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_06.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Run/traveller_run_07.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Swim/traveller_swim_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Swim/traveller_swim_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Swim/traveller_swim_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Swim/traveller_swim_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Swim/traveller_swim_04.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Swim/traveller_swim_05.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_00.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_01.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_02.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_03.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_04.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_05.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_06.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Characters/Traveller/Walk/traveller_walk_07.png",
+   "ppu": 150,
+   "pivot": [
+    0.5,
+    0.03125
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Environments/Forest/mahua_tree_hero.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Collectibles/feather.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Collectibles/mahua_flower.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Forest/checkpoint_stone_active.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Forest/checkpoint_stone_inactive.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Forest/log_platform.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.875
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/Props/Forest/thorns.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Props/Forest/vine.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Tilesets/Forest/branch_platform.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.8571428571428572
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Tilesets/Forest/grass_top.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    1.0
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Tilesets/Forest/soil_fill.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Tilesets/Forest/water_body.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/Tilesets/Forest/water_surface.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.65
+   ],
+   "wrap": "repeat",
+   "fullRect": true
+  },
+  {
+   "path": "Assets/Art/UI/button_frame.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false,
+   "border": [
+    40,
+    40,
+    40,
+    40
+   ]
+  },
+  {
+   "path": "Assets/Art/UI/divider.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/heart_empty.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/heart_full.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/icon_feather.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/icon_flower.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/icon_pause.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/panel_frame.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false,
+   "border": [
+    48,
+    48,
+    48,
+    48
+   ]
+  },
+  {
+   "path": "Assets/Art/UI/pill_frame.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false,
+   "border": [
+    48,
+    40,
+    48,
+    40
+   ]
+  },
+  {
+   "path": "Assets/Art/UI/slider_fill.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false,
+   "border": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  {
+   "path": "Assets/Art/UI/slider_knob.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/slider_track.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false,
+   "border": [
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  {
+   "path": "Assets/Art/UI/toggle_box.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/UI/toggle_check.png",
+   "ppu": 100,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/VFX/leaf.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/VFX/soft_dot.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  },
+  {
+   "path": "Assets/Art/VFX/soft_dot_mustard.png",
+   "ppu": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "wrap": "clamp",
+   "fullRect": false
+  }
+ ],
+ "animations": [
+  {
+   "name": "Idle",
+   "fps": 8,
+   "frames": 6,
+   "loop": true
+  },
+  {
+   "name": "Walk",
+   "fps": 10,
+   "frames": 8,
+   "loop": true
+  },
+  {
+   "name": "Run",
+   "fps": 14,
+   "frames": 8,
+   "loop": true
+  },
+  {
+   "name": "Jump",
+   "fps": 10,
+   "frames": 3,
+   "loop": false
+  },
+  {
+   "name": "Fall",
+   "fps": 8,
+   "frames": 3,
+   "loop": true
+  },
+  {
+   "name": "Land",
+   "fps": 14,
+   "frames": 2,
+   "loop": false
+  },
+  {
+   "name": "Climb",
+   "fps": 9,
+   "frames": 6,
+   "loop": true
+  },
+  {
+   "name": "Swim",
+   "fps": 8,
+   "frames": 6,
+   "loop": true
+  },
+  {
+   "name": "Interact",
+   "fps": 10,
+   "frames": 3,
+   "loop": false
+  },
+  {
+   "name": "Hurt",
+   "fps": 10,
+   "frames": 2,
+   "loop": false
+  },
+  {
+   "name": "Celebrate",
+   "fps": 8,
+   "frames": 4,
+   "loop": true
+  }
+ ]
+}
