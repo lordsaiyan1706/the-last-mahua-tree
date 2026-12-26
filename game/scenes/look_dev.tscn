@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/sway.gdshader" id="sway"]
+[ext_resource type="Shader" path="res://shaders/memory.gdshader" id="memory"]
+[ext_resource type="Shader" path="res://shaders/shafts.gdshader" id="shafts"]
+[ext_resource type="Script" path="res://src/look_dev.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/sky.webp" id="environment/forest/sky.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/far.webp" id="environment/forest/far.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/mid.webp" id="environment/forest/mid.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_crown_back.webp" id="environment/mahua/mahua_crown_back.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_wood.webp" id="environment/mahua/mahua_wood.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_leaves_fading.webp" id="environment/mahua/mahua_leaves_fading.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_leaves_bloom.webp" id="environment/mahua/mahua_leaves_bloom.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_flowers.webp" id="environment/mahua/mahua_flowers.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/plants.webp" id="environment/forest/plants.webp"]
+[ext_resource type="Texture2D" path="res://assets/characters/traveller/traveller_standing.webp" id="characters/traveller/traveller_standing.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/ground.webp" id="environment/forest/ground.webp"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/front.webp" id="environment/forest/front.webp"]
+
+[sub_resource type="ShaderMaterial" id="far"]
+shader = ExtResource("sway")
+shader_parameter/amount = 2.0
+shader_parameter/speed = 0.5
+shader_parameter/scale = 0.003
+shader_parameter/anchor = 0.85
+
+[sub_resource type="ShaderMaterial" id="mid"]
+shader = ExtResource("sway")
+shader_parameter/amount = 4.5
+shader_parameter/speed = 0.8
+shader_parameter/anchor = 0.72
+
+[sub_resource type="ShaderMaterial" id="shafts"]
+shader = ExtResource("shafts")
+
+[sub_resource type="ShaderMaterial" id="back"]
+shader = ExtResource("sway")
+shader_parameter/amount = 5.0
+shader_parameter/anchor = 0.75
+
+[sub_resource type="ShaderMaterial" id="wood"]
+shader = ExtResource("memory")
+
+[sub_resource type="ShaderMaterial" id="dry"]
+shader = ExtResource("sway")
+shader_parameter/amount = 5.0
+shader_parameter/anchor = 0.8
+shader_parameter/opacity = 0
+
+[sub_resource type="ShaderMaterial" id="leaves"]
+shader = ExtResource("sway")
+shader_parameter/amount = 6.0
+shader_parameter/anchor = 0.8
+
+[sub_resource type="ShaderMaterial" id="flowers"]
+shader = ExtResource("sway")
+shader_parameter/amount = 8.0
+shader_parameter/speed = 1.1
+shader_parameter/anchor = 0.8
+
+[sub_resource type="ShaderMaterial" id="plants"]
+shader = ExtResource("sway")
+shader_parameter/amount = 9.0
+shader_parameter/speed = 1.2
+shader_parameter/scale = 0.012
+shader_parameter/anchor = 0.83
+
+[sub_resource type="Gradient" id="dotg"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot"]
+gradient = SubResource("dotg")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="life"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.05
+glow_hdr_threshold = 0.95
+
+[node name="LookDev" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Sky" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("environment/forest/sky.webp")
+
+[node name="Far" type="Sprite2D" parent="."]
+centered = false
+material = SubResource("far")
+texture = ExtResource("environment/forest/far.webp")
+
+[node name="Mid" type="Sprite2D" parent="."]
+centered = false
+material = SubResource("mid")
+texture = ExtResource("environment/forest/mid.webp")
+
+[node name="Shafts" type="ColorRect" parent="."]
+material = SubResource("shafts")
+offset_left = 900.0
+offset_top = -60.0
+offset_right = 3700.0
+offset_bottom = 1560.0
+mouse_filter = 2
+
+[node name="Mahua" type="Node2D" parent="."]
+position = Vector2(1272, 5)
+
+[node name="CrownBack" type="Sprite2D" parent="Mahua"]
+centered = false
+material = SubResource("back")
+texture = ExtResource("environment/mahua/mahua_crown_back.webp")
+
+[node name="Wood" type="Sprite2D" parent="Mahua"]
+centered = false
+material = SubResource("wood")
+texture = ExtResource("environment/mahua/mahua_wood.webp")
+
+[node name="DryLeaves" type="Sprite2D" parent="Mahua"]
+centered = false
+material = SubResource("dry")
+texture = ExtResource("environment/mahua/mahua_leaves_fading.webp")
+
+[node name="Leaves" type="Sprite2D" parent="Mahua"]
+centered = false
+material = SubResource("leaves")
+texture = ExtResource("environment/mahua/mahua_leaves_bloom.webp")
+
+[node name="Flowers" type="Sprite2D" parent="Mahua"]
+centered = false
+material = SubResource("flowers")
+texture = ExtResource("environment/mahua/mahua_flowers.webp")
+
+[node name="Plants" type="Sprite2D" parent="."]
+centered = false
+material = SubResource("plants")
+texture = ExtResource("environment/forest/plants.webp")
+
+[node name="Traveller" type="Sprite2D" parent="."]
+position = Vector2(1560, 1376)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -231)
+texture = ExtResource("characters/traveller/traveller_standing.webp")
+
+[node name="Ground" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("environment/forest/ground.webp")
+
+[node name="Motes" type="CPUParticles2D" parent="."]
+position = Vector2(2100, 1000)
+amount = 90
+texture = SubResource("dot")
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(1700, 420)
+direction = Vector2(-1, 0.3)
+spread = 60.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 6.4
+initial_velocity_max = 16
+scale_amount_min = 0.12
+scale_amount_max = 0.42
+color = Color(1.5, 1.2, 0.65, 0.8)
+color_ramp = SubResource("life")
+
+[node name="Petals" type="CPUParticles2D" parent="."]
+position = Vector2(2130, 600)
+amount = 16
+texture = SubResource("dot")
+lifetime = 8.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(700, 240)
+direction = Vector2(-1, 0.3)
+spread = 60.0
+gravity = Vector2(0, 14)
+initial_velocity_min = 10.4
+initial_velocity_max = 26
+scale_amount_min = 0.28
+scale_amount_max = 0.45
+color = Color(1.25, 1.12, 0.8, 0.95)
+color_ramp = SubResource("life")
+
+[node name="Front" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("environment/forest/front.webp")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(2048, 890)
+zoom = Vector2(0.62, 0.62)
