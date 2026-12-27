@@ -141,7 +141,6 @@ func every_frame(delta: float) -> void:
 			light_index = i
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"lamp", 0.6)
-			Sound.play(&"string", 0.55, 1.0, 3)          # a few notes of the title song, and then the forest again
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
@@ -254,12 +253,12 @@ func _gather() -> void:
 			page.gathered(count("Flowers"), $Flowers.get_child_count(), count("Feathers"), $Feathers.get_child_count())
 
 
-## Flowers taken in quick succession climb a scale.
+## A flower let go of its stem: a small soft sound, never twice the same.
 func _chime() -> void:
 	var now := Time.get_ticks_msec()
 	_run_of = _run_of + 1 if now - _last_chime < 2600 else 0
 	_last_chime = now
-	Sound.play(&"pick", 0.26, Bloom.pitch(mini(_run_of + 1, 9)))
+	Sound.play(&"pick", 0.42, randf_range(0.85, 1.25))
 
 
 func count(kind: String) -> int:

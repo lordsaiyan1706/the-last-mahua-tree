@@ -14,7 +14,7 @@ First version, 27 Dec 2026. `game/scenes/chapter4.tscn`. Follows Chapter 3, or c
 | 9760 to 13000 | The hollow | three **moonflowers** pass the moonlight on. Turn them (E). The first beam makes a stair, the last wakes the bud that opens the gate |
 | 10060 | The stone | **the Night's Wisdom:** she can send her light ahead (B, or Y on a gamepad; W and S aim it) |
 | 13380 to 14760 | The gap | her own glow is not enough here. She sends it, and it wakes a bud across the dark |
-| 15120 to 21200 | **Across the sky** | steps of light rise before her feet and go out behind. The deer of light runs ahead, great animals of light cross the stars, the title song plays |
+| 15120 to 21200 | **Across the sky** | steps of light rise before her feet and go out behind. The deer of light runs ahead, great animals of light cross the stars; up there is only wind |
 | 22950 | The quiet | she lets her light go, and the woods keep it |
 
 37 flowers, 3 feathers, 8 lights. **Shades**, loose pieces of the dark without a face, drift toward her when her light is low; light drives them off, and a blow sends them away for a while. Her bloom (hold J) also lights the boughs for a moment. The scarf hardly holds her, as the air is still.

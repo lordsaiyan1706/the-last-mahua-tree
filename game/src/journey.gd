@@ -17,6 +17,27 @@ func _ready() -> void:
 	if f.has_section("picture") and f.get_value("picture", "fullscreen", false) and OS.get_cmdline_user_args().is_empty(): _screen(true)
 
 
+	# run from Godot after an update: new or changed pictures and sounds are prepared before anything else
+	if OS.has_feature("editor") and DisplayServer.get_name() != "headless" and _out_of_date("res://assets"):
+		_loading = "res://scenes/title.tscn"
+		_curtain()
+		_prepare()
+
+
+## Is there anything in this folder that Godot has not copied yet, or whose copy is of an older version?
+func _out_of_date(folder: String) -> bool:
+	for sub in DirAccess.get_directories_at(folder): if _out_of_date(folder + "/" + sub): return true
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".import"): continue
+		var f := ConfigFile.new()
+		if f.load(folder + "/" + file) != OK or not f.has_section_key("remap", "path"): continue
+		var copy: String = f.get_value("remap", "path")
+		if not FileAccess.file_exists(copy): return true
+		var kept := FileAccess.get_file_as_string(copy.get_basename() + ".md5")
+		if kept != "" and not kept.contains(FileAccess.get_md5(folder + "/" + file.trim_suffix(".import"))): return true
+	return false
+
+
 func read(section: String) -> Dictionary:
 	var f := ConfigFile.new()
 	var out := {}
@@ -70,12 +91,26 @@ func _change(scene: String) -> void:
 	_curtain()
 	var needs: Array = Array(ResourceLoader.get_dependencies(scene)).map(func(d: String) -> String: return d.get_slice("::", 2) if d.contains("::") else d)
 	needs.append("res://assets/environment/bloom/sprouts.webp")
-	for d: String in needs: if not _prepared(d): return _sorry(d)
-	if ResourceLoader.load_threaded_request(scene, "PackedScene") != OK: _sorry("could not start")
+	for d: String in needs:
+		if _prepared(d): continue
+		if _tried or not OS.has_feature("editor"): return _sorry(d)
+		return _prepare()
+	if ResourceLoader.load_threaded_request(scene, "PackedScene", false, ResourceLoader.CACHE_MODE_REPLACE_DEEP if _fresh else ResourceLoader.CACHE_MODE_REUSE) != OK: _sorry("could not start")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _loading == "": return
+	if _worker >= 0:
+		_since += delta
+		if _bud != null: _bud.scale = Vector2.ONE * (0.5 + 0.06 * sin(_since * 2.0)); _bud.rotation = 0.06 * sin(_since * 1.3)
+		if OS.is_process_running(_worker) and _since < 240.0: return
+		_worker = -1
+		_fresh = true
+		Sound.reload()
+		var scene_again := _loading
+		_loading = ""
+		_change(scene_again)
+		return
 	var how := ResourceLoader.load_threaded_get_status(_loading, _full)
 	if _bud != null: _bud.scale = Vector2.ONE * (0.35 + 0.65 * float(_full[0])); _bud.rotation = 0.06 * sin(Time.get_ticks_msec() * 0.002)
 	if how == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
@@ -87,6 +122,7 @@ func _process(_delta: float) -> void:
 	var mind := place.get_script() as Script
 	if mind == null or not mind.can_instantiate(): place.free(); return _sorry(scene.get_file())      # its script is broken: a black screen, otherwise
 	place.free()
+	_tried = false
 	get_tree().change_scene_to_packed(ready)
 	var old := _cover
 	_cover = null
@@ -95,6 +131,33 @@ func _process(_delta: float) -> void:
 	var t := create_tween()
 	t.tween_property(old.get_child(0), ^"modulate:a", 0.0, 0.5)
 	t.tween_callback(old.queue_free)
+
+
+var _fresh := false                      # things were just prepared: read them anew, not from memory
+var _tried := false                      # once is enough: if it did not help, say so
+var _worker := -1                        # Godot, preparing pictures in the background
+var _since := 0.0
+
+
+## New pictures after an update: Godot has not made its copies yet. The game asks it to, waits, and goes on.
+func _prepare() -> void:
+	_tried = true
+	_since = 0.0
+	_worker = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"])
+	if _worker < 0: return _sorry("import")
+	_note = Label.new()
+	_note.text = "Preparing the forest. This happens once after an update."
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_note.offset_bottom = -150.0
+	_note.add_theme_font_size_override(&"font_size", 32)
+	_note.add_theme_color_override(&"font_color", Color(0.94, 0.86, 0.68))
+	_cover.get_child(0).add_child(_note)
+
+
+var _note: Label
 
 
 ## Has Godot made its own copy of this picture yet? It does that when the project is opened after an update.
@@ -134,6 +197,7 @@ func _curtain() -> void:
 
 func _sorry(what: String) -> void:
 	_loading = ""
+	_tried = false
 	push_error("Could not open %s" % what)
 	if _bud != null: _bud.hide()
 	var l := Label.new()

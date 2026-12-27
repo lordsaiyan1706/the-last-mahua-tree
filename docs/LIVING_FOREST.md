@@ -18,7 +18,7 @@ The heart of the game: **the forest is fading, and she brings it back by moving.
 
 There is no meter on the screen. She sees and hears it.
 
-**No tune follows her.** The first version played notes under her steps; the lead found it annoying and preferred the forest's own sounds, 27 Dec 2026. What is left: one plucked string per flower, and a few notes of the title song when a light wakes. The mix is in `_wish()` in `game/src/sound.gd`.
+**No tune follows her.** The first version played notes under her steps; the lead found it annoying and preferred the forest's own sounds, 27 Dec 2026. **There is no music anywhere in play**, not in chases, fights or the run across the sky (the lead's decision, 27 Dec 2026): "let the environment do the talking". Music is only on the title screen and in the opening. Every bell, chord and drum became something of the forest: a flame taking, a gust, wood groaning, hooves, wings, owls. The mix is in `_wish()` in `game/src/sound.gd`.
 
 In Chapter 3 colour does not follow her, because there it returns when the Pale Moth is free. Plants and birds do.
 

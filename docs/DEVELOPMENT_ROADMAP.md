@@ -40,7 +40,7 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 - ✅ Movement with weight, landings, feelings and idle habits, in every chapter
 - ✅ One showpiece section, gorge to grey lake in Chapter 2, played only by the automated player
 - ✅ [The living forest](LIVING_FOREST.md): colour, plants and music follow her; four optional songs
-- ✅ [Public demo and trailer](DEMO.md) built, not published; the demo has been run only on Linux
+- ✅ [Public demo and trailer](DEMO.md) built, not published; **on hold**, the lead wants the game first
 - ⬜ **Next:** five people play the demo while you watch; you play the showpiece and the living forest; then the rest of the game is raised to it
 - 🔒 Your corrections to the [village](VILLAGE_RESEARCH.md)
 - ✅ [Chapter 3, The Bamboo Realm](CHAPTER_3.md), first version, played only by the automated player

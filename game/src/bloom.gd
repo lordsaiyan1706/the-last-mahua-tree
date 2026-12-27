@@ -230,10 +230,6 @@ func _listen(delta: float) -> void:
 		_due = 0
 
 
-## Five notes that sit well with the guitar, from D upward; for the seeds of a song.
-static func pitch(step: int) -> float: return pow(2.0, ([-7, -4, -2, 0, 3][posmod(step, 5)] + 12.0 * floorf(step / 5.0)) / 12.0)
-
-
 ## Once, when it is all there: the forest breathes in.
 func _full() -> void:
 	if Time.get_ticks_msec() - _breathed > 75000: Sound.play(&"sing", 0.28)          # rarely: it is a breath, not a bell

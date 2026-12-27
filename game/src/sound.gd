@@ -2,7 +2,7 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"ride", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"theme"]
+const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme"]
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
@@ -32,10 +32,8 @@ func _ready() -> void:
 		add_child(v)
 		_voices.append(v)
 	for bed in BEDS:
-		var stream := _stream(bed) as AudioStreamOggVorbis
-		stream.loop = true
 		var p := AudioStreamPlayer.new()
-		p.stream = stream
+		p.stream = _loop(bed)
 		p.volume_db = -80.0
 		add_child(p)
 		_beds[bed] = p
@@ -43,6 +41,20 @@ func _ready() -> void:
 	var f := ConfigFile.new()
 	if f.load("user://settings.cfg") == OK: level = clampi(f.get_value("sound", "level", 0), 0, 2)
 	_apply()
+
+
+func _loop(bed: StringName) -> AudioStream:
+	var stream := _stream(bed) as AudioStreamOggVorbis
+	if stream != null: stream.loop = true
+	return stream
+
+
+## After new sounds have been prepared.
+func reload() -> void:
+	for sound: StringName in _cache.keys() + BEDS: _cache[sound] = ResourceLoader.load(FOLDER + sound + ".ogg", "", ResourceLoader.CACHE_MODE_REPLACE)
+	for bed in BEDS:
+		(_beds[bed] as AudioStreamPlayer).stop()
+		(_beds[bed] as AudioStreamPlayer).stream = _loop(bed)
 
 
 func _stream(sound: StringName) -> AudioStream:
@@ -83,6 +95,7 @@ func _wish(b: StringName) -> float:
 		&"lonely": return _want[b] * (1.0 - 0.6 * alive) + _want[&"forest"] * (1.0 - alive) * 0.85
 		&"morning": return place * alive * (0.62 + 0.38 * stir) * (1.0 - night)
 		&"insects": return place * maxf(alive, night) * (0.30 + 0.45 * night)
+		&"dark": return place * night * 0.9
 		&"leaves": return place * (0.10 + 0.22 * alive + 0.45 * stir)
 	return _want[b]
 
@@ -95,6 +108,7 @@ func _process(delta: float) -> void:
 		var quick := 5.0 if b in [&"cloth", &"rolling", &"breath"] else 1.1
 		var goal := _wish(b)
 		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))
+		if p.stream == null: continue
 		if now > 0.002:
 			if not p.playing: p.play(0.0)
 			p.volume_db = linear_to_db(now)

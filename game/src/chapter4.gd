@@ -356,7 +356,7 @@ func _sky_road(delta: float) -> void:
 		var s := _steps[i]
 		var st: Array = STEPS[i]
 		if on and her.x > float(st[0]) - 760.0 and s.left > 0.0 and her.x < float(st[1]) + 500.0:
-			if s.up <= 0.0: Sound.play(&"pick", 0.34, Bloom.pitch(i + 1)); let_go(Vector2(st[0] + 60.0, st[2]), 0)
+			if s.up <= 0.0: Sound.play(&"openair", 0.30, randf_range(1.2, 1.6)); let_go(Vector2(st[0] + 60.0, st[2]), 0)
 			s.up = minf(1.0, s.up + delta * 3.4)
 		else: s.up = maxf(0.0, s.up - delta * 2.2)
 		if traveller.is_on_floor() and her.x > float(st[0]) - 20.0 and her.x < float(st[1]) + 20.0 and absf(her.y - float(st[2])) < 14.0: s.touched = true
@@ -407,10 +407,9 @@ func _process(delta: float) -> void:
 func _beds() -> void:
 	var on := _running()
 	Sound.night = 1.0
-	Sound.bed(&"forest", 0.15 if on else 0.55)
-	Sound.bed(&"theme", 0.9 if on or _ending > 0.0 else 0.0)
+	Sound.bed(&"forest", 0.40 if on else 0.60)
 	Sound.bed(&"deep", 0.35 * smoothstep(9700.0, 10400.0, traveller.position.x) * (1.0 - smoothstep(12900.0, 13400.0, traveller.position.x)))
-	Sound.bed(&"breath", 0.6 if _windy(traveller.position.x) else 0.0)
+	Sound.bed(&"breath", 0.7 if _windy(traveller.position.x) else (0.55 * clampf(traveller.velocity.length() / 430.0, 0.3, 1.0) if on else 0.0))          # high up there is only wind
 
 
 ## The end: she lets her light go, and the woods keep it. Before her the trees stand closer, and there the chapter stops.
@@ -456,7 +455,7 @@ func _touch(what: StringName) -> void:
 		var i := String(what).trim_prefix("flower").to_int()
 		turned[i] = (turned[i] + 1) % 3
 		Sound.play(&"grow", 0.35, 1.6)
-		Sound.play(&"pick", 0.35, Bloom.pitch(2 + i))
+		Sound.play(&"creak", 0.35, 1.3)
 
 
 func _own_hint() -> StringName:

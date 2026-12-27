@@ -23,7 +23,7 @@
 - The living forest (colour, music, songs) has been played only by an automated player. Whether it delights is yours to judge.
 - Chapters 3 and 4 have no songs yet.
 - Chapter 4 has been played only by an automated player. Whether the moonlight crossing is fair and the moonflowers are clear is yours to judge.
-- **After an update, open the project in Godot and let it finish importing before playing.** If not, the game now says so. Before, Chapter 2 opened to a black screen: its script used a new script that Godot had not yet listed.
+- After an update the game prepares new pictures and sounds itself at the first start ("Preparing the forest"). Tested on Linux with a project left out of date; not yet on a Mac.
 
 ## Art to improve
 - Rock beside the well is almost black, as everywhere below the ground line.

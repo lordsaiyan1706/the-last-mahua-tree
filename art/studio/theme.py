@@ -5,7 +5,7 @@ What it takes from Gond song, after Roderic Knight's notes to "The Muria and Mar
 the evening songs that are not danced are slow and barely metered; few notes in a narrow range (low 5, low 7, 1, 3, 4, 5 of a Dorian scale); voices slide on the way down;
 three short equal phrases, A A' B, the third with a "hiccup", a rest; two groups answer, each coming in before the other has ended; drums of six pulses, felt in twos or in threes.
 What it does not take: any actual melody or words; "relo", which may call a totem tree; the flute music of the Anga; the bana.
-    python3 art/studio/theme.py          writes game/assets/sound/theme.ogg, string_0..2, pick
+    python3 art/studio/theme.py          writes game/assets/sound/theme.ogg. It plays on the title screen only: in the game the forest does the talking
 """
 import subprocess, sys, tempfile
 import numpy as np
@@ -83,11 +83,6 @@ def song():
     return ring(x, s)
 
 
-def phrase(k):
-    """A few notes when a light wakes: the tune's three phrases."""
-    p = Page(3); line, ch = LINE[k]; p.note(HOLD[ch[0]][0], 0, 0, .40, 4, 0, -.1); p.tune(0, line, .52, thin=True); return room(p.x[:int(8.0 * SR)], 2.4, .24, 3)
-
-
 def save(x, name, level, folder=OUT):
     x = np.asarray(x); f = int(.05 * SR)
     if name != "theme": x[-f:] *= np.linspace(1, 0, f)[:, None]
@@ -99,5 +94,3 @@ def save(x, name, level, folder=OUT):
 
 if __name__ == "__main__":
     save(song(), "theme", .15)
-    for k in range(3): save(phrase(k), f"string_{k}", .10)
-    save(room(guitar(A4, .5, 3.0), 1.6, .25, 3), "pick", .12)

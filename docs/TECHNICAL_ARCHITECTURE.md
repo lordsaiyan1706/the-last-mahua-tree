@@ -134,3 +134,5 @@ xvfb-run -a godot --path game --write-movie /tmp/out.avi --fixed-fps 30 -- --zoo
 ## 7. Planned for gameplay (Milestone 4)
 Movement tuned by playing; camera framing zones; interaction with real objects; footstep dust and sound
 (the puppet already signals each step).
+
+**Preparing after an update.** Started from Godot, `journey.gd` compares every picture and sound with Godot's copy (`_out_of_date`). If any is new or changed it runs Godot's own `--import` in the background, then loads everything afresh. A chapter whose script or files are broken is never opened as a black screen: it says so.

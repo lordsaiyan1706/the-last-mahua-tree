@@ -82,35 +82,25 @@ def lonely():
 
 
 def deep():
-    s = 24; t = T(s); r = np.random.default_rng(3); d = sum(a * np.sin(2 * np.pi * f * t + p) for f, a, p in ((55, .5, 0), (55.4, .4, 1), (82.4, .22, 2), (110.3, .10, 3))) * (.5 + .3 * slow(s, .25, 1)); out = np.stack([d, np.roll(d, 700)], 1) * .5 + np.stack([band(N(s, k), 90, 320) for k in (1, 2)], 1) * .12
-    for j in range(11): f = r.uniform(700, 1500); c = room(sweep(f, f * 1.7, .07) * env(int(.07 * SR), .002, .02) * r.uniform(.08, .22), 2.4, 1.6); add(out, c, r.uniform(0, s - 3))
+    """Under the old roots: slow air in a hollow place, and water dripping a long way off."""
+    s = 24; r = np.random.default_rng(3); out = np.stack([band(N(s, k), 60, 240) * (.55 + .7 * slow(s, .3, k + 5)) + band(N(s, k + 7), 280, 620) * .10 * slow(s, .4, k + 9) ** 2 for k in (1, 2)], 1) * .5
+    for j in range(13): add(out, room(drop(r.uniform(700, 1500)) * r.uniform(.10, .28), 2.4, 1.4), r.uniform(0, s - 3))
     return loop(out, 3)
 
 
 NOTE = lambda n: 220 * 2 ** (n / 12)
 
 
-def calm():
-    """Quiet bed: slow open chords and a few wooden notes, invented for this game."""
-    s = 48; out = np.zeros(int((s + 4) * SR)); r = np.random.default_rng(8)
-    for k, ch in enumerate(((0, 7, 14, 16), (-3, 4, 12, 16), (-7, 0, 9, 14), (-5, 2, 11, 14))):
-        n = int(14 * SR); t = np.arange(n) / SR; e = np.sin(np.pi * np.clip(t / 14, 0, 1)) ** 1.3
-        for q in ch:
-            for dt in (-.13, .12): add(out, .055 * e * (np.sin(2 * np.pi * (NOTE(q - 12) * 2 ** (dt / 24)) * t) + .22 * np.sin(4 * np.pi * NOTE(q - 12) * t)), k * 12)
-        for j in range(3): add(out, pluck(NOTE(ch[r.integers(4)] + 12), 2.2, 1.8) * r.uniform(.05, .11), k * 12 + 1.5 + j * 3 + r.uniform(0, 1.6))
-    return ring(room(out, 3, .8), s)
+
 
 
 def chase():
-    """120 beats a minute: a heart, a wooden figure that never settles, and air rising."""
-    s = 16; out = np.zeros(int((s + 2) * SR)); b = .25
-    for i in range(int(s / b)):
-        q = i % 16
-        if q in (0, 3, 6, 8, 11, 14): n = sweep(105, 42, .26) * env(int(.26 * SR), .002, .085); add(out, n * (.95 if q in (0, 8) else .6), i * b); add(out, band(N(.03, i), 900, 3000) * .10, i * b)
-        n = (0, 7, 3, 7, 10, 7, 3, 7)[i % 8] + (0, 0, -4, -2)[(i // 16) % 4]; add(out, pluck(NOTE(n), .5, .5) * (.24 if i % 4 == 0 else .15), i * b)
-        if q % 2: add(out, band(N(.05, 50 + i), 5000, 9000) * env(int(.05 * SR), .001, .014) * .10, i * b)
-    t = T(s + 2); out += sum(np.sign(np.sin(2 * np.pi * f * t)) * a for f, a in ((55, .03), (55.3, .03))) * (.6 + .4 * np.sin(2 * np.pi * t / 4))
-    return ring(room(out, .9, .22), s)
+    """The forest coming down behind her: wood tearing, leaves whipped along the ground, and the air sucked backward."""
+    s = 18; out = np.zeros((int((s + 2) * SR), 2)); r = np.random.default_rng(71)
+    for ch in (0, 1): n = N(s + 2, 270 + ch); out[:, ch] = band(n, 40, 190) * (.9 + .9 * slow(s + 2, .9, 3)) + band(n, 900, 5200) * (.10 + .55 * slow(s + 2, 1.3, 5 + ch) ** 2) + band(n, 300, 800) * .30 * slow(s + 2, .8, 8 + ch)
+    for j in range(15): c = mono(crack() if j % 3 else creak()); add(out, c[:, None] * r.uniform(.25, .75) * [r.uniform(.3, 1), r.uniform(.3, 1)], r.uniform(0, s - .5))
+    for j in range(5): add(out, (band(N(.9, 300 + j), 30, 130) * env(int(.9 * SR), .004, .22) * 2.6)[:, None] * [1, 1], r.uniform(0, s - 1))                     # trunks meeting the ground
+    return loop(out, 2)
 
 
 def fade():
@@ -133,25 +123,17 @@ def falls(): s = 10; return loop(np.stack([band(N(s, 150 + c), 50, 5200, 1) * (.
 
 
 def under():
-    s = 20; t = T(s); out = np.stack([band(N(s, 160 + c), 40, 240) * (.5 + .4 * slow(s, .5, c)) for c in (0, 1)], 1); d = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((110, .16), (110.6, .14), (164.8, .09), (220.4, .05))) * (.4 + .5 * slow(s, .3, 9)); out += d[:, None]
+    """Under water: a soft weight on the ears, currents turning over, bubbles."""
+    s = 20; out = np.stack([band(N(s, 160 + c), 40, 240) * (.6 + .6 * slow(s, .5, c)) + band(N(s, 164 + c), 300, 900) * .10 * slow(s, .8, 4 + c) ** 2 for c in (0, 1)], 1)
     r = np.random.default_rng(16)
-    for j in range(14): add(out, bubble_()[:, None] * r.uniform(.1, .3) * [r.random(), r.random()], r.uniform(0, s - 2.6))
+    for j in range(18): add(out, bubble_()[:, None] * r.uniform(.1, .3) * [r.random(), r.random()], r.uniform(0, s - 2.6))
     return loop(out, 2)
 
 
 def bubble_(): out = np.zeros(int(.7 * SR)); r = np.random.default_rng(17); [add(out, sweep(f, f * 1.9, .06) * np.sin(np.pi * np.linspace(0, 1, int(.06 * SR))) * .6, j * .08 + r.uniform(0, .04)) for j, f in enumerate(r.uniform(320, 760, 7))]; return out
 
 
-def ride():
-    """The rapids: wide rolling drums and a bright wooden figure in five notes, twice as long as the chase and hopeful."""
-    s = 16; out = np.zeros(int((s + 2) * SR)); b = .25
-    for i in range(64):
-        q = i % 16
-        if q in (0, 4, 7, 10, 12, 15): add(out, sweep(120, 56, .3) * env(int(.3 * SR), .002, .10) * (.9 if q in (0, 12) else .55), i * b)
-        n = (0, 7, 12, 14, 16, 14, 12, 7)[i % 8] + (0, 5, -3, 7)[(i // 16) % 4]; add(out, pluck(NOTE(n), .6, .7) * (.24 if i % 4 == 0 else .15), i * b); add(out, band(N(.05, i), 4000, 9000) * env(int(.05 * SR), .001, .016) * .08, i * b)
-    t = T(4)
-    for k, ch in enumerate(((0, 7, 16), (5, 12, 21), (-3, 4, 12), (7, 14, 23))): add(out, sum(np.sin(2 * np.pi * NOTE(n) * t) for n in ch) * np.sin(np.pi * t / 4) ** .8 * .07, k * 4)
-    return ring(room(out, 1.2, .28), s)
+
 
 
 def opening():
@@ -171,18 +153,12 @@ def opening():
 
 
 def battle():
-    """The Choked Root: slow heavy drums, a low figure that turns on itself, breath between."""
-    s = 16; out = np.zeros(int((s + 2) * SR)); b = 60 / 96 / 2
-    n = int(s / b)
-    b = s / n
-    for i in range(n):
-        q = i % 12
-        if q in (0, 3, 5, 8, 10): add(out, sweep(96, 38, .4) * env(int(.4 * SR), .002, .13) * (1 if q in (0, 8) else .6), i * b); add(out, band(N(.06, i), 600, 2400) * env(int(.06 * SR), .001, .02) * .3, i * b)
-        if q in (2, 6, 9, 11): add(out, band(N(.09, 90 + i), 2200, 7000) * env(int(.09 * SR), .001, .022) * .16, i * b)
-        add(out, pluck(NOTE((-12, -5, -9, -5, -2, -5)[i % 6] + (0, 0, 1, -4)[(i // 12) % 4]), .7, .7) * .24, i * b)
-    t = T(4)
-    for k, ch in enumerate(((-12, -5, 3), (-11, -4, 1), (-14, -5, 2), (-12, -6, 3))): add(out, sum(np.sin(2 * np.pi * NOTE(n_) * t) + .3 * np.sin(4 * np.pi * NOTE(n_) * t) for n_ in ch) * np.sin(np.pi * t / 4) ** .7 * .07, k * 4)
-    return ring(room(out, 1.4, .3), s)
+    """Something old straining in the ground: roots groaning, earth moving, wind that cannot settle."""
+    s = 20; out = np.zeros((int((s + 2) * SR), 2)); r = np.random.default_rng(72)
+    for ch in (0, 1): n = N(s + 2, 280 + ch); out[:, ch] = band(n, 28, 110) * (.7 + 1.5 * slow(s + 2, .6, 4) ** 2) + band(n, 200, 760) * .32 * slow(s + 2, .5, 6 + ch) ** 1.5 + band(n, 1500, 6000) * .10 * slow(s + 2, .9, 9 + ch) ** 2
+    for j in range(16):
+        q = r.uniform(.5, 1.3); t = T(q); f = r.uniform(52, 110); g = np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + .35 * slow(q, 6, 400 + j))) / SR)); add(out, (band(g, 90, 900) * np.sin(np.pi * t / q) ** 1.5 * (.4 + .6 * slow(q, 22, 420 + j)) * r.uniform(.12, .34))[:, None] * [r.uniform(.4, 1), r.uniform(.4, 1)], r.uniform(0, s - 1))
+    return loop(out, 2)
 
 
 def prologue():
@@ -211,6 +187,7 @@ def prologue():
 
 def thunder(): s = 4.6; t = T(s); n = N(s, 62); return room(np.tanh((band(n, 26, 130) * 5 * (np.exp(-t * .9) * (1 + .6 * slow(s, 5, 63))) + band(n, 700, 5200) * np.exp(-t * 9) * 1.1)), 2, .4)
 def twang(): s = .9; t = T(s); return sweep(150, 420, s, .25) * np.exp(-t * 5) * .5 * (1 + .6 * np.sin(2 * np.pi * 27 * t)) + pluck(262, s, .5) * .5 + band(N(s, 64), 900, 4000) * np.exp(-t * 20) * .5
+def mono(x): return x if x.ndim == 1 else x.mean(1)
 def whistle(fs, s, wob=0.0): t = T(s); f = np.interp(t / s, np.linspace(0, 1, len(fs)), fs) * (1 + wob * np.sin(2 * np.pi * 26 * t)); p = 2 * np.pi * np.cumsum(f) / SR; return (np.sin(p) + .16 * np.sin(2 * p) + .05 * np.sin(3 * p)) * np.sin(np.pi * np.clip(t / s, 0, 1)) ** .7
 def koel(k):
     """The koel: ku-OO, again and again, each a little higher."""
@@ -233,6 +210,18 @@ def morning():
     for at, k, g, p in ((4, 1, .075, .2), (26, 2, .055, .85)): put(koel(k), at, g, .55, p)
     for at, g, p in ((16, .070, .15), (37, .085, .75)): put(dove(1), at, g, .40, p)
     put(barbet(1)[:int(4.6 * SR)], 11, .024, .45, .95)
+    return ring(out, s)
+
+
+def dark():
+    """The night's own voices: an owl far off and another answering, a nightjar knocking, frogs in some wet place."""
+    s = 46; r = np.random.default_rng(76); out = np.zeros((int((s + 6) * SR), 2))
+    def put(x, at, gain, far, p): c = room(x * gain, 2.0, far); i = int(at * SR); e = min(len(out), i + len(c)); out[i:e] += c[:e - i] * [1.3 * (1 - p), 1.3 * p]
+    def owl(f): x = np.zeros(int(2.4 * SR)); [add(x, whistle((f * .97, f, f * .95), q) * v, a) for a, q, v in ((0, .22, .7), (.42, .16, .5), (.66, .62, 1))]; return x
+    def jar(): x = np.zeros(int(3 * SR)); [add(x, whistle((1150, 900), .055) * (.4 + .6 * min(1, i / 5)), i * .17) for i in range(14)]; return x
+    for at, f, g_, far, p in ((3, 392, .30, .8, .2), (7.2, 350, .16, 1.2, .9), (25, 392, .24, .9, .3), (29.5, 350, .15, 1.2, .85)): put(owl(f), at, g_, far, p)
+    for at, p in ((14, .75), (36, .2)): put(jar(), at, .13, .7, p)
+    for j in range(26): f = r.choice((640, 720, 830)); q = .09; x = np.zeros(int(.5 * SR)); [add(x, whistle((f, f * 1.12), q) * (.5 + .5 * np.sin(2 * np.pi * 60 * T(q))), k * .13) for k in range(r.integers(1, 4))]; put(x, r.uniform(0, s - 1), r.uniform(.03, .08), .5, r.uniform(.55, .95))
     return ring(out, s)
 
 
@@ -264,13 +253,11 @@ def sing():
 
 
 def memory():
-    """The root wakes: one low breath, a slow climb of bells, and the Mahua's own few notes from the opening."""
-    out = np.zeros(int(16 * SR))
-    def pad(ch, at, s, g): t = T(s); e = np.sin(np.pi * np.clip(t / s, 0, 1)) ** .9; [add(out, g * e * (np.sin(2 * np.pi * NOTE(n) * 2 ** (d / 1200) * t) + .3 * np.sin(4 * np.pi * NOTE(n) * t) * e), at) for n in ch for d in (-6, 5)]
-    pad((-24, -12, -5), 0, 6, .07); pad((-12, 0, 7, 12), 3.2, 6.5, .06); pad((-7, 5, 9, 16, 21), 8, 7.5, .06)
-    [add(out, bell(NOTE(n), 2.8) * .15, .5 + i * .42) for i, n in enumerate((-5, 0, 2, 7, 12, 14, 19, 24))]
-    for i, (n, a) in enumerate(((12, 0), (14, 1.1), (16, 1.7), (19, 3.2), (16, 4.3), (14, 5.1))): s = 1.7; t = T(s); add(out, .13 * np.minimum(1, t / .09) * np.minimum(1, (s - t) / .3) * (np.sin(2 * np.pi * NOTE(n) * t + .9 * np.sin(2 * np.pi * 5 * t)) + .16 * np.sin(4 * np.pi * NOTE(n) * t)), 6.6 + a)
-    return room(out, 3, .6)
+    """What water and roots remember: the forest as it once was, heard from very far away, coming nearer, and gone."""
+    s = 12; t = T(s); out = np.zeros((int(15 * SR), 2)); e = np.sin(np.pi * t / s) ** 1.7; r = np.random.default_rng(75)
+    for ch in (0, 1): out[:len(t), ch] += (band(N(s, 530 + ch), 700, 4800) * (.16 + .5 * slow(s, .5, ch)) + band(N(s, 534 + ch), 50, 260) * .9 + band(N(s, 538 + ch), 300, 900) * .20 * slow(s, 3, 3 + ch)) * e
+    for j in range(16): at = r.uniform(1.5, 9.5); c = room(chirp(60 + j) * .20 * np.sin(np.pi * at / s) ** 1.5, 2.2, 1.0); p = r.random(); add(out, c * [1.3 * (1 - p), 1.3 * p], at)
+    c = room(koel(2) * .10, 2.4, 1.0); add(out, c[:int(7 * SR)], 4.0); return out
 
 
 def swing(): n = N(.24, 41); return band(n, 420, 2600) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 3
@@ -279,8 +266,18 @@ def knock(): return pluck(150, .4, .35) + band(N(.4, 43), 800, 3600) * env(int(.
 def hurt(): t = T(.5); return sweep(190, 70, .5) * np.exp(-t * 8) + band(N(.5, 44), 100, 700) * np.exp(-t * 12) * 1.2
 def creak(): out = np.zeros(int(.7 * SR)); r = np.random.default_rng(45); [add(out, sweep(f, f * r.uniform(.8, 1.3), .05) * env(int(.05 * SR), .002, .015) * r.uniform(.2, .7), .55 * j / 16) for j, f in enumerate(r.uniform(140, 380, 16))]; return room(out, .5, .3)
 def rush(): n = N(.42, 46); t = T(.42); return band(n, 300, 5200) * np.sin(np.pi * (t / .42) ** .45) ** 2 * .8 + sweep(520, 180, .42) * np.exp(-t * 9) * .2
-def bloom(): out = np.zeros(int(2.8 * SR)); t = T(1.2); add(out, sweep(70, 36, 1.2) * np.exp(-t * 3.4) * .9 + band(N(1.2, 47), 300, 6000) * np.exp(-t * 6) * .4, 0); [add(out, bell(NOTE(n + 12), 2.2) * .26, i * .05) for i, n in enumerate((0, 7, 12, 16, 19, 24))]; return room(out, 1.8, .5)
-def free(): out = np.zeros(int(1.8 * SR)); [add(out, pluck(NOTE(n + 12), .9, .9) * .3 + bell(NOTE(n + 24), .9) * .12, i * .065) for i, n in enumerate((0, 4, 7, 12, 16, 19))]; return room(out, 1.3, .45)
+def bloom():
+    """A ring of light opens: one gust thrown outward, leaves lifting all round, and wings."""
+    s = 1.8; t = T(s); out = np.zeros((int(2.6 * SR), 2))
+    for ch in (0, 1): out[:len(t), ch] += band(N(s, 550 + ch), 60, 420) * np.minimum(1, t / .03) * np.exp(-t * 4.5) * 2.2 + band(N(s, 554 + ch), 1000, 7000) * np.sin(np.pi * np.clip(t / 1.5, 0, 1) ** .6) ** 2 * .50
+    add(out, mono(wings())[:, None] * .5 * [1, .7], .35); return out
+def free():
+    """What was held comes loose: dry wood gives way, air rushes in, and many small wings go up."""
+    out = np.zeros((int(4.4 * SR), 2)); add(out, mono(crack())[:, None] * .8 * [1, .8], 0); t = T(2.6)
+    for ch in (0, 1): out[int(.3 * SR):int(.3 * SR) + len(t), ch] += band(N(2.6, 560 + ch), 500, 6500) * np.sin(np.pi * t / 2.6) ** 1.4 * .5
+    for j in range(5): add(out, mono(wings())[:, None] * (.6 - .08 * j) * [1 - j * .15, .4 + j * .15], .5 + j * .22)
+    for at, k in ((1.6, 31), (2.1, 44), (2.6, 52)): add(out, room(chirp(k) * .18, 1.4, .6)[:int(1.7 * SR)], at)
+    return out
 def storm():
     s = 16; out = np.zeros((int(s * SR), 2)); r = np.random.default_rng(61)
     for ch in (0, 1): n = N(s, 170 + ch); out[:, ch] = band(n, 1400, 7600) * (.30 + .14 * slow(s, .8, ch)) + band(n, 120, 620) * (.25 + .75 * slow(s, .45, 3 + ch) ** 2) + band(n, 560, 640, 1) * 1.1 * slow(s, .5, 8 + ch) ** 3
@@ -288,15 +285,12 @@ def storm():
 
 
 def gallop():
-    """Riding: four hooves and a rising figure over open fifths, 132 beats a minute."""
-    s = 16; out = np.zeros(int((s + 2) * SR)); n = 70; b = s / n
+    """Riding: only hooves on wet earth, never quite even, and what they throw up."""
+    s = 14; out = np.zeros((int((s + 1) * SR), 2)); r = np.random.default_rng(73); n = 32; b = s / n
     for i in range(n):
-        if i % 2 == 0: [add(out, (sweep(180, 74, .07) * env(int(.07 * SR), .001, .018) + band(N(.07, i * 4 + k), 300, 1600) * .16) * (.62 - .10 * k), i * b + d) for k, d in enumerate((0, .075, .16))]
-        if i % 8 in (0, 3, 6): add(out, sweep(104, 44, .34) * env(int(.34 * SR), .002, .11) * .85, i * b)
-        q = (0, 7, 12, 7, 14, 12, 16, 19)[i % 8] + (0, 3, -2, 5, 7)[(i // 14) % 5]; add(out, pluck(NOTE(q), .5, .55) * (.25 if i % 4 == 0 else .16), i * b)
-        add(out, band(N(.045, 300 + i), 4500, 9000) * env(int(.045 * SR), .001, .012) * (.10 if i % 2 else .05), i * b)
-    for k, ch in enumerate(((0, 7, 12), (3, 10, 15), (-2, 5, 10), (5, 12, 17), (7, 14, 19))): t = T(3.4); e = np.minimum(1, t / .15) * np.minimum(1, (3.4 - t) / .5); add(out, sum(np.sin(2 * np.pi * NOTE(m) * t) + .35 * np.sin(4 * np.pi * NOTE(m) * t) + .15 * np.sin(6 * np.pi * NOTE(m) * t) for m in ch) * e * .055, k * 3.2)
-    return ring(room(out, 1.1, .24), s)
+        for k, d in enumerate((0, .085, .17, .235)): v = (.75, .5, .62, .42)[k] * r.uniform(.8, 1.1); x = sweep(150, 52, .11) * env(int(.11 * SR), .001, .030) * .9 + band(N(.11, i * 4 + k), 260, 1500) * env(int(.11 * SR), .001, .022) * .55 + band(N(.11, 700 + i * 4 + k), 2000, 7000) * env(int(.11 * SR), .006, .030) * .12; add(out, (x * v)[:, None] * ([1, .8] if k % 2 else [.8, 1]), i * b + d + r.normal(0, .006))
+        if i % 2: add(out, (band(N(.34, 800 + i), 260, 1700) * np.sin(np.pi * T(.34) / .34) ** 2 * .16)[:, None] * [1, 1], i * b + .2)                                    # the deer's breath
+    return ring(out, s)
 
 
 def breath(): s = 8; return loop(np.stack([band(N(s, 70 + c), 260, 1500) * (.35 + .25 * slow(s, 1.2, c)) for c in (0, 1)], 1), 1.5)
@@ -314,10 +308,32 @@ def stroke(): n = N(.5, 23); return band(n, 160, 700) * np.sin(np.pi * np.linspa
 def bubble(): return bubble_()
 def flood(): s = 4.2; n = N(s, 24); t = T(s); return room(np.tanh((band(n, 40, 260) * 3 + band(n, 500, 4000) * .8) * np.minimum(1, (t / 2.2) ** 2) * np.exp(-np.maximum(0, t - 2.6) * 1.6) * 1.2), 1.4, .3)
 def boing(): s = .7; t = T(s); f = 95 + 190 * (1 - np.exp(-t * 9)) + 26 * np.sin(2 * np.pi * 11 * t) * np.exp(-t * 6); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5) + .3 * pluck(330, s, .4) + band(N(s, 3), 80, 300) * env(len(t), .002, .04) * 1.5
-def flower(): return room(bell(880, 1.4) * .5 + np.r_[np.zeros(int(.07 * SR)), bell(1318.5, 1.33)[:len(bell(880, 1.4)) - int(.07 * SR)]] * .4, 1.2, .35)
-def feather(): out = np.zeros(int(2.6 * SR)); [add(out, bell(NOTE(n + 12), 1.8) * .4, i * .10) for i, n in enumerate((0, 4, 7, 11, 14, 19))]; return room(out, 1.8, .4)
-def lamp(): out = np.zeros(int(3 * SR)); t = T(2.4); add(out, sum(np.sin(2 * np.pi * NOTE(n) * t) for n in (0, 7, 12)) * np.sin(np.pi * t / 2.4) ** 1.4 * .16, 0); [add(out, bell(NOTE(n + 12), 1.8) * .30, .25 + i * .18) for i, n in enumerate((0, 7, 16))]; return room(out, 2.2, .5)
-def wake(): out = np.zeros(int(5 * SR)); t = T(4); add(out, sum(np.sin(2 * np.pi * NOTE(n) * t + k) for k, n in enumerate((-12, -5, 0, 7, 14))) * np.sin(np.pi * (t / 4) ** .7) ** 1.5 * .16, 0); [add(out, pluck(NOTE(n + 12), 1.6, 1.3) * .30, .3 + i * .16) for i, n in enumerate((0, 2, 7, 9, 14, 16, 21, 26))]; return room(out, 2.6, .5)
+def drop(f): s = .16; t = T(s); return np.sin(2 * np.pi * np.cumsum(f * (1 + .9 * (t / s) ** 1.6)) / SR) * np.minimum(1, t / .002) * np.exp(-t * 30)
+def flower(): out = np.zeros(int(.9 * SR)); add(out, band(N(.22, 501), 1400, 6500) * np.sin(np.pi * T(.22) / .22) ** 2 * .30, 0); add(out, drop(620) * .28, .10); add(out, band(N(.12, 502), 900, 3500) * np.sin(np.pi * T(.12) / .12) ** 2 * .18, .20); return room(out, .7, .2)
+
+
+def pick(): out = np.zeros(int(.7 * SR)); add(out, band(N(.07, 505), 1600, 7000) * env(int(.07 * SR), .002, .016) * .55, 0); add(out, drop(840) * .34, .035); add(out, band(N(.18, 506), 2200, 7000) * np.sin(np.pi * T(.18) / .18) ** 2 * .10, .06); return room(out, .6, .2)
+def feather():
+    """A bird goes up close by, and calls once from above."""
+    out = np.zeros(int(2.6 * SR)); add(out, mono(wings()) * .8, 0); add(out, whistle((2300, 3050, 2700), .22) * .34, .85); add(out, whistle((2500, 3300, 2900, 3100), .30) * .30, 1.18); return room(out, 1.6, .45)
+
+
+def lamp():
+    """A small flame takes: a breath, the catch, and its first dry snaps."""
+    s = 2.4; t = T(s); r = np.random.default_rng(74); x = band(N(s, 503), 120, 700) * (np.exp(-((t - .28) / .16) ** 2) * 1.3 + .22 * np.minimum(1, t / .5) * np.exp(-t * 1.1)) + band(N(s, 504), 1200, 5000) * np.exp(-((t - .25) / .12) ** 2) * .30
+    for j in range(15): add(x, band(N(.02, 510 + j), 1000, 7500) * np.exp(-T(.02) * r.uniform(180, 420)) * r.uniform(.3, 1.1), r.uniform(.25, 2.1))
+    return room(x, .9, .2)
+
+
+def wake():
+    """Something old stirs: the ground takes a breath, wood turns in its sleep, leaves answer all the way up, and then a few birds."""
+    s = 4.6; t = T(s); out = np.zeros((int(6 * SR), 2)); e = np.sin(np.pi * np.clip(t / 2.6, 0, 1)) ** 1.5; l = np.sin(np.pi * np.clip((t - .7) / 3.6, 0, 1)) ** 1.8
+    for ch in (0, 1): out[:len(t), ch] += band(N(s, 520 + ch), 32, 130) * e * 2.0 + band(N(s, 524 + ch), 1100, 6500) * l * .42 + band(N(s, 528 + ch), 240, 800) * l * .22
+    add(out, mono(creak())[:, None] * .7 * [1, .6], .3); add(out, mono(creak())[:, None] * .45 * [.5, 1], 1.1)
+    for at, k in ((2.3, 31), (2.9, 52), (3.5, 38)): add(out, room(chirp(k) * .20, 1.5, .7), at)
+    return out
+
+
 def grow():
     s = 3; out = np.zeros(int((s + .6) * SR)); r = np.random.default_rng(5)
     for j in range(46): q = r.uniform(.02, .07); f = r.uniform(130, 520); add(out, sweep(f, f * r.uniform(.7, 1.5), q) * env(int(q * SR), .002, q / 3) * r.uniform(.1, .5) + band(N(q, j), 400, 2400) * .22, s * r.random() ** .8)
@@ -325,15 +341,17 @@ def grow():
 def crack(): out = np.zeros(int(1.4 * SR)); r = np.random.default_rng(6); [add(out, band(N(.05, j), 500, 4200) * env(int(.05 * SR), .001, .012) * r.uniform(.4, 1.2), .5 * r.random() ** 2) for j in range(16)]; add(out, sweep(120, 45, .5) * env(int(.5 * SR), .004, .14) * .9, .1); return room(out, .9, .3)
 def fall(): out = np.zeros(int(3 * SR)); add(out, grow()[:int(1.1 * SR), 0] * .8, 0); add(out, band(N(1.6, 2), 40, 260) * env(int(1.6 * SR), .005, .30) * 3, 1.0); add(out, band(N(1.2, 3), 1200, 6000) * env(int(1.2 * SR), .03, .28) * .5, 1.0); return room(out, 1, .3)
 def roar(): s = 3.4; t = T(s); n = N(s, 12); return room(np.tanh((band(n, 30, 140) * 4 + band(n, 240, 800) * .7) * np.sin(np.pi * (t / s) ** .55) ** 2 * 1.3) + sweep(70, 34, s) * np.sin(np.pi * t / s) * .5, 1.6, .4)
-def held(): out = np.zeros(int(4.5 * SR)); add(out, roar()[:, 0][::-1][:int(2.2 * SR)] * .5 * np.linspace(1, 0, int(2.2 * SR)), 0); add(out, wake()[:int(4 * SR), 0] * .9, .2); return room(out, 2, .3)
+def held(): out = np.zeros((int(5 * SR), 2)); add(out, roar()[::-1][:int(2.2 * SR)] * .5 * np.linspace(1, 0, int(2.2 * SR))[:, None], 0); add(out, wake()[int(.6 * SR):int(4.4 * SR)] * .9, .5); return out
+
+
 def caught(): s = 1.2; t = T(s); return band(N(s, 15), 60, 900) * np.minimum(1, t / .25) * np.exp(-np.maximum(0, t - .25) * 4) * 1.6 + sweep(300, 60, s) * np.exp(-t * 3) * .35
 def wings(): out = np.zeros(int(.8 * SR)); [add(out, band(N(.06, j), 700, 3600) * np.sin(np.pi * np.linspace(0, 1, int(.06 * SR))) * (.5 - j * .05), j * .085) for j in range(8)]; add(out, chirp(77) * .16, .1); return out
 def hooves(): out = np.zeros(int(1.7 * SR)); [add(out, (sweep(170, 70, .08) * env(int(.08 * SR), .002, .02) + band(N(.08, j), 300, 1500) * .2) * (.8 - i * .14), i * .36 + j * .07) for i in range(5) for j in range(3)]; return room(out, .7, .3)
 def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 2 * .32
 
 
-LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves)
-ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing)}}
+LOOPS = dict(forest=forest, lonely=lonely, deep=deep, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)
+ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
 
 
 def run(name):

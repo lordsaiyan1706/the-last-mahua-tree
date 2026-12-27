@@ -77,7 +77,7 @@ func _begin() -> void:
 	_left = seconds
 	_taken = 0
 	Sound.play(&"openair", 0.6, 1.1)
-	Sound.play(&"pick", 0.40, Bloom.pitch(0))
+	Sound.play(&"wings", 0.35)
 	for i in seeds.size():
 		var s := world.spot(seeds[i], Vector2(46, 46), Color(1.6, 1.15, 0.5, 0.0))
 		_lights.append(s)
@@ -86,7 +86,7 @@ func _begin() -> void:
 
 func _take(s: Sprite2D) -> void:
 	s.set_meta(&"taken", true)
-	Sound.play(&"pick", 0.50, Bloom.pitch(_taken + 1))
+	Sound.play(&"pick", 0.65, 0.85 + 0.05 * _taken)
 	_taken += 1
 	world.bloom.add(0.10)
 	world.bloom.wave(s.position.x, 420.0, 1300.0)
@@ -107,7 +107,7 @@ func _clear() -> void:
 
 
 func _fail() -> void:
-	Sound.play(&"pick", 0.35, Bloom.pitch(0))
+	Sound.play(&"rustle", 0.35, 0.7, 3)
 	_clear()
 
 

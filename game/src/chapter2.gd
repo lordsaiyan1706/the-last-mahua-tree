@@ -440,7 +440,6 @@ func _beds() -> void:
 	Sound.bed(&"lonely", 0.5 * smoothstep(7900.0, 8500.0, p.x) * (1.0 - clear))
 	Sound.bed(&"deep", 0.6 * smoothstep(6850.0, 7050.0, p.x) * (1.0 - smoothstep(7800.0, 8100.0, p.x)))
 	Sound.bed(&"river", 0.45 * (1.0 - flood) * (1.0 - 0.6 * smoothstep(8000.0, 8800.0, p.x) * (1.0 - smoothstep(22000.0, 22800.0, p.x))))
-	Sound.bed(&"ride", 0.95 * maxf(flood, 1.0 if rising else 0.0))
 	Sound.bed(&"rapids", 0.9 * maxf(flood, 0.8 if rising else 0.0) + (0.5 * clear * smoothstep(10600.0, 11600.0, p.x) if p.x < 12000.0 and not riding else 0.0))
 	Sound.bed(&"falls", clear * clampf(1.25 - absf(p.x - 19500.0) / 1900.0, 0.0, 1.0) * 0.95 + (0.4 * clampf(1.0 - absf(p.x - 7600.0) / 900.0, 0.0, 1.0) if awake[&"First"] else 0.0))
 	var battle := 1.0 if guardian.awake and not guardian.gone else 0.0

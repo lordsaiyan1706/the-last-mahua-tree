@@ -49,7 +49,7 @@ func _ready() -> void:
 	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.add_child(_dark)
 	create_tween().tween_property(_dark, ^"color:a", 0.0, 1.8)
-	Sound.bed(&"theme", 0.9)                               # "The Last Flower" (art/studio/theme.py)
+	Sound.bed(&"theme", 0.9)                               # "By the Fire" (art/studio/theme.py): the only music outside the opening
 	Sound.bed(&"forest", 0.22)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shot="):
