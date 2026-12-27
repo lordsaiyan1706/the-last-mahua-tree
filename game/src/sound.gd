@@ -2,12 +2,14 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"ride", &"battle", &"storm", &"gallop"]
+const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"ride", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"theme"]
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
 var level := 0
 var under_water := false                 # everything sounds far away with her head under
+var alive := 1.0                         # how much of the forest around her has its colour back: grey is wind, colour is birds
+var stir := 0.0                          # how well she moves: the leaves answer
 var _muffle: AudioEffectLowPassFilter
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -62,11 +64,25 @@ func bed(sound: StringName, volume: float) -> void: _want[sound] = volume
 
 func silence() -> void:
 	under_water = false
+	alive = 1.0
+	stir = 0.0
 	for b in BEDS: _want[b] = 0.0
 
 
 ## Stops short sounds that are still ringing (a skipped opening).
 func hush() -> void: for v in _voices: v.stop()
+
+
+## A place asks for "forest" or "lonely"; what is heard of it depends on how much has come back to life.
+func _wish(b: StringName) -> float:
+	var place: float = _want[&"forest"] + 0.5 * alive * _want[&"lonely"]
+	match b:
+		&"forest": return _want[b] * (0.12 + 0.28 * alive)
+		&"lonely": return _want[b] * (1.0 - 0.6 * alive) + _want[&"forest"] * (1.0 - alive) * 0.85
+		&"morning": return place * alive * (0.62 + 0.38 * stir)
+		&"insects": return place * alive * 0.30
+		&"leaves": return place * (0.10 + 0.22 * alive + 0.45 * stir)
+	return _want[b]
 
 
 func _process(delta: float) -> void:
@@ -75,7 +91,8 @@ func _process(delta: float) -> void:
 		var p: AudioStreamPlayer = _beds[b]
 		var now := db_to_linear(p.volume_db) if p.playing else 0.0
 		var quick := 5.0 if b in [&"cloth", &"rolling", &"breath"] else 1.1
-		now = move_toward(now, _want[b], delta * quick * maxf(0.3, absf(_want[b] - now)))
+		var goal := _wish(b)
+		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))
 		if now > 0.002:
 			if not p.playing: p.play(0.0)
 			p.volume_db = linear_to_db(now)

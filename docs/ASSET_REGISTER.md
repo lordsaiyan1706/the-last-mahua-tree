@@ -79,4 +79,4 @@ The approved originals are in `art/concepts/v1_approved/`. These boards are **no
 | Sound | wood and stone footsteps, more music | 5 to 7 |
 
 ## Living forest
-Made by `bloom.py`, in `environment/bloom/`, in engine: `sprouts` (7 plants and the song bud), `bird`, `butterfly`, `deer`, `fish` (creatures of light). Sounds by `sound.py`: `note`, `low`, `skin`, `sing`.
+Made by `bloom.py`, in `environment/bloom/`, in engine: `sprouts` (7 plants and the song bud), `bird`, `butterfly`, `deer`, `fish` (creatures of light). Sounds by `sound.py`: `morning`, `insects`, `leaves`, `sing`; by `theme.py`: `theme` (title song), `string_0` to `string_2`, `pick`.

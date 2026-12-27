@@ -109,7 +109,6 @@ func _beds() -> void:
 	var battle := 1.0 if moth.awake and not moth.gone else 0.0
 	Sound.bed(&"forest", maxf(0.55 * (1.0 - smoothstep(5600.0, 7600.0, x)), 0.7 * dawn))
 	Sound.bed(&"storm", 0.85 * storm)
-	Sound.bed(&"calm", 0.0 if riding > 0.0 or battle > 0.0 else 0.5)
 	Sound.bed(&"gallop", 0.95 * riding)
 	Sound.bed(&"battle", 0.95 * battle)
 	Sound.bed(&"fade", clampf(1.25 - (x - fade.x) / 1400.0, 0.25, 0.9) * fade.power)

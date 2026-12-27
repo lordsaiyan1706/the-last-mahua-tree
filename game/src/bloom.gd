@@ -1,12 +1,10 @@
 # No class_name: Godot learns those only when the editor has scanned the project, and a chapter must open right after an update. Use preload.
 extends Node2D
-## The forest answers her. Colour returns where she moves, plants spring up behind her, and her running plays the music.
+## The forest answers her. Colour returns where she moves, plants spring up behind her, and the forest's own sounds come back.
 ## life: one number per strip of forest, 0 faded, 1 alive; the shaders read it as a picture one pixel high.
 ## flow: how well she keeps moving, 0..1. Nothing is lost when it falls; it only grows quiet.
 
 const CELLS := 1024
-const BEAT := 0.232                      # seconds between two notes of her running
-const SCALE := [0, 2, 4, 7, 9]           # five notes that never clash
 const PLANT := 62.0                      # px between plants
 
 var world: Chapter
@@ -24,10 +22,9 @@ var _waves: Array[Dictionary] = []
 var _plants: Array[Dictionary] = []      # x, node or null, up
 var _idle := 0.0
 var _aloft := 0.0
-var _beat := 0.0
-var _count := 0
-var _note := 5
 var _kind := 0
+var _hush := 0.0
+var _breathed := -100000
 var _due := 0                            # plants that came up and have not yet sounded
 var _petals: CPUParticles2D
 var _birds: Array[Sprite2D] = []
@@ -96,7 +93,10 @@ func setup(chapter: Chapter, colour: bool) -> void:
 	_send()
 
 
-func _exit_tree() -> void: RenderingServer.global_shader_parameter_set(&"life_span", Vector3(0, 1, 0))
+func _exit_tree() -> void:
+	Sound.alive = 1.0
+	Sound.stir = 0.0
+	RenderingServer.global_shader_parameter_set(&"life_span", Vector3(0, 1, 0))
 
 
 ## Everything up to x is already alive: a journey taken up again.
@@ -153,7 +153,7 @@ func _process(delta: float) -> void:
 	var i := clampi(int((world.camera.position.x - _from) / _cell), 6, CELLS - 7)
 	around = lerpf(around, (life[i - 6] + life[i] + life[i + 6]) / 3.0, 1.0 - exp(-2.0 * delta))
 	_send()
-	_play(delta, moving)
+	_listen(delta)
 	_escort(delta)
 
 
@@ -217,32 +217,27 @@ func _sink(p: Dictionary) -> void:
 	(p.node as Sprite2D).create_tween().tween_property(p.node, ^"scale", Vector2(0.1, 0.0), 0.4).set_ease(Tween.EASE_IN)
 
 
-# ------------------------------------------------------------------ music
+# ------------------------------------------------------------------ what is heard
 
-## A melody that walks up and down five notes for as long as she keeps moving. The better she flows, the more voices join.
-func _play(delta: float, moving: bool) -> void:
-	_beat += delta
-	if _beat < BEAT: return
-	_beat = fmod(_beat, BEAT)
-	_count += 1
-	if world.busy or (not moving and _due == 0) or (moving and flow < 0.08 and _due == 0): _due = 0; return
-	var loud := 0.16 + 0.20 * flow
-	if _due > 0 or _count % 2 == 0 or (flow > 0.55 and randf() < 0.6):
-		_note = clampi(_note + [-2, -1, 1, 1, 2, -1][randi() % 6], 1, 13)
-		Sound.play(&"note", loud, pitch(_note))
-		if flow > 0.45 and _count % 4 == 0: Sound.play(&"note", loud * 0.7, pitch(_note + 2))
-	if flow > 0.30 and _count % 8 == 0: Sound.play(&"low", 0.30 * flow + 0.08, pitch([5, 3, 4, 2][(_count / 8) % 4]))
-	if flow > 0.62 and _count % 4 == 0: Sound.play(&"skin", 0.30 * flow, 1.0 if _count % 8 == 0 else 1.32)
-	if flow > 0.80 and _count % 2 == 1: Sound.play(&"skin", 0.10, 2.1)
-	_due = 0
+## No tune follows her. The forest itself comes back: wind where it is grey, birds, insects and leaves where it lives (sound.gd).
+func _listen(delta: float) -> void:
+	Sound.alive = lerpf(Sound.alive, around if paints else 1.0, 1.0 - exp(-1.5 * delta))
+	Sound.stir = lerpf(Sound.stir, flow, 1.0 - exp(-1.5 * delta))
+	_hush -= delta
+	if _due > 0 and _hush <= 0.0:                         # leaves unfolding, now and then
+		Sound.play(&"rustle", 0.10 + 0.06 * randf(), randf_range(1.15, 1.6), 3)
+		_hush = randf_range(0.22, 0.5)
+		_due = 0
 
 
-static func pitch(step: int) -> float: return pow(2.0, (SCALE[posmod(step, 5)] + 12.0 * floorf(step / 5.0) - 12.0) / 12.0)
+## Five notes that sit well with the guitar, from D upward; for the seeds of a song.
+static func pitch(step: int) -> float: return pow(2.0, ([-7, -4, -2, 0, 3][posmod(step, 5)] + 12.0 * floorf(step / 5.0)) / 12.0)
 
 
 ## Once, when it is all there: the forest breathes in.
 func _full() -> void:
-	Sound.play(&"sing", 0.7)
+	if Time.get_ticks_msec() - _breathed > 75000: Sound.play(&"sing", 0.28)          # rarely: it is a breath, not a bell
+	_breathed = Time.get_ticks_msec()
 	wave(world.traveller.position.x, 1500.0, 1500.0)
 	world.let_go(world.traveller.position + Vector2(0, -110), 5)
 

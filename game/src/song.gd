@@ -19,7 +19,6 @@ var _lights: Array[Sprite2D] = []
 var _bud: Sprite2D
 var _glow: Sprite2D
 var _away := true                        # she must step back before trying again
-var _tick := 0.0
 
 
 func setup(chapter: Chapter, about: Dictionary) -> void:
@@ -62,10 +61,6 @@ func _process(delta: float) -> void:
 		elif gap < 76.0 and _away and not world.busy and world.traveller.is_on_floor(): _begin()
 		return
 	_left -= delta
-	_tick -= delta
-	if _tick <= 0.0:
-		_tick = maxf(0.22, _left / seconds * 0.9)
-		Sound.play(&"skin", 0.22, 1.5)
 	var heart := her + Vector2(0, -100)
 	for i in _lights.size():
 		var s := _lights[i]
@@ -81,8 +76,8 @@ func _begin() -> void:
 	tries += 1
 	_left = seconds
 	_taken = 0
-	_tick = 0.6
-	Sound.play(&"sing", 0.5, 1.2)
+	Sound.play(&"openair", 0.6, 1.1)
+	Sound.play(&"pick", 0.40, Bloom.pitch(0))
 	for i in seeds.size():
 		var s := world.spot(seeds[i], Vector2(46, 46), Color(1.6, 1.15, 0.5, 0.0))
 		_lights.append(s)
@@ -91,8 +86,7 @@ func _begin() -> void:
 
 func _take(s: Sprite2D) -> void:
 	s.set_meta(&"taken", true)
-	Sound.play(&"note", 0.65, Bloom.pitch(4 + _taken))
-	Sound.play(&"note", 0.30, Bloom.pitch(9 + _taken))
+	Sound.play(&"pick", 0.50, Bloom.pitch(_taken + 1))
 	_taken += 1
 	world.bloom.add(0.10)
 	world.bloom.wave(s.position.x, 420.0, 1300.0)
@@ -113,8 +107,7 @@ func _clear() -> void:
 
 
 func _fail() -> void:
-	Sound.play(&"note", 0.4, Bloom.pitch(3))
-	Sound.play(&"note", 0.4, Bloom.pitch(1))
+	Sound.play(&"pick", 0.35, Bloom.pitch(0))
 	_clear()
 
 

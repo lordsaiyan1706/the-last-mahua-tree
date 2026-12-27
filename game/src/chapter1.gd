@@ -129,7 +129,6 @@ func _beds() -> void:
 	Sound.bed(&"forest", 0.75 * (1.0 - pale))
 	Sound.bed(&"lonely", 0.65 * pale * (1.0 - vault) * (1.0 - hunted * 0.6))
 	Sound.bed(&"deep", 0.75 * vault)
-	Sound.bed(&"calm", 0.0 if fade.running or fade.power > 0.3 else (0.55 - 0.15 * pale))
 	Sound.bed(&"chase", 0.95 * hunted)
 	Sound.bed(&"fade", clampf(1.25 - (x - fade.x) / 1100.0, 0.25, 1.0) * fade.power)
 	var air := 0.0

@@ -32,3 +32,15 @@ Each light saves. `user://journey.cfg` holds each chapter separately and which c
 ```bash
 godot --headless --fixed-fps 60 --path game -s res://tests/menus.gd
 ```
+
+## The title song: "The Last Flower"
+Written for this game in `art/studio/theme.py`: a close, unhurried nylon guitar with paired strings and much silence, then a bamboo flute and a soft drum, then the guitar alone. 2 min 54 s, and it loops. The instruments are built from physics in `art/studio/strings.py`; nothing is sampled.
+
+| | |
+|---|---|
+| The wish | the feeling of the guitar in The Last of Us, with a Gondi touch. The mood only: no melody of that game is used |
+| The Gondi touch | bamboo flute, and drums modelled on the mandar and timki, which sources name for Gond Karma and Saila dancing |
+| Left out on purpose | the **bana**. Pardhan Gonds play it to call Bada Dev, so it is not imitated here |
+| **[REVIEW]** | the rhythm and tune are invented, not a Karma or Saila song. A Gond flute or mandar player, paid and credited, would make it true |
+
+Sources: [The Pardhan people of Dindori](https://www2.oberlin.edu/faculty/rknight/pardhan.htm), [Karma and Saila at the tribal museum](https://www.dailypioneer.com/2021/state-editions/kabir-gayaki--tribal-dance-performed-at-mpstm.html), [Jangarh Kalam, Udayan Vajpeyi](https://andershus.fr/articles/Jangarh%20Kalam%20-%20Udyan%20Vajpeyi.pdf).

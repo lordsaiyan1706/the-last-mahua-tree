@@ -20,7 +20,7 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 | 17990 to 19320 | The great chasm | the longest leaps, with warm air at the end |
 | 19320 to 22500 | The bare Mahua | colour returns for a breath, one petal falls |
 
-35 Mahua flowers, 3 feathers, 7 lights that remember her place. Flowers taken quickly climb a musical scale.
+35 Mahua flowers, 3 feathers, 7 lights that remember her place. Flowers taken quickly climb a few plucked strings.
 
 ## The Fade
 - A front of grey smoke that drains colour and light. Trees and boughs die as it arrives.
@@ -32,7 +32,7 @@ Its feel is set by `FAR` and `NEAR` at the top of `game/src/fade.gd`. The glide 
 
 ## Sound
 Everything is synthesised by `art/studio/sound.py`: no recordings, and no traditional or sacred music is used or imitated.
-Beds follow the place (forest, pale wind, vault, a quiet musical bed, the chase); footsteps, scarf, mushrooms, animals,
+Beds follow the place (forest, pale wind, vault, the chase) and how much of it has come back to life; footsteps, scarf, mushrooms, animals,
 flowers and lights have their own sounds. The pause menu sets sound to on, quiet or off.
 ```bash
 python3 art/studio/sound.py

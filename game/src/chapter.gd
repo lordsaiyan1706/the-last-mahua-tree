@@ -140,6 +140,7 @@ func every_frame(delta: float) -> void:
 			light_index = i
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"lamp", 0.6)
+			Sound.play(&"string", 0.55, 1.0, 3)          # a few notes of the title song, and then the forest again
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
@@ -195,7 +196,7 @@ func _tone(m: Dictionary) -> Dictionary: return m if bloom == null else bloom.to
 ## All the seeds of a song: it opens, and a creature of light crosses the forest.
 func song_done(s: Song) -> void:
 	_songs_done.append(s.key)
-	Sound.play(&"sing", 0.95)
+	Sound.play(&"sing", 0.55)
 	Sound.play(&"memory", 0.55, 1.12)
 	bloom.flow = 1.0
 	bloom.wave(traveller.position.x, 3200.0, 1500.0)
@@ -242,7 +243,7 @@ func _gather() -> void:
 			gathered[name_of] = true
 			bloom.add(0.07)
 			bloom.wave(f.position.x, 1500.0 if gathered.size() == 1 else 560.0, 1250.0)
-			if gathered.size() == 1: Sound.play(&"sing", 0.75)          # the first flower of all: the forest wakes
+			if gathered.size() == 1: Sound.play(&"sing", 0.60)          # the first flower of all: the forest wakes
 			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
 			else: Sound.play(&"feather", 0.7); _joy = 3.0
 			var t := f.create_tween().set_parallel()
@@ -257,7 +258,7 @@ func _chime() -> void:
 	var now := Time.get_ticks_msec()
 	_run_of = _run_of + 1 if now - _last_chime < 2600 else 0
 	_last_chime = now
-	Sound.play(&"flower", 0.5, pow(2.0, [0, 2, 4, 7, 9, 12, 14, 16][mini(_run_of, 7)] / 12.0) * 0.8)
+	Sound.play(&"pick", 0.26, Bloom.pitch(mini(_run_of + 1, 9)))
 
 
 func count(kind: String) -> int:

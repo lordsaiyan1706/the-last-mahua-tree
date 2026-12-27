@@ -9,14 +9,18 @@ The heart of the game: **the forest is fading, and she brings it back by moving.
 |---|---|
 | walks | colour returns around her, patterned plants spring up |
 | takes her first flower | a wave of colour crosses the whole picture |
-| keeps moving: runs, leaps, glides, gathers | her **flow** grows; notes join in one by one, then low chords, then a soft drum |
+| stands where it is grey | hollow wind, and almost nothing else |
+| brings colour back | birds, then insects and leaves: a koel, doves, a barbet, small birds near and far |
+| keeps moving: runs, leaps, glides, gathers | her **flow** grows and the leaves stir with her |
 | flows well | petals circle her, small birds fly beside her, she runs up to 8 % faster |
-| stops, or is hurt | the music thins out; nothing is taken from her |
+| stops, or is hurt | the leaves settle; nothing is taken from her |
 | is chased by the Fade | it drains the colour behind her |
 
 There is no meter on the screen. She sees and hears it.
 
-In Chapter 3 colour does not follow her, because there it returns when the Pale Moth is free. Plants, music and birds do.
+**No tune follows her.** The first version played notes under her steps; the lead found it annoying and preferred the forest's own sounds, 27 Dec 2026. What is left: one plucked string per flower, and a few notes of the title song when a light wakes. The mix is in `_wish()` in `game/src/sound.gd`.
+
+In Chapter 3 colour does not follow her, because there it returns when the Pale Moth is free. Plants and birds do.
 
 ## The songs: for those who want a challenge
 A sleeping bud. Touch it and its seeds hang along a path through the air; take them all before their light goes out, and a creature of light crosses the forest. **Never needed to finish a chapter.** She can try as often as she likes.
@@ -31,7 +35,7 @@ A sleeping bud. Touch it and its seeds hang along a path through the air; take t
 The creatures are outlines of this game's own drawings, filled with rows of dots by `art/studio/bloom.py`. They and the plants are decoration and carry no stated cultural or religious meaning. The word "song" is mine **[REVIEW]**.
 
 ## Changing it
-`game/src/bloom.gd` holds flow, colour, plants, music and birds; `game/src/song.gd` a song; `_songs()` in each chapter where they are.
+`game/src/bloom.gd` holds flow, colour, plants and birds; `game/src/song.gd` a song; `_songs()` in each chapter where they are.
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/chapter1.tscn -- --songs
 ```

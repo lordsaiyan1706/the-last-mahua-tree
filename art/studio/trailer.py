@@ -18,7 +18,7 @@ names = sorted({c[0] for c in CUTS}); f = []
 for i, (n, a, k, slow) in enumerate(CUTS):
     s, e = a / 30, (a + k / slow) / 30
     f.append(f"[{names.index(n)}:v]trim={s:.4f}:{e:.4f},setpts=(PTS-STARTPTS)*{slow},fps=30,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={k},setsar=1,format=yuv420p[v{i}]")
-    f.append(f"[{names.index(n)}:a]atrim={s:.4f}:{s + k / 30:.4f},asetpts=PTS-STARTPTS,apad,atrim=end={k / 30:.4f},afade=t=in:d=0.06,afade=t=out:st={k / 30 - .12:.3f}:d=0.12,volume={.0 if n == 'glade' else .22}[a{i}]")
+    f.append(f"[{names.index(n)}:a]atrim={s:.4f}:{s + k / 30:.4f},asetpts=PTS-STARTPTS,apad,atrim=end={k / 30:.4f},afade=t=in:d=0.06,afade=t=out:st={k / 30 - .12:.3f}:d=0.12,volume=0[a{i}]")
 f.append("".join(f"[v{i}][a{i}]" for i in range(len(CUTS))) + f"concat=n={len(CUTS)}:v=1:a=1[v][g]")
 end = sum(c[2] for c in CUTS) / 30
 t = "[v]" + f"fade=t=in:d=0.9,fade=t=out:st={end - 1.4:.2f}:d=1.4,eq=brightness=-0.07:saturation=1.08:enable='gte(t,36)'"
