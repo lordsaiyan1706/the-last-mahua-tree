@@ -149,17 +149,18 @@ shader_parameter/haze = 0.08
 
 [sub_resource type="ShaderMaterial" id="m6"]
 shader = ExtResource("s_depth")
-
-[sub_resource type="WorldBoundaryShape2D" id="wall"]
+shader_parameter/haze = 0.08
+shader_parameter/crest = 1.0
 
 [sub_resource type="ShaderMaterial" id="m7"]
 shader = ExtResource("s_depth")
-shader_parameter/wind = 9.0
-shader_parameter/bend = 26.0
+
+[sub_resource type="WorldBoundaryShape2D" id="wall"]
 
 [sub_resource type="ShaderMaterial" id="m8"]
-shader = ExtResource("s_grow")
-shader_parameter/grown = 0.0
+shader = ExtResource("s_depth")
+shader_parameter/wind = 9.0
+shader_parameter/bend = 26.0
 
 [sub_resource type="ShaderMaterial" id="m9"]
 shader = ExtResource("s_grow")
@@ -170,6 +171,10 @@ shader = ExtResource("s_grow")
 shader_parameter/grown = 0.0
 
 [sub_resource type="ShaderMaterial" id="m11"]
+shader = ExtResource("s_grow")
+shader_parameter/grown = 0.0
+
+[sub_resource type="ShaderMaterial" id="m12"]
 shader = ExtResource("s_grow")
 shader_parameter/grown = 0.0
 
@@ -206,90 +211,90 @@ glow_intensity = 0.42
 glow_bloom = 0.0
 glow_hdr_threshold = 1.0
 
-[sub_resource type="ShaderMaterial" id="m12"]
+[sub_resource type="ShaderMaterial" id="m13"]
 shader = ExtResource("s_vignette")
 
-[sub_resource type="ShaderMaterial" id="m13"]
+[sub_resource type="ShaderMaterial" id="m14"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.9
 shader_parameter/edge = 0.5
 
-[sub_resource type="ShaderMaterial" id="m14"]
+[sub_resource type="ShaderMaterial" id="m15"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.8
 shader_parameter/edge = 0.5
 
-[sub_resource type="ShaderMaterial" id="m15"]
+[sub_resource type="ShaderMaterial" id="m16"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.74
 shader_parameter/sink = 1.0
 
-[sub_resource type="ShaderMaterial" id="m16"]
+[sub_resource type="ShaderMaterial" id="m17"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.7
 shader_parameter/sink = 1.0
 
-[sub_resource type="ShaderMaterial" id="m17"]
+[sub_resource type="ShaderMaterial" id="m18"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.52
 shader_parameter/sink = 1.0
 
-[sub_resource type="ShaderMaterial" id="m18"]
+[sub_resource type="ShaderMaterial" id="m19"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.48
 shader_parameter/sink = 1.0
 shader_parameter/wind = 2.0
 
-[sub_resource type="ShaderMaterial" id="m19"]
+[sub_resource type="ShaderMaterial" id="m20"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.46
 shader_parameter/wind = 3.0
 shader_parameter/anchor = 0.0
 
-[sub_resource type="ShaderMaterial" id="m20"]
+[sub_resource type="ShaderMaterial" id="m21"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.24
 shader_parameter/wind = 5.0
 shader_parameter/sink = 1.0
 
-[sub_resource type="ShaderMaterial" id="m21"]
+[sub_resource type="ShaderMaterial" id="m22"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.17
 shader_parameter/sink = 1.0
 
-[sub_resource type="ShaderMaterial" id="m22"]
+[sub_resource type="ShaderMaterial" id="m23"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.21
 shader_parameter/sink = 1.0
 
-[sub_resource type="ShaderMaterial" id="m23"]
+[sub_resource type="ShaderMaterial" id="m24"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.14
 shader_parameter/wind = 5.0
 shader_parameter/anchor = 0.0
 
-[sub_resource type="ShaderMaterial" id="m24"]
+[sub_resource type="ShaderMaterial" id="m25"]
 shader = ExtResource("s_depth")
 shader_parameter/wind = 7.0
 shader_parameter/anchor = 1.0
 shader_parameter/edge = 0.0
 shader_parameter/tint = Color(0.05, 0.07, 0.06, 1)
 
-[sub_resource type="ShaderMaterial" id="m25"]
+[sub_resource type="ShaderMaterial" id="m26"]
 shader = ExtResource("s_depth")
 shader_parameter/wind = 7.0
 shader_parameter/anchor = 0.0
 shader_parameter/edge = 0.0
 shader_parameter/tint = Color(0.05, 0.07, 0.06, 1)
 
-[sub_resource type="ShaderMaterial" id="m26"]
+[sub_resource type="ShaderMaterial" id="m27"]
 shader = ExtResource("s_depth")
 shader_parameter/wind = 0.0
 shader_parameter/anchor = 1.0
 shader_parameter/edge = 0.0
 shader_parameter/tint = Color(0.05, 0.07, 0.06, 1)
 
-[sub_resource type="ShaderMaterial" id="m27"]
+[sub_resource type="ShaderMaterial" id="m28"]
 shader = ExtResource("s_depth")
 shader_parameter/mass = 1.0
 
@@ -315,7 +320,7 @@ scale = Vector2(-3.000, 3.000)
 texture = ExtResource("ridge_1")
 centered = false
 offset = Vector2(-612, -292)
-material = SubResource("m13")
+material = SubResource("m14")
 
 [node name="ridge_0" type="Sprite2D" parent="Hills"]
 position = Vector2(13881, 999)
@@ -323,7 +328,7 @@ scale = Vector2(3.000, 3.000)
 texture = ExtResource("ridge_0")
 centered = false
 offset = Vector2(-612, -292)
-material = SubResource("m13")
+material = SubResource("m14")
 
 [node name="ridge_02" type="Sprite2D" parent="Hills"]
 position = Vector2(10220, 1318)
@@ -331,7 +336,7 @@ scale = Vector2(-2.500, 2.500)
 texture = ExtResource("ridge_0")
 centered = false
 offset = Vector2(-612, -292)
-material = SubResource("m14")
+material = SubResource("m15")
 
 [node name="ridge_12" type="Sprite2D" parent="Hills"]
 position = Vector2(12688, 1093)
@@ -339,7 +344,7 @@ scale = Vector2(2.500, 2.500)
 texture = ExtResource("ridge_1")
 centered = false
 offset = Vector2(-612, -292)
-material = SubResource("m14")
+material = SubResource("m15")
 
 [node name="Distance" type="Node2D" parent="."]
 metadata/depth = 0.8
@@ -459,7 +464,7 @@ scale = Vector2(-0.780, 0.780)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m5")
+material = SubResource("m6")
 
 [node name="trunk_b2" type="Sprite2D" parent="Path"]
 position = Vector2(7700, -210)
@@ -475,7 +480,7 @@ scale = Vector2(-0.800, 0.800)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m5")
+material = SubResource("m6")
 
 [node name="trunk_a3" type="Sprite2D" parent="Path"]
 position = Vector2(15480, 276)
@@ -513,145 +518,145 @@ material = SubResource("m5")
 position = Vector2(3072, 620)
 texture = ExtResource("ground_03")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground2" type="Sprite2D" parent="Path"]
 position = Vector2(1024, 621)
 texture = ExtResource("ground_01")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground3" type="Sprite2D" parent="Path"]
 position = Vector2(2048, 620)
 texture = ExtResource("ground_02")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground4" type="Sprite2D" parent="Path"]
 position = Vector2(0, 631)
 texture = ExtResource("ground_00")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground5" type="Sprite2D" parent="Path"]
 position = Vector2(4096, 620)
 texture = ExtResource("ground_04")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground6" type="Sprite2D" parent="Path"]
 position = Vector2(6144, 350)
 texture = ExtResource("ground_06")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground7" type="Sprite2D" parent="Path"]
 position = Vector2(8192, -310)
 texture = ExtResource("ground_08")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground8" type="Sprite2D" parent="Path"]
 position = Vector2(5120, 350)
 texture = ExtResource("ground_05")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground9" type="Sprite2D" parent="Path"]
 position = Vector2(10240, 170)
 texture = ExtResource("ground_10")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground10" type="Sprite2D" parent="Path"]
 position = Vector2(7168, -310)
 texture = ExtResource("ground_07")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground11" type="Sprite2D" parent="Path"]
 position = Vector2(11264, 172)
 texture = ExtResource("ground_11")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground12" type="Sprite2D" parent="Path"]
 position = Vector2(12288, 168)
 texture = ExtResource("ground_12")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground13" type="Sprite2D" parent="Path"]
 position = Vector2(13312, 168)
 texture = ExtResource("ground_13")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground14" type="Sprite2D" parent="Path"]
 position = Vector2(14336, 173)
 texture = ExtResource("ground_14")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground15" type="Sprite2D" parent="Path"]
 position = Vector2(15360, 178)
 texture = ExtResource("ground_15")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground16" type="Sprite2D" parent="Path"]
 position = Vector2(16384, 174)
 texture = ExtResource("ground_16")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground17" type="Sprite2D" parent="Path"]
 position = Vector2(18432, 170)
 texture = ExtResource("ground_18")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground18" type="Sprite2D" parent="Path"]
 position = Vector2(17408, 171)
 texture = ExtResource("ground_17")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground19" type="Sprite2D" parent="Path"]
 position = Vector2(19456, 170)
 texture = ExtResource("ground_19")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground20" type="Sprite2D" parent="Path"]
 position = Vector2(22528, 247)
 texture = ExtResource("ground_22")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground21" type="Sprite2D" parent="Path"]
 position = Vector2(20480, 170)
 texture = ExtResource("ground_20")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground22" type="Sprite2D" parent="Path"]
 position = Vector2(21504, 230)
 texture = ExtResource("ground_21")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground23" type="Sprite2D" parent="Path"]
 position = Vector2(23552, 246)
 texture = ExtResource("ground_23")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Ground24" type="Sprite2D" parent="Path"]
 position = Vector2(24576, 246)
 texture = ExtResource("ground_24")
 centered = false
-material = SubResource("m27")
+material = SubResource("m28")
 
 [node name="Bodies" type="StaticBody2D" parent="."]
 
@@ -688,7 +693,7 @@ scale = Vector2(-0.806, 0.806)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_02" type="Sprite2D" parent="Path"]
 position = Vector2(186, 709)
@@ -696,7 +701,7 @@ scale = Vector2(0.590, 0.590)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1" type="Sprite2D" parent="Path"]
 position = Vector2(249, 710)
@@ -704,7 +709,7 @@ scale = Vector2(-0.747, 0.747)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_12" type="Sprite2D" parent="Path"]
 position = Vector2(271, 710)
@@ -712,7 +717,7 @@ scale = Vector2(0.696, 0.696)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_13" type="Sprite2D" parent="Path"]
 position = Vector2(437, 711)
@@ -720,7 +725,7 @@ scale = Vector2(0.654, 0.654)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_14" type="Sprite2D" parent="Path"]
 position = Vector2(521, 712)
@@ -728,7 +733,7 @@ scale = Vector2(-0.697, 0.697)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_03" type="Sprite2D" parent="Path"]
 position = Vector2(528, 712)
@@ -736,7 +741,7 @@ scale = Vector2(-0.480, 0.480)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_15" type="Sprite2D" parent="Path"]
 position = Vector2(674, 712)
@@ -744,7 +749,7 @@ scale = Vector2(-0.482, 0.482)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_2" type="Sprite2D" parent="Path"]
 position = Vector2(716, 712)
@@ -752,7 +757,7 @@ scale = Vector2(-0.488, 0.488)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_0" type="Sprite2D" parent="Path"]
 position = Vector2(781, 712)
@@ -760,7 +765,7 @@ scale = Vector2(0.656, 0.656)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_22" type="Sprite2D" parent="Path"]
 position = Vector2(881, 712)
@@ -768,7 +773,7 @@ scale = Vector2(-0.549, 0.549)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_16" type="Sprite2D" parent="Path"]
 position = Vector2(965, 712)
@@ -776,7 +781,7 @@ scale = Vector2(-0.803, 0.803)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_17" type="Sprite2D" parent="Path"]
 position = Vector2(1043, 711)
@@ -784,7 +789,7 @@ scale = Vector2(0.448, 0.448)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_04" type="Sprite2D" parent="Path"]
 position = Vector2(1170, 709)
@@ -792,7 +797,7 @@ scale = Vector2(0.507, 0.507)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_23" type="Sprite2D" parent="Path"]
 position = Vector2(1273, 707)
@@ -800,7 +805,7 @@ scale = Vector2(-0.445, 0.445)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_02" type="Sprite2D" parent="Path"]
 position = Vector2(1316, 707)
@@ -808,7 +813,7 @@ scale = Vector2(-0.425, 0.425)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_18" type="Sprite2D" parent="Path"]
 position = Vector2(1362, 706)
@@ -816,7 +821,7 @@ scale = Vector2(0.709, 0.709)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_03" type="Sprite2D" parent="Path"]
 position = Vector2(1515, 703)
@@ -824,7 +829,7 @@ scale = Vector2(0.642, 0.642)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_19" type="Sprite2D" parent="Path"]
 position = Vector2(1594, 701)
@@ -832,7 +837,7 @@ scale = Vector2(0.407, 0.407)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_04" type="Sprite2D" parent="Path"]
 position = Vector2(1655, 701)
@@ -840,7 +845,7 @@ scale = Vector2(-0.434, 0.434)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_05" type="Sprite2D" parent="Path"]
 position = Vector2(1713, 700)
@@ -848,7 +853,7 @@ scale = Vector2(-0.828, 0.828)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_24" type="Sprite2D" parent="Path"]
 position = Vector2(1789, 699)
@@ -856,7 +861,7 @@ scale = Vector2(0.692, 0.692)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_110" type="Sprite2D" parent="Path"]
 position = Vector2(1913, 698)
@@ -864,7 +869,7 @@ scale = Vector2(-0.514, 0.514)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_06" type="Sprite2D" parent="Path"]
 position = Vector2(2027, 697)
@@ -872,7 +877,7 @@ scale = Vector2(0.743, 0.743)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_111" type="Sprite2D" parent="Path"]
 position = Vector2(2068, 697)
@@ -880,7 +885,7 @@ scale = Vector2(0.803, 0.803)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_112" type="Sprite2D" parent="Path"]
 position = Vector2(2152, 697)
@@ -888,7 +893,7 @@ scale = Vector2(-0.646, 0.646)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_25" type="Sprite2D" parent="Path"]
 position = Vector2(2226, 696)
@@ -896,7 +901,7 @@ scale = Vector2(-0.674, 0.674)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_05" type="Sprite2D" parent="Path"]
 position = Vector2(3658, 696)
@@ -904,7 +909,7 @@ scale = Vector2(-0.754, 0.754)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_113" type="Sprite2D" parent="Path"]
 position = Vector2(3788, 698)
@@ -912,7 +917,7 @@ scale = Vector2(-0.757, 0.757)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_07" type="Sprite2D" parent="Path"]
 position = Vector2(3854, 699)
@@ -920,7 +925,7 @@ scale = Vector2(-0.830, 0.830)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_26" type="Sprite2D" parent="Path"]
 position = Vector2(3904, 700)
@@ -928,7 +933,7 @@ scale = Vector2(0.710, 0.710)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_27" type="Sprite2D" parent="Path"]
 position = Vector2(4013, 702)
@@ -936,7 +941,7 @@ scale = Vector2(-0.640, 0.640)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_114" type="Sprite2D" parent="Path"]
 position = Vector2(4135, 703)
@@ -944,7 +949,7 @@ scale = Vector2(0.794, 0.794)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_06" type="Sprite2D" parent="Path"]
 position = Vector2(4176, 703)
@@ -952,7 +957,7 @@ scale = Vector2(0.703, 0.703)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_115" type="Sprite2D" parent="Path"]
 position = Vector2(4242, 704)
@@ -960,7 +965,7 @@ scale = Vector2(0.583, 0.583)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_116" type="Sprite2D" parent="Path"]
 position = Vector2(4324, 704)
@@ -968,7 +973,7 @@ scale = Vector2(-0.472, 0.472)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_08" type="Sprite2D" parent="Path"]
 position = Vector2(4462, 703)
@@ -976,7 +981,7 @@ scale = Vector2(0.740, 0.740)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_07" type="Sprite2D" parent="Path"]
 position = Vector2(4515, 703)
@@ -984,7 +989,7 @@ scale = Vector2(0.573, 0.573)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_117" type="Sprite2D" parent="Path"]
 position = Vector2(4639, 701)
@@ -992,7 +997,7 @@ scale = Vector2(-0.626, 0.626)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_08" type="Sprite2D" parent="Path"]
 position = Vector2(4677, 701)
@@ -1000,7 +1005,7 @@ scale = Vector2(0.525, 0.525)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_09" type="Sprite2D" parent="Path"]
 position = Vector2(4721, 700)
@@ -1008,7 +1013,7 @@ scale = Vector2(0.517, 0.517)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_28" type="Sprite2D" parent="Path"]
 position = Vector2(4826, 699)
@@ -1016,7 +1021,7 @@ scale = Vector2(-0.685, 0.685)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_118" type="Sprite2D" parent="Path"]
 position = Vector2(4959, 697)
@@ -1024,7 +1029,7 @@ scale = Vector2(0.490, 0.490)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_119" type="Sprite2D" parent="Path"]
 position = Vector2(5125, 1188)
@@ -1032,7 +1037,7 @@ scale = Vector2(-0.732, 0.732)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_120" type="Sprite2D" parent="Path"]
 position = Vector2(5200, 1190)
@@ -1040,7 +1045,7 @@ scale = Vector2(0.844, 0.844)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_29" type="Sprite2D" parent="Path"]
 position = Vector2(5285, 1192)
@@ -1048,7 +1053,7 @@ scale = Vector2(0.476, 0.476)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_121" type="Sprite2D" parent="Path"]
 position = Vector2(5388, 1195)
@@ -1056,7 +1061,7 @@ scale = Vector2(-0.844, 0.844)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_122" type="Sprite2D" parent="Path"]
 position = Vector2(5452, 1196)
@@ -1064,7 +1069,7 @@ scale = Vector2(0.611, 0.611)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_010" type="Sprite2D" parent="Path"]
 position = Vector2(5526, 1196)
@@ -1072,7 +1077,7 @@ scale = Vector2(0.770, 0.770)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_123" type="Sprite2D" parent="Path"]
 position = Vector2(5612, 1195)
@@ -1080,7 +1085,7 @@ scale = Vector2(-0.413, 0.413)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_124" type="Sprite2D" parent="Path"]
 position = Vector2(5658, 1194)
@@ -1088,7 +1093,7 @@ scale = Vector2(-0.493, 0.493)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_210" type="Sprite2D" parent="Path"]
 position = Vector2(5756, 1192)
@@ -1096,7 +1101,7 @@ scale = Vector2(0.500, 0.500)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_125" type="Sprite2D" parent="Path"]
 position = Vector2(5895, 1188)
@@ -1104,7 +1109,7 @@ scale = Vector2(-0.639, 0.639)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_126" type="Sprite2D" parent="Path"]
 position = Vector2(5945, 1187)
@@ -1112,7 +1117,7 @@ scale = Vector2(0.605, 0.605)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_127" type="Sprite2D" parent="Path"]
 position = Vector2(6064, 426)
@@ -1120,7 +1125,7 @@ scale = Vector2(0.560, 0.560)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_011" type="Sprite2D" parent="Path"]
 position = Vector2(6091, 427)
@@ -1128,7 +1133,7 @@ scale = Vector2(-0.621, 0.621)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_211" type="Sprite2D" parent="Path"]
 position = Vector2(6167, 428)
@@ -1136,7 +1141,7 @@ scale = Vector2(-0.473, 0.473)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_012" type="Sprite2D" parent="Path"]
 position = Vector2(6269, 429)
@@ -1144,7 +1149,7 @@ scale = Vector2(-0.542, 0.542)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_212" type="Sprite2D" parent="Path"]
 position = Vector2(6388, 430)
@@ -1152,7 +1157,7 @@ scale = Vector2(-0.819, 0.819)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_013" type="Sprite2D" parent="Path"]
 position = Vector2(6484, 430)
@@ -1160,7 +1165,7 @@ scale = Vector2(-0.702, 0.702)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_128" type="Sprite2D" parent="Path"]
 position = Vector2(6499, 430)
@@ -1168,7 +1173,7 @@ scale = Vector2(0.659, 0.659)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_213" type="Sprite2D" parent="Path"]
 position = Vector2(6615, 430)
@@ -1176,7 +1181,7 @@ scale = Vector2(0.684, 0.684)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_09" type="Sprite2D" parent="Path"]
 position = Vector2(6668, 430)
@@ -1184,7 +1189,7 @@ scale = Vector2(0.842, 0.842)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_014" type="Sprite2D" parent="Path"]
 position = Vector2(6774, 429)
@@ -1192,7 +1197,7 @@ scale = Vector2(-0.605, 0.605)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_129" type="Sprite2D" parent="Path"]
 position = Vector2(6876, 429)
@@ -1200,7 +1205,7 @@ scale = Vector2(-0.426, 0.426)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_130" type="Sprite2D" parent="Path"]
 position = Vector2(6938, 428)
@@ -1208,7 +1213,7 @@ scale = Vector2(-0.724, 0.724)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_214" type="Sprite2D" parent="Path"]
 position = Vector2(7075, 427)
@@ -1216,7 +1221,7 @@ scale = Vector2(-0.765, 0.765)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_015" type="Sprite2D" parent="Path"]
 position = Vector2(7138, 427)
@@ -1224,7 +1229,7 @@ scale = Vector2(0.591, 0.591)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_131" type="Sprite2D" parent="Path"]
 position = Vector2(7242, 426)
@@ -1232,7 +1237,7 @@ scale = Vector2(-0.453, 0.453)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_132" type="Sprite2D" parent="Path"]
 position = Vector2(7342, -234)
@@ -1240,7 +1245,7 @@ scale = Vector2(0.783, 0.783)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_133" type="Sprite2D" parent="Path"]
 position = Vector2(7435, -233)
@@ -1248,7 +1253,7 @@ scale = Vector2(0.594, 0.594)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_215" type="Sprite2D" parent="Path"]
 position = Vector2(7575, -231)
@@ -1256,7 +1261,7 @@ scale = Vector2(0.533, 0.533)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_216" type="Sprite2D" parent="Path"]
 position = Vector2(7578, -231)
@@ -1264,7 +1269,7 @@ scale = Vector2(0.754, 0.754)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_134" type="Sprite2D" parent="Path"]
 position = Vector2(7666, -231)
@@ -1272,7 +1277,7 @@ scale = Vector2(-0.700, 0.700)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_135" type="Sprite2D" parent="Path"]
 position = Vector2(7825, -230)
@@ -1280,7 +1285,7 @@ scale = Vector2(0.450, 0.450)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_016" type="Sprite2D" parent="Path"]
 position = Vector2(7835, -230)
@@ -1288,7 +1293,7 @@ scale = Vector2(-0.833, 0.833)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_017" type="Sprite2D" parent="Path"]
 position = Vector2(7954, -231)
@@ -1296,7 +1301,7 @@ scale = Vector2(-0.630, 0.630)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_018" type="Sprite2D" parent="Path"]
 position = Vector2(8046, -231)
@@ -1304,7 +1309,7 @@ scale = Vector2(-0.794, 0.794)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_019" type="Sprite2D" parent="Path"]
 position = Vector2(8145, -232)
@@ -1312,7 +1317,7 @@ scale = Vector2(-0.696, 0.696)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_010" type="Sprite2D" parent="Path"]
 position = Vector2(8238, -233)
@@ -1320,7 +1325,7 @@ scale = Vector2(0.428, 0.428)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_020" type="Sprite2D" parent="Path"]
 position = Vector2(8261, -234)
@@ -1328,7 +1333,7 @@ scale = Vector2(-0.670, 0.670)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_136" type="Sprite2D" parent="Path"]
 position = Vector2(11099, 246)
@@ -1336,7 +1341,7 @@ scale = Vector2(-0.778, 0.778)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_217" type="Sprite2D" parent="Path"]
 position = Vector2(11157, 247)
@@ -1344,7 +1349,7 @@ scale = Vector2(0.723, 0.723)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_137" type="Sprite2D" parent="Path"]
 position = Vector2(11269, 248)
@@ -1352,7 +1357,7 @@ scale = Vector2(-0.452, 0.452)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_218" type="Sprite2D" parent="Path"]
 position = Vector2(11278, 249)
@@ -1360,7 +1365,7 @@ scale = Vector2(-0.570, 0.570)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_138" type="Sprite2D" parent="Path"]
 position = Vector2(11427, 251)
@@ -1368,7 +1373,7 @@ scale = Vector2(0.466, 0.466)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_139" type="Sprite2D" parent="Path"]
 position = Vector2(11477, 251)
@@ -1376,7 +1381,7 @@ scale = Vector2(0.472, 0.472)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_021" type="Sprite2D" parent="Path"]
 position = Vector2(11546, 252)
@@ -1384,7 +1389,7 @@ scale = Vector2(0.654, 0.654)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_140" type="Sprite2D" parent="Path"]
 position = Vector2(11616, 253)
@@ -1392,7 +1397,7 @@ scale = Vector2(-0.731, 0.731)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_022" type="Sprite2D" parent="Path"]
 position = Vector2(11741, 255)
@@ -1400,7 +1405,7 @@ scale = Vector2(-0.742, 0.742)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_141" type="Sprite2D" parent="Path"]
 position = Vector2(11781, 255)
@@ -1408,7 +1413,7 @@ scale = Vector2(-0.557, 0.557)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_142" type="Sprite2D" parent="Path"]
 position = Vector2(11922, 256)
@@ -1416,7 +1421,7 @@ scale = Vector2(0.535, 0.535)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_023" type="Sprite2D" parent="Path"]
 position = Vector2(12024, 256)
@@ -1424,7 +1429,7 @@ scale = Vector2(0.582, 0.582)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_024" type="Sprite2D" parent="Path"]
 position = Vector2(12061, 256)
@@ -1432,7 +1437,7 @@ scale = Vector2(0.478, 0.478)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_025" type="Sprite2D" parent="Path"]
 position = Vector2(12195, 255)
@@ -1440,7 +1445,7 @@ scale = Vector2(0.416, 0.416)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_143" type="Sprite2D" parent="Path"]
 position = Vector2(12225, 255)
@@ -1448,7 +1453,7 @@ scale = Vector2(0.448, 0.448)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_144" type="Sprite2D" parent="Path"]
 position = Vector2(12348, 254)
@@ -1456,7 +1461,7 @@ scale = Vector2(0.826, 0.826)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_145" type="Sprite2D" parent="Path"]
 position = Vector2(12445, 253)
@@ -1464,7 +1469,7 @@ scale = Vector2(-0.584, 0.584)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_219" type="Sprite2D" parent="Path"]
 position = Vector2(12472, 253)
@@ -1472,7 +1477,7 @@ scale = Vector2(0.829, 0.829)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_220" type="Sprite2D" parent="Path"]
 position = Vector2(12587, 252)
@@ -1480,7 +1485,7 @@ scale = Vector2(0.685, 0.685)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_146" type="Sprite2D" parent="Path"]
 position = Vector2(12675, 251)
@@ -1488,7 +1493,7 @@ scale = Vector2(-0.670, 0.670)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_147" type="Sprite2D" parent="Path"]
 position = Vector2(12730, 250)
@@ -1496,7 +1501,7 @@ scale = Vector2(0.767, 0.767)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_221" type="Sprite2D" parent="Path"]
 position = Vector2(12853, 249)
@@ -1504,7 +1509,7 @@ scale = Vector2(-0.437, 0.437)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_026" type="Sprite2D" parent="Path"]
 position = Vector2(12899, 248)
@@ -1512,7 +1517,7 @@ scale = Vector2(0.751, 0.751)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_148" type="Sprite2D" parent="Path"]
 position = Vector2(13027, 247)
@@ -1520,7 +1525,7 @@ scale = Vector2(-0.480, 0.480)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_149" type="Sprite2D" parent="Path"]
 position = Vector2(13090, 246)
@@ -1528,7 +1533,7 @@ scale = Vector2(0.591, 0.591)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_027" type="Sprite2D" parent="Path"]
 position = Vector2(13142, 246)
@@ -1536,7 +1541,7 @@ scale = Vector2(0.766, 0.766)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_150" type="Sprite2D" parent="Path"]
 position = Vector2(13227, 245)
@@ -1544,7 +1549,7 @@ scale = Vector2(0.838, 0.838)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_151" type="Sprite2D" parent="Path"]
 position = Vector2(13374, 244)
@@ -1552,7 +1557,7 @@ scale = Vector2(-0.621, 0.621)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_011" type="Sprite2D" parent="Path"]
 position = Vector2(13440, 244)
@@ -1560,7 +1565,7 @@ scale = Vector2(0.553, 0.553)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_028" type="Sprite2D" parent="Path"]
 position = Vector2(13508, 244)
@@ -1568,7 +1573,7 @@ scale = Vector2(0.736, 0.736)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_029" type="Sprite2D" parent="Path"]
 position = Vector2(13592, 244)
@@ -1576,7 +1581,7 @@ scale = Vector2(-0.429, 0.429)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_012" type="Sprite2D" parent="Path"]
 position = Vector2(13640, 244)
@@ -1584,7 +1589,7 @@ scale = Vector2(-0.528, 0.528)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_152" type="Sprite2D" parent="Path"]
 position = Vector2(13723, 245)
@@ -1592,7 +1597,7 @@ scale = Vector2(0.550, 0.550)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_013" type="Sprite2D" parent="Path"]
 position = Vector2(13858, 245)
@@ -1600,7 +1605,7 @@ scale = Vector2(0.813, 0.813)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_222" type="Sprite2D" parent="Path"]
 position = Vector2(13894, 245)
@@ -1608,7 +1613,7 @@ scale = Vector2(0.743, 0.743)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_153" type="Sprite2D" parent="Path"]
 position = Vector2(14026, 246)
@@ -1616,7 +1621,7 @@ scale = Vector2(-0.846, 0.846)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_154" type="Sprite2D" parent="Path"]
 position = Vector2(14102, 247)
@@ -1624,7 +1629,7 @@ scale = Vector2(0.729, 0.729)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_223" type="Sprite2D" parent="Path"]
 position = Vector2(14201, 248)
@@ -1632,7 +1637,7 @@ scale = Vector2(0.578, 0.578)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_030" type="Sprite2D" parent="Path"]
 position = Vector2(14223, 248)
@@ -1640,7 +1645,7 @@ scale = Vector2(0.727, 0.727)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_014" type="Sprite2D" parent="Path"]
 position = Vector2(14371, 250)
@@ -1648,7 +1653,7 @@ scale = Vector2(0.751, 0.751)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_155" type="Sprite2D" parent="Path"]
 position = Vector2(14392, 250)
@@ -1656,7 +1661,7 @@ scale = Vector2(-0.717, 0.717)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_156" type="Sprite2D" parent="Path"]
 position = Vector2(14534, 251)
@@ -1664,7 +1669,7 @@ scale = Vector2(0.449, 0.449)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_031" type="Sprite2D" parent="Path"]
 position = Vector2(14600, 252)
@@ -1672,7 +1677,7 @@ scale = Vector2(-0.763, 0.763)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_157" type="Sprite2D" parent="Path"]
 position = Vector2(14678, 253)
@@ -1680,7 +1685,7 @@ scale = Vector2(0.782, 0.782)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_158" type="Sprite2D" parent="Path"]
 position = Vector2(14753, 253)
@@ -1688,7 +1693,7 @@ scale = Vector2(-0.452, 0.452)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_032" type="Sprite2D" parent="Path"]
 position = Vector2(14834, 254)
@@ -1696,7 +1701,7 @@ scale = Vector2(-0.791, 0.791)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_159" type="Sprite2D" parent="Path"]
 position = Vector2(14949, 255)
@@ -1704,7 +1709,7 @@ scale = Vector2(0.481, 0.481)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_160" type="Sprite2D" parent="Path"]
 position = Vector2(14988, 255)
@@ -1712,7 +1717,7 @@ scale = Vector2(0.403, 0.403)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_015" type="Sprite2D" parent="Path"]
 position = Vector2(15097, 256)
@@ -1720,7 +1725,7 @@ scale = Vector2(-0.439, 0.439)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_033" type="Sprite2D" parent="Path"]
 position = Vector2(15153, 256)
@@ -1728,7 +1733,7 @@ scale = Vector2(0.762, 0.762)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_034" type="Sprite2D" parent="Path"]
 position = Vector2(15226, 256)
@@ -1736,7 +1741,7 @@ scale = Vector2(-0.401, 0.401)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_035" type="Sprite2D" parent="Path"]
 position = Vector2(15369, 256)
@@ -1744,7 +1749,7 @@ scale = Vector2(0.632, 0.632)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_036" type="Sprite2D" parent="Path"]
 position = Vector2(15439, 256)
@@ -1752,7 +1757,7 @@ scale = Vector2(-0.799, 0.799)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_161" type="Sprite2D" parent="Path"]
 position = Vector2(15477, 256)
@@ -1760,7 +1765,7 @@ scale = Vector2(-0.402, 0.402)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_162" type="Sprite2D" parent="Path"]
 position = Vector2(15566, 256)
@@ -1768,7 +1773,7 @@ scale = Vector2(0.825, 0.825)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_016" type="Sprite2D" parent="Path"]
 position = Vector2(15701, 256)
@@ -1776,7 +1781,7 @@ scale = Vector2(-0.638, 0.638)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_037" type="Sprite2D" parent="Path"]
 position = Vector2(15769, 256)
@@ -1784,7 +1789,7 @@ scale = Vector2(0.792, 0.792)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_163" type="Sprite2D" parent="Path"]
 position = Vector2(15823, 256)
@@ -1792,7 +1797,7 @@ scale = Vector2(0.628, 0.628)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_038" type="Sprite2D" parent="Path"]
 position = Vector2(15967, 256)
@@ -1800,7 +1805,7 @@ scale = Vector2(-0.657, 0.657)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_039" type="Sprite2D" parent="Path"]
 position = Vector2(16030, 255)
@@ -1808,7 +1813,7 @@ scale = Vector2(0.549, 0.549)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_224" type="Sprite2D" parent="Path"]
 position = Vector2(16106, 255)
@@ -1816,7 +1821,7 @@ scale = Vector2(0.780, 0.780)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_040" type="Sprite2D" parent="Path"]
 position = Vector2(16187, 255)
@@ -1824,7 +1829,7 @@ scale = Vector2(-0.492, 0.492)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_164" type="Sprite2D" parent="Path"]
 position = Vector2(16309, 254)
@@ -1832,7 +1837,7 @@ scale = Vector2(0.687, 0.687)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_165" type="Sprite2D" parent="Path"]
 position = Vector2(16378, 254)
@@ -1840,7 +1845,7 @@ scale = Vector2(-0.754, 0.754)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_041" type="Sprite2D" parent="Path"]
 position = Vector2(16417, 254)
@@ -1848,7 +1853,7 @@ scale = Vector2(0.425, 0.425)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_225" type="Sprite2D" parent="Path"]
 position = Vector2(16515, 254)
@@ -1856,7 +1861,7 @@ scale = Vector2(-0.569, 0.569)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_226" type="Sprite2D" parent="Path"]
 position = Vector2(16646, 253)
@@ -1864,7 +1869,7 @@ scale = Vector2(0.442, 0.442)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_017" type="Sprite2D" parent="Path"]
 position = Vector2(16668, 253)
@@ -1872,7 +1877,7 @@ scale = Vector2(0.712, 0.712)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_042" type="Sprite2D" parent="Path"]
 position = Vector2(16771, 253)
@@ -1880,7 +1885,7 @@ scale = Vector2(-0.616, 0.616)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_227" type="Sprite2D" parent="Path"]
 position = Vector2(16888, 252)
@@ -1888,7 +1893,7 @@ scale = Vector2(0.763, 0.763)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_166" type="Sprite2D" parent="Path"]
 position = Vector2(16903, 252)
@@ -1896,7 +1901,7 @@ scale = Vector2(-0.640, 0.640)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_228" type="Sprite2D" parent="Path"]
 position = Vector2(17046, 252)
@@ -1904,7 +1909,7 @@ scale = Vector2(-0.517, 0.517)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_167" type="Sprite2D" parent="Path"]
 position = Vector2(17098, 252)
@@ -1912,7 +1917,7 @@ scale = Vector2(-0.751, 0.751)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_018" type="Sprite2D" parent="Path"]
 position = Vector2(17231, 251)
@@ -1920,7 +1925,7 @@ scale = Vector2(0.471, 0.471)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_168" type="Sprite2D" parent="Path"]
 position = Vector2(17238, 251)
@@ -1928,7 +1933,7 @@ scale = Vector2(-0.801, 0.801)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_169" type="Sprite2D" parent="Path"]
 position = Vector2(17370, 251)
@@ -1936,7 +1941,7 @@ scale = Vector2(0.466, 0.466)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_229" type="Sprite2D" parent="Path"]
 position = Vector2(17407, 251)
@@ -1944,7 +1949,7 @@ scale = Vector2(-0.670, 0.670)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_230" type="Sprite2D" parent="Path"]
 position = Vector2(17508, 250)
@@ -1952,7 +1957,7 @@ scale = Vector2(-0.766, 0.766)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_043" type="Sprite2D" parent="Path"]
 position = Vector2(17620, 250)
@@ -1960,7 +1965,7 @@ scale = Vector2(-0.445, 0.445)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_231" type="Sprite2D" parent="Path"]
 position = Vector2(17726, 250)
@@ -1968,7 +1973,7 @@ scale = Vector2(-0.803, 0.803)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_170" type="Sprite2D" parent="Path"]
 position = Vector2(17807, 249)
@@ -1976,7 +1981,7 @@ scale = Vector2(0.833, 0.833)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_171" type="Sprite2D" parent="Path"]
 position = Vector2(17853, 249)
@@ -1984,7 +1989,7 @@ scale = Vector2(0.407, 0.407)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_232" type="Sprite2D" parent="Path"]
 position = Vector2(17948, 249)
@@ -1992,7 +1997,7 @@ scale = Vector2(-0.509, 0.509)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_044" type="Sprite2D" parent="Path"]
 position = Vector2(18045, 248)
@@ -2000,7 +2005,7 @@ scale = Vector2(-0.752, 0.752)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_233" type="Sprite2D" parent="Path"]
 position = Vector2(18096, 248)
@@ -2008,7 +2013,7 @@ scale = Vector2(-0.442, 0.442)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_172" type="Sprite2D" parent="Path"]
 position = Vector2(18170, 248)
@@ -2016,7 +2021,7 @@ scale = Vector2(0.544, 0.544)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_173" type="Sprite2D" parent="Path"]
 position = Vector2(18266, 248)
@@ -2024,7 +2029,7 @@ scale = Vector2(-0.458, 0.458)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_174" type="Sprite2D" parent="Path"]
 position = Vector2(18369, 247)
@@ -2032,7 +2037,7 @@ scale = Vector2(-0.739, 0.739)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_175" type="Sprite2D" parent="Path"]
 position = Vector2(18474, 247)
@@ -2040,7 +2045,7 @@ scale = Vector2(0.482, 0.482)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_234" type="Sprite2D" parent="Path"]
 position = Vector2(18534, 247)
@@ -2048,7 +2053,7 @@ scale = Vector2(-0.520, 0.520)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_235" type="Sprite2D" parent="Path"]
 position = Vector2(18657, 246)
@@ -2056,7 +2061,7 @@ scale = Vector2(0.721, 0.721)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_019" type="Sprite2D" parent="Path"]
 position = Vector2(18699, 246)
@@ -2064,7 +2069,7 @@ scale = Vector2(0.539, 0.539)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_176" type="Sprite2D" parent="Path"]
 position = Vector2(20074, 246)
@@ -2072,7 +2077,7 @@ scale = Vector2(-0.747, 0.747)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_177" type="Sprite2D" parent="Path"]
 position = Vector2(20123, 247)
@@ -2080,7 +2085,7 @@ scale = Vector2(-0.712, 0.712)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_178" type="Sprite2D" parent="Path"]
 position = Vector2(20213, 248)
@@ -2088,7 +2093,7 @@ scale = Vector2(-0.573, 0.573)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_020" type="Sprite2D" parent="Path"]
 position = Vector2(20322, 249)
@@ -2096,7 +2101,7 @@ scale = Vector2(-0.464, 0.464)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_021" type="Sprite2D" parent="Path"]
 position = Vector2(20346, 249)
@@ -2104,7 +2109,7 @@ scale = Vector2(-0.681, 0.681)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_179" type="Sprite2D" parent="Path"]
 position = Vector2(20512, 251)
@@ -2112,7 +2117,7 @@ scale = Vector2(-0.717, 0.717)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_180" type="Sprite2D" parent="Path"]
 position = Vector2(20536, 251)
@@ -2120,7 +2125,7 @@ scale = Vector2(-0.654, 0.654)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_181" type="Sprite2D" parent="Path"]
 position = Vector2(20648, 252)
@@ -2128,7 +2133,7 @@ scale = Vector2(0.563, 0.563)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_182" type="Sprite2D" parent="Path"]
 position = Vector2(20701, 252)
@@ -2136,7 +2141,7 @@ scale = Vector2(-0.785, 0.785)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_022" type="Sprite2D" parent="Path"]
 position = Vector2(20835, 252)
@@ -2144,7 +2149,7 @@ scale = Vector2(0.621, 0.621)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_023" type="Sprite2D" parent="Path"]
 position = Vector2(20924, 251)
@@ -2152,7 +2157,7 @@ scale = Vector2(0.563, 0.563)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_024" type="Sprite2D" parent="Path"]
 position = Vector2(20939, 251)
@@ -2160,7 +2165,7 @@ scale = Vector2(-0.711, 0.711)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_236" type="Sprite2D" parent="Path"]
 position = Vector2(21022, 249)
@@ -2168,7 +2173,7 @@ scale = Vector2(0.772, 0.772)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_183" type="Sprite2D" parent="Path"]
 position = Vector2(21686, 307)
@@ -2176,7 +2181,7 @@ scale = Vector2(-0.820, 0.820)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_237" type="Sprite2D" parent="Path"]
 position = Vector2(21729, 308)
@@ -2184,7 +2189,7 @@ scale = Vector2(0.547, 0.547)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_184" type="Sprite2D" parent="Path"]
 position = Vector2(21802, 310)
@@ -2192,7 +2197,7 @@ scale = Vector2(-0.776, 0.776)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_185" type="Sprite2D" parent="Path"]
 position = Vector2(21908, 312)
@@ -2200,7 +2205,7 @@ scale = Vector2(-0.539, 0.539)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_238" type="Sprite2D" parent="Path"]
 position = Vector2(22025, 315)
@@ -2208,7 +2213,7 @@ scale = Vector2(-0.500, 0.500)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_239" type="Sprite2D" parent="Path"]
 position = Vector2(22035, 316)
@@ -2216,7 +2221,7 @@ scale = Vector2(0.758, 0.758)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_186" type="Sprite2D" parent="Path"]
 position = Vector2(22155, 319)
@@ -2224,7 +2229,7 @@ scale = Vector2(-0.626, 0.626)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_025" type="Sprite2D" parent="Path"]
 position = Vector2(22230, 320)
@@ -2232,7 +2237,7 @@ scale = Vector2(-0.773, 0.773)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_045" type="Sprite2D" parent="Path"]
 position = Vector2(22327, 322)
@@ -2240,7 +2245,7 @@ scale = Vector2(-0.642, 0.642)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_187" type="Sprite2D" parent="Path"]
 position = Vector2(22405, 324)
@@ -2248,7 +2253,7 @@ scale = Vector2(-0.491, 0.491)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_188" type="Sprite2D" parent="Path"]
 position = Vector2(22483, 325)
@@ -2256,7 +2261,7 @@ scale = Vector2(-0.627, 0.627)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_046" type="Sprite2D" parent="Path"]
 position = Vector2(22615, 326)
@@ -2264,7 +2269,7 @@ scale = Vector2(0.445, 0.445)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_026" type="Sprite2D" parent="Path"]
 position = Vector2(22635, 326)
@@ -2272,7 +2277,7 @@ scale = Vector2(-0.684, 0.684)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_189" type="Sprite2D" parent="Path"]
 position = Vector2(22782, 327)
@@ -2280,7 +2285,7 @@ scale = Vector2(0.771, 0.771)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_190" type="Sprite2D" parent="Path"]
 position = Vector2(22783, 327)
@@ -2288,7 +2293,7 @@ scale = Vector2(0.741, 0.741)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_047" type="Sprite2D" parent="Path"]
 position = Vector2(22903, 327)
@@ -2296,7 +2301,7 @@ scale = Vector2(0.404, 0.404)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_048" type="Sprite2D" parent="Path"]
 position = Vector2(22986, 327)
@@ -2304,7 +2309,7 @@ scale = Vector2(0.773, 0.773)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_191" type="Sprite2D" parent="Path"]
 position = Vector2(23072, 326)
@@ -2312,7 +2317,7 @@ scale = Vector2(0.655, 0.655)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_027" type="Sprite2D" parent="Path"]
 position = Vector2(23179, 326)
@@ -2320,7 +2325,7 @@ scale = Vector2(-0.440, 0.440)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_049" type="Sprite2D" parent="Path"]
 position = Vector2(23226, 326)
@@ -2328,7 +2333,7 @@ scale = Vector2(-0.621, 0.621)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_028" type="Sprite2D" parent="Path"]
 position = Vector2(23371, 325)
@@ -2336,7 +2341,7 @@ scale = Vector2(0.402, 0.402)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_192" type="Sprite2D" parent="Path"]
 position = Vector2(23447, 324)
@@ -2344,7 +2349,7 @@ scale = Vector2(0.432, 0.432)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_193" type="Sprite2D" parent="Path"]
 position = Vector2(23458, 324)
@@ -2352,7 +2357,7 @@ scale = Vector2(0.507, 0.507)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_194" type="Sprite2D" parent="Path"]
 position = Vector2(23587, 323)
@@ -2360,7 +2365,7 @@ scale = Vector2(0.702, 0.702)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_029" type="Sprite2D" parent="Path"]
 position = Vector2(23655, 323)
@@ -2368,7 +2373,7 @@ scale = Vector2(-0.607, 0.607)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_050" type="Sprite2D" parent="Path"]
 position = Vector2(23787, 322)
@@ -2376,7 +2381,7 @@ scale = Vector2(-0.747, 0.747)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_195" type="Sprite2D" parent="Path"]
 position = Vector2(23876, 322)
@@ -2384,7 +2389,7 @@ scale = Vector2(-0.508, 0.508)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_030" type="Sprite2D" parent="Path"]
 position = Vector2(23900, 322)
@@ -2392,7 +2397,7 @@ scale = Vector2(0.414, 0.414)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_240" type="Sprite2D" parent="Path"]
 position = Vector2(24034, 322)
@@ -2400,7 +2405,7 @@ scale = Vector2(0.555, 0.555)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_196" type="Sprite2D" parent="Path"]
 position = Vector2(24116, 322)
@@ -2408,7 +2413,7 @@ scale = Vector2(-0.741, 0.741)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_197" type="Sprite2D" parent="Path"]
 position = Vector2(24194, 322)
@@ -2416,7 +2421,7 @@ scale = Vector2(0.583, 0.583)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_241" type="Sprite2D" parent="Path"]
 position = Vector2(24229, 322)
@@ -2424,7 +2429,7 @@ scale = Vector2(0.807, 0.807)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_198" type="Sprite2D" parent="Path"]
 position = Vector2(24359, 322)
@@ -2432,7 +2437,7 @@ scale = Vector2(0.828, 0.828)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_199" type="Sprite2D" parent="Path"]
 position = Vector2(24406, 322)
@@ -2440,7 +2445,7 @@ scale = Vector2(-0.409, 0.409)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_051" type="Sprite2D" parent="Path"]
 position = Vector2(24542, 323)
@@ -2448,7 +2453,7 @@ scale = Vector2(0.798, 0.798)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1100" type="Sprite2D" parent="Path"]
 position = Vector2(24587, 323)
@@ -2456,7 +2461,7 @@ scale = Vector2(0.417, 0.417)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_031" type="Sprite2D" parent="Path"]
 position = Vector2(24692, 323)
@@ -2464,7 +2469,7 @@ scale = Vector2(0.453, 0.453)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1101" type="Sprite2D" parent="Path"]
 position = Vector2(24727, 323)
@@ -2472,7 +2477,7 @@ scale = Vector2(0.817, 0.817)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_032" type="Sprite2D" parent="Path"]
 position = Vector2(24874, 323)
@@ -2480,7 +2485,7 @@ scale = Vector2(0.566, 0.566)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_242" type="Sprite2D" parent="Path"]
 position = Vector2(24921, 323)
@@ -2488,7 +2493,7 @@ scale = Vector2(-0.742, 0.742)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1102" type="Sprite2D" parent="Path"]
 position = Vector2(24993, 323)
@@ -2496,7 +2501,7 @@ scale = Vector2(-0.653, 0.653)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_052" type="Sprite2D" parent="Path"]
 position = Vector2(25053, 324)
@@ -2504,7 +2509,7 @@ scale = Vector2(-0.560, 0.560)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1103" type="Sprite2D" parent="Path"]
 position = Vector2(25219, 324)
@@ -2512,7 +2517,7 @@ scale = Vector2(0.470, 0.470)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_243" type="Sprite2D" parent="Path"]
 position = Vector2(25259, 324)
@@ -2520,7 +2525,7 @@ scale = Vector2(-0.729, 0.729)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1104" type="Sprite2D" parent="Path"]
 position = Vector2(25346, 324)
@@ -2528,7 +2533,7 @@ scale = Vector2(0.668, 0.668)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_033" type="Sprite2D" parent="Path"]
 position = Vector2(25445, 325)
@@ -2536,7 +2541,7 @@ scale = Vector2(0.481, 0.481)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1105" type="Sprite2D" parent="Path"]
 position = Vector2(25510, 325)
@@ -2544,7 +2549,7 @@ scale = Vector2(0.476, 0.476)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_244" type="Sprite2D" parent="Path"]
 position = Vector2(25583, 325)
@@ -2552,7 +2557,7 @@ scale = Vector2(0.807, 0.807)
 texture = ExtResource("tuft_2")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="Patterns" type="Node2D" parent="."]
 position = Vector2(22980, -384)
@@ -2567,25 +2572,25 @@ modulate = Color(0.30, 0.30, 0.31, 1)
 texture = ExtResource("mural_deer")
 centered = false
 modulate = Color(0.72, 0.68, 0.62, 1)
-material = SubResource("m8")
+material = SubResource("m9")
 
 [node name="People" type="Sprite2D" parent="Patterns"]
 texture = ExtResource("mural_people")
 centered = false
 modulate = Color(0.72, 0.68, 0.62, 1)
-material = SubResource("m9")
+material = SubResource("m10")
 
 [node name="Tree" type="Sprite2D" parent="Patterns"]
 texture = ExtResource("mural_tree")
 centered = false
 modulate = Color(0.72, 0.68, 0.62, 1)
-material = SubResource("m10")
+material = SubResource("m11")
 
 [node name="Birds" type="Sprite2D" parent="Patterns"]
 texture = ExtResource("mural_birds")
 centered = false
 modulate = Color(0.72, 0.68, 0.62, 1)
-material = SubResource("m11")
+material = SubResource("m12")
 
 [node name="Times" type="Node2D" parent="."]
 
@@ -2599,7 +2604,7 @@ texture = ExtResource("gateway_then")
 centered = false
 offset = Vector2(-380, -870)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Rubble" type="StaticBody2D" parent="Times"]
 position = Vector2(1750, 701.5)
@@ -2611,7 +2616,7 @@ texture = ExtResource("gateway_now")
 centered = false
 offset = Vector2(-380, -870)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Rubble"]
 position = Vector2(0, -320)
@@ -2627,7 +2632,7 @@ texture = ExtResource("gateway_then")
 centered = false
 offset = Vector2(-380, -870)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Rubble2" type="StaticBody2D" parent="Times"]
 position = Vector2(18330, 249.3235294117647)
@@ -2639,7 +2644,7 @@ texture = ExtResource("gateway_now")
 centered = false
 offset = Vector2(-380, -870)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Rubble2"]
 position = Vector2(0, -320)
@@ -2655,7 +2660,7 @@ texture = ExtResource("span_then")
 centered = false
 offset = Vector2(-32, -60)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Bridge"]
 position = Vector2(675.0, 11)
@@ -2671,7 +2676,7 @@ texture = ExtResource("span_now")
 centered = false
 offset = Vector2(-32, -60)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Bridge2" type="StaticBody2D" parent="Times"]
 position = Vector2(18700, 240.02117647058824)
@@ -2683,7 +2688,7 @@ texture = ExtResource("span_then")
 centered = false
 offset = Vector2(-32, -60)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Bridge2"]
 position = Vector2(670.0, 11)
@@ -2699,7 +2704,7 @@ texture = ExtResource("span_now")
 centered = false
 offset = Vector2(-32, -60)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Slab" type="StaticBody2D" parent="Times"]
 position = Vector2(8620, -230)
@@ -2711,7 +2716,7 @@ texture = ExtResource("slab_now")
 centered = false
 offset = Vector2(-200, -28)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Slab"]
 position = Vector2(0, 12)
@@ -2728,7 +2733,7 @@ texture = ExtResource("slab_then")
 centered = false
 offset = Vector2(-200, -28)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Slab2"]
 position = Vector2(0, 12)
@@ -2745,7 +2750,7 @@ texture = ExtResource("slab_now")
 centered = false
 offset = Vector2(-200, -28)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Slab3"]
 position = Vector2(0, 12)
@@ -2762,7 +2767,7 @@ texture = ExtResource("slab_then")
 centered = false
 offset = Vector2(-200, -28)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Slab4"]
 position = Vector2(0, 12)
@@ -2779,7 +2784,7 @@ texture = ExtResource("sapling")
 centered = false
 offset = Vector2(-205, -606)
 scale = Vector2(0.42, 0.42)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Tree" type="StaticBody2D" parent="Times"]
 position = Vector2(6700, 453.53857868020305)
@@ -2792,7 +2797,7 @@ texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
 scale = Vector2(0.92, 0.92)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Bough" type="StaticBody2D" parent="Times"]
 position = Vector2(6560, 150)
@@ -2805,7 +2810,7 @@ texture = ExtResource("platform_1")
 centered = false
 offset = Vector2(-245.0, -62)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Bough"]
 position = Vector2(0, 14)
@@ -2823,7 +2828,7 @@ texture = ExtResource("platform_1")
 centered = false
 offset = Vector2(-245.0, -62)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Bough2"]
 position = Vector2(0, 14)
@@ -2840,7 +2845,7 @@ texture = ExtResource("gateway_then")
 centered = false
 offset = Vector2(-380, -870)
 scale = Vector2(1.0, 1.0)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Times/Shut"]
 position = Vector2(0, -440)
@@ -2851,7 +2856,7 @@ texture = ExtResource("door")
 centered = false
 offset = Vector2(-110, -590)
 scale = Vector2(1.3, 0.66)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Cube" type="CharacterBody2D" parent="."]
 position = Vector2(15650, 250)
@@ -2861,13 +2866,13 @@ script = ExtResource("g_push_stone")
 texture = ExtResource("cube")
 centered = false
 offset = Vector2(-95, -174)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Roots" type="Sprite2D" parent="Cube"]
 texture = ExtResource("roots_on")
 centered = false
 offset = Vector2(-150, -226)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Cube"]
 position = Vector2(0, -80)
@@ -2879,7 +2884,7 @@ scale = Vector2(1.000, 1.000)
 texture = ExtResource("plate")
 centered = false
 offset = Vector2(-130, -60)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Door" type="StaticBody2D" parent="."]
 position = Vector2(17240, 251)
@@ -2888,7 +2893,7 @@ position = Vector2(17240, 251)
 texture = ExtResource("door")
 centered = false
 offset = Vector2(-110, -590)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Shape" type="CollisionShape2D" parent="Door"]
 position = Vector2(0, -290)
@@ -2900,7 +2905,7 @@ scale = Vector2(1.120, 1.120)
 texture = ExtResource("pillar_0")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Post2" type="Sprite2D" parent="."]
 position = Vector2(17350, 257)
@@ -2908,7 +2913,7 @@ scale = Vector2(-1.120, 1.120)
 texture = ExtResource("pillar_0")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Memory" type="Node2D" parent="."]
 position = Vector2(960, 718)
@@ -2919,7 +2924,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("scarf_asleep")
 centered = false
 offset = Vector2(-130, -284)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Memory"]
 position = Vector2(0, 0)
@@ -2942,7 +2947,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook"]
 position = Vector2(0, 0)
@@ -2961,7 +2966,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook2"]
 position = Vector2(0, 0)
@@ -2980,7 +2985,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook3"]
 position = Vector2(0, 0)
@@ -2999,7 +3004,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook4"]
 position = Vector2(0, 0)
@@ -3018,7 +3023,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook5"]
 position = Vector2(0, 0)
@@ -3037,7 +3042,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook6"]
 position = Vector2(0, 0)
@@ -3056,7 +3061,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook7"]
 position = Vector2(0, 0)
@@ -3075,7 +3080,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook8"]
 position = Vector2(0, 0)
@@ -3094,7 +3099,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("crook")
 centered = false
 offset = Vector2(-120, -322)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook9"]
 position = Vector2(0, 0)
@@ -3424,7 +3429,7 @@ scale = Vector2(1.000, 1.000)
 texture = ExtResource("pillar_0")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Pillar2" type="Sprite2D" parent="Cover"]
 position = Vector2(12400, 262)
@@ -3432,7 +3437,7 @@ scale = Vector2(-1.000, 1.000)
 texture = ExtResource("pillar_1")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Pillar3" type="Sprite2D" parent="Cover"]
 position = Vector2(13050, 254)
@@ -3440,7 +3445,7 @@ scale = Vector2(1.000, 1.000)
 texture = ExtResource("pillar_2")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Pillar4" type="Sprite2D" parent="Cover"]
 position = Vector2(13700, 252)
@@ -3448,7 +3453,7 @@ scale = Vector2(-1.000, 1.000)
 texture = ExtResource("pillar_0")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="Pillar5" type="Sprite2D" parent="Cover"]
 position = Vector2(14350, 258)
@@ -3456,7 +3461,7 @@ scale = Vector2(1.000, 1.000)
 texture = ExtResource("pillar_1")
 centered = false
 offset = Vector2(-130, -618)
-material = SubResource("m6")
+material = SubResource("m7")
 
 [node name="fern_0" type="Sprite2D" parent="Cover"]
 position = Vector2(11297, 261)
@@ -3464,7 +3469,7 @@ scale = Vector2(-0.531, 0.531)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_1" type="Sprite2D" parent="Cover"]
 position = Vector2(11369, 262)
@@ -3472,7 +3477,7 @@ scale = Vector2(-0.487, 0.487)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_0" type="Sprite2D" parent="Cover"]
 position = Vector2(11423, 262)
@@ -3480,7 +3485,7 @@ scale = Vector2(-0.374, 0.374)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_12" type="Sprite2D" parent="Cover"]
 position = Vector2(11482, 263)
@@ -3488,7 +3493,7 @@ scale = Vector2(-0.390, 0.390)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_02" type="Sprite2D" parent="Cover"]
 position = Vector2(11521, 264)
@@ -3496,7 +3501,7 @@ scale = Vector2(0.513, 0.513)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_03" type="Sprite2D" parent="Cover"]
 position = Vector2(11562, 265)
@@ -3504,7 +3509,7 @@ scale = Vector2(0.566, 0.566)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_04" type="Sprite2D" parent="Cover"]
 position = Vector2(11628, 265)
@@ -3512,7 +3517,7 @@ scale = Vector2(-0.563, 0.563)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_02" type="Sprite2D" parent="Cover"]
 position = Vector2(11671, 266)
@@ -3520,7 +3525,7 @@ scale = Vector2(0.535, 0.535)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_03" type="Sprite2D" parent="Cover"]
 position = Vector2(11731, 267)
@@ -3528,7 +3533,7 @@ scale = Vector2(-0.586, 0.586)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_04" type="Sprite2D" parent="Cover"]
 position = Vector2(11802, 267)
@@ -3536,7 +3541,7 @@ scale = Vector2(0.592, 0.592)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_05" type="Sprite2D" parent="Cover"]
 position = Vector2(11864, 268)
@@ -3544,7 +3549,7 @@ scale = Vector2(-0.379, 0.379)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_05" type="Sprite2D" parent="Cover"]
 position = Vector2(11892, 268)
@@ -3552,7 +3557,7 @@ scale = Vector2(0.430, 0.430)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_06" type="Sprite2D" parent="Cover"]
 position = Vector2(11976, 268)
@@ -3560,7 +3565,7 @@ scale = Vector2(-0.423, 0.423)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_06" type="Sprite2D" parent="Cover"]
 position = Vector2(12025, 268)
@@ -3568,7 +3573,7 @@ scale = Vector2(-0.503, 0.503)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_13" type="Sprite2D" parent="Cover"]
 position = Vector2(12051, 268)
@@ -3576,7 +3581,7 @@ scale = Vector2(0.411, 0.411)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_07" type="Sprite2D" parent="Cover"]
 position = Vector2(12119, 268)
@@ -3584,7 +3589,7 @@ scale = Vector2(0.534, 0.534)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_07" type="Sprite2D" parent="Cover"]
 position = Vector2(12175, 267)
@@ -3592,7 +3597,7 @@ scale = Vector2(-0.516, 0.516)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_14" type="Sprite2D" parent="Cover"]
 position = Vector2(12230, 267)
@@ -3600,7 +3605,7 @@ scale = Vector2(-0.529, 0.529)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_08" type="Sprite2D" parent="Cover"]
 position = Vector2(12292, 267)
@@ -3608,7 +3613,7 @@ scale = Vector2(-0.398, 0.398)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_09" type="Sprite2D" parent="Cover"]
 position = Vector2(12333, 266)
@@ -3616,7 +3621,7 @@ scale = Vector2(-0.375, 0.375)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_08" type="Sprite2D" parent="Cover"]
 position = Vector2(12412, 266)
@@ -3624,7 +3629,7 @@ scale = Vector2(0.484, 0.484)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_15" type="Sprite2D" parent="Cover"]
 position = Vector2(12449, 265)
@@ -3632,7 +3637,7 @@ scale = Vector2(0.377, 0.377)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_09" type="Sprite2D" parent="Cover"]
 position = Vector2(12496, 265)
@@ -3640,7 +3645,7 @@ scale = Vector2(0.428, 0.428)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_010" type="Sprite2D" parent="Cover"]
 position = Vector2(12558, 264)
@@ -3648,7 +3653,7 @@ scale = Vector2(-0.350, 0.350)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_011" type="Sprite2D" parent="Cover"]
 position = Vector2(12622, 263)
@@ -3656,7 +3661,7 @@ scale = Vector2(-0.555, 0.555)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_16" type="Sprite2D" parent="Cover"]
 position = Vector2(12655, 263)
@@ -3664,7 +3669,7 @@ scale = Vector2(0.486, 0.486)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_17" type="Sprite2D" parent="Cover"]
 position = Vector2(12741, 262)
@@ -3672,7 +3677,7 @@ scale = Vector2(-0.506, 0.506)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_18" type="Sprite2D" parent="Cover"]
 position = Vector2(12795, 261)
@@ -3680,7 +3685,7 @@ scale = Vector2(-0.369, 0.369)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_010" type="Sprite2D" parent="Cover"]
 position = Vector2(12838, 261)
@@ -3688,7 +3693,7 @@ scale = Vector2(-0.582, 0.582)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_19" type="Sprite2D" parent="Cover"]
 position = Vector2(12911, 260)
@@ -3696,7 +3701,7 @@ scale = Vector2(-0.426, 0.426)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_012" type="Sprite2D" parent="Cover"]
 position = Vector2(12963, 260)
@@ -3704,7 +3709,7 @@ scale = Vector2(0.375, 0.375)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_011" type="Sprite2D" parent="Cover"]
 position = Vector2(13008, 259)
@@ -3712,7 +3717,7 @@ scale = Vector2(0.565, 0.565)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_013" type="Sprite2D" parent="Cover"]
 position = Vector2(13059, 258)
@@ -3720,7 +3725,7 @@ scale = Vector2(-0.593, 0.593)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_110" type="Sprite2D" parent="Cover"]
 position = Vector2(13127, 258)
@@ -3728,7 +3733,7 @@ scale = Vector2(-0.503, 0.503)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_012" type="Sprite2D" parent="Cover"]
 position = Vector2(13160, 257)
@@ -3736,7 +3741,7 @@ scale = Vector2(0.528, 0.528)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_013" type="Sprite2D" parent="Cover"]
 position = Vector2(13226, 257)
@@ -3744,7 +3749,7 @@ scale = Vector2(0.356, 0.356)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_014" type="Sprite2D" parent="Cover"]
 position = Vector2(13282, 257)
@@ -3752,7 +3757,7 @@ scale = Vector2(0.464, 0.464)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_014" type="Sprite2D" parent="Cover"]
 position = Vector2(13321, 256)
@@ -3760,7 +3765,7 @@ scale = Vector2(-0.544, 0.544)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_111" type="Sprite2D" parent="Cover"]
 position = Vector2(13398, 256)
@@ -3768,7 +3773,7 @@ scale = Vector2(-0.544, 0.544)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_015" type="Sprite2D" parent="Cover"]
 position = Vector2(13433, 256)
@@ -3776,7 +3781,7 @@ scale = Vector2(0.519, 0.519)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_016" type="Sprite2D" parent="Cover"]
 position = Vector2(13518, 256)
@@ -3784,7 +3789,7 @@ scale = Vector2(0.355, 0.355)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_015" type="Sprite2D" parent="Cover"]
 position = Vector2(13550, 256)
@@ -3792,7 +3797,7 @@ scale = Vector2(-0.554, 0.554)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_016" type="Sprite2D" parent="Cover"]
 position = Vector2(13616, 256)
@@ -3800,7 +3805,7 @@ scale = Vector2(0.511, 0.511)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_112" type="Sprite2D" parent="Cover"]
 position = Vector2(13655, 256)
@@ -3808,7 +3813,7 @@ scale = Vector2(-0.358, 0.358)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_017" type="Sprite2D" parent="Cover"]
 position = Vector2(13713, 257)
@@ -3816,7 +3821,7 @@ scale = Vector2(0.419, 0.419)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_113" type="Sprite2D" parent="Cover"]
 position = Vector2(13756, 257)
@@ -3824,7 +3829,7 @@ scale = Vector2(0.582, 0.582)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_018" type="Sprite2D" parent="Cover"]
 position = Vector2(13839, 257)
@@ -3832,7 +3837,7 @@ scale = Vector2(0.587, 0.587)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_019" type="Sprite2D" parent="Cover"]
 position = Vector2(13887, 257)
@@ -3840,7 +3845,7 @@ scale = Vector2(-0.550, 0.550)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_114" type="Sprite2D" parent="Cover"]
 position = Vector2(13945, 258)
@@ -3848,7 +3853,7 @@ scale = Vector2(-0.433, 0.433)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_020" type="Sprite2D" parent="Cover"]
 position = Vector2(13998, 258)
@@ -3856,7 +3861,7 @@ scale = Vector2(0.565, 0.565)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_021" type="Sprite2D" parent="Cover"]
 position = Vector2(14060, 259)
@@ -3864,7 +3869,7 @@ scale = Vector2(0.575, 0.575)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_115" type="Sprite2D" parent="Cover"]
 position = Vector2(14102, 259)
@@ -3872,7 +3877,7 @@ scale = Vector2(0.455, 0.455)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_017" type="Sprite2D" parent="Cover"]
 position = Vector2(14159, 260)
@@ -3880,7 +3885,7 @@ scale = Vector2(-0.519, 0.519)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_018" type="Sprite2D" parent="Cover"]
 position = Vector2(14223, 260)
@@ -3888,7 +3893,7 @@ scale = Vector2(0.357, 0.357)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_019" type="Sprite2D" parent="Cover"]
 position = Vector2(14269, 261)
@@ -3896,7 +3901,7 @@ scale = Vector2(0.590, 0.590)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_116" type="Sprite2D" parent="Cover"]
 position = Vector2(14319, 261)
@@ -3904,7 +3909,7 @@ scale = Vector2(0.380, 0.380)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_117" type="Sprite2D" parent="Cover"]
 position = Vector2(14361, 262)
@@ -3912,7 +3917,7 @@ scale = Vector2(0.598, 0.598)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_022" type="Sprite2D" parent="Cover"]
 position = Vector2(14423, 262)
@@ -3920,7 +3925,7 @@ scale = Vector2(-0.411, 0.411)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_020" type="Sprite2D" parent="Cover"]
 position = Vector2(14509, 263)
@@ -3928,7 +3933,7 @@ scale = Vector2(-0.554, 0.554)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_118" type="Sprite2D" parent="Cover"]
 position = Vector2(14526, 263)
@@ -3936,7 +3941,7 @@ scale = Vector2(-0.495, 0.495)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_021" type="Sprite2D" parent="Cover"]
 position = Vector2(14601, 264)
@@ -3944,7 +3949,7 @@ scale = Vector2(0.392, 0.392)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_022" type="Sprite2D" parent="Cover"]
 position = Vector2(14657, 264)
@@ -3952,7 +3957,7 @@ scale = Vector2(0.367, 0.367)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_023" type="Sprite2D" parent="Cover"]
 position = Vector2(14720, 265)
@@ -3960,7 +3965,7 @@ scale = Vector2(-0.476, 0.476)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_119" type="Sprite2D" parent="Cover"]
 position = Vector2(14785, 265)
@@ -3968,7 +3973,7 @@ scale = Vector2(0.501, 0.501)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_120" type="Sprite2D" parent="Cover"]
 position = Vector2(14823, 266)
@@ -3976,7 +3981,7 @@ scale = Vector2(-0.489, 0.489)
 texture = ExtResource("tuft_1")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_023" type="Sprite2D" parent="Cover"]
 position = Vector2(14887, 266)
@@ -3984,7 +3989,7 @@ scale = Vector2(-0.566, 0.566)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_024" type="Sprite2D" parent="Cover"]
 position = Vector2(14919, 267)
@@ -3992,7 +3997,7 @@ scale = Vector2(0.472, 0.472)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="fern_024" type="Sprite2D" parent="Cover"]
 position = Vector2(14991, 267)
@@ -4000,7 +4005,7 @@ scale = Vector2(0.351, 0.351)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_025" type="Sprite2D" parent="Cover"]
 position = Vector2(15025, 267)
@@ -4008,7 +4013,7 @@ scale = Vector2(-0.399, 0.399)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="tuft_026" type="Sprite2D" parent="Cover"]
 position = Vector2(15091, 268)
@@ -4016,7 +4021,7 @@ scale = Vector2(-0.431, 0.431)
 texture = ExtResource("tuft_0")
 centered = false
 offset = Vector2(-110, -156)
-material = SubResource("m7")
+material = SubResource("m8")
 
 [node name="Front" type="Node2D" parent="."]
 metadata/depth = -0.32
@@ -4079,7 +4084,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-material = SubResource("m12")
+material = SubResource("m13")
 
 [node name="Page" type="CanvasLayer" parent="."]
 layer = 10
@@ -4091,7 +4096,7 @@ scale = Vector2(-1.891, 1.891)
 texture = ExtResource("grove_0")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_1" type="Sprite2D" parent="Distance"]
 position = Vector2(9533, 1058)
@@ -4099,7 +4104,7 @@ scale = Vector2(-1.876, 1.876)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_1" type="Sprite2D" parent="Distance"]
 position = Vector2(9717, 1027)
@@ -4107,7 +4112,7 @@ scale = Vector2(1.803, 1.803)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_0" type="Sprite2D" parent="Distance"]
 position = Vector2(9757, 1057)
@@ -4115,7 +4120,7 @@ scale = Vector2(-1.787, 1.787)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_2" type="Sprite2D" parent="Distance"]
 position = Vector2(9965, 1026)
@@ -4123,7 +4128,7 @@ scale = Vector2(-1.682, 1.682)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_12" type="Sprite2D" parent="Distance"]
 position = Vector2(10005, 1056)
@@ -4131,7 +4136,7 @@ scale = Vector2(1.845, 1.845)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_22" type="Sprite2D" parent="Distance"]
 position = Vector2(10104, 1025)
@@ -4139,7 +4144,7 @@ scale = Vector2(-1.924, 1.924)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_02" type="Sprite2D" parent="Distance"]
 position = Vector2(10144, 1055)
@@ -4147,7 +4152,7 @@ scale = Vector2(-1.840, 1.840)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_02" type="Sprite2D" parent="Distance"]
 position = Vector2(10198, 1025)
@@ -4155,7 +4160,7 @@ scale = Vector2(1.695, 1.695)
 texture = ExtResource("grove_0")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_03" type="Sprite2D" parent="Distance"]
 position = Vector2(10238, 1055)
@@ -4163,7 +4168,7 @@ scale = Vector2(-1.882, 1.882)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_12" type="Sprite2D" parent="Distance"]
 position = Vector2(10351, 1024)
@@ -4171,7 +4176,7 @@ scale = Vector2(1.732, 1.732)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_04" type="Sprite2D" parent="Distance"]
 position = Vector2(10391, 1054)
@@ -4179,7 +4184,7 @@ scale = Vector2(-1.670, 1.670)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_13" type="Sprite2D" parent="Distance"]
 position = Vector2(10560, 1053)
@@ -4187,7 +4192,7 @@ scale = Vector2(-1.669, 1.669)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_05" type="Sprite2D" parent="Distance"]
 position = Vector2(10827, 934)
@@ -4195,7 +4200,7 @@ scale = Vector2(-1.719, 1.719)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_06" type="Sprite2D" parent="Distance"]
 position = Vector2(11125, 605)
@@ -4203,7 +4208,7 @@ scale = Vector2(1.870, 1.870)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_13" type="Sprite2D" parent="Distance"]
 position = Vector2(11319, 530)
@@ -4211,7 +4216,7 @@ scale = Vector2(1.898, 1.898)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_07" type="Sprite2D" parent="Distance"]
 position = Vector2(11359, 560)
@@ -4219,7 +4224,7 @@ scale = Vector2(1.461, 1.461)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_03" type="Sprite2D" parent="Distance"]
 position = Vector2(11505, 619)
@@ -4227,7 +4232,7 @@ scale = Vector2(1.894, 1.894)
 texture = ExtResource("grove_0")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_08" type="Sprite2D" parent="Distance"]
 position = Vector2(11545, 649)
@@ -4235,7 +4240,7 @@ scale = Vector2(-1.834, 1.834)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_14" type="Sprite2D" parent="Distance"]
 position = Vector2(11629, 678)
@@ -4243,7 +4248,7 @@ scale = Vector2(1.761, 1.761)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_09" type="Sprite2D" parent="Distance"]
 position = Vector2(11669, 708)
@@ -4251,7 +4256,7 @@ scale = Vector2(1.589, 1.589)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_15" type="Sprite2D" parent="Distance"]
 position = Vector2(11714, 718)
@@ -4259,7 +4264,7 @@ scale = Vector2(-1.778, 1.778)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_010" type="Sprite2D" parent="Distance"]
 position = Vector2(11754, 748)
@@ -4267,7 +4272,7 @@ scale = Vector2(-1.554, 1.554)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_3" type="Sprite2D" parent="Distance"]
 position = Vector2(11934, 760)
@@ -4275,7 +4280,7 @@ scale = Vector2(1.912, 1.912)
 texture = ExtResource("grove_3")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_14" type="Sprite2D" parent="Distance"]
 position = Vector2(11974, 790)
@@ -4283,7 +4288,7 @@ scale = Vector2(1.573, 1.573)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_16" type="Sprite2D" parent="Distance"]
 position = Vector2(12127, 762)
@@ -4291,7 +4296,7 @@ scale = Vector2(1.638, 1.638)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_15" type="Sprite2D" parent="Distance"]
 position = Vector2(12167, 792)
@@ -4299,7 +4304,7 @@ scale = Vector2(1.878, 1.878)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_16" type="Sprite2D" parent="Distance"]
 position = Vector2(12378, 793)
@@ -4307,7 +4312,7 @@ scale = Vector2(1.486, 1.486)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_17" type="Sprite2D" parent="Distance"]
 position = Vector2(12614, 765)
@@ -4315,7 +4320,7 @@ scale = Vector2(-1.705, 1.705)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_011" type="Sprite2D" parent="Distance"]
 position = Vector2(12654, 795)
@@ -4323,7 +4328,7 @@ scale = Vector2(-1.703, 1.703)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_32" type="Sprite2D" parent="Distance"]
 position = Vector2(12815, 766)
@@ -4331,7 +4336,7 @@ scale = Vector2(-1.718, 1.718)
 texture = ExtResource("grove_3")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_17" type="Sprite2D" parent="Distance"]
 position = Vector2(12855, 796)
@@ -4339,7 +4344,7 @@ scale = Vector2(-1.543, 1.543)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_23" type="Sprite2D" parent="Distance"]
 position = Vector2(12991, 767)
@@ -4347,7 +4352,7 @@ scale = Vector2(-1.878, 1.878)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_18" type="Sprite2D" parent="Distance"]
 position = Vector2(13031, 797)
@@ -4355,7 +4360,7 @@ scale = Vector2(1.471, 1.471)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_18" type="Sprite2D" parent="Distance"]
 position = Vector2(13195, 769)
@@ -4363,7 +4368,7 @@ scale = Vector2(-1.865, 1.865)
 texture = ExtResource("grove_1")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_19" type="Sprite2D" parent="Distance"]
 position = Vector2(13235, 799)
@@ -4371,7 +4376,7 @@ scale = Vector2(1.574, 1.574)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_04" type="Sprite2D" parent="Distance"]
 position = Vector2(13295, 769)
@@ -4379,7 +4384,7 @@ scale = Vector2(1.665, 1.665)
 texture = ExtResource("grove_0")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_012" type="Sprite2D" parent="Distance"]
 position = Vector2(13335, 799)
@@ -4387,7 +4392,7 @@ scale = Vector2(-1.501, 1.501)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_05" type="Sprite2D" parent="Distance"]
 position = Vector2(13444, 770)
@@ -4395,7 +4400,7 @@ scale = Vector2(-1.669, 1.669)
 texture = ExtResource("grove_0")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_110" type="Sprite2D" parent="Distance"]
 position = Vector2(13484, 800)
@@ -4403,7 +4408,7 @@ scale = Vector2(1.668, 1.668)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_111" type="Sprite2D" parent="Distance"]
 position = Vector2(13614, 801)
@@ -4411,7 +4416,7 @@ scale = Vector2(1.672, 1.672)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_013" type="Sprite2D" parent="Distance"]
 position = Vector2(13914, 807)
@@ -4419,7 +4424,7 @@ scale = Vector2(1.839, 1.839)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="thicket_014" type="Sprite2D" parent="Distance"]
 position = Vector2(14209, 841)
@@ -4427,7 +4432,7 @@ scale = Vector2(1.762, 1.762)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_33" type="Sprite2D" parent="Distance"]
 position = Vector2(14361, 812)
@@ -4435,7 +4440,7 @@ scale = Vector2(1.624, 1.624)
 texture = ExtResource("grove_3")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_015" type="Sprite2D" parent="Distance"]
 position = Vector2(14401, 842)
@@ -4443,7 +4448,7 @@ scale = Vector2(-1.739, 1.739)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_24" type="Sprite2D" parent="Distance"]
 position = Vector2(14574, 813)
@@ -4451,7 +4456,7 @@ scale = Vector2(1.929, 1.929)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_112" type="Sprite2D" parent="Distance"]
 position = Vector2(14614, 843)
@@ -4459,7 +4464,7 @@ scale = Vector2(-1.838, 1.838)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_34" type="Sprite2D" parent="Distance"]
 position = Vector2(14724, 814)
@@ -4467,7 +4472,7 @@ scale = Vector2(-1.763, 1.763)
 texture = ExtResource("grove_3")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m15")
+material = SubResource("m16")
 
 [node name="thicket_016" type="Sprite2D" parent="Distance"]
 position = Vector2(14764, 844)
@@ -4475,7 +4480,7 @@ scale = Vector2(1.417, 1.417)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m16")
+material = SubResource("m17")
 
 [node name="grove_2" type="Sprite2D" parent="Far"]
 position = Vector2(6471, 957)
@@ -4483,7 +4488,7 @@ scale = Vector2(2.056, 2.056)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="thicket_0" type="Sprite2D" parent="Far"]
 position = Vector2(6524, 997)
@@ -4491,7 +4496,7 @@ scale = Vector2(-2.322, 2.322)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid" type="Sprite2D" parent="Far"]
 position = Vector2(6943, 956)
@@ -4499,7 +4504,7 @@ scale = Vector2(2.279, 2.279)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="thicket_1" type="Sprite2D" parent="Far"]
 position = Vector2(6996, 996)
@@ -4507,7 +4512,7 @@ scale = Vector2(2.492, 2.492)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_b_mid" type="Sprite2D" parent="Far"]
 position = Vector2(7389, 955)
@@ -4515,7 +4520,7 @@ scale = Vector2(-2.048, 2.048)
 texture = ExtResource("trunk_b_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid" type="Sprite2D" parent="Far"]
 position = Vector2(7389, -389)
@@ -4523,7 +4528,7 @@ scale = Vector2(-2.026, 2.026)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_02" type="Sprite2D" parent="Far"]
 position = Vector2(7442, 995)
@@ -4531,7 +4536,7 @@ scale = Vector2(2.123, 2.123)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_b_mid2" type="Sprite2D" parent="Far"]
 position = Vector2(7737, 954)
@@ -4539,7 +4544,7 @@ scale = Vector2(-2.242, 2.242)
 texture = ExtResource("trunk_b_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid2" type="Sprite2D" parent="Far"]
 position = Vector2(7737, -367)
@@ -4547,7 +4552,7 @@ scale = Vector2(-2.259, 2.259)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_12" type="Sprite2D" parent="Far"]
 position = Vector2(7790, 994)
@@ -4555,7 +4560,7 @@ scale = Vector2(2.052, 2.052)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid2" type="Sprite2D" parent="Far"]
 position = Vector2(8013, 953)
@@ -4563,7 +4568,7 @@ scale = Vector2(-1.867, 1.867)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid" type="Sprite2D" parent="Far"]
 position = Vector2(8013, -316)
@@ -4571,7 +4576,7 @@ scale = Vector2(-2.110, 2.110)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_13" type="Sprite2D" parent="Far"]
 position = Vector2(8066, 993)
@@ -4579,7 +4584,7 @@ scale = Vector2(-1.979, 1.979)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid3" type="Sprite2D" parent="Far"]
 position = Vector2(8066, 953)
@@ -4587,7 +4592,7 @@ scale = Vector2(2.268, 2.268)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid2" type="Sprite2D" parent="Far"]
 position = Vector2(8066, -262)
@@ -4595,7 +4600,7 @@ scale = Vector2(-2.047, 2.047)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_03" type="Sprite2D" parent="Far"]
 position = Vector2(8119, 993)
@@ -4603,7 +4608,7 @@ scale = Vector2(-2.150, 2.150)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid4" type="Sprite2D" parent="Far"]
 position = Vector2(8322, 953)
@@ -4611,7 +4616,7 @@ scale = Vector2(-2.038, 2.038)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid3" type="Sprite2D" parent="Far"]
 position = Vector2(8322, -338)
@@ -4619,7 +4624,7 @@ scale = Vector2(2.305, 2.305)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_14" type="Sprite2D" parent="Far"]
 position = Vector2(8375, 993)
@@ -4627,7 +4632,7 @@ scale = Vector2(-2.131, 2.131)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_04" type="Sprite2D" parent="Far"]
 position = Vector2(8579, 992)
@@ -4635,7 +4640,7 @@ scale = Vector2(2.002, 2.002)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_05" type="Sprite2D" parent="Far"]
 position = Vector2(9800, 806)
@@ -4643,7 +4648,7 @@ scale = Vector2(-2.466, 2.466)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_15" type="Sprite2D" parent="Far"]
 position = Vector2(10431, 349)
@@ -4651,7 +4656,7 @@ scale = Vector2(2.027, 2.027)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="grove_22" type="Sprite2D" parent="Far"]
 position = Vector2(11721, 626)
@@ -4659,7 +4664,7 @@ scale = Vector2(-2.071, 2.071)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid3" type="Sprite2D" parent="Far"]
 position = Vector2(11721, -691)
@@ -4667,7 +4672,7 @@ scale = Vector2(-2.267, 2.267)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_06" type="Sprite2D" parent="Far"]
 position = Vector2(11774, 666)
@@ -4675,7 +4680,7 @@ scale = Vector2(-2.490, 2.490)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_a_mid" type="Sprite2D" parent="Far"]
 position = Vector2(11954, 627)
@@ -4683,7 +4688,7 @@ scale = Vector2(2.074, 2.074)
 texture = ExtResource("trunk_a_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid4" type="Sprite2D" parent="Far"]
 position = Vector2(11954, -635)
@@ -4691,7 +4696,7 @@ scale = Vector2(2.198, 2.198)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_07" type="Sprite2D" parent="Far"]
 position = Vector2(12006, 667)
@@ -4699,7 +4704,7 @@ scale = Vector2(-2.205, 2.205)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_08" type="Sprite2D" parent="Far"]
 position = Vector2(12525, 669)
@@ -4707,7 +4712,7 @@ scale = Vector2(-2.092, 2.092)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_09" type="Sprite2D" parent="Far"]
 position = Vector2(12885, 670)
@@ -4715,7 +4720,7 @@ scale = Vector2(-2.242, 2.242)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid5" type="Sprite2D" parent="Far"]
 position = Vector2(13506, 633)
@@ -4723,7 +4728,7 @@ scale = Vector2(2.080, 2.080)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="thicket_16" type="Sprite2D" parent="Far"]
 position = Vector2(13559, 673)
@@ -4731,7 +4736,7 @@ scale = Vector2(2.445, 2.445)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid6" type="Sprite2D" parent="Far"]
 position = Vector2(13897, 634)
@@ -4739,7 +4744,7 @@ scale = Vector2(2.060, 2.060)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid4" type="Sprite2D" parent="Far"]
 position = Vector2(13897, -676)
@@ -4747,7 +4752,7 @@ scale = Vector2(-2.374, 2.374)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_010" type="Sprite2D" parent="Far"]
 position = Vector2(13950, 674)
@@ -4755,7 +4760,7 @@ scale = Vector2(2.227, 2.227)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_a_mid2" type="Sprite2D" parent="Far"]
 position = Vector2(14139, 635)
@@ -4763,7 +4768,7 @@ scale = Vector2(-2.049, 2.049)
 texture = ExtResource("trunk_a_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid5" type="Sprite2D" parent="Far"]
 position = Vector2(14139, -589)
@@ -4771,7 +4776,7 @@ scale = Vector2(-2.108, 2.108)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_17" type="Sprite2D" parent="Far"]
 position = Vector2(14192, 675)
@@ -4779,7 +4784,7 @@ scale = Vector2(1.906, 1.906)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_b_mid3" type="Sprite2D" parent="Far"]
 position = Vector2(14455, 636)
@@ -4787,7 +4792,7 @@ scale = Vector2(-2.068, 2.068)
 texture = ExtResource("trunk_b_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid5" type="Sprite2D" parent="Far"]
 position = Vector2(14455, -591)
@@ -4795,7 +4800,7 @@ scale = Vector2(2.219, 2.219)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_011" type="Sprite2D" parent="Far"]
 position = Vector2(14508, 676)
@@ -4803,7 +4808,7 @@ scale = Vector2(2.234, 2.234)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_b_mid4" type="Sprite2D" parent="Far"]
 position = Vector2(14887, 638)
@@ -4811,7 +4816,7 @@ scale = Vector2(-1.960, 1.960)
 texture = ExtResource("trunk_b_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid6" type="Sprite2D" parent="Far"]
 position = Vector2(14887, -577)
@@ -4819,7 +4824,7 @@ scale = Vector2(2.093, 2.093)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_18" type="Sprite2D" parent="Far"]
 position = Vector2(14940, 678)
@@ -4827,7 +4832,7 @@ scale = Vector2(2.302, 2.302)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="grove_23" type="Sprite2D" parent="Far"]
 position = Vector2(14937, 638)
@@ -4835,7 +4840,7 @@ scale = Vector2(-2.107, 2.107)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid7" type="Sprite2D" parent="Far"]
 position = Vector2(14937, -679)
@@ -4843,7 +4848,7 @@ scale = Vector2(-2.065, 2.065)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_012" type="Sprite2D" parent="Far"]
 position = Vector2(14990, 678)
@@ -4851,7 +4856,7 @@ scale = Vector2(1.946, 1.946)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_a_mid3" type="Sprite2D" parent="Far"]
 position = Vector2(15139, 639)
@@ -4859,7 +4864,7 @@ scale = Vector2(1.985, 1.985)
 texture = ExtResource("trunk_a_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid6" type="Sprite2D" parent="Far"]
 position = Vector2(15139, -626)
@@ -4867,7 +4872,7 @@ scale = Vector2(2.398, 2.398)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_19" type="Sprite2D" parent="Far"]
 position = Vector2(15191, 679)
@@ -4875,7 +4880,7 @@ scale = Vector2(2.407, 2.407)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid7" type="Sprite2D" parent="Far"]
 position = Vector2(15477, 640)
@@ -4883,7 +4888,7 @@ scale = Vector2(1.855, 1.855)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="thicket_013" type="Sprite2D" parent="Far"]
 position = Vector2(15530, 680)
@@ -4891,7 +4896,7 @@ scale = Vector2(-2.071, 2.071)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_014" type="Sprite2D" parent="Far"]
 position = Vector2(15792, 681)
@@ -4899,7 +4904,7 @@ scale = Vector2(-2.207, 2.207)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="thicket_110" type="Sprite2D" parent="Far"]
 position = Vector2(16391, 719)
@@ -4907,7 +4912,7 @@ scale = Vector2(2.268, 2.268)
 texture = ExtResource("thicket_1")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="grove_24" type="Sprite2D" parent="Far"]
 position = Vector2(17762, 692)
@@ -4915,7 +4920,7 @@ scale = Vector2(2.053, 2.053)
 texture = ExtResource("grove_2")
 centered = false
 offset = Vector2(-337, -852)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_a_mid7" type="Sprite2D" parent="Far"]
 position = Vector2(17762, -637)
@@ -4923,7 +4928,7 @@ scale = Vector2(-2.008, 2.008)
 texture = ExtResource("canopy_a_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_015" type="Sprite2D" parent="Far"]
 position = Vector2(17815, 732)
@@ -4931,7 +4936,7 @@ scale = Vector2(-2.053, 2.053)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_c_mid8" type="Sprite2D" parent="Far"]
 position = Vector2(17918, 692)
@@ -4939,7 +4944,7 @@ scale = Vector2(-2.271, 2.271)
 texture = ExtResource("trunk_c_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid8" type="Sprite2D" parent="Far"]
 position = Vector2(17918, -619)
@@ -4947,7 +4952,7 @@ scale = Vector2(2.458, 2.458)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_016" type="Sprite2D" parent="Far"]
 position = Vector2(17971, 732)
@@ -4955,7 +4960,7 @@ scale = Vector2(1.980, 1.980)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="trunk_b_mid5" type="Sprite2D" parent="Far"]
 position = Vector2(18121, 693)
@@ -4963,7 +4968,7 @@ scale = Vector2(2.227, 2.227)
 texture = ExtResource("trunk_b_mid")
 centered = false
 offset = Vector2(-214, -886)
-material = SubResource("m17")
+material = SubResource("m18")
 
 [node name="canopy_b_mid9" type="Sprite2D" parent="Far"]
 position = Vector2(18121, -614)
@@ -4971,7 +4976,7 @@ scale = Vector2(2.386, 2.386)
 texture = ExtResource("canopy_b_mid")
 centered = false
 offset = Vector2(-449, -24)
-material = SubResource("m19")
+material = SubResource("m20")
 
 [node name="thicket_017" type="Sprite2D" parent="Far"]
 position = Vector2(18174, 733)
@@ -4979,7 +4984,7 @@ scale = Vector2(2.323, 2.323)
 texture = ExtResource("thicket_0")
 centered = false
 offset = Vector2(-387, -230)
-material = SubResource("m18")
+material = SubResource("m19")
 
 [node name="bush_0" type="Sprite2D" parent="Near"]
 position = Vector2(2851, 827)
@@ -4987,7 +4992,7 @@ scale = Vector2(-1.179, 1.179)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_1" type="Sprite2D" parent="Near"]
 position = Vector2(3170, 834)
@@ -4995,7 +5000,7 @@ scale = Vector2(1.156, 1.156)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_c" type="Sprite2D" parent="Near"]
 position = Vector2(3959, 874)
@@ -5003,7 +5008,7 @@ scale = Vector2(-1.186, 1.186)
 texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="fern_1" type="Sprite2D" parent="Near"]
 position = Vector2(4104, 838)
@@ -5011,7 +5016,7 @@ scale = Vector2(-1.249, 1.249)
 texture = ExtResource("fern_1")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_0" type="Sprite2D" parent="Near"]
 position = Vector2(4115, 843)
@@ -5019,7 +5024,7 @@ scale = Vector2(-1.039, 1.039)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_c2" type="Sprite2D" parent="Near"]
 position = Vector2(4977, 872)
@@ -5027,7 +5032,7 @@ scale = Vector2(1.242, 1.242)
 texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_b" type="Sprite2D" parent="Near"]
 position = Vector2(5190, 862)
@@ -5035,7 +5040,7 @@ scale = Vector2(1.070, 1.070)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_b" type="Sprite2D" parent="Near"]
 position = Vector2(5051, -628)
@@ -5043,7 +5048,7 @@ scale = Vector2(-1.150, 1.150)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_02" type="Sprite2D" parent="Near"]
 position = Vector2(4923, 850)
@@ -5051,7 +5056,7 @@ scale = Vector2(1.339, 1.339)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_12" type="Sprite2D" parent="Near"]
 position = Vector2(4815, 819)
@@ -5059,7 +5064,7 @@ scale = Vector2(-1.067, 1.067)
 texture = ExtResource("fern_1")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_a" type="Sprite2D" parent="Near"]
 position = Vector2(5302, 872)
@@ -5067,7 +5072,7 @@ scale = Vector2(-1.226, 1.226)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_a2" type="Sprite2D" parent="Near"]
 position = Vector2(5519, 862)
@@ -5075,7 +5080,7 @@ scale = Vector2(1.083, 1.083)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_a" type="Sprite2D" parent="Near"]
 position = Vector2(5376, -626)
@@ -5083,7 +5088,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_12" type="Sprite2D" parent="Near"]
 position = Vector2(5478, 832)
@@ -5091,7 +5096,7 @@ scale = Vector2(-1.023, 1.023)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_02" type="Sprite2D" parent="Near"]
 position = Vector2(5377, 834)
@@ -5099,7 +5104,7 @@ scale = Vector2(1.251, 1.251)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_c3" type="Sprite2D" parent="Near"]
 position = Vector2(5722, 871)
@@ -5107,7 +5112,7 @@ scale = Vector2(1.134, 1.134)
 texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_a3" type="Sprite2D" parent="Near"]
 position = Vector2(5950, 861)
@@ -5115,7 +5120,7 @@ scale = Vector2(0.962, 0.962)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_b2" type="Sprite2D" parent="Near"]
 position = Vector2(5796, -672)
@@ -5123,7 +5128,7 @@ scale = Vector2(-1.150, 1.150)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="sapling" type="Sprite2D" parent="Near"]
 position = Vector2(5943, 838)
@@ -5131,7 +5136,7 @@ scale = Vector2(-1.347, 1.347)
 texture = ExtResource("sapling")
 centered = false
 offset = Vector2(-210, -606)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_13" type="Sprite2D" parent="Near"]
 position = Vector2(5739, 849)
@@ -5139,7 +5144,7 @@ scale = Vector2(-1.181, 1.181)
 texture = ExtResource("fern_1")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="sapling2" type="Sprite2D" parent="Near"]
 position = Vector2(6130, 848)
@@ -5147,7 +5152,7 @@ scale = Vector2(1.230, 1.230)
 texture = ExtResource("sapling")
 centered = false
 offset = Vector2(-210, -606)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_13" type="Sprite2D" parent="Near"]
 position = Vector2(6225, 844)
@@ -5155,7 +5160,7 @@ scale = Vector2(1.082, 1.082)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_03" type="Sprite2D" parent="Near"]
 position = Vector2(7764, 601)
@@ -5163,7 +5168,7 @@ scale = Vector2(-1.228, 1.228)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_04" type="Sprite2D" parent="Near"]
 position = Vector2(7767, 598)
@@ -5171,7 +5176,7 @@ scale = Vector2(1.263, 1.263)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_03" type="Sprite2D" parent="Near"]
 position = Vector2(9428, 30)
@@ -5179,7 +5184,7 @@ scale = Vector2(1.268, 1.268)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_14" type="Sprite2D" parent="Near"]
 position = Vector2(8993, 35)
@@ -5187,7 +5192,7 @@ scale = Vector2(1.131, 1.131)
 texture = ExtResource("fern_1")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_b2" type="Sprite2D" parent="Near"]
 position = Vector2(12136, 468)
@@ -5195,7 +5200,7 @@ scale = Vector2(-1.137, 1.137)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="fern_05" type="Sprite2D" parent="Near"]
 position = Vector2(11896, 444)
@@ -5203,7 +5208,7 @@ scale = Vector2(-1.261, 1.261)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_14" type="Sprite2D" parent="Near"]
 position = Vector2(11969, 417)
@@ -5211,7 +5216,7 @@ scale = Vector2(-1.314, 1.314)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_15" type="Sprite2D" parent="Near"]
 position = Vector2(12890, 429)
@@ -5219,7 +5224,7 @@ scale = Vector2(1.039, 1.039)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_16" type="Sprite2D" parent="Near"]
 position = Vector2(13008, 435)
@@ -5227,7 +5232,7 @@ scale = Vector2(1.113, 1.113)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_17" type="Sprite2D" parent="Near"]
 position = Vector2(14372, 423)
@@ -5235,7 +5240,7 @@ scale = Vector2(-1.057, 1.057)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_18" type="Sprite2D" parent="Near"]
 position = Vector2(14542, 441)
@@ -5243,7 +5248,7 @@ scale = Vector2(-1.103, 1.103)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_b3" type="Sprite2D" parent="Near"]
 position = Vector2(15571, 478)
@@ -5251,7 +5256,7 @@ scale = Vector2(1.213, 1.213)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_a4" type="Sprite2D" parent="Near"]
 position = Vector2(15738, 468)
@@ -5259,7 +5264,7 @@ scale = Vector2(1.000, 1.000)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_b3" type="Sprite2D" parent="Near"]
 position = Vector2(15645, -1018)
@@ -5267,7 +5272,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_04" type="Sprite2D" parent="Near"]
 position = Vector2(15368, 436)
@@ -5275,7 +5280,7 @@ scale = Vector2(-1.136, 1.136)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_19" type="Sprite2D" parent="Near"]
 position = Vector2(15658, 442)
@@ -5283,7 +5288,7 @@ scale = Vector2(-1.211, 1.211)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_c4" type="Sprite2D" parent="Near"]
 position = Vector2(16345, 480)
@@ -5291,7 +5296,7 @@ scale = Vector2(-1.158, 1.158)
 texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_b4" type="Sprite2D" parent="Near"]
 position = Vector2(16524, 470)
@@ -5299,7 +5304,7 @@ scale = Vector2(0.974, 0.974)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_a2" type="Sprite2D" parent="Near"]
 position = Vector2(16419, -1068)
@@ -5307,7 +5312,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_05" type="Sprite2D" parent="Near"]
 position = Vector2(16434, 432)
@@ -5315,7 +5320,7 @@ scale = Vector2(0.979, 0.979)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_110" type="Sprite2D" parent="Near"]
 position = Vector2(16305, 450)
@@ -5323,7 +5328,7 @@ scale = Vector2(1.062, 1.062)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_a5" type="Sprite2D" parent="Near"]
 position = Vector2(16840, 481)
@@ -5331,7 +5336,7 @@ scale = Vector2(-1.275, 1.275)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_a6" type="Sprite2D" parent="Near"]
 position = Vector2(17042, 471)
@@ -5339,7 +5344,7 @@ scale = Vector2(0.951, 0.951)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_a3" type="Sprite2D" parent="Near"]
 position = Vector2(16914, -1012)
@@ -5347,7 +5352,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_06" type="Sprite2D" parent="Near"]
 position = Vector2(16596, 454)
@@ -5355,7 +5360,7 @@ scale = Vector2(1.300, 1.300)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="sapling3" type="Sprite2D" parent="Near"]
 position = Vector2(16918, 439)
@@ -5363,7 +5368,7 @@ scale = Vector2(-1.284, 1.284)
 texture = ExtResource("sapling")
 centered = false
 offset = Vector2(-210, -606)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_b5" type="Sprite2D" parent="Near"]
 position = Vector2(17332, 482)
@@ -5371,7 +5376,7 @@ scale = Vector2(-1.176, 1.176)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_b6" type="Sprite2D" parent="Near"]
 position = Vector2(17555, 472)
@@ -5379,7 +5384,7 @@ scale = Vector2(1.056, 1.056)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_a4" type="Sprite2D" parent="Near"]
 position = Vector2(17406, -983)
@@ -5387,7 +5392,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_07" type="Sprite2D" parent="Near"]
 position = Vector2(17450, 457)
@@ -5395,7 +5400,7 @@ scale = Vector2(1.070, 1.070)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_06" type="Sprite2D" parent="Near"]
 position = Vector2(17353, 443)
@@ -5403,7 +5408,7 @@ scale = Vector2(-1.342, 1.342)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_a7" type="Sprite2D" parent="Near"]
 position = Vector2(17793, 483)
@@ -5411,7 +5416,7 @@ scale = Vector2(-1.140, 1.140)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="fern_15" type="Sprite2D" parent="Near"]
 position = Vector2(17954, 436)
@@ -5419,7 +5424,7 @@ scale = Vector2(-1.179, 1.179)
 texture = ExtResource("fern_1")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="fern_07" type="Sprite2D" parent="Near"]
 position = Vector2(17596, 460)
@@ -5427,7 +5432,7 @@ scale = Vector2(1.306, 1.306)
 texture = ExtResource("fern_0")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_08" type="Sprite2D" parent="Near"]
 position = Vector2(18405, 455)
@@ -5435,7 +5440,7 @@ scale = Vector2(1.291, 1.291)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_09" type="Sprite2D" parent="Near"]
 position = Vector2(18840, 463)
@@ -5443,7 +5448,7 @@ scale = Vector2(-1.177, 1.177)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_c5" type="Sprite2D" parent="Near"]
 position = Vector2(21479, 547)
@@ -5451,7 +5456,7 @@ scale = Vector2(-1.288, 1.288)
 texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_b7" type="Sprite2D" parent="Near"]
 position = Vector2(21693, 537)
@@ -5459,7 +5464,7 @@ scale = Vector2(-1.035, 1.035)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_b4" type="Sprite2D" parent="Near"]
 position = Vector2(21553, -971)
@@ -5467,7 +5472,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="fern_16" type="Sprite2D" parent="Near"]
 position = Vector2(21524, 501)
@@ -5475,7 +5480,7 @@ scale = Vector2(-1.138, 1.138)
 texture = ExtResource("fern_1")
 centered = false
 offset = Vector2(-210, -284)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_010" type="Sprite2D" parent="Near"]
 position = Vector2(21465, 500)
@@ -5483,7 +5488,7 @@ scale = Vector2(-1.129, 1.129)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_c6" type="Sprite2D" parent="Near"]
 position = Vector2(21909, 548)
@@ -5491,7 +5496,7 @@ scale = Vector2(-1.232, 1.232)
 texture = ExtResource("trunk_c")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_b8" type="Sprite2D" parent="Near"]
 position = Vector2(22076, 538)
@@ -5499,7 +5504,7 @@ scale = Vector2(-1.073, 1.073)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_b5" type="Sprite2D" parent="Near"]
 position = Vector2(21983, -950)
@@ -5507,7 +5512,7 @@ scale = Vector2(-1.150, 1.150)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="sapling4" type="Sprite2D" parent="Near"]
 position = Vector2(21799, 508)
@@ -5515,7 +5520,7 @@ scale = Vector2(1.328, 1.328)
 texture = ExtResource("sapling")
 centered = false
 offset = Vector2(-210, -606)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_111" type="Sprite2D" parent="Near"]
 position = Vector2(21807, 508)
@@ -5523,7 +5528,7 @@ scale = Vector2(1.348, 1.348)
 texture = ExtResource("bush_1")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="trunk_a8" type="Sprite2D" parent="Near"]
 position = Vector2(22280, 549)
@@ -5531,7 +5536,7 @@ scale = Vector2(-1.326, 1.326)
 texture = ExtResource("trunk_a")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m21")
+material = SubResource("m22")
 
 [node name="trunk_b9" type="Sprite2D" parent="Near"]
 position = Vector2(22506, 539)
@@ -5539,7 +5544,7 @@ scale = Vector2(1.018, 1.018)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
-material = SubResource("m22")
+material = SubResource("m23")
 
 [node name="canopy_b6" type="Sprite2D" parent="Near"]
 position = Vector2(22354, -930)
@@ -5547,7 +5552,7 @@ scale = Vector2(1.150, 1.150)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m23")
+material = SubResource("m24")
 
 [node name="bush_011" type="Sprite2D" parent="Near"]
 position = Vector2(22400, 501)
@@ -5555,7 +5560,7 @@ scale = Vector2(-1.241, 1.241)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="bush_012" type="Sprite2D" parent="Near"]
 position = Vector2(22506, 521)
@@ -5563,7 +5568,7 @@ scale = Vector2(-1.133, 1.133)
 texture = ExtResource("bush_0")
 centered = false
 offset = Vector2(-320, -396)
-material = SubResource("m20")
+material = SubResource("m21")
 
 [node name="lens_3" type="Sprite2D" parent="Front"]
 position = Vector2(-611, 1216)
@@ -5571,7 +5576,7 @@ scale = Vector2(-5.119, 5.119)
 texture = ExtResource("lens_3")
 centered = false
 offset = Vector2(-150, -114)
-material = SubResource("m24")
+material = SubResource("m25")
 
 [node name="bough_soft" type="Sprite2D" parent="Front"]
 position = Vector2(49, -458)
@@ -5579,7 +5584,7 @@ scale = Vector2(-2.733, 2.733)
 texture = ExtResource("bough_soft")
 centered = false
 offset = Vector2(-324, -24)
-material = SubResource("m25")
+material = SubResource("m26")
 
 [node name="lens_2" type="Sprite2D" parent="Front"]
 position = Vector2(1145, 1693)
@@ -5587,7 +5592,7 @@ scale = Vector2(-5.000, 5.000)
 texture = ExtResource("lens_2")
 centered = false
 offset = Vector2(-90, -482)
-material = SubResource("m26")
+material = SubResource("m27")
 
 [node name="bough_soft2" type="Sprite2D" parent="Front"]
 position = Vector2(1805, -449)
@@ -5595,7 +5600,7 @@ scale = Vector2(2.849, 2.849)
 texture = ExtResource("bough_soft")
 centered = false
 offset = Vector2(-324, -24)
-material = SubResource("m25")
+material = SubResource("m26")
 
 [node name="lens_32" type="Sprite2D" parent="Front"]
 position = Vector2(18307, 674)
@@ -5603,7 +5608,7 @@ scale = Vector2(-4.663, 4.663)
 texture = ExtResource("lens_3")
 centered = false
 offset = Vector2(-150, -114)
-material = SubResource("m24")
+material = SubResource("m25")
 
 [node name="bough_soft3" type="Sprite2D" parent="Front"]
 position = Vector2(18967, -949)
@@ -5611,7 +5616,7 @@ scale = Vector2(-3.129, 3.129)
 texture = ExtResource("bough_soft")
 centered = false
 offset = Vector2(-324, -24)
-material = SubResource("m25")
+material = SubResource("m26")
 
 [node name="lens_33" type="Sprite2D" parent="Front"]
 position = Vector2(25995, 765)
@@ -5619,7 +5624,7 @@ scale = Vector2(-4.146, 4.146)
 texture = ExtResource("lens_3")
 centered = false
 offset = Vector2(-150, -114)
-material = SubResource("m24")
+material = SubResource("m25")
 
 [node name="lens_22" type="Sprite2D" parent="Front"]
 position = Vector2(29238, 1251)
@@ -5627,7 +5632,7 @@ scale = Vector2(-5.000, 5.000)
 texture = ExtResource("lens_2")
 centered = false
 offset = Vector2(-90, -482)
-material = SubResource("m26")
+material = SubResource("m27")
 
 [node name="bough_soft4" type="Sprite2D" parent="Front"]
 position = Vector2(29898, -906)
@@ -5635,4 +5640,4 @@ scale = Vector2(2.953, 2.953)
 texture = ExtResource("bough_soft")
 centered = false
 offset = Vector2(-324, -24)
-material = SubResource("m25")
+material = SubResource("m26")
