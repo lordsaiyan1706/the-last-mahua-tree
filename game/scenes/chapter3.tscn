@@ -6602,16 +6602,6 @@ position = Vector2(8390, 68)
 script = ExtResource("g_bend")
 metadata/height = 420.0
 
-[node name="Bend3" type="Node2D" parent="Swings"]
-position = Vector2(22760, 647)
-script = ExtResource("g_bend")
-metadata/height = 430.0
-
-[node name="Bend4" type="Node2D" parent="Swings"]
-position = Vector2(23560, 648)
-script = ExtResource("g_bend")
-metadata/height = 430.0
-
 [node name="Lifts" type="Node2D" parent="."]
 
 [node name="Deck" type="StaticBody2D" parent="Lifts"]

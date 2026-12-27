@@ -201,7 +201,7 @@ func _struck(at: Vector2, radius: float, power: int) -> void:
 	if not round_her: _arc()
 	Sound.play(&"swing", 0.45, randf_range(0.9, 1.15) - 0.12 * power)
 	for f in get_tree().get_nodes_in_group(&"foe"):
-		if (f.call(&"heart") as Vector2).distance_to(at) > radius + (60.0 if f is Choked else 34.0): continue
+		if (f.call(&"heart") as Vector2).distance_to(at) > radius + (60.0 if f is Choked else (95.0 if f is PaleMoth else 34.0)): continue
 		if f.call(&"take", traveller.position, power, round_her):
 			shake(4.0 + 2.0 * power, 0.2)
 			if not traveller.is_on_floor() and not traveller.swimming: traveller.velocity.y = minf(traveller.velocity.y, -260.0)      # a blow in the air holds her up

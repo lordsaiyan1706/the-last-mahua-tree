@@ -213,33 +213,36 @@ func ride() -> void:
 var nearest := 1e6
 
 
-## The Pale Moth: leaps or rushes its dives, and is thrown up to it when it tires.
-func hunt() -> void:
+## The Pale Moth. how: "well" strikes as it dives and leaps up at it; "simple" only jumps the dives and hits it when it is down;
+## "poor" does not even dodge, it just walks up and hits.
+func hunt(how := "well") -> void:
 	var m: PaleMoth = game.moth
 	var end := time + 170.0
 	while not m.gone and time < end:
 		if game.busy: deaths += 1; still(); while game.busy and time < end and not m.gone: await frames(1)
 		if m.gone: break
-		if m.open > 1.4 and she.is_on_floor():
-			var pole := 22760.0 if absf(m.position.x - 22760.0) < absf(m.position.x - 23560.0) else 23560.0
-			if absf(m.position.x - she.position.x) < 150.0 or true:
-				_steer(m.position.x)
-				if absf(m.position.x - she.position.x) < 190.0:
-					Input.action_press(&"jump"); await frames(20); Input.action_release(&"jump"); await frames(2)
-					Input.action_press(&"jump"); await frames(9)
-					for i in 4: _steer(m.position.x); await tap(&"strike", 10)
-					Input.action_release(&"jump")
-			pole = pole
-		elif m._state == &"dive" and signf(she.position.x - m.position.x) == m._way and absf(she.position.x - m.position.x) < 430.0 and she.is_on_floor():
-			Input.action_press(&"jump"); await frames(22); Input.action_release(&"jump"); await frames(2); await tap(&"jump", 10)
+		var d := m.position.x - she.position.x
+		if she.position.x < 22300.0: _steer(22600.0)
+		elif m.open > 0.1 or (how == "poor" and m._state != &"dive"):
+			if absf(d) > 130.0: _steer(m.position.x)
+			else: Input.action_release(&"move_left"); Input.action_release(&"move_right"); Input.action_press(&"move_right" if d > 0.0 else &"move_left"); await frames(1); still(); await tap(&"strike", 12)
+		elif m._state == &"dive" and signf(-d) == m._way and she.is_on_floor():
+			if how == "well" and absf(d) < 330.0: Input.action_press(&"move_right" if d > 0.0 else &"move_left"); await frames(1); still(); await tap(&"strike", 6)
+			elif how == "simple" and absf(d) < 380.0: still(); Input.action_press(&"jump"); await frames(22); Input.action_release(&"jump"); await frames(2); await tap(&"jump", 8)
+			else: still()
+		elif how == "well" and m._state in [&"hover", &"ash"] and absf(d) < 160.0 and she.is_on_floor():
+			Input.action_press(&"jump"); await frames(20); Input.action_release(&"jump"); await frames(1)
+			for i in 2: await tap(&"strike", 10)
 		else:
-			_steer(clampf(she.position.x + (60.0 if she.position.x < 23100.0 else -60.0), 22600.0, 23700.0) if m._state != &"aside" else 23160.0)
+			_steer(m.position.x if how == "well" else 23160.0)
 			for s in get_tree().get_nodes_in_group(&"foe"): if (s is Shard or (s is Foe and not s.gone)) and (s.call(&"heart") as Vector2).distance_to(she.position + Vector2(0, -98)) < 190.0: await tap(&"strike", 4); break
 		await frames(1)
 	still()
+	won_at = time
 	while game.busy and time < end + 60.0: await frames(1)
 
 
+var won_at := 0.0
 var deaths := 0
 
 
@@ -296,7 +299,11 @@ func _play() -> void:
 			she.place(Vector2(22200, 636))
 			game.settle_camera()
 			await run(22420)
-			await hunt()
+			var from := time
+			var how := "well"
+			for arg in OS.get_cmdline_user_args(): if arg.begins_with("--how="): how = arg.get_slice("=", 1)
+			await hunt(how)
+			print("the fight, played %s: %.0f s, falls %d, petals %.1f, won %s" % [how, won_at - from, deaths, she.petals, game.moth.gone])
 		else:
 			game.light_index = 4
 			game._mount()

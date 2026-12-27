@@ -7,7 +7,7 @@ const DEEP := {near = Color("cfe08a"), away = Color("24503c"), shade = Color(0.7
 const DUSK := {near = Color("f0a86a"), away = Color("2c4250"), shade = Color(0.72, 0.70, 0.74), sun = Vector2(0.72, 0.42), zoom = 0.76, lift = 0.0}
 const NIGHT := {near = Color("7f9cae"), away = Color("16283a"), shade = Color(0.98, 1.0, 1.08), sun = Vector2(0.70, 0.18), zoom = 0.70, lift = 30.0}
 const RIDE := {near = Color("8fa8b4"), away = Color("14222e"), shade = Color(1.42, 1.40, 1.44), sun = Vector2(0.80, 0.24), zoom = 0.80, lift = 10.0}
-const CLEARING := {near = Color("9db4b8"), away = Color("22363e"), shade = Color(0.98, 1.02, 1.08), sun = Vector2(0.5, 0.12), zoom = 0.62, lift = 120.0}
+const CLEARING := {near = Color("9db4b8"), away = Color("22363e"), shade = Color(0.98, 1.02, 1.08), sun = Vector2(0.5, 0.12), zoom = 0.74, lift = 60.0}
 const DAWN := {near = Color("ffd890"), away = Color("4e7a4e"), shade = Color(0.90, 0.88, 0.76), sun = Vector2(0.62, 0.30), zoom = 0.72, lift = 60.0}
 const WAY: Array = [[1500, GREEN], [2300, GREEN], [3200, DEEP], [5600, DEEP], [6800, DUSK], [7900, DUSK], [8900, NIGHT], [9700, NIGHT], [10800, RIDE], [20400, RIDE], [21800, NIGHT], [22600, CLEARING], [24400, CLEARING]]
 const POOLS := [[420, 220, 1.0], [1080, 190, 0.8], [2180, 180, 0.9], [4800, 220, 0.8], [5600, 180, 0.6], [7800, 160, 0.5]]
@@ -225,7 +225,9 @@ func _touch(what: StringName) -> void:
 
 func _own_hint() -> StringName:
 	if traveller.mounted: return &"gallop" if traveller.position.x < 11400.0 else (&"hold" if traveller.position.x > 18750.0 and traveller.position.x < 20900.0 else &"")
-	if moth.awake and not moth.gone and moth.open > 0.0: return &"tired"
+	if moth.awake and not moth.gone:
+		if moth.open > 0.0: return &"tired"
+		if moth._state in [&"aside", &"dive"]: return &"dive"
 	for f in get_tree().get_nodes_in_group(&"foe"): if f is Foe and f.guard and not f.gone and absf(f.position.x - traveller.position.x) < 420.0 and absf(f.position.y - traveller.position.y) < 200.0: return &"behind"
 	return &""
 
@@ -251,6 +253,16 @@ func _calm_down() -> void:
 
 
 # ------------------------------------------------------------------ the moth
+
+## Two of the great bamboos have their patterns again. won: 0 or 1, the round just won.
+func patterns_back(won: int) -> void:
+	var canes := $Path.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Painted"))
+	for i: int in [won, 5 - won]:
+		var c := canes[i] as Sprite2D
+		create_tween().tween_property(c, ^"modulate", Color(1.25, 1.2, 1.05), 1.2)
+		let_go(Vector2(c.position.x, 240.0), 1)
+		Sound.play(&"flower", 0.5, 0.8 + 0.12 * i)
+
 
 ## It gives back what it ate: its colours first, then the bamboo's, then the sky's.
 func freed_the_moth() -> void:

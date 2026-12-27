@@ -66,7 +66,7 @@ for x in (1020, 2230, 4760, 7760, 9260, 21700, 25000): c = node("Crook", "Node2D
 K = node("BambooStone", "Node2D", position=f"Vector2(1220, {ground(1220) + 12:.0f})"); put("scarf_asleep", K, 0, 0, .78, True, mat("depth"), name="Asleep"); put("scarf_awake", K, 0, 0, .78, True, name="Awake", modulate="Color(1, 1, 1, 0)")
 Y = node("Swings", "Node2D")
 for x, y, h in ((2960, -90, 450), (3500, -110, 450), (4040, -100, 450)): node("Rope", "Node2D", Y, position=f"Vector2({x}, {y})", script=S.script("rope"), metadata__length=float(h))
-for x, h, y in ((1560, 440, None), (8390, 420, 60), (22760, 430, None), (23560, 430, None)): node("Bend", "Node2D", Y, position=f"Vector2({x}, {(ground(x) if y is None else y) + 8:.0f})", script=S.script("bend"), metadata__height=float(h))
+for x, h, y in ((1560, 440, None), (8390, 420, 60)): node("Bend", "Node2D", Y, position=f"Vector2({x}, {(ground(x) if y is None else y) + 8:.0f})", script=S.script("bend"), metadata__height=float(h))
 D = node("Lifts", "Node2D")
 def deck(name, x, y, n=0, **meta):
     w = BOOK[f"deck_{n}"]["size"][0]; h = (w - 60) / 2; a = node(name, "StaticBody2D", D, position=f"Vector2({x}, {y})", script=S.script("drifter"), metadata__half=float(h), metadata__pace=meta.get("pace", 5.0), metadata__rise=meta.get("rise", 0.0))
