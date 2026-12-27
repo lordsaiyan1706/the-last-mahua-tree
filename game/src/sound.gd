@@ -10,6 +10,7 @@ var level := 0
 var under_water := false                 # everything sounds far away with her head under
 var alive := 1.0                         # how much of the forest around her has its colour back: grey is wind, colour is birds
 var stir := 0.0                          # how well she moves: the leaves answer
+var night := 0.0                         # birds sleep, crickets do not
 var _muffle: AudioEffectLowPassFilter
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -66,6 +67,7 @@ func silence() -> void:
 	under_water = false
 	alive = 1.0
 	stir = 0.0
+	night = 0.0
 	for b in BEDS: _want[b] = 0.0
 
 
@@ -79,8 +81,8 @@ func _wish(b: StringName) -> float:
 	match b:
 		&"forest": return _want[b] * (0.12 + 0.28 * alive)
 		&"lonely": return _want[b] * (1.0 - 0.6 * alive) + _want[&"forest"] * (1.0 - alive) * 0.85
-		&"morning": return place * alive * (0.62 + 0.38 * stir)
-		&"insects": return place * alive * 0.30
+		&"morning": return place * alive * (0.62 + 0.38 * stir) * (1.0 - night)
+		&"insects": return place * maxf(alive, night) * (0.30 + 0.45 * night)
 		&"leaves": return place * (0.10 + 0.22 * alive + 0.45 * stir)
 	return _want[b]
 

@@ -43,7 +43,7 @@ its request for a concept is what the drawing follows. Until your rules are writ
 | 1 | The Fading Bloom | run, jump, climb, simple puzzles | the tree has not bloomed |
 | 2 | The River's Memory | swimming, currents | the river is part of the same illness |
 | 3 | The Bamboo Realm | swinging, moving mechanisms | patterns are vanishing |
-| 4 | The Spirit Woods | light and shadow | the encounter with Baghdev |
+| 4 | The Spirit Woods | light and shadow | built; the encounter with Baghdev waits for his rules |
 | 5 | The Lost Patterns | pattern restoration | the cause is found |
 | 6 | The Heart of the Mahua | everything together | the bloom returns |
 

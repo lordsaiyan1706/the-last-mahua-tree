@@ -6,12 +6,13 @@ The films, 1920x1080 at 30 a second, words hidden, each: godot --path game --res
     chase   scenes/chapter1.tscn   --chase --light=3 --x=9440 --demo=chase
     deer    tests/chapter1.tscn  --songs --only=chasm
     gallop  tests/chapter3.tscn    --gallop                        river   tests/chapter2.tscn  --section
+    sky     tests/chapter4.tscn    --sky
     glade   scenes/golden.tscn with showcase on
 """
 import subprocess, sys, os
 D, MUSIC, OUT = sys.argv[1:4]
 FONT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../game/assets/fonts/Alegreya.ttf"))
-CUTS = [("wake", 25, 216, 1), ("songs", 42, 144, 1), ("river", 96, 72, 1), ("river", 200, 72, 1), ("chase", 150, 144, 1), ("river", 1606, 72, 1), ("river", 2126, 72, 1), ("gallop", 66, 72, 1), ("gallop", 384, 72, 1), ("songs", 372, 72, 1), ("deer", 292, 72, 1), ("glade", 0, 216, 1.1)]
+CUTS = [("wake", 25, 216, 1), ("songs", 42, 144, 1), ("river", 96, 72, 1), ("river", 200, 72, 1), ("chase", 150, 144, 1), ("river", 1606, 72, 1), ("river", 2126, 72, 1), ("gallop", 384, 72, 1), ("sky", 246, 144, 1), ("deer", 292, 72, 1), ("glade", 0, 216, 1.1)]
 WORDS = [("The forest is fading.", 1.2, 4.2, 74, "h*0.80"), ("Every step brings it back.", 7.6, 10.6, 74, "h*0.80"), ("Do not stand still.", 17.2, 19.6, 74, "h*0.80"), ("The Last Mahua Tree", 36.6, 43.0, 150, "h*0.40"), ("Play the demo", 38.6, 43.0, 62, "h*0.58")]
 if os.environ.get("CUTS"): CUTS = eval(os.environ["CUTS"])
 names = sorted({c[0] for c in CUTS}); f = []

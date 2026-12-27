@@ -2,7 +2,7 @@ extends Node
 ## Where the player is in the whole story: which chapter comes next, saves, settings, and moving between scenes.
 
 const SETTINGS := "user://settings.cfg"
-const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"]]
+const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"], ["chapter4", "The Spirit Woods"]]
 var play_opening := false
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey

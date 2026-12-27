@@ -5,11 +5,13 @@ uniform sampler2D cloud : repeat_enable, filter_linear_mipmap;
 uniform vec4 tint : source_color = vec4(1.0, 0.82, 0.48, 1.0);
 uniform float strength = 0.62;
 uniform float open = 1.0;
+uniform vec2 across = vec2(0.70, 0.235);     // its middle at the top and at the bottom, 0..1
+uniform vec2 half_wide = vec2(0.075, 0.150);
 
 void fragment() {
 	// middle and half width, from the mouth of the well down to its floor
-	float mid = mix(0.70, 0.235, UV.y);
-	float wide = mix(0.075, 0.150, UV.y) * open;
+	float mid = mix(across.x, across.y, UV.y);
+	float wide = mix(half_wide.x, half_wide.y, UV.y) * open;
 	float u = (UV.x - mid) / wide;
 	float core = exp(-u * u * 1.5);
 	float halo = exp(-u * u * 0.28) * 0.30;

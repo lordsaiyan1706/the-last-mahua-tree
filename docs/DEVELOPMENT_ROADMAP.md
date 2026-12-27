@@ -44,5 +44,6 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 - ⬜ **Next:** five people play the demo while you watch; you play the showpiece and the living forest; then the rest of the game is raised to it
 - 🔒 Your corrections to the [village](VILLAGE_RESEARCH.md)
 - ✅ [Chapter 3, The Bamboo Realm](CHAPTER_3.md), first version, played only by the automated player
-- 🔒 Chapter 4, The Spirit Woods: waits for Baghdev's rules, which are the lead's to write
+- ✅ [Chapter 4, The Spirit Woods](CHAPTER_4.md), first version, played only by the automated player
+- 🔒 Baghdev's encounter, which follows it: waits for his rules, which are the lead's to write
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

@@ -67,6 +67,11 @@ def light_creature(src, frames, k, width, rows, seed):
     im = Image.open(ENV + src).convert("RGBA"); cols, lines = frames; w, h = im.width // cols, im.height // lines
     im = im.crop(((k % cols) * w, (k // cols) * h, (k % cols + 1) * w, (k // cols + 1) * h)); im = im.crop(im.getbbox()); s = (width - 60) / im.width
     im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS); H = im.height + 60; m = np.zeros((H, width), bool); m[30:30 + im.height, 30:30 + im.width] = np.asarray(im)[..., 3] > 120
+    return dots_in(m, rows, seed)
+
+
+def dots_in(m, rows, seed):
+    H, width = m.shape
     m = ndi.binary_opening(ndi.binary_closing(m, iterations=3), iterations=1); d = ndi.gaussian_filter(ndi.distance_transform_edt(m), 1.4)
     out = np.zeros((H, width, 4), np.float32); yy, xx = np.mgrid[0:H, 0:width]; taken = np.zeros((H, width), bool); g = np.random.default_rng(seed); cols_ = [(255, 236, 190), (255, 176, 84), (255, 112, 72), (126, 240, 214), (255, 214, 110)]
     def dot(x, y, r, c, a=1.0):

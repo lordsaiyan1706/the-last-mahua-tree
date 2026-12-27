@@ -33,14 +33,20 @@ Each light saves. `user://journey.cfg` holds each chapter separately and which c
 godot --headless --fixed-fps 60 --path game -s res://tests/menus.gd
 ```
 
-## The title song: "The Last Flower"
-Written for this game in `art/studio/theme.py`: a close, unhurried nylon guitar with paired strings and much silence, then a bamboo flute and a soft drum, then the guitar alone. 2 min 54 s, and it loops. The instruments are built from physics in `art/studio/strings.py`; nothing is sampled.
+## The title song: "By the Fire"
+Second song, 27 Dec 2026. The first ("The Last Flower") had Gondi instruments on an invented tune; the lead said it did not feel right. This one is built from how the songs are made. `art/studio/theme.py`, 2 min 17 s, loops. Every instrument and voice is synthesised (`art/studio/strings.py`).
 
-| | |
+Studied: Roderic Knight's notes to *The Muria and Maria Gonds of Madhya Pradesh* ([Folkways FW 4028](https://folkways-media.si.edu/docs/folkways/artwork/FW04028.pdf), 1983).
+
+| In the evening songs he recorded | In this song |
 |---|---|
-| The wish | the feeling of the guitar in The Last of Us, with a Gondi touch. The mood only: no melody of that game is used |
-| The Gondi touch | bamboo flute, and drums modelled on the mandar and timki, which sources name for Gond Karma and Saila dancing |
-| Left out on purpose | the **bana**. Pardhan Gonds play it to call Bada Dev, so it is not imitated here |
-| **[REVIEW]** | the rhythm and tune are invented, not a Karma or Saila song. A Gond flute or mandar player, paid and credited, would make it true |
+| slow, languid, barely metered | the guitar leans and hangs back |
+| few notes in a narrow range, likened to 5-7-1-3-4-5 of a Dorian scale | the tune uses just those: A C D F G A |
+| voices slide on the way down | guitar and voices do |
+| three short equal phrases, A A' B, with a "hiccup", a rest, in the third | the same shape |
+| two groups answer, overlapping | women on one side of the fire, men on the other |
+| drums of six pulses, felt in twos or threes | mandar, one bar each way, with light jingles |
 
-Sources: [The Pardhan people of Dindori](https://www2.oberlin.edu/faculty/rknight/pardhan.htm), [Karma and Saila at the tribal museum](https://www.dailypioneer.com/2021/state-editions/kabir-gayaki--tribal-dance-performed-at-mpstm.html), [Jangarh Kalam, Udayan Vajpeyi](https://andershus.fr/articles/Jangarh%20Kalam%20-%20Udyan%20Vajpeyi.pdf).
+**Not taken:** any real melody or words; the opening word *relo*, which may call a totem tree, so the voices only hum; the flute music of the Anga; the bana.
+
+**Know this [REVIEW]:** those recordings are of the Muria and Maria of Bastar. Your family's songs may be different. A recording from your own people, or a Gond singer, paid and credited, would be worth more than any of this.

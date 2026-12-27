@@ -163,7 +163,7 @@ def ground(i, y0, y1):
     for k in range(len(LAND)):                                                      # roots that break the surface
         S = top_line(k); span = S[-1, 0] - S[0, 0]
         rng = np.random.default_rng(40 + k); at = lambda x: float(np.interp(x, S[:, 0], S[:, 1]))
-        for j in range(int(span / 170)):
+        for j in range(int(span / 170) if span > 700 else 0):
             x = rng.uniform(S[0, 0] + 40, S[-1, 0] - 620); n = rng.uniform(220, 520); dep = rng.uniform(30, 180); q = rng.uniform(.7, 1.3); z = rng.integers(9)
             ys = [at(x + n * f) for f in (0, .3, .65, 1)]
             if max(ys) - min(ys) > 170 or x > x0 + w + 200 or x + n < x0 - 200: continue

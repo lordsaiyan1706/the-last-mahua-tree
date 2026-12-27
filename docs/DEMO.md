@@ -21,4 +21,4 @@ sh release/build_demo.sh
 
 ## The trailer
 Every picture is the running game, played by the automated player, with words hidden. Music: `art/studio/trailer_music.py`. Cut: `art/studio/trailer.py`.
-It also shows Chapters 2 and 3, which are not in the demo. The village is left out until you have corrected it.
+It also shows Chapters 2, 3 and 4, which are not in the demo. The village is left out until you have corrected it.

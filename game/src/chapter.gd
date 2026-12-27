@@ -11,6 +11,7 @@ const WISDOM := {
 	&"root": ["The Root's Wisdom", "Stand still in yourself, and nothing can push you aside.", "J, or left mouse, to strike with the staff.  Three in a row strike hardest", "B to strike with the staff.  Three in a row strike hardest"],
 	&"river": ["The River's Wisdom", "Water does not fight the stone. It goes on.", "K, or right mouse, to rush straight through danger", "RB to rush straight through danger"],
 	&"light": ["The Flower's Wisdom", "Open, and the dark steps back.", "Hold J until you shine, then let go", "Hold B until you shine, then let go"],
+	&"night": ["The Night's Wisdom", "A light held close shows only your own feet.", "B to send your light ahead.  Hold W or S to send it up or down", "Y to send your light ahead.  Hold up or down to send it there"],
 	&"bamboo": ["The Bamboo's Wisdom", "Bend, and you will rise higher than what stands stiff.", "Press Space again in the air to leap a second time", "Press A again in the air to leap a second time"],
 }
 @onready var page: Page = $Page
