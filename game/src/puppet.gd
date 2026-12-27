@@ -59,7 +59,7 @@ var _edges: Array[Sprite2D] = []
 var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -201,10 +201,11 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
 	elif not grounded: goal[&"air"] = 1.0
 	elif action == &"interact": goal[&"interact"] = 1.0
+	elif action == &"push": goal[&"push"] = 1.0
 	elif skidding: goal[&"skid"] = 1.0
 	else:
 		goal[&"move"] = moving
@@ -237,6 +238,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"air": q = _air(velocity.y)
 			&"skid": q = _skid()
 			&"climb": q = _climb()
+			&"push": q = _push(speed)
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
 
@@ -469,6 +471,26 @@ func _hold(p: float) -> Vector2:
 	return Vector2(sin(PI * v), CLIMB_REACH * lerpf(0.5, -0.5, smoothstep(0.0, 1.0, v)))
 
 
+## Leaning into something heavy: short driving steps, both palms flat ahead, head down.
+func _push(speed: float) -> PackedFloat32Array:
+	var q := _gait(speed)
+	q[DROP] += 30.0
+	q[SHIFT] = -64.0
+	q[SPINE] = 0.42 + 0.03 * sin(phase * TAU * 2.0)
+	q[NECK] = -0.06
+	q[HEAD] = -0.16
+	q[FOOT_NX] -= 78.0
+	q[FOOT_FX] -= 78.0
+	var a := _arm_angles(Vector2(FOOT.x + 150.0, 800.0), true, q[SPINE])
+	var b := _arm_angles(Vector2(FOOT.x + 158.0, 742.0), false, q[SPINE])
+	q[ARM_N] = a.x
+	q[FORE_N] = a.y
+	q[ARM_F] = b.x
+	q[FORE_F] = b.y
+	q[CARRY] = 1.0
+	return q
+
+
 func _interact() -> PackedFloat32Array:
 	var q := _idle()
 	var t := _interact_time
@@ -541,7 +563,7 @@ func _apply(delta: float) -> void:
 	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
 	# stowed: slung through the straps, head up over the far shoulder
 	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(470.0, 760.0) - GRIP.rotated(-0.42))
-	var climbing: bool = _weights[&"climb"] > 0.5
+	var climbing: bool = _weights[&"climb"] + _weights[&"push"] > 0.5      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing
 	for s in _held: s.visible = not climbing
 
@@ -654,6 +676,7 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:
 	var want := &"neutral"
 	if action == &"climb": want = &"determined"
+	elif action == &"push": want = &"effort"
 	elif action == &"interact": want = &"curious"
 	elif not grounded: want = &"worried" if velocity.y > 520.0 else &"curious"
 	elif _knees.x > 60.0: want = &"effort"

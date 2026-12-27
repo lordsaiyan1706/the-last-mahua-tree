@@ -18,6 +18,14 @@ const GOLDEN := {
 	&"tree": [[0.3, []], [2.6, ["move_right", "walk"]], [1.9, []]],
 	&"vault": [[0.3, []], [3.6, ["move_right", "walk"]], [0.6, []]],
 }
+## Moments of Chapter 1, for filming.
+const CHAPTER := {
+	&"deer": [[0.4, []], [3.0, ["move_right"]], [1.6, []]],
+	&"boughs": [[0.3, []], [3.0, ["move_right"], 5525.0], [0.45, ["move_right", "jump"]], [2.0, ["move_right"], 6300.0], [0.45, ["move_right", "jump"]], [0.4, ["move_right"]], [0.8, []]],
+	&"bridge": [[0.3, []], [0.1, ["interact"]], [5.8, []], [2.2, ["move_right"]]],
+	&"stone": [[0.3, []], [3.4, ["move_right"]], [0.3, []]],
+	&"mahua": [[0.2, []], [1.0, ["move_right", "walk"]], [0.4, []], [0.1, ["interact"]], [8.5, []]],
+}
 var plan: Array = SCRIPT
 
 

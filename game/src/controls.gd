@@ -3,9 +3,9 @@ extends Node
 
 const KEYS := {
 	&"move_left": [KEY_A, KEY_LEFT], &"move_right": [KEY_D, KEY_RIGHT], &"move_up": [KEY_W, KEY_UP], &"move_down": [KEY_S, KEY_DOWN],
-	&"jump": [KEY_SPACE], &"walk": [KEY_SHIFT], &"interact": [KEY_E], &"bloom": [KEY_B], &"compare": [KEY_V], &"zoom_in": [KEY_EQUAL], &"zoom_out": [KEY_MINUS],
+	&"jump": [KEY_SPACE], &"walk": [KEY_SHIFT], &"interact": [KEY_E], &"bloom": [KEY_B], &"compare": [KEY_V], &"pause": [KEY_ESCAPE], &"zoom_in": [KEY_EQUAL], &"zoom_out": [KEY_MINUS],
 }
-const BUTTONS := {&"jump": JOY_BUTTON_A, &"interact": JOY_BUTTON_X, &"bloom": JOY_BUTTON_Y}
+const BUTTONS := {&"jump": JOY_BUTTON_A, &"interact": JOY_BUTTON_X, &"bloom": JOY_BUTTON_Y, &"pause": JOY_BUTTON_START}
 const STICK := {&"move_left": [JOY_AXIS_LEFT_X, -1.0], &"move_right": [JOY_AXIS_LEFT_X, 1.0], &"move_up": [JOY_AXIS_LEFT_Y, -1.0], &"move_down": [JOY_AXIS_LEFT_Y, 1.0]}
 
 

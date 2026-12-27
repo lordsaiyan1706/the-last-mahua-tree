@@ -1,10 +1,9 @@
 # Known Issues
 
 ## Limits right now
-- A movement test, not a level: no puzzles, goals, sound or menus.
-- Movement numbers (speed, jump, turning) are a first pass and have not been played by a person.
+- No sound anywhere. No settings menu (volume, key changes).
+- Chapter 1 has been completed by an automated player, not by a person. Difficulty, pacing and feel are unjudged.
 - **Tested only on Linux with a software renderer.** Not yet run on a Mac or a real graphics card; speed is unmeasured.
-- The view is limited to one 4096 px stretch; layers do not repeat yet.
 - Baghdev is designed but not in the scene until his role and rules are written.
 
 ## Art to improve
@@ -12,11 +11,12 @@
 - Leaves on shrubs are large and simple close up.
 - In the first version she blends into the Mahua's trunk. In the evolved forest the tree stands in haze behind her; still worth watching at the red ribbon.
 - **Speed on a real Mac is unmeasured.** The evolved forest draws many large see-through pictures. If it is not smooth, the shafts and mist layers are the first to thin out.
-- The evolved forest has no vine yet, so climbing can only be tried in the first version (V).
 - She cannot drop into the hollow under the log.
 - Some vault moss hangs in straight-topped curtains, and one root end is visibly cut.
 - When climbing, her hands hold a point in front of the vine rather than wrapping round it.
-- The vine has no way onto the branch at its top yet.
+- At the top of a vine she hops onto the ledge using her jump; a proper pull-up is not drawn yet.
+- The deer switches between nine drawings, so it moves less smoothly than she does.
+- The boughs reuse three drawings and hang in the air without a visible trunk.
 - Turning round mirrors her, so the staff changes hands.
 - From straight ahead or behind, the Traveller's bun shows only as a small rise, so those silhouettes rely on staff, hoops and hem.
 - Views turned more than about 20 degrees from profile are drawn separately and cannot be posed by the side-view puppet.

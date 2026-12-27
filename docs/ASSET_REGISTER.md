@@ -28,6 +28,20 @@ All files are WebP; all have transparency except the sky.
 
 The current forest's pieces are listed in [VISUAL_EVOLUTION.md](VISUAL_EVOLUTION.md#8-the-pieces). Entries above marked forest belong to the first version, kept for comparison.
 
+## Chapter 1
+All made by `chapter1.py`, in `environment/chapter1/`, in engine.
+
+| Pieces | Type | Notes |
+|---|---|---|
+| `ground_00` to `ground_16` | terrain | 1024 px wide, join invisibly |
+| `platform_0 1 2`, `bridge`, `gate`, `vine_0 1`, `stone` | gameplay | natural; the bridge carries one ornamented thread |
+| `pattern_asleep`, `pattern_awake`, `crook`, `crook_light` | interaction | two states each |
+| `flower`, `feather` | collectibles | ornamented |
+| `deer` | animal | 9 frames, ornamented: graze, stand, alert, run |
+| `birds` | animal | 4 frames: perch and wing beats |
+
+Font: Alegreya (SIL Open Font License, included).
+
 ## Design references (for people, not loaded by the game)
 
 Seven boards per character in `art/concepts/traveller/` and `art/concepts/baghdev/`, made by `art/studio/boards.py`.
@@ -38,10 +52,9 @@ The approved originals are in `art/concepts/v1_approved/`. These boards are **no
 | Group | Assets | Milestone |
 |---|---|---|
 | Baghdev | exported parts; idle, breath, tail, eyes, walk | 2 |
-| Forest pieces | individual plants, rocks, branches, vines, root bridges, ledges, slopes | 3 |
 | Settlement | huts, fences, daily objects **[REVIEW]** | 3 |
-| Wildlife | deer, birds, fish | 3 |
-| Objects | flower, feather, marker, switch, door, moving platform, rope | 3 |
-| Interface | menu, frame, buttons, counters, pause, chapter select, settings | 3 |
+| Wildlife | fish, others per chapter | 6 |
+| Objects | moving platform, rope | 5 |
+| Interface | drawn frame and buttons, chapter select, settings | 5 |
 | River, bamboo, spirit woods, caves | per chapter | 6 |
 | Sound | ambience, footsteps, music | 5 to 7 |

@@ -5,9 +5,8 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 
 ![The Mahua in its glade, rendered in the engine](art/concepts/evolution/mahua_glade.webp)
 
-**Status (27 Dec 2026):** fresh start in Godot. Art direction and character designs are
-done, and the Traveller is animated and can be walked around the forest. This is a movement test, not a
-level: there are **no puzzles, goals or sound yet** (see the [roadmap](docs/DEVELOPMENT_ROADMAP.md)).
+**Status (27 Dec 2026):** the first complete version of [Chapter 1](docs/CHAPTER_1.md) is playable from start to finish.
+There is **no sound yet**, and it has not been played by a person or measured on a real graphics card.
 
 ## See it running
 
@@ -22,13 +21,14 @@ level: there are **no puzzles, goals or sound yet** (see the [roadmap](docs/DEVE
 |---|---|
 | A / D or arrows | run (hold Shift to walk) |
 | Space | jump; hold for higher |
-| W / S at the hanging vine | climb; Space to let go (first version only: press V) |
-| E, standing still | reach out |
-| B | the Mahua fades, or blooms again |
-| V | compare the evolved forest with the first version |
+| W / S at a vine | climb; Space to let go |
+| E | touch |
+| Esc | pause, return to the last light, begin again |
 | - and = | zoom |
 
-A gamepad works too: stick, A to jump, X to reach, Y for the tree.
+A gamepad works too: stick, A to jump, X to touch, Start to pause.
+
+Two test forests remain. Open `scenes/golden.tscn` and press Cmd+R (F6 on Windows and Linux): B fades the tree, V compares with the first version.
 
 ## Technology in one paragraph
 
@@ -62,6 +62,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
+[Chapter 1](docs/CHAPTER_1.md) ·
 [Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·

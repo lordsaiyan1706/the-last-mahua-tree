@@ -20,15 +20,16 @@ Audit, reset in place, Godot chosen and run, documents written.
 
 ## 3. Environment 🔶
 - ✅ Visual evolution: painted golden forest, the glade, the old root vault; light on the Traveller ([details](VISUAL_EVOLUTION.md))
-- Reusable ground pieces, slopes, ledges, root bridges, branches, vines
-- Wildlife: deer, birds. Settlement huts 🔒 (how they should look)
-- Interactive objects, collectibles, first interface art
+- ✅ Ground with slopes, ledges and chasms, boughs, vines, root bridge, gate, stone, lamps, lights, flowers, feathers
+- ✅ Deer and small birds
+- Settlement huts 🔒 (how they should look)
 
-## 4. First playable ⬜
-Movement, camera, animation and one interaction in a small test space. Tuned by hand with you playing.
+## 4. First playable 🔶
+- ✅ [Chapter 1](CHAPTER_1.md) complete from start to finish, with saving and a pause menu
+- ⬜ **Next:** you play it; jumps, speed and camera are tuned to what you feel
 
 ## 5. Vertical slice ⬜
-10 to 15 minutes of Chapter 1. 🔒 Baghdev encounter, captions, cause of the fading.
+Chapter 1 at release quality: sound, a longer middle, settings. 🔒 Baghdev, the settlement, cause of the fading.
 
 ## 6. Remaining chapters ⬜
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

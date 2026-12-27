@@ -1,0 +1,411 @@
+"""
+Chapter 1, "The Fading Bloom": terrain, props and animals.
+
+    python3 art/studio/chapter1.py            everything (parallel)
+    python3 art/studio/chapter1.py ground     only pieces whose name contains "ground"
+
+The walkable line below is the single source for the painting AND the collision, so they cannot disagree.
+"""
+import os, sys, json
+from multiprocessing import Pool
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from painterly import *
+import kit
+from rig import Rig
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = f"{ROOT}/game/assets/environment/chapter1"
+WORLD, TILE, MAHUA_X = 17000, 1024, 15700
+
+# Stretches of ground, separated by chasms. (x, y) along the top; a third value 1 marks a hard corner (ledges).
+LAND = [
+    [(-300, 1350), (420, 1346), (820, 1362), (1010, 1400), (1190, 1530), (1390, 1566), (1570, 1536), (1760, 1420), (1930, 1352), (2200, 1334), (2470, 1330, 1), (2484, 1234, 1), (2700, 1222), (2900, 1220, 1), (2916, 1074, 1), (3120, 1062), (3300, 1062, 1), (3336, 1230), (3480, 1282), (3620, 1190), (3790, 1056), (4100, 1052), (4500, 1078), (4896, 1084, 1),
+     (4912, 566, 1), (5150, 552), (5400, 560), (5560, 574, 1), (5580, 1210, 1), (5900, 1262), (6400, 1270), (6900, 1246), (7184, 1242, 1), (7200, 646, 1), (7520, 650), (7880, 716), (8200, 800), (8480, 832), (8620, 832, 1)],
+    [(9240, 826, 1), (9600, 850), (9880, 950), (10160, 1060), (10460, 1098), (10800, 1100), (11084, 1096, 1), (11100, 778, 1), (11400, 764), (11700, 770), (11990, 776, 1)],
+    [(13320, 566, 1), (13560, 570), (13980, 640), (14400, 716), (14860, 744), (15400, 730), (15700, 724), (16100, 732), (16600, 752), (17300, 760)],
+]
+LOG_AT = 110                                     # the golden forest's log, moved along
+
+
+def top_line(k):
+    return spline(LAND[k], False, 30)
+
+
+def deep(k):
+    S = top_line(k)
+    return np.r_[S, [[S[-1, 0] - (90 if k < 2 else 0), 2300], [S[0, 0] + (90 if k > 0 else 0), 2300]]]
+
+
+def _hash(ix, iy, k):
+    h = (ix * 73856093 ^ iy * 19349663 ^ (k * 83492791 + 1013)) & 0x7fffffff
+    h = (h ^ (h >> 13)) * 1274126177 & 0x7fffffff
+    return ((h ^ (h >> 16)) & 0xffffff) / float(0x1000000)
+
+
+class Earth:
+    """Paints a window of the world. Every random choice is a function of world position, so windows join invisibly."""
+
+    def __init__(self, x0, y0, w, h):
+        self.x0, self.y0, self.w, self.h = x0, y0, w, h
+        self.L = Layer(w, h)
+
+    def soil(self, k, seed=7):
+        poly, S = deep(k), resample(top_line(k), 5)
+        side = [resample(np.array([S[-1], poly[-2]]), 5)[1:], resample(np.array([poly[-1], S[0]]), 5)[:-1]]
+        R = np.r_[side[1], S, side[0]]                                              # the whole visible rim: left wall, top, right wall
+        keep = (R[:, 0] > self.x0 - 700) & (R[:, 0] < self.x0 + self.w + 700)
+        if not keep.any(): return
+        m = Art(self.w, self.h); m.c.translate(-self.x0, -self.y0); m.fill(poly, (255, 255, 255))
+        yy, xx = np.mgrid[self.y0:self.y0 + self.h, self.x0:self.x0 + self.w].astype(np.float32)
+        d, i = cKDTree(R).query(np.c_[xx.ravel(), yy.ravel()], workers=2)
+        t = np.gradient(R, axis=0); t /= np.maximum(1e-6, np.linalg.norm(t, axis=1))[:, None]
+        t = ndi.gaussian_filter1d(t, 6, axis=0); ang = np.arctan2(t[i, 1], t[i, 0]).reshape(xx.shape)
+        arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=1))]
+        u, v = arc[i].reshape(xx.shape) + R[0, 0] * .37, d.reshape(xx.shape)
+        o = seed * 3.7
+        warp = (noise(xx / 230 + o, yy / 120 + o, 3) - .5) * 70
+        a = ridge(u / 330 + o, (v + warp) / 52 + o, 0) ** 1.3
+        b = ridge(u / 100 + o, (v + warp * 1.2) / 19 + o, 1)
+        c = noise(xx / 15, yy / 8, 2)
+        g = a * .56 + b * .30 + c * .14
+        inside = m.px[..., 3] / 255.0
+        H = 74 * (1 - np.exp(-v / 40)) + g * 26
+        gy, gx = np.gradient(H); inv = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
+        nx, ny, nz = -gx * inv, -gy * inv, inv
+        lit = np.clip(nx * SUN[0] + ny * SUN[1] + nz * SUN[2], 0, 1)
+        tone = np.clip(g * .85 + (noise(xx / 70 + o, yy / 50, 4) - .5) * .6, 0, 1)
+        base = ramp(tone, *BARK_RED)
+        up = -np.cos(ang) * 0 + np.abs(np.cos(ang))                                   # 1 on level ground, 0 on walls
+        moss = step(.50, .80, .30 + .34 * up * np.exp(-v / 150) + (noise(xx / 84 + o, yy / 60 + o, 1) - .5) * .95 + (c - .5) * .22)
+        fuzz = noise(xx / 5, yy / 5, 0) * .55 + noise(xx / 13, yy / 13, 2) * .45
+        base = base * (1 - moss[..., None]) + ramp(fuzz * .9 + .05, *MOSS) * moss[..., None]
+        occ = step(.12, .55, g) * (1 - moss) + (.5 + .5 * fuzz) * moss
+        light = (COOL * (.55 + .45 * nz)[..., None] + WARM * (lit ** 1.25)[..., None] * 1.05) * (.30 + .70 * occ)[..., None]
+        sink = 1 - .95 * step(60, 430, v)
+        self.L.put(0, 0, (base * light * sink[..., None]).astype(np.float32), inside.astype(np.float32), ang.astype(np.float32))
+        self.v = v
+
+    def root(self, pts, widths, seed, palette=BARK):
+        self.L.tube([(x - self.x0, y - self.y0) for x, y in pts], widths, palette, seed, 9, .7, plates=.7)
+
+    def brushed(self, length=30, width=7):
+        L = self.L
+        out = Art(self.w, self.h); rgb = np.clip(L.rgb, 0, 255); A = np.clip(L.a, 0, 1)
+        out.px[..., :3] = (rgb * A[..., None]).astype(np.uint8); out.px[..., 3] = (A * 255).astype(np.uint8)
+        detail = ndi.gaussian_gradient_magnitude(rgb.mean(-1), 2.0)
+        for q, (Ln, Wd, al, kk, blur) in enumerate(((length * 1.5, width * 1.7, .55, .45, 3.0), (length, width, .75, 1.0, 1.6), (length * .5, width * .46, .85, 1.5, .7))):
+            soft = np.dstack([ndi.gaussian_filter(rgb[..., c] * A, blur) for c in range(3)]) / np.maximum(ndi.gaussian_filter(A, blur), .05)[..., None]
+            s = math.sqrt(Ln * Wd / (1.5 * kk))
+            ix, iy = np.meshgrid(np.arange(math.floor(self.x0 / s) - 1, math.ceil((self.x0 + self.w) / s) + 1), np.arange(math.floor(self.y0 / s) - 1, math.ceil((self.y0 + self.h) / s) + 1))
+            ix, iy = ix.ravel().astype(np.int64), iy.ravel().astype(np.int64)
+            r = [_hash(ix, iy, q * 10 + j) for j in range(8)]
+            px, py = ((ix + r[0] * 1.6 - .3) * s - self.x0), ((iy + r[1] * 1.6 - .3) * s - self.y0)
+            ok = (px >= 0) & (px < self.w) & (py >= 0) & (py < self.h)
+            px, py = px[ok], py[ok]; r = [z[ok] for z in r]
+            jx, jy = px.astype(int), py.astype(int); ok = A[jy, jx] > .6
+            px, py, jx, jy = px[ok], py[ok], jx[ok], jy[ok]; r = [z[ok] for z in r]
+            C = soft[jy, jx] * (.86 + .30 * r[2])[:, None]
+            dim = C.max(1) > 3
+            th = L.dir[jy, jx] + (r[3] - .5) * .55
+            ll = Ln * (.5 + .8 * r[4]) / (1 + detail[jy, jx] * .02); ww = Wd * (.5 + .8 * r[5])
+            dx, dy = np.cos(th) * ll / 2, np.sin(th) * ll / 2
+            p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kRound_Cap)
+            for j in np.argsort(r[6]):
+                if not dim[j]: continue
+                p.setColor(col(C[j], al)); p.setStrokeWidth(float(ww[j])); out.c.drawLine(float(px[j] - dx[j]), float(py[j] - dy[j]), float(px[j] + dx[j]), float(py[j] + dy[j]), p)
+        return out
+
+
+def life_at(x):
+    """How much life the forest has along the journey. Paint and air both follow it."""
+    return float(np.interp(x, [0, 5200, 7200, 8300, 9300, 12000, 14000, 17000], [1, 1, .8, .38, .5, .5, .42, .36]))
+
+
+def tiles():
+    out = []
+    lines = [top_line(k) for k in range(len(LAND))]
+    for i in range(math.ceil(WORLD / TILE)):
+        ys = np.concatenate([S[(S[:, 0] > i * TILE - 30) & (S[:, 0] < (i + 1) * TILE + 30), 1] for S in lines])
+        if len(ys): out.append((i, int(ys.min()) - 70, int(min(ys.max() + 640, 2140))))
+    return out
+
+
+def ground(i, y0, y1):
+    M = 60                                                                         # painted margin, cut off afterwards
+    x0 = i * TILE - M; w = TILE + 2 * M; h = y1 - y0
+    E = Earth(x0, y0, w, h)
+    for k in range(len(LAND)): E.soil(k)
+    for k in range(len(LAND)):                                                      # roots that break the surface
+        S = top_line(k); span = S[-1, 0] - S[0, 0]
+        rng = np.random.default_rng(40 + k); at = lambda x: float(np.interp(x, S[:, 0], S[:, 1]))
+        for j in range(int(span / 170)):
+            x = rng.uniform(S[0, 0] + 40, S[-1, 0] - 620); n = rng.uniform(220, 520); dep = rng.uniform(30, 180); q = rng.uniform(.7, 1.3); z = rng.integers(9)
+            ys = [at(x + n * f) for f in (0, .3, .65, 1)]
+            if max(ys) - min(ys) > 170 or x > x0 + w + 200 or x + n < x0 - 200: continue
+            E.root([(x, ys[0] + 26), (x + n * .3, ys[1] + dep * .4 + 14), (x + n * .65, ys[2] + dep), (x + n, ys[3] + dep * 1.5 + 60)], [24 * q, 52 * q, 44 * q, 12], 60 + int(z), BARK if z % 3 else BARK_GREY)
+    a = E.brushed()
+    if abs((i + .5) * TILE - MAHUA_X) < 1900: a = ornament(a, x0, y0)
+    X = np.arange(w) + x0
+    life = np.array([life_at(x) for x in X[::16]]).repeat(16)[:w]
+    px = a.px[..., :3].astype(np.float32); grey = px @ np.array([.3, .55, .15]); dry = np.dstack([grey * 1.10, grey * .98, grey * .74])
+    k = (.30 + .70 * life)[None, :, None]; px = px * k + dry * (1 - k)
+    old = (step(9500, 10200, X.astype(float)) * (1 - step(11700, 12300, X.astype(float))))[None, :, None]
+    a.px[..., :3] = np.clip(px * (1 - old * np.array([.36, .26, .18])), 0, 255)
+    # everything sinks into the dark the engine continues below the picture
+    level = np.full(w, 1e9)
+    for k_ in range(len(LAND)):
+        S_ = top_line(k_); near = np.interp(X, S_[:, 0], S_[:, 1]); near[(X < S_[0, 0] - 120) | (X > S_[-1, 0] + 120)] = 1e9; level = np.minimum(level, near)
+    dark = step(330, 600, (np.arange(h) + y0)[:, None] - level[None])[..., None]
+    a.px[..., :3] = (a.px[..., :3] * (1 - dark) + np.array([3, 5, 4]) * (a.px[..., 3:4] / 255.0) * dark).astype(np.uint8)
+    for kk in range(len(LAND)):                                                     # the living edge
+        S = resample(top_line(kk), 13)
+        T = np.gradient(S, axis=0)
+        for j, (x, y) in enumerate(S):
+            if x < x0 - 60 or x > x0 + w + 60: continue
+            rng = np.random.default_rng(kk * 100000 + j)
+            wall = abs(T[j, 1]) > abs(T[j, 0]) * 1.4
+            X_, Y_ = x - x0, y - y0 + 3
+            t = (.30 + .5 * noise(x / 130, 3.3, 1)) * (.55 + .45 * life_at(x)) - (.12 if 9800 < x < 11900 else 0)
+            G, Gg = (LEAF_GOLD, LEAF_GREEN) if life_at(x) > .6 else (LEAF_RUST, LEAF_GOLD)
+            if wall:
+                if rng.random() < .22:
+                    n = rng.uniform(50, 190); q = rng.normal(0, 8)
+                    a.brush(spline([(X_ + q, Y_), (X_ + q + rng.normal(0, 9), Y_ + n * .5), (X_ + q + rng.normal(0, 14), Y_ + n)], False), [rng.uniform(4, 9), 5, .8], ramp(np.array(np.clip(t * .7, 0, 1)), *MOSS), .9)
+                continue
+            for _ in range(9):
+                xx_, q = X_ + rng.normal(0, 10), rng.uniform(.4, 1.2)
+                a.brush(np.array([[xx_, Y_ - 7 * q], [xx_ + rng.normal(0, 3), Y_ + 4 * q], [xx_ + rng.normal(0, 7), Y_ + rng.uniform(5, 26) * q]]), [2, rng.uniform(4, 8), .6], ramp(np.array(np.clip(t + rng.normal(0, .15), 0, 1)), *MOSS), .9)
+            if rng.random() < .5: blades(a, X_, Y_ - 2, rng.uniform(16, 36), 5, j, G if rng.random() < .6 else Gg)
+            if rng.random() < .30: foliage(a, [(X_ + rng.normal(0, 10), Y_ + rng.uniform(-3, 12), 8, 4)], rng.uniform(13, 21), LEAF_RUST if rng.random() < .7 else LEAF_GOLD, j, 3, droop=0, heart=0)
+    t = Art(TILE, h); t.px[:] = a.px[:, M:M + TILE]
+    return t, dict(at=[i * TILE, y0])
+
+
+def ornament(a, x0, y0):
+    """The patterned earth, only where the Mahua's roots reach."""
+    import forest as F
+    S = top_line(2); S = S[(S[:, 0] > MAHUA_X - 1300)]
+    b = Art(a.w, a.h); b.c.translate(-x0, -y0)
+    d = 62; n_ = lambda seed: np.random.default_rng(seed)
+    for z, (th, c, motif, mc) in enumerate(F.STRATA[1:11]):
+        t, u = S + (0, d), S + (0, d + th); b.fill(np.r_[t, u[::-1]], c); m = (t + u) / 2
+        if motif == "dots": kit.dots_on(b, m, th * .78, th * .24, mc, n_(z))
+        elif motif == "slant": kit.dashes_on(b, m, 17, th * .72, 6, mc, n_(z), 55)
+        elif motif == "tri":
+            for x, y in resample(m, 34): b.fill(np.array([[x - 14, y + 10], [x + 14, y + 10], [x, y - 11]]), mc)
+        d += th
+    yy, xx = np.mgrid[y0:y0 + a.h, x0:x0 + a.w].astype(np.float32)
+    n = noise(xx / 90, yy / 46, 1) * .6 + noise(xx / 26, yy / 20, 2) * .4
+    m = step(.36, .80, np.exp(-((xx - MAHUA_X) / 640) ** 2) * 1.5 + .05 - n * .70)
+    base = a.px[..., :3].astype(np.float32); relief = np.clip(ndi.gaussian_filter(base.mean(-1), 1.2) / 62, .42, 1.55)[..., None]
+    k = (m * (b.px[..., 3] / 255.0) * .88)[..., None]
+    a.px[..., :3] = np.clip(base * (1 - k) + b.px[..., :3] * relief * np.array([1.06, .98, .84]) * k, 0, a.px[..., 3:4])
+    return a
+
+
+# ------------------------------------------------------------------ props
+
+def bough_platform(n):
+    """A great limb to run along. Top line is nearly level; n picks the length."""
+    w = [460, 330, 620][n]
+    L = Layer(w + 160, 300)
+    L.tube([(24, 140), (120, 92), (w * .5 + 80, 84), (w + 40, 96), (w + 140, 130)], [22, 62, 74, 60, 18], BARK_RED, 80 + n, 12, .85, plates=.8)
+    L.tube([(w * .62 + 60, 100), (w * .72 + 70, 160), (w * .76 + 70, 220)], [34, 22, 6], BARK, 85 + n, 6, .5, plates=.6)
+    a = L.brushed(length=26, width=6)
+    strands(a, 130, w * .5, 116, 90, n); strands(a, w * .56 + 60, w, 118, 120, n + 4)
+    foliage(a, [(w + 60, 104, 70, 30), (90, 118, 54, 26)], 22, LEAF_GREEN, n, .9, heart=.5)
+    for k in range(5): blades(a, 130 + (w - 90) * k / 4.5, 62, 24, 7, k + n)
+    return a, dict(walk=[80, 58, w], size=[w + 160, 300])
+
+
+def vine(n):
+    h = [560, 640][n]
+    L = Layer(180, h); rng = np.random.default_rng(n)
+    for k, dx in enumerate((-7, 8)): L.tube([(90 + dx, 0), (90 - dx * 1.4, h * .25), (90 + dx * 1.4, h * .5), (90 - dx * 1.3, h * .75), (90 + dx * .6, h - 12)], [3, 16, 15, 13, 5], BARK if k else BARK_GREY, 90 + k + n, 4, .8, plates=.4)
+    a = L.brushed(length=16, width=4)
+    foliage(a, [(90, 34, 52, 26), (112, 58, 40, 22)], 26, LEAF_GREEN, 7, 1.0, heart=.4)
+    for k in range(int(h / 62)): foliage(a, [(90 + rng.choice([-1, 1]) * rng.uniform(14, 34), 40 + k * 62 + rng.normal(0, 10), 24, 14)], 24, LEAF_GREEN if k % 3 else LEAF_GOLD, k, 1.6, heart=0)
+    return a, {}
+
+
+def stone():
+    """The boulder she pushes: natural rock, worn flat on top, 116 px square."""
+    L = Layer(200, 180)
+    L.tube([(34, 100), (52, 95), (76, 92), (100, 91), (124, 92), (148, 95), (166, 100)], [34, 92, 122, 128, 122, 94, 30], BARK_GREY, 12, 10, .40, plates=1.4, wobble=.4)
+    a = L.brushed(length=20, width=6)
+    return a, dict(foot=154)
+
+
+def pattern_stone():
+    """Standing stone with a faded pattern: two pictures, asleep and awake. The motif is a plain sun of dots and leaves: decoration, not a symbol."""
+    L = Layer(300, 420)
+    L.tube([(150, 440), (146, 300), (156, 170), (150, 84)], [196, 178, 164, 120], BARK_GREY, 21, 10, .50, plates=1.2)
+    a = L.brushed(length=22, width=6)
+    def motif(b, c1, c2, c3, al):
+        rng = np.random.default_rng(3); cx, cy = 150, 196
+        for r, n, s, c in ((22, 0, 13, c1), (38, 12, 4.4, c2), (52, 18, 4.6, c3), (66, 22, 4.8, c1)):
+            if n == 0: b.dot(cx, cy, s, c, al); b.line(np.array([(cx + 24 * math.cos(t), cy + 24 * math.sin(t)) for t in np.linspace(0, 6.283, 30)]), c, 4, al); continue
+            for k in range(n): b.dot(cx + r * math.cos(k * 6.283 / n) + rng.normal(0, .7), cy + r * math.sin(k * 6.283 / n) * 1.02 + rng.normal(0, .7), s * rng.uniform(.8, 1.15), c, al)
+        for k in range(5):
+            for s in (-1, 1):
+                y = 296 + k * 22; b.fill(stroke_poly(spline([(150, y + 12), (150 + s * 20, y + 2), (150 + s * 38, y - 10)], False, 6), [2, 12, 2]), c2 if k % 2 else c1, al)
+        b.brush(np.array([[150, 280], [150, 400]]), [3, 5], c3, al)
+    asleep = Art(300, 420); asleep.over(a); motif(asleep, (92, 84, 68), (104, 94, 76), (86, 78, 62), .62)
+    awake = Art(300, 420); motif(awake, (255, 196, 84), (255, 240, 204), (226, 92, 52), 1.0)
+    return {"pattern_asleep": asleep, "pattern_awake": awake}, dict(foot=404)
+
+
+def bridge():
+    """The root bridge, whole. It is revealed from left to right as it grows."""
+    w = 720; L = Layer(w, 260)
+    for k, (dy, q) in enumerate(((44, 40), (26, 46), (6, 40))): L.tube([(14, 96 + dy), (180, 62 + dy + 10 * math.sin(k)), (360, 50 + dy * .8 - 8 * math.sin(k * 2)), (540, 60 + dy + 8 * math.cos(k)), (w - 14, 92 + dy)], [q * .9, q, q * .86, q, q * .9], BARK if k else BARK_RED, 30 + k, 8, .55, plates=.7)
+    a = L.brushed(length=24, width=6)
+    # what she woke runs through it: one thread of the old pattern
+    S = spline([(20, 104), (180, 76), (360, 66), (540, 76), (w - 20, 102)], False)
+    kit.dots_on(a, S, 21, 5.4, (255, 226, 150), np.random.default_rng(2)); kit.dots_on(a, S + (0, 17), 27, 4.4, (214, 96, 54), np.random.default_rng(3))
+    strands(a, 120, 330, 118, 70, 3); strands(a, 400, 600, 118, 90, 5)
+    top = spline([(14, 74), (180, 40), (360, 30), (540, 40), (w - 14, 72)], False)
+    return a, dict(walk=np.round(top[::6], 1).tolist())
+
+
+def gate():
+    """Woven living roots that close the way. The game draws them down into the earth when they open."""
+    L = Layer(260, 460)
+    for k, (x0, x1) in enumerate(((60, 104), (118, 66), (150, 170), (196, 140), (96, 190))): L.tube([(x0, 480), ((x0 + x1) / 2 + 26 * (-1) ** k, 330), ((x0 + x1) / 2 - 30 * (-1) ** k, 180), (x1, 14)], [50, 42, 34, 12], BARK if k % 2 else BARK_GREY, 40 + k, 7, .5, plates=.7)
+    a = L.brushed(length=22, width=5)
+    foliage(a, [(100, 60, 50, 26), (170, 40, 44, 24)], 20, LEAF_RUST, 3, 1, heart=0)
+    return a, dict(foot=440)
+
+
+def crook():
+    """A living root bent like a shepherd's crook, with a seed lamp in it. Marks a safe place. Asleep; its light is a separate picture."""
+    L = Layer(240, 330)
+    L.tube([(84, 340), (78, 230), (92, 130), (142, 66), (186, 84), (190, 128)], [46, 32, 26, 20, 13, 5], BARK, 31, 6, .7, plates=.5)
+    L.tube([(70, 300), (40, 322), (10, 336)], [28, 18, 6], BARK, 32, 5, .8, plates=.5); L.tube([(98, 300), (128, 322), (160, 336)], [28, 18, 6], BARK, 33, 5, .8, plates=.5)
+    a = L.brushed(length=16, width=4)
+    foliage(a, [(184, 122, 24, 13)], 20, LEAF_GREEN, 2, 1.6, heart=0)
+    kit.blossom(a, 189, 126, 54, 90, glow=0, faded=True)
+    a.px[126:190, 150:230, :3] = (a.px[126:190, 150:230, :3] * .62).astype(np.uint8)
+    b = Art(240, 330); kit.halo_glow(b, 189, 156, 50, (255, 196, 96), .9); kit.blossom(b, 189, 126, 54, 90, glow=1.0); b.dot(190, 152, 15, (255, 238, 190), .85, blur=8)
+    return {"crook": a, "crook_light": b}, dict(foot=322, light=[189, 154])
+
+
+def flower():
+    a = Art(110, 120); kit.halo_glow(a, 55, 62, 30, (255, 206, 110), .5); kit.blossom(a, 55, 26, 58, 90, glow=.5)
+    yy, xx = np.mgrid[0:120, 0:110]; a.px[:] = (a.px * (1 - step(44, 55, np.hypot(xx - 55, yy - 60)))[..., None]).astype(np.uint8); return a, {}
+
+
+def feather():
+    a = Art(150, 150); kit.halo_glow(a, 75, 75, 42, (120, 220, 190), .4)
+    S = spline([(34, 122), (66, 86), (100, 52), (124, 22)], False); n = kit.normals(S)
+    for s, c in ((-1, (38, 104, 92)), (1, (66, 150, 124))):
+        w = np.sin(np.linspace(.15, 3.05, len(S)))[:, None] * 24 * s
+        a.fill(np.r_[S, (S + n * w)[::-1]], c); a.line(S + n * w, (20, 40, 36), 2.4)
+        for k in range(6, len(S) - 4, 5): a.brush(np.array([S[k], S[k] + n[k] * w[k] * .9 + (S[k] - S[k - 4]) * .4]), [2, 1], (220, 236, 200), .7)
+    kit.dots_on(a, S + n * -9, 15, 3, (255, 214, 120), np.random.default_rng(1)); a.brush(S, [5, 3, 1], (240, 224, 180))
+    return a, {}
+
+
+# ------------------------------------------------------------------ animals: ornamented, as in the concept sheets
+
+DEER = (0xC4, 0x5A, 0x2E)
+
+
+def deer_rig():
+    W = {"root": (None, (300, 250)), "neck": ("root", (420, 214)), "head": ("neck", (478, 118)),
+         **{f"{l}{s}": ("root", (x + o, 292)) for l, x in (("h", 190), ("f", 404)) for s, o in (("n", 0), ("d", 22))},
+         **{f"{l}{s}2": (f"{l}{s}", (x + o + b, 372)) for l, x, b in (("h", 190, -10), ("f", 404, 4)) for s, o in (("n", 0), ("d", 22))}}
+    t = lambda far: (lambda c: mix(c, kit.TEAL, .40)) if far else (lambda c: c)
+    def upper(far, x, hind):
+        def f(a, p):
+            P = capsule_(np.array([[x, 276], [x + (-6 if hind else 2), 372]]), [64 if hind else 44, 26]); kit.shape(a, P, t(far)(DEER), kit.rings([(9, None, None, 0, 0), (9, None, "dots", t(far)(kit.CREAM), 3.4)]), volume=20, light=.6, ink=4, seed=3)
+        return f
+    def lower(far, x, b):
+        def f(a, p):
+            P = capsule_(np.array([[x + b, 372], [x + b + 6, 420], [x + b + 2, 470]]), [24, 17, 15]); kit.shape(a, P, t(far)(DEER), lambda l, g: [l.brush(np.array([[x + b - 16, y], [x + b + 22, y]]), [5, 5], t(far)(kit.CREAM)) for y in (398, 412)], volume=10, light=.6, ink=4, seed=4)
+            if a.mode != "ink": a.fill(np.array([[x + b - 7, 466], [x + b + 11, 466], [x + b + 16, 482], [x + b - 8, 482]]), kit.INK)
+        return f
+    from kit import capsule as capsule_
+    def body(a, p):
+        P = spline([(150, 238), (196, 196), (290, 198), (386, 188), (440, 206), (456, 262), (420, 310), (320, 312), (220, 318), (164, 300)])
+        def pat(l, f):
+            l.fill(spline([(170, 306), (300, 292), (430, 296), (420, 340), (200, 340)]), kit.CREAM, .9, blur=6)
+            for x, y, r in ((206, 246, 24), (270, 240, 22), (330, 244, 23), (392, 236, 22), (238, 286, 14), (300, 284, 13), (360, 284, 14)):   # ringed spots
+                for q, c in ((r, kit.RUST), (r * .74, kit.MUSTARD), (r * .46, DEER), (r * .22, kit.CREAM)): l.dot(x, y, q, c)
+                for k in range(10): l.dot(x + (r + 6) * math.cos(k * .628), y + (r + 6) * math.sin(k * .628), 2.2, kit.CREAM)
+        kit.shape(a, P, DEER, pat, volume=60, light=.6, ink=5, seed=2, rim=.4)
+        if a.mode != "ink": a.brush(spline([(152, 240), (128, 226), (118, 250)], False), [16, 16, 4], kit.INK); a.brush(spline([(152, 241), (130, 230), (121, 248)], False), [9, 9, 2], kit.CREAM)
+    def neck(a, p):
+        P = spline([(388, 200), (430, 160), (458, 104), (500, 108), (506, 150), (482, 206), (450, 268), (410, 262)])
+        kit.shape(a, P, DEER, lambda l, f: [kit.dots_on(l, spline([(404 + k * 15, 236), (440 + k * 12, 178), (468 + k * 9, 118)], False), 13, 3.4, c, np.random.default_rng(k)) for k, c in ((0, kit.CREAM), (1, kit.MUSTARD), (2, kit.CREAM))], volume=34, light=.6, ink=5, seed=5, rim=.4)
+    def head(a, p):
+        m, a.mode = a.mode, None
+        if m == "ink": a.mode = m; return
+        for b in ([(470, 84), (452, 44), (400, 26), (366, 34)], [(452, 48), (436, 14), (404, -10)], [(424, 32), (402, 10), (372, 2)], [(478, 82), (476, 40), (442, 4)]):
+            S = spline(b, False); a.brush(S, [15, 12, 6], kit.INK); a.brush(S, [8, 6, 2], kit.MUSTARD)
+        E = spline([(462, 100), (424, 86), (404, 104), (430, 120)]); kit.shape(a, E, DEER, lambda l, f: l.fill(spline([(454, 104), (428, 94), (414, 105), (432, 114)]), kit.CREAM), volume=10, light=.5, ink=4, seed=1)
+        P = spline([(456, 96), (486, 74), (524, 88), (566, 116), (590, 132), (586, 150), (550, 156), (504, 150), (468, 136)])
+        kit.shape(a, P, DEER, lambda l, f: (l.fill(spline([(540, 150), (596, 130), (600, 164), (530, 166)]), kit.CREAM, 1, blur=3), kit.dots_on(l, spline([(496, 88), (532, 104), (566, 124)], False), 10, 2.6, kit.CREAM, np.random.default_rng(1))), volume=26, light=.55, ink=5, seed=6, rim=.4)
+        a.dot(588, 136, 6.5, kit.INK); a.dot(514, 110, 11, kit.CREAM); a.dot(516, 110, 8.6, kit.INK); a.dot(519, 107, 2.6, kit.CREAM); a.brush(spline([(574, 150), (556, 150), (544, 144)], False), [3, 3, 1], kit.INK)
+        a.mode = m
+    G = []
+    for s in ("d", "n"):
+        far = s == "d"; o = 22 if far else 0
+        g = [("h" + s + "2", lower(far, 190 + o, -10)), ("h" + s, upper(far, 190 + o, True)), ("f" + s + "2", lower(far, 404 + o, 4)), ("f" + s, upper(far, 404 + o, False))]
+        G.append(g if far else g + [("neck", neck), ("root", body)])
+    G.append([("head", head)])
+    soles = [(f"{l}{s}2", (x + (22 if s == "d" else 0), 482)) for l, x in (("h", 182), ("f", 410)) for s in "nd"]
+    return Rig(W, G, soles, 482, (780, 620), (60, 110))
+
+
+DEER_POSES = {
+    "graze_0": {"neck": 96, "head": -28, "hd": -8, "fd": 9}, "graze_1": {"neck": 90, "head": -16, "hd": -8, "fd": 9}, "stand": {"hd": -8, "fd": 9}, "alert": {"neck": -7, "head": -6, "hd": -8, "fd": 9},
+    "run_0": {"root": -7, "neck": 16, "head": -6, "hn": 46, "hn2": -14, "hd": 34, "hd2": -8, "fn": -58, "fn2": 10, "fd": -44, "fd2": 14, "air": 46}, "run_1": {"root": 2, "neck": 20, "head": -10, "hn": 24, "hn2": 34, "hd": 8, "hd2": 40, "fn": -30, "fn2": 4, "fd": -14, "fd2": 6, "air": 22},
+    "run_2": {"root": 7, "neck": 14, "head": -12, "hn": -20, "hn2": 50, "hd": -34, "hd2": 46, "fn": 22, "fn2": 34, "fd": 38, "fd2": 40}, "run_3": {"root": 3, "neck": 8, "head": -8, "hn": -44, "hn2": 26, "hd": -54, "hd2": 18, "fn": 40, "fn2": 78, "fd": 20, "fd2": 96, "air": 8}, "run_4": {"root": -6, "neck": 8, "head": -4, "hn": 14, "hn2": -6, "hd": 26, "hd2": -8, "fn": -36, "fn2": 82, "fd": -54, "fd2": 70, "air": 30},
+}
+
+
+def deer():
+    R = deer_rig(); K = .46
+    sheet = Art(780 * 3, 620 * 3); order = list(DEER_POSES)
+    for k, n in enumerate(order): sheet.over(R.draw(DEER_POSES[n], 5), (k % 3) * 780, (k // 3) * 620)
+    small = Art(round(780 * K) * 3, round(620 * K) * 3)
+    small.c.drawImageRect(sheet.image(), skia.Rect.MakeWH(sheet.w, sheet.h), skia.Rect.MakeWH(small.w, small.h), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
+    return small, dict(frames=order, foot=round((482 + 110) * K))
+
+
+def birds():
+    a = Art(96 * 4, 96)
+    for k, wing in enumerate((None, -30, -4, 22)):
+        a.c.save(); a.c.translate(k * 96, 0)
+        if wing is not None: a.fill(spline([(44, 46), (34, 46 + wing * .8), (22, 46 + wing * 1.1), (58, 50)]), kit.RUST); a.line(spline([(44, 46), (34, 46 + wing * .8), (22, 46 + wing * 1.1), (58, 50)]), kit.INK, 2.4, closed=True)
+        kit.shape(a, spline([(30, 56), (8, 62), (12, 52), (34, 42), (56, 36), (72, 38), (76, 48), (62, 60), (44, 62)]), kit.OCHRE, lambda l, f: (l.fill(spline([(44, 64), (70, 58), (76, 44), (60, 56)]), kit.CREAM, .9), kit.dots_on(l, spline([(26, 54), (42, 48), (60, 44)], False), 8, 2.2, kit.CREAM, np.random.default_rng(1))), volume=14, light=.5, ink=2.8, seed=1, rim=.3)
+        kit.shape(a, np.array([(72 + 9.5 * math.cos(t), 36 + 9 * math.sin(t)) for t in np.linspace(0, 6.283, 20)[:-1]]), kit.TERRA, volume=8, light=.5, ink=2.6, seed=2)
+        a.dot(75, 34, 2.2, kit.INK); a.fill(np.array([[80, 34], [91, 37], [80, 40]]), kit.MUSTARD); 
+        if wing is None:
+            kit.shape(a, spline([(28, 52), (48, 42), (62, 46), (50, 56)]), kit.RED, lambda l, f: kit.dots_on(l, spline([(34, 51), (54, 48)], False), 7, 1.9, kit.CREAM, np.random.default_rng(1)), volume=8, light=.5, ink=2.4, seed=3)
+            for x in (48, 55): a.brush(np.array([[x, 61], [x + 1, 72]]), [2.4, 2], kit.INK)
+        else: kit.shape(a, spline([(40, 46), (46, 46 + wing), (36, 46 + wing * 1.5), (64, 46)]), kit.RED, volume=8, light=.5, ink=2.4, seed=3)
+        a.c.restore()
+    return a, dict(frames=["perch", "up", "mid", "down"])
+
+
+JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "pattern": (pattern_stone,),
+        "bridge": (bridge,), "gate": (gate,), "crook": (crook,), "flower": (flower,), "feather": (feather,), "deer": (deer,), "birds": (birds,)}
+
+
+def run(name):
+    fn, *k = JOBS[name]; art, info = fn(*k); res = {}
+    for n, a in (art.items() if isinstance(art, dict) else {name: art}.items()):
+        a.save(f"{OUT}/{n}.webp", quality=88); res[n] = {**info, "size": [a.w, a.h]}
+    return res
+
+
+if __name__ == "__main__":
+    want = sys.argv[1] if len(sys.argv) > 1 else ""
+    os.makedirs(OUT, exist_ok=True)
+    book = json.load(open(f"{OUT}/pieces.json")) if os.path.exists(f"{OUT}/pieces.json") else {}
+    with Pool(4) as p:
+        for r in p.imap_unordered(run, [j for j in JOBS if want in j], chunksize=1): book.update(r)
+    book["land"] = [np.round(resample(top_line(k), 20), 1).tolist() if k == 9 else np.round(top_line(k)[::3].tolist() + [top_line(k)[-1].tolist()], 1).tolist() for k in range(len(LAND))]
+    json.dump(book, open(f"{OUT}/pieces.json", "w")); print(len(book), "entries")

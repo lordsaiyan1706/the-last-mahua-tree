@@ -85,6 +85,7 @@ class Layer:
         pad = int(w.max() + relief + 8)
         x0, y0 = (S.min(0) - pad).astype(int); x1, y1 = (S.max(0) + pad).astype(int)
         x0, y0 = max(x0, -pad), max(y0, -pad); x1, y1 = min(x1, self.w + pad), min(y1, self.h + pad)
+        if x1 <= x0 + 1 or y1 <= y0 + 1: return S, w                                  # wholly outside the picture
         yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         P = np.c_[xx.ravel(), yy.ravel()]
         d, i = cKDTree(S).query(P, distance_upper_bound=pad + 4, workers=4)
