@@ -23,10 +23,12 @@ P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVecto
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown
 for x in range(3700, 12000, 640): put(f"inner_{x // 640 % 2}", P, x, -820 + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0), name="Hall")
 for x in (3560, 7560, 9900, 11350): put("root_arch", P, x, ground(x) + 80, .86, flip(), D(haze=.20), name="Arch")
-for i in range(3):
-    for x in (12380, 13090, 13800): put(f"inner_{(i + x // 700) % 2}", P, x, 930 - 1400 * (i + 1) + (x % 90), 1.0, (i + x // 700) % 2 == 0, D(haze=.30, **(dict(crest=1.0) if i == 2 else {})), name="Wall")
-for i in range(3):
-    for x, f in ((11780, False), (14420, True)): put(f"inner_{i % 2}", P, x, 960 - 1430 * (i + 1), 1.0, f, D(haze=.05, tint="Color(0.55, 0.55, 0.55, 1)", **(dict(crest=1.0) if i == 2 else {})), name="Side")
+# each stretch of wall melts into the one above it: tops and feet fade over the same 420 pixels
+RISE = (-470, -1550, -2630, -3270)
+for i, top in enumerate(RISE):
+    for x in (12380, 13090, 13800): put(f"inner_{(i + x // 700) % 2}", P, x, top + (x % 90), 1.0, (i + x // 700) % 2 == 0, D(haze=.30, crest=1.0, sink=float(i > 0)), name="Wall")
+for i, top in enumerate(RISE):
+    for x, f in ((11780, False), (14420, True)): put(f"inner_{i % 2}", P, x, top - 20, 1.0, f, D(haze=.05, tint="Color(0.55, 0.55, 0.55, 1)", crest=1.0, sink=float(i > 0)), name="Side")
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
     node("Deep", "Polygon2D", P, color="Color(0.1, 0.12, 0.11, 1)", polygon=poly(top + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
@@ -71,7 +73,7 @@ c = node("Cube", "CharacterBody2D", position="Vector2(5920, 895)", script=S.scri
 A = node("WarmAir", "Node2D")
 for x in (4150, 4720, 5290): a = node("Draft", "Area2D", A, position=f"Vector2({x}, 320)", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(230, 1500)); S.rect("Threads", a, -150, -810, 300, 1560, mat("warm_air", cloud=CLOUD))
 H = node("Heart", "Node2D", position="Vector2(10800, 470)"); node("Asleep", "Sprite2D", H, texture=S.tex("heart_asleep"), material=D()); node("Awake", "Sprite2D", H, texture=S.tex("heart_awake"), modulate="Color(1, 1, 1, 0)")
-K = node("Bark", "StaticBody2D", position="Vector2(12060, 900)"); node("Art", "Sprite2D", K, texture=S.tex("inner_1"), centered="false", offset="Vector2(-350, -1400)", scale="Vector2(0.42, 0.80)", material=D()); node("Shape", "CollisionShape2D", K, position="Vector2(0, -360)", shape=S.box(110, 740))
+K = node("Bark", "StaticBody2D", position="Vector2(12060, 900)"); node("Art", "Sprite2D", K, texture=S.tex("inner_1"), centered="false", offset="Vector2(-350, -1480)", scale="Vector2(0.42, 0.80)", material=D(crest=1.0)); node("Shape", "CollisionShape2D", K, position="Vector2(0, -360)", shape=S.box(110, 740))
 U = node("Buds", "Node2D")
 for n, x, y in (("Breath", 5000, -330), ("Weight", 6960, 20), ("Memory", 8860, -190), ("Day", 14250, -3500)): node(n, "Sprite2D", U, position=f"Vector2({x}, {y})", texture=S.tex("sprouts"), hframes=8, frame=7, offset="Vector2(0, -10)", scale="Vector2(0.9, 0.9)", modulate="Color(0.30, 0.28, 0.27, 1)")
 

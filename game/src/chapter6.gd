@@ -93,7 +93,9 @@ func _restore(from: Dictionary) -> void:
 func _settle() -> void:
 	for k: StringName in lit: if lit[k]: _buds[k].power = 0.95; (_veins[k] as Line2D).default_color = Color(1.5, 0.95, 0.45, 0.8); ($Buds.get_node(String(k).capitalize()) as Sprite2D).modulate = Color(1.2, 1.1, 0.95)
 	$Heart/Awake.modulate.a = 1.0 if heart_open else 0.0
-	if heart_open: $Bark.position.y -= 700.0
+	if heart_open:
+		$Bark.position.y -= 700.0
+		$Bark/Art.modulate.a = 0.0
 
 
 func mood(x: float) -> Dictionary:
@@ -181,6 +183,7 @@ func _open_heart() -> void:
 	let_go(HEART_AT, 7)
 	Sound.play(&"grow", 0.9, 0.7)
 	create_tween().tween_property($Bark, ^"position:y", $Bark.position.y - 700.0, 3.2).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property($Bark/Art, ^"modulate:a", 0.0, 1.6).set_delay(1.6)          # it goes back into the wall
 	await wait(3.4)
 	Sound.play(&"roar", 0.6, 0.7)
 	shake(12.0, 1.6)
