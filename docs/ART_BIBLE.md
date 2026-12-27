@@ -35,15 +35,19 @@ dry bark. Restoring returns colour first, then leaves, then flowers.
 - Dots are never perfect: size varies up to about 20%, positions wander slightly, as a hand would.
 
 ## 4. The Traveller
-![Traveller](../art/concepts/traveller.webp)
+Full specification: [characters/TRAVELLER.md](characters/TRAVELLER.md)
+
+![Traveller](../art/concepts/traveller/1_turnaround.webp)
 
 - **Recognised by:** high bun with red tie, woven basket of leaves, long trailing scarf, ringed staff.
-- About 3.3 heads tall (large head for expression). On screen: 233 px.
-- Terracotta tunic with sprig motif, mustard sash, banded hem, striped leggings, bare feet, thin anklets and bangles.
-- Drawn as 19 parts. The scarf and bun are separate so they can trail and settle.
+- About 3.4 heads tall (large head for expression). On screen: 233 px.
+- Terracotta tunic with sprig motif, mustard sash, banded hem, striped leggings, bare feet, one anklet per foot and two bangles.
+- A 17-joint puppet plus scarf bones. Scarf, bun, basket and skirt move separately so they can trail and settle.
 
-## 5. Baghdev (proposal, awaiting your review)
-![Baghdev](../art/concepts/baghdev.webp)
+## 5. Baghdev (direction approved 27 Dec 2026)
+Full specification: [characters/BAGHDEV.md](characters/BAGHDEV.md)
+
+![Baghdev](../art/concepts/baghdev/1_turnaround.webp)
 
 - A real tiger first: long back, heavy shoulder, low head. Shoulder a little above the Traveller's head (277 px).
 - Stripes stay true to life; dot rows and fine lines echo each stripe in the space between.
@@ -76,8 +80,8 @@ Layers back to front: sky, far (two misty depths), mid (patterned trees, 40% haz
 
 | Type | Source | Exported | Format |
 |---|---|---|---|
-| Traveller parts | 1300x1600 canvas | one third (shown at half) | WebP with alpha |
-| Baghdev parts | 2300x1350 canvas | 0.6 (shown at half) | WebP with alpha |
+| Traveller | 1900x1760 canvas | one third (shown at half) | WebP with alpha |
+| Baghdev | 2700x1560 canvas | 0.6 (shown at half) | WebP with alpha |
 | Parallax layer | 4096x1800 | 1:1 | WebP; sky opaque |
 | Landmark | up to 2860x2330 | 0.6 | WebP with alpha, one file per state |
 

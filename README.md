@@ -36,7 +36,7 @@ consistent design. Reasons and trade-offs: [TECHNICAL_ARCHITECTURE.md](docs/TECH
 |---|---|
 | `art/reference/` | your two concept sheets, untouched |
 | `art/studio/` | source artwork: the kit and one file per subject |
-| `art/concepts/` | boards for people to look at |
+| `art/concepts/` | boards for people to look at, including the character specifications |
 | `game/` | the Godot project: `assets/` (exported art), `scenes/`, `src/`, `shaders/` |
 | `docs/` | design, art bible, assets, architecture, roadmap, known issues |
 
@@ -48,7 +48,11 @@ pip install numpy scipy scikit-image skia-python pillow
 ```bash
 python3 art/studio/build.py
 ```
+```bash
+python3 art/studio/boards.py
+```
 
 ## Documents
+[The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·
 [Architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Known issues](docs/KNOWN_ISSUES.md)

@@ -128,6 +128,7 @@ class Art:
         self.surface = skia.Surface.MakeRasterDirect(
             skia.ImageInfo.Make(self.w, self.h, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType), self.px)
         self.c = self.surface.getCanvas()
+        self.mode = None        # None: normal. "ink": silhouettes only, swollen by the ink width. "fill": no ink line.
 
     # primitives
     def fill(self, pts, c, a=1.0, **k):
@@ -219,9 +220,14 @@ class Field:
 
 
 def shape(art, pts, base, pattern=None, volume=40, light=0.55, wash=0.07, ink=4.0, ink_color=INK, seed=0,
-          rim=0.0, tone=None):
-    """Paint one form: base wash, pattern (clipped, follows the field), light, grain, ink line."""
+          rim=0.0, tone=None, melt=()):
+    """melt: ((x0, y0), (x1, y1)) ramps along which the form dissolves into whatever lies under it (muscle joints).
+    Paint one form: base wash, pattern (clipped, follows the field), light, grain, ink line."""
     pts = np.asarray(pts, float)
+    if art.mode == "ink":
+        if ink:
+            art.fill(pts, ink_color); art.line(pts, ink_color, ink * 1.5, closed=True)
+        return None
     f = Field(pts)
     if f.w < 3 or f.h < 3:
         return f
@@ -249,8 +255,14 @@ def shape(art, pts, base, pattern=None, volume=40, light=0.55, wash=0.07, ink=4.
         edge = np.clip(1 - f.d / max(3, volume * 0.16), 0, 1)[..., None] * np.clip(L - 0.72, 0, 1) * 3.2
         rgb += np.array(GLOW) * edge * rim * al
     lay.px[..., :3] = np.clip(rgb, 0, 255 * al)
+    if melt and art.mode == "fill":
+        yy, xx = np.mgrid[f.y:f.y + f.h, f.x:f.x + f.w]
+        for (x0, y0), (x1, y1) in melt:
+            dx, dy = x1 - x0, y1 - y0
+            u = np.clip(((xx - x0) * dx + (yy - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+            lay.px[:] = (lay.px * (1 - u * u * (3 - 2 * u))[..., None]).astype(np.uint8)
     art.c.drawImage(lay.surface.makeImageSnapshot(), f.x, f.y, skia.SamplingOptions(skia.FilterMode.kLinear))
-    if ink:
+    if ink and art.mode is None:
         art.line(pts, ink_color, ink, closed=True)
     return f
 

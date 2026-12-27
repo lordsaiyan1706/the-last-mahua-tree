@@ -22,14 +22,14 @@ subtitle says "inspired by Gond folklore"; v1 says "Gond traditions". I suggest 
 | Character | Role | Status |
 |---|---|---|
 | The Traveller | player | Concept done. Name, age and gender **[REVIEW]** |
-| Baghdev | tiger guardian; never fought, hunted or a boss | Concept proposed **[REVIEW]** |
+| Baghdev | tiger guardian; never fought, hunted or a boss | Visual direction approved 27 Dec 2026; role and rules **[REVIEW]** |
 | Forest Guardian (deer), Bamboo Maiden, River Spirit | from sheet v2 | **[REVIEW]** in or out? |
 | Storykeeper (owl), Bamboo Guardian | from sheet v1 | **[REVIEW]** in or out? |
 
 **Baghdev.** On 17 Dec you said you would write his design and appearance rules yourself. Your 26 Dec brief
 (majestic, intelligent, calm, powerful, mysterious; not an enemy or boss; no invented religion) and
 its request for a concept is what the drawing follows. Until your rules are written here, he is
-**not placed in any scene, given behaviour or given sound.**
+**not placed in any scene, given behaviour or given sound.** Approval on 27 Dec 2026 covers his visual design only.
 
 ## 4. Chapters
 

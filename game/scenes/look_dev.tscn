@@ -149,7 +149,7 @@ texture = ExtResource("environment/forest/plants.webp")
 [node name="Traveller" type="Sprite2D" parent="."]
 position = Vector2(1560, 1376)
 scale = Vector2(0.5, 0.5)
-offset = Vector2(0, -231)
+offset = Vector2(-16, -270.5)
 texture = ExtResource("characters/traveller/traveller_standing.webp")
 
 [node name="Ground" type="Sprite2D" parent="."]

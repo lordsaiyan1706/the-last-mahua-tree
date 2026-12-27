@@ -8,8 +8,8 @@ Sources are in `art/studio/`, files in `game/assets/`.
 
 | Asset | Category | Size | Status | Source | File | Animation | Used in |
 |---|---|---|---|---|---|---|---|
-| Traveller, standing | character | 433x533 | In engine, concept | `traveller.py` | `characters/traveller/traveller_standing.webp` | puppet, 19 parts (planned) | look_dev |
-| Baghdev, standing | character | 1380x810 | Concept, **awaiting review** | `baghdev.py` | `characters/baghdev/baghdev_standing.webp` | puppet, 8 parts (planned) | none |
+| Traveller, standing | character | 633x587 | In engine, design specified | `traveller.py` | `characters/traveller/traveller_standing.webp` | puppet, 17 joints and scarf bones (designed) | look_dev |
+| Baghdev, standing | character | 1620x936 | Design specified, direction approved | `baghdev.py` | `characters/baghdev/baghdev_standing.webp` | puppet, 19 joints and tail bones (designed) | none |
 | Mahua wood | landmark | 1716x1398 | In engine | `mahua.py` | `environment/mahua/mahua_wood.webp` | colour fade shader | look_dev |
 | Mahua crown, back leaves | landmark | 1716x1398 | In engine | `mahua.py` | `environment/mahua/mahua_crown_back.webp` | wind | look_dev |
 | Mahua leaves, bloom | landmark | 1716x1398 | In engine | `mahua.py` | `environment/mahua/mahua_leaves_bloom.webp` | wind, fade | look_dev |
@@ -24,12 +24,17 @@ Sources are in `art/studio/`, files in `game/assets/`.
 
 All files are WebP; all have transparency except the sky.
 
+## Design references (for people, not loaded by the game)
+
+Seven boards per character in `art/concepts/traveller/` and `art/concepts/baghdev/`, made by `art/studio/boards.py`.
+The approved originals are in `art/concepts/v1_approved/`. These boards are **not** sprite sheets.
+
 ## Planned
 
 | Group | Assets | Milestone |
 |---|---|---|
-| Traveller | parts; idle, walk, run, jump, fall, land, climb, interact; front and back | 2 |
-| Baghdev | three-quarter view; idle, breath, tail, eyes, walk | 2, after review |
+| Traveller | exported parts; idle, walk, run, jump, fall, land, climb, interact | 2 |
+| Baghdev | exported parts; idle, breath, tail, eyes, walk | 2 |
 | Forest pieces | individual plants, rocks, branches, vines, root bridges, ledges, slopes | 3 |
 | Settlement | huts, fences, daily objects **[REVIEW]** | 3 |
 | Wildlife | deer, birds, fish | 3 |

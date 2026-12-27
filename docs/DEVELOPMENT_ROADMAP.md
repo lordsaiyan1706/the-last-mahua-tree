@@ -5,18 +5,18 @@ Done means seen working. ✅ done · 🔶 in progress · ⬜ to do · 🔒 waiti
 ## 0. Fresh project ✅
 Audit, reset in place, Godot chosen and run, documents written.
 
-## 1. Art direction 🔶
+## 1. Art direction ✅
 - ✅ References analysed, art bible, palette, asset sizes and names
 - ✅ Illustration kit
 - ✅ Concepts: Traveller, Mahua (three states), forest (six layers)
 - ✅ All of it running in the engine with wind, light and the fade/bloom moment
-- 🔒 Baghdev concept: drawn, needs your review
+- ✅ Baghdev concept: direction approved 27 Dec 2026
 
-## 2. Characters ⬜ (next)
-- Traveller: export the 19 parts, build the skeleton, springs for scarf, bun and basket
+## 2. Characters 🔶
+- ✅ Refinement and specifications for both: turnaround, poses, expressions, silhouettes, joints, colour
+- ⬜ **Next:** export the Traveller's parts, build the skeleton in Godot, springs for scarf, bun, basket and skirt
 - Idle, walk, run, jump, fall, land, climb, interact, with blending; blink and glance
-- Front and back views
-- 🔒 Baghdev: three-quarter view, breathing, tail, eyes, walk (after concept approval)
+- ⬜ Baghdev: export parts, breathing, tail, eyes, walk (no scene placement until his rules are written)
 
 ## 3. Environment ⬜
 - Reusable ground pieces, slopes, ledges, root bridges, branches, vines
