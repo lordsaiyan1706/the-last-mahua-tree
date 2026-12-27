@@ -14,7 +14,6 @@
 - The rebuilt Chapter 1 has been completed only by an automated player. Whether the chase is fun and fair is yours to judge.
 - Progress saved in the first version of Chapter 1 starts over.
 - **Tested only on Linux with a software renderer.** Not yet run on a Mac or a real graphics card; speed is unmeasured.
-- Baghdev is designed but not in the scene until his role and rules are written.
 
 - The showpiece in Chapter 2 has been played only by an automated player. Whether it is moving, clear and fair is yours to judge.
 - The jump now leaves the ground 0.05 s after the key. Meant to be felt as weight, not delay; `GATHER` in `traveller.gd` sets it.

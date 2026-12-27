@@ -83,3 +83,6 @@ Made by `bloom.py`, in `environment/bloom/`, in engine: `sprouts` (7 plants and 
 
 ## Chapter 4
 Made by `chapter4.py`, in `environment/chapter4/`, in engine: `ground_*`, `bough_0`, `bough_1` (outlines in dots), `step_0` to `step_2` (steps of light), `moonflower` (2 frames), `moonstem`.
+
+## Baghdev in motion
+Made by `baghdev_moves.py` from the approved rig, in `characters/baghdev/`, in engine: `walk` (20 frames), `stand` (6 expressions and 3 views), `moves.json`.

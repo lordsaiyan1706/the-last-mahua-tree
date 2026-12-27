@@ -128,6 +128,9 @@ func _physics_process(delta: float) -> void:
 	else: _move(delta, wish, up)
 
 
+var peaceful := false                   # there are places where the staff stays down
+
+
 func _fight(delta: float, wish: float, up: float) -> void:
 	safe = maxf(0.0, safe - delta)
 	_stun = maxf(0.0, _stun - delta)
@@ -141,7 +144,7 @@ func _fight(delta: float, wish: float, up: float) -> void:
 			_landed = true
 			var way := Vector2(facing, 0.0) if not swimming or velocity.length() < 60.0 else velocity.normalized()
 			struck.emit(position + Vector2(0, -98) + way * 78.0, 118.0, 2 if _combo == 2 else 1)
-	if held or climbing or interacting > 0.0 or _stun > 0.0: charge = 0.0; return
+	if held or peaceful or climbing or interacting > 0.0 or _stun > 0.0: charge = 0.0; return
 	if wisdom.has(&"root") and Input.is_action_just_pressed(&"strike") and _strike < 0.10:
 		_combo = (_combo + 1) % 3 if _since < 0.62 else 0
 		_strike = 0.28

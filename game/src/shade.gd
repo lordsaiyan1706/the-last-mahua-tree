@@ -51,11 +51,13 @@ func _physics_process(delta: float) -> void:
 	var gap := her - position
 	var lit: float = world.call(&"lit", position, position)
 	var goal := (_home + Vector2(sin(_t * 0.5) * 130.0, sin(_t * 0.8) * 40.0) - position).limit_length(90.0)
-	if lit > 0.1: goal = -gap.normalized() * 300.0
+	var kept: bool = world.call(&"guarded", position)
+	if kept: goal = Vector2(-signf(gap.x) * 60.0, -130.0)
+	elif lit > 0.1: goal = -gap.normalized() * 300.0
 	elif _away <= 0.0 and gap.length() < 620.0 and not world.busy: goal = gap.normalized() * 165.0
 	_speed = _speed.lerp(goal, 1.0 - exp(-2.4 * delta))
 	position += _speed * delta
-	var here := clampf(1.0 - _away, 0.0, 1.0) * clampf(1.0 - lit * 0.8, 0.0, 1.0)
+	var here := clampf(1.0 - _away, 0.0, 1.0) * clampf(1.0 - lit * 0.8, 0.0, 1.0) * (0.0 if kept else 1.0)
 	_dense = lerpf(_dense, here, 0.12)
 	(_body.material as ShaderMaterial).set_shader_parameter(&"strength", _dense)
-	if _away <= 0.0 and lit < 0.1 and gap.length() < 74.0 and not world.busy: world.traveller.hurt(position); _away = 1.6
+	if _away <= 0.0 and not kept and _dense > 0.5 and lit < 0.1 and gap.length() < 74.0 and not world.busy: world.traveller.hurt(position); _away = 1.6

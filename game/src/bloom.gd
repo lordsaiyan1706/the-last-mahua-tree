@@ -37,7 +37,7 @@ func setup(chapter: Chapter, colour: bool) -> void:
 	world = chapter
 	paints = colour
 	name = "Bloom"
-	_from = world.middle - world.width * 0.5 - 600.0
+	_from = -700.0
 	_cell = (world.width + 1200.0) / CELLS
 	life.resize(CELLS)
 	life.fill(0.0 if paints else 1.0)
@@ -224,6 +224,7 @@ func _listen(delta: float) -> void:
 	Sound.alive = lerpf(Sound.alive, around if paints else 1.0, 1.0 - exp(-1.5 * delta))
 	Sound.stir = lerpf(Sound.stir, flow, 1.0 - exp(-1.5 * delta))
 	_hush -= delta
+	if world.get(&"silent") == true: _due = 0; return
 	if _due > 0 and _hush <= 0.0:                         # leaves unfolding, now and then
 		Sound.play(&"rustle", 0.10 + 0.06 * randf(), randf_range(1.15, 1.6), 3)
 		_hush = randf_range(0.22, 0.5)

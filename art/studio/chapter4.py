@@ -10,11 +10,11 @@ from bloom import dots_in
 from PIL import Image
 OUT = f"{ROOT}/game/assets/environment/chapter4"; ONE = f"{ROOT}/game/assets/environment/chapter1"
 
-C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 24600, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
+C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 28300, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
 C.LAND = [[(-300, 640), (800, 650), (1500, 640), (1720, 640, 1)], [(2560, 600, 1), (3000, 590), (3240, 590, 1)], [(4560, 420, 1), (4820, 415, 1)], [(6000, 520, 1), (6150, 520), (6380, 520, 1)],      # dusk, and boughs that are there only in the light
           [(7560, 480, 1), (7760, 480, 1)], [(8720, 440, 1), (8900, 440, 1)],                                                                                                     # moonlight that walks
           [(9620, 560, 1), (9900, 600), (10300, 640), (11600, 646), (13120, 640), (13380, 640, 1)],                                                                              # the hollow of moonflowers
-          [(14760, 600, 1), (15000, 600), (15120, 600, 1)], [(17900, 520, 1), (18160, 520, 1)], [(21200, 640, 1), (22000, 650), (23200, 636), (24900, 640)]]                      # across the sky, and the clearing
+          [(14760, 600, 1), (15000, 600), (15120, 600, 1)], [(17900, 520, 1), (18160, 520, 1)], [(21200, 640, 1), (22000, 650), (23200, 636), (24900, 640), (26200, 632), (27300, 640), (28600, 640)]]                      # across the sky, and the clearing
 C.BOTTOM, C.DEEPEST = 2000, 1500
 C.SOIL = [(16, 20, 30), (40, 50, 64), (84, 96, 104), (158, 168, 160)]
 C.life_at = lambda x: .62

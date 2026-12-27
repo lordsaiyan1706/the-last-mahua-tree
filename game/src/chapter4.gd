@@ -1,14 +1,15 @@
 extends Chapter
 ## Chapter 4: The Spirit Woods. Night. Here a thing is only there while light touches it.
 ## She carries fireflies, walks with the moonlight, turns moonflowers, sends her light ahead, and at last runs across the sky.
-## Baghdev is not in it, and nothing here hints at him: his rules are the lead's to write.
+## Then she lets the light go, and Baghdev is there (baghdev.gd).
 
 const DUSK := {near = Color("d08a78"), away = Color("2a3a58"), shade = Color(0.86, 0.84, 0.92), sun = Vector2(0.70, 0.46), zoom = 0.86, lift = 0.0}
 const NIGHT := {near = Color("7fa0c8"), away = Color("10203a"), shade = Color(0.94, 0.98, 1.10), sun = Vector2(0.62, 0.16), zoom = 0.78, lift = 20.0}
 const HOLLOW := {near = Color("6f9cb8"), away = Color("0c1c30"), shade = Color(0.92, 1.0, 1.10), sun = Vector2(0.46, 0.10), zoom = 0.72, lift = 90.0}
 const SKY := {near = Color("40598f"), away = Color("060c22"), shade = Color(1.10, 1.08, 1.16), sun = Vector2(0.72, 0.30), zoom = 0.66, lift = 30.0}
 const END := {near = Color("90a8c8"), away = Color("14243c"), shade = Color(0.98, 1.0, 1.08), sun = Vector2(0.56, 0.22), zoom = 0.76, lift = 30.0}
-const WAY: Array = [[700, DUSK], [2700, NIGHT], [9400, NIGHT], [10300, HOLLOW], [12700, HOLLOW], [13400, NIGHT], [15000, NIGHT], [15900, SKY], [20600, SKY], [21900, END], [24000, END]]
+const FIRST := {near = Color("e8c8a4"), away = Color("3a5068"), shade = Color(0.96, 0.94, 0.96), sun = Vector2(0.78, 0.44), zoom = 0.76, lift = 20.0}
+const WAY: Array = [[700, DUSK], [2700, NIGHT], [9400, NIGHT], [10300, HOLLOW], [12700, HOLLOW], [13400, NIGHT], [15000, NIGHT], [15900, SKY], [20600, SKY], [21900, END], [25900, END], [27300, FIRST]]
 const BUSHES := [[1240, 640], [2900, 590], [4700, 417], [6120, 520], [9900, 600], [11960, 645], [13180, 640], [14960, 600]]
 const BEAMS := [[6420.0, 7540.0, 0.0], [7700.0, 8700.0, 2.0], [8860.0, 9600.0, 4.0]]       # moonlight that walks: from, to, seconds late
 const BEAT := 9.0
@@ -45,13 +46,22 @@ var _sky: Array[Sprite2D] = []
 var _stone: Dictionary
 var _bush_glow: Array[Sprite2D] = []
 var _late := 0.0
+const Baghdev := preload("res://src/baghdev.gd")
+const FIRST_SEEN := 24090.0
+const LAST_SEEN := 27330.0               # behind the last trees
+var baghdev: Baghdev
+var silent := false                      # the forest holds its breath
+var met := false                         # he has turned and walked; she may follow
+var _still_for := 0.0
+var _seen_for := 0.0
+var _busy_him := false
 var _ending := 0.0
 
 
 func _ready() -> void:
 	key = "chapter4"
 	middle = 12000.0
-	width = 24000.0
+	width = 28200.0                                  # the layers are lined up on x 12000
 	ceiling = -1300.0
 	floor_line = 1500.0
 	for w: Array in WAY:
@@ -66,6 +76,16 @@ func _ready() -> void:
 	for at: Vector2 in [Vector2(10900, 520), Vector2(11640, 480), Vector2(12480, 500), Vector2(3900, 200), Vector2(5500, 180)]:
 		var s := Shade.new()
 		s.position = at
+		s.set(&"world", self)
+		add_child(s)
+		move_child(s, traveller.get_index())
+	baghdev = Baghdev.new()
+	add_child(baghdev)
+	move_child(baghdev, $Screen.get_index())
+	baghdev.position = Vector2(FIRST_SEEN, on_land(FIRST_SEEN) + 5.0)
+	for x: float in [23250.0, 23900.0, 24700.0, 25350.0, 26000.0, 26600.0]:
+		var s := Shade.new()
+		s.position = Vector2(x, 470)
 		s.set(&"world", self)
 		add_child(s)
 		move_child(s, traveller.get_index())
@@ -186,6 +206,10 @@ func beam(i: int, ahead := 0.0) -> float:
 
 
 ## How much light falls on something that reaches from a to b. 0 none.
+## Where he is, the loose dark keeps away.
+func guarded(at: Vector2) -> bool: return finished or _morning > 0.0 or baghdev.here and absf(at.x - baghdev.position.x) < 1500.0
+
+
 func lit(a: Vector2, b: Vector2, far := false) -> float:
 	var most := 0.0
 	for s in _far if far else _sources:
@@ -211,7 +235,8 @@ func _shine(delta: float) -> void:
 		_bush_glow[i].modulate.a = 0.30 + 0.10 * sin(_late * 1.7 + i)
 		if absf(her.x - b.x) < 105.0 and absf(her.y - b.y) < 130.0: near_bush = true
 	for i in light_index + 1: if absf(her.x - _crooks[i].node.position.x) < 120.0 and absf(her.y - _crooks[i].node.position.y) < 120.0: near_bush = true
-	if near_bush and not _windy(her.x):
+	if silent: glow = 0.0
+	elif near_bush and not _windy(her.x):
 		if glow < 0.5: Sound.play(&"feather", 0.35, 1.4)
 		glow = minf(1.0, glow + delta * 2.4)
 	elif _windy(her.x): glow = maxf(0.0, glow - delta * 1.4)
@@ -263,7 +288,7 @@ func _draw_night(heart: Vector2) -> void:
 	while out.size() < 16: out.append(Vector4.ZERO)
 	_night.set_shader_parameter(&"lights", out)
 	_night.set_shader_parameter(&"count", n)
-	_night.set_shader_parameter(&"power", smoothstep(200.0, 2500.0, traveller.position.x) * 0.92)
+	_night.set_shader_parameter(&"power", smoothstep(200.0, 2500.0, traveller.position.x) * (0.92 - 0.34 * smoothstep(22900.0, 24200.0, traveller.position.x) - 0.24 * smoothstep(26300.0, 27400.0, traveller.position.x)))
 	var open_sky := smoothstep(14900.0, 16200.0, camera.position.x) * (1.0 - smoothstep(20900.0, 22000.0, camera.position.x))
 	_stars.set_shader_parameter(&"power", 0.25 * smoothstep(1500.0, 4000.0, camera.position.x) + 1.25 * open_sky)
 	_stars.set_shader_parameter(&"travel", camera.position * Vector2(0.00006, 0.00004))
@@ -401,34 +426,145 @@ func _process(delta: float) -> void:
 	finish_frame(delta)
 	$Fireflies.position = camera.position + Vector2(0, 160)
 	if not busy and traveller.position.x > 13140.0 and not traveller.wisdom.has(&"night"): _learn_quietly(); page.wisdom(WISDOM[&"night"])          # walked past the stone: the way ahead needs it
-	if not finished and not busy and traveller.position.x > 22950.0 and traveller.is_on_floor(): _the_quiet()
+	if not silent and not finished and not busy and traveller.position.x > 22950.0 and traveller.is_on_floor(): _the_quiet()
+	_near_him(delta)
 
 
 func _beds() -> void:
 	var on := _running()
-	Sound.night = 1.0
-	Sound.bed(&"forest", 0.40 if on else 0.60)
+	Sound.night = 1.0 - _morning
+	Sound.bed(&"forest", 0.0 if silent else (0.40 if on else 0.60))                    # when he is near there is no sound at all
 	Sound.bed(&"deep", 0.35 * smoothstep(9700.0, 10400.0, traveller.position.x) * (1.0 - smoothstep(12900.0, 13400.0, traveller.position.x)))
 	Sound.bed(&"breath", 0.7 if _windy(traveller.position.x) else (0.55 * clampf(traveller.velocity.length() / 430.0, 0.3, 1.0) if on else 0.0))          # high up there is only wind
 
 
-## The end: she lets her light go, and the woods keep it. Before her the trees stand closer, and there the chapter stops.
+## She lets her light go, and the woods keep it. Then every sound stops, and he is there.
 func _the_quiet() -> void:
-	finished = true
+	silent = true
 	_moment(Vector2(22900, 330), 0.72)
 	_look_slow = 0.6
 	await wait(0.8)
-	_ending = 1.0
-	Sound.play(&"memory", 0.6)
-	for i in 26:
-		var s := spot(Vector2(22080.0 + (i * 211) % 1720, 40.0 + (i * 97) % 500), Vector2(26, 26), Color(1.4, 1.5, 0.7, 0.0))
-		s.create_tween().tween_property(s, ^"modulate:a", 0.95, 0.9)
-		if i % 4 == 0: let_go(s.position, 1)
-		bloom.wave(s.position.x, 500.0, 500.0)
-		await wait(0.17)
-	await wait(4.6)
+	if _ending <= 0.0:
+		_ending = 1.0
+		Sound.play(&"memory", 0.45)
+		for i in 26:
+			var s := spot(Vector2(22080.0 + (i * 211) % 1720, 40.0 + (i * 97) % 500), Vector2(26, 26), Color(1.4, 1.5, 0.7, 0.0))
+			s.create_tween().tween_property(s, ^"modulate:a", 0.75, 0.9)
+			if i % 4 == 0: let_go(s.position, 1)
+			bloom.wave(s.position.x, 500.0, 500.0)
+			await wait(0.17)
+		await wait(3.4)
+	baghdev.facing = -1.0
+	baghdev.here = true
+	await wait(1.6)                                      # nothing moves, nothing sounds
+	focus = Vector2(23620, 395)
+	focus_zoom = 0.86
+	await wait(3.8)
+	_look_slow = 1.5
+	_still_for = 0.0
+	_seen_for = 0.0
+	_moment_over()
+
+
+## What passes between them. Nothing is said, and no key does anything to him.
+func _near_him(delta: float) -> void:
+	traveller.peaceful = silent
+	if not silent or finished or busy: return
+	var her := traveller.position
+	var gap := baghdev.position.x - her.x
+	var speed := traveller.velocity.length()
+	_still_for = _still_for + delta if speed < 16.0 else 0.0
+	_seen_for += delta
+	look_ahead = 300.0
+	if her.x > 27640.0 and met: _first_light(); return
+	_frame_both(delta, gap)
+	if baghdev.position.x > LAST_SEEN:                      # behind the last trees, and not beyond them
+		baghdev.here = false
+		baghdev.walking = false
+		return
+	if baghdev.here:
+		var rushed := gap < 500.0 or (not met and gap < 1500.0 and speed > 200.0)
+		if rushed: _gone(); return
+		baghdev.pace = lerpf(baghdev.pace, Baghdev.PACE * lerpf(1.16, 0.66, smoothstep(640.0, 1050.0, gap)), 1.0 - exp(-1.2 * delta))          # slower while she is far: he lets her follow
+		if _busy_him: return
+		if not met:
+			if _still_for > 3.2: _he_turns()
+		elif baghdev.walking and gap > 1520.0: baghdev.walking = false; baghdev.look(&"listening", 1.6)          # he waits; he does not look round for her
+		elif not baghdev.walking and gap < 1180.0: baghdev.walking = true
+	elif _still_for > 2.2 and not _busy_him: _there_again()
+
+
+## Both of them in the picture, with the dark between. When he looks at her, the picture comes nearer to him.
+func _frame_both(delta: float, gap: float) -> void:
+	_look_slow = 1.1
+	var her := traveller.position.x
+	if not baghdev.here and _since_gone > 1.4:
+		focus = Vector2.INF
+		return
+	_since_gone = 0.0 if baghdev.here else _since_gone + delta
+	var mid := her + clampf(gap, 300.0, 1500.0) * (0.66 if _busy_him else 0.54)
+	focus = Vector2(mid, on_land(clampf(mid, 21300.0, 28000.0)) - 235.0)
+	var wide := 0.98 if _busy_him else clampf(1450.0 / (absf(gap) + 900.0), 0.60, 0.90)
+	focus_zoom = lerpf(focus_zoom, wide, 1.0 - exp(-0.8 * delta))
+
+
+var _since_gone := 0.0
+
+
+func _gone() -> void:
+	_since_gone = 0.0
+	baghdev.here = false
+	baghdev.walking = false
+	_still_for = 0.0
+
+
+func _there_again() -> void:
+	baghdev.position.x = clampf(maxf(baghdev.position.x, traveller.position.x + 900.0), FIRST_SEEN, LAST_SEEN - 420.0)
+	baghdev.position.y = on_land(baghdev.position.x) + 5.0
+	if traveller.position.x + 560.0 > baghdev.position.x: baghdev.position.x = traveller.position.x + 620.0
+	baghdev.facing = 1.0 if met else -1.0
+	baghdev.look(&"calm", 0.5)
+	baghdev.here = true
+
+
+## A long look, eyes closing once, slowly. Then he turns, and goes.
+func _he_turns() -> void:
+	_busy_him = true
+	baghdev.look(&"watchful", 1.5)
+	await wait(1.5)
+	if not baghdev.here: _busy_him = false; return
+	baghdev.look(&"gentle", 0.9)
+	await wait(0.7)
+	baghdev.look(&"blink", 1.1)
+	await wait(0.9)
+	baghdev.look(&"calm", 1.2)
+	await wait(1.1)
+	if not baghdev.here: _busy_him = false; return
+	await baghdev.turn(1.0)
+	_busy_him = false
+	if not baghdev.here: return
+	met = true
+	baghdev.walking = true
+
+
+## Past the last trees: he is not there. One bird, and then the morning.
+func _first_light() -> void:
+	finished = true
+	_moment(Vector2(27760, 330), 0.74)
+	_look_slow = 0.7
+	await wait(1.6)
+	Sound.play(&"feather", 0.4)
+	await wait(1.4)
+	silent = false
+	Sound.play(&"sing", 0.5)
+	_morning = 1.0
+	bloom.wave(27700.0, 1500.0, 420.0)
+	await wait(4.2)
 	_look_slow = 1.5
 	_the_end("The Spirit Woods", "End of Chapter Four", "")
+
+
+var _morning := 0.0
 
 
 # ------------------------------------------------------------------ touching
@@ -465,10 +601,12 @@ func _own_hint() -> StringName:
 	if x > 6300.0 and x < 6420.0: return &"moon"
 	if x > 13160.0 and x < 13400.0 and not bud_open: return &"send"
 	if x > 15000.0 and x < 15180.0: return &"follow_deer"
+	if silent and not finished and _seen_for > 7.0 and ((not met and not _busy_him) or not baghdev.here) and _still_for < 1.0 and baghdev.position.x < LAST_SEEN: return &"still"
 	return &""
 
 
 func _own_feeling() -> StringName:
+	if silent: return &"wonder"
 	if _running() or _ending > 0.0: return &"wonder" if absf(traveller.velocity.x) < 60.0 else &"joyful"
 	if glow < 0.12 and not _windy(traveller.position.x) and traveller.position.x > 1800.0: return &"afraid"
 	return &""
@@ -482,6 +620,13 @@ func _calm_down() -> void:
 	_sent = {}
 	_flash = 0.0
 	_new_steps()
+	silent = false
+	focus = Vector2.INF
+	met = false
+	_busy_him = false
+	baghdev.here = false
+	baghdev.walking = false
+	baghdev.position.x = FIRST_SEEN
 
 
 func _state() -> Dictionary: return {gate = gate_open, bud = bud_open, crossed = crossed}

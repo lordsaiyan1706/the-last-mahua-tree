@@ -15,12 +15,16 @@ First version, 27 Dec 2026. `game/scenes/chapter4.tscn`. Follows Chapter 3, or c
 | 10060 | The stone | **the Night's Wisdom:** she can send her light ahead (B, or Y on a gamepad; W and S aim it) |
 | 13380 to 14760 | The gap | her own glow is not enough here. She sends it, and it wakes a bud across the dark |
 | 15120 to 21200 | **Across the sky** | steps of light rise before her feet and go out behind. The deer of light runs ahead, great animals of light cross the stars; up there is only wind |
-| 22950 | The quiet | she lets her light go, and the woods keep it |
+| 22950 | The quiet | she lets her light go, and the woods keep it. Every sound stops |
+| 23000 to 27600 | **Baghdev** | he is there. Be still, and he turns and walks; follow at a walk, at a distance |
+| 27640 | First light | past the last trees he is gone, and the birds begin |
 
 37 flowers, 3 feathers, 8 lights. **Shades**, loose pieces of the dark without a face, drift toward her when her light is low; light drives them off, and a blow sends them away for a while. Her bloom (hold J) also lights the boughs for a moment. The scarf hardly holds her, as the air is still.
 
-## Baghdev is not in it
-This chapter was planned as the encounter with him. His rules are yours to write, so he is not shown, heard or hinted at. The chapter stops where the trees stand closer, and his scene can follow from there.
+## Baghdev
+His scene and its rules: [BAGHDEV.md, section 11](characters/BAGHDEV.md). Approved by you as described; some questions are still open there **[REVIEW]**.
+
+![He looks](../art/concepts/chapter4/baghdev.webp)
 
 ## For you to decide **[REVIEW]**
 | | |
@@ -34,4 +38,4 @@ Ground: `C.LAND` in `art/studio/chapter4.py`; places: `scene_chapter4.py`; steps
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/chapter4.tscn
 ```
-Add `-- --sky` for the run alone, or `-- --odd=dark|nostone|load|stand` for the ways it can go wrong. The automated player needs 2 minutes; a person will take longer.
+Add `-- --sky` for the run alone, or `-- --odd=dark|nostone|load|stand|rush` for the ways it can go wrong. The automated player needs 2 minutes; a person will take longer.

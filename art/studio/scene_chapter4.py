@@ -1,8 +1,8 @@
 """Places Chapter 4 and writes game/scenes/chapter4.tscn.    python3 art/studio/scene_chapter4.py    (discards changes made by hand in Godot)"""
 import json
 from stage import *
-BOOK = json.load(open(f"{ROOT}/game/assets/environment/chapter4/pieces.json")); ONE = json.load(open(f"{ROOT}/game/assets/environment/chapter1/pieces.json")); LAND = BOOK["land"]; W, MID = 24000, 12000
-WAY = [(-900, 640), (1720, 640), (3240, 590), (4700, 420), (6100, 520), (8800, 450), (10300, 640), (13380, 640), (15100, 600), (16800, 480), (18000, 520), (19900, 380), (21200, 600), (25500, 640)]
+BOOK = json.load(open(f"{ROOT}/game/assets/environment/chapter4/pieces.json")); ONE = json.load(open(f"{ROOT}/game/assets/environment/chapter1/pieces.json")); LAND = BOOK["land"]; W, MID = 28200, 12000
+WAY = [(-900, 640), (1720, 640), (3240, 590), (4700, 420), (6100, 520), (8800, 450), (10300, 640), (13380, 640), (15100, 600), (16800, 480), (18000, 520), (19900, 380), (21200, 600), (30500, 640)]
 
 
 def ground(x, gap=None):
@@ -34,7 +34,7 @@ for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; n = max(6, int((hi - lo) / 20)); lean = lambda y, top: 90 * (y - top) / (2000 - top); l = lambda y: lean(y, line[0][1]) if k else 0; r = lambda y: lean(y, line[-1][1]) if k < len(LAND) - 1 else 0
     top = [(lo + (hi - lo) * i / n, ground(lo + (hi - lo) * i / n) + 440) for i in range(n + 1)]; top = [(lo + l(top[0][1]), top[0][1])] + [p for p in top if lo + l(p[1]) < p[0] < hi - r(p[1])] + [(hi - r(top[-1][1]), top[-1][1])]
     if hi - lo > 700: node("Deep", "Polygon2D", P, color="Color(0.010, 0.014, 0.024, 1)", polygon=poly(top + [(hi - r(3000), 3000), (lo + l(3000), 3000)]))
-for x, k, s in ((180, "a", .86), (1000, "b", .8), (2760, "c", .72), (6060, "a", .66), (9780, "b", .82), (10360, "c", .78), (11900, "a", .84), (12620, "b", .80), (15010, "c", .6), (21500, "a", .82), (22120, "b", .9), (23560, "c", 1.02), (23800, "a", 1.06), (24050, "b", 1.1), (24300, "c", 1.05)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10))
+for x, k, s in ((180, "a", .86), (1000, "b", .8), (2760, "c", .72), (6060, "a", .66), (9780, "b", .82), (10360, "c", .78), (11900, "a", .84), (12620, "b", .80), (15010, "c", .6), (21500, "a", .82), (22120, "b", .9), (23620, "c", 1.0), (25560, "a", 1.0)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10))
 for i, x in enumerate(range(9500, 13500, 430)): put(f"canopy_{'ab'[i % 2]}", P, x, -1240 + (i * 97) % 130, 1.0, i % 3 == 0, mat("depth", haze=.16 if i % 2 else .06, wind=4.0, anchor=0.0), name="Roof")
 put("gate", P, 12990, ground(12990) + 14, 1.12, False, mat("depth"), name="Gate")
 for n, v in BOOK.items():
@@ -42,7 +42,7 @@ for n, v in BOOK.items():
 B = node("Bodies", "StaticBody2D")
 for line in LAND: S.solid("Land", B, [tuple(p) for p in line] + [(line[-1][0] - 60, 2000), (line[0][0] + 60, 2000)])
 S.sub.append('[sub_resource type="WorldBoundaryShape2D" id="wall"]\n'); E = node("Ends", "StaticBody2D")
-node("Left", "CollisionShape2D", E, position="Vector2(70, 0)", rotation=1.5707964, shape='SubResource("wall")'); node("Right", "CollisionShape2D", E, position="Vector2(23500, 0)", rotation=-1.5707964, shape='SubResource("wall")')
+node("Left", "CollisionShape2D", E, position="Vector2(70, 0)", rotation=1.5707964, shape='SubResource("wall")'); node("Right", "CollisionShape2D", E, position="Vector2(27900, 0)", rotation=-1.5707964, shape='SubResource("wall")')
 node("GateBody", "StaticBody2D", position=f"Vector2(12990, {ground(12990) - 420:.0f})"); node("Shape", "CollisionShape2D", "GateBody", shape=S.box(120, 900))
 soft = mat("depth", wind=9.0, bend=26.0); x = 60
 while x < W:
@@ -62,6 +62,10 @@ put("platform_0", P, 11360, 20, 1.0, False, mat("depth"), name="Bough"); S.nodes
 for n, x, y, t in (("GateBud", 12920, 330, -1.2), ("FarBud", 14060, 380, 3.1416)): node(n, "Sprite2D", position=f"Vector2({x}, {y})", texture=S.tex("sprouts"), hframes=8, frame=7, offset="Vector2(0, 30)", scale="Vector2(0.95, 0.95)", rotation=t, modulate="Color(0.34, 0.38, 0.5, 1)")
 node("NightStone", "Node2D", position=f"Vector2(10060, {ground(10060) + 12:.0f})"); put("scarf_asleep", "NightStone", 0, 0, .78, True, mat("depth"), name="Asleep"); put("scarf_awake", "NightStone", 0, 0, .78, True, name="Awake", modulate="Color(1, 1, 1, 0)")
 
+# trees between him and her: he passes behind them, and behind the last ones he is gone
+Z_ = node("Screen", "Node2D")
+for x, k, s, f in ((24760, "c", .92, 0), (26120, "b", .90, 1), (27130, "c", 1.06, 0), (27310, "a", 1.10, 1), (27490, "b", 1.12, 0), (27660, "c", 1.05, 1)): put(f"trunk_{k}", Z_, x, ground(x) + 8, s, bool(f), mat("depth", haze=.03))
+for i in range(60): x = 23700 + i * 72; put(R.choice(["tuft_0", "tuft_1", "tuft_2", "fern_0"]), Z_, x + R.uniform(-20, 20), ground(x) + 14, R.uniform(.35, .6), flip(), soft)
 node("Vines", "Node2D"); C = node("Lights", "Node2D")
 for x in (420, 3120, 6260, 9760, 13280, 14860, 18020, 21420): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, mat("depth"), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
 F = node("Flowers", "Node2D")

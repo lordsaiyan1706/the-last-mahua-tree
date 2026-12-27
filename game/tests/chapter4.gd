@@ -299,6 +299,33 @@ func odd(how: String) -> void:
 				await check((g.get_node(^"GateBody/Shape") as CollisionShape2D).disabled == st[1] and g.bud_open == st[2], "loaded: %s" % str(st[0]))
 				g.queue_free()
 				await frames(3)
+		"rush":                                                  # runs at him, strikes, and learns
+			game.light_index = 7
+			game.crossed = true
+			she.place(Vector2(22800, 630))
+			game.settle_camera()
+			await run(23000)
+			await until(func() -> bool: return game.baghdev.here and not game.busy, 25.0)
+			await run(23300)
+			await check(not game.baghdev.here and not game.met, "she ran at him: he is gone")
+			var petals := she.petals
+			await tap(&"strike", 4)
+			await check(she._strike <= 0.0 and she.charge <= 0.0, "the staff stays down here")
+			await until(func() -> bool: return game.baghdev.here, 8.0)
+			await check(game.baghdev.here, "she was still: he is there again, %.1f petals lost meanwhile" % (petals - she.petals))
+			await until(func() -> bool: return game.met, 16.0)
+			await frames(60)
+			await run(game.baghdev.position.x + 500.0, [], 6.0)
+			await check(not game.baghdev.here, "ran up behind him: gone")
+			await frames(60)
+			await until(func() -> bool: return game.baghdev.here, 8.0)
+			await check(game.baghdev.here and game.baghdev.facing > 0.0, "and there again, further on")
+			game._fallen()
+			await settle()
+			await check(not game.silent and she.position.x < 21600, "after a fall the night sounds are back")
+			await run(23000)
+			await until(func() -> bool: return game.baghdev.here and not game.busy, 25.0)
+			await him()
 		"stand":                                                 # stops on a step of light
 			game._learn_quietly()
 			game.light_index = 5
@@ -311,6 +338,24 @@ func odd(how: String) -> void:
 			await settle()
 			await check(she.position.x < 15000, "it does not hold those who stand still")
 			await sky()
+
+
+## Stands still, is seen, and follows at a walk.
+func him() -> void:
+	await until(func() -> bool: return game.met, 16.0)
+	await check(game.met and game.baghdev.walking, "she was still; he looked, turned, and walked")
+	Input.action_press(&"walk")
+	Input.action_press(&"move_right")
+	var near := 1e6
+	var end := time + 60.0
+	while not game.finished and time < end:
+		if game.baghdev.here: near = minf(near, game.baghdev.position.x - she.position.x)
+		await frames(1)
+	Input.action_release(&"walk")
+	still()
+	await check(game.finished and not game.baghdev.here, "followed him to the last trees, never nearer than %d" % near)
+	await until(func() -> bool: return not game.busy, 20.0)
+	await check(not game.silent, "the morning came")
 
 
 ## Across the sky. She only runs and leaps; the light must be there in time.
@@ -332,7 +377,8 @@ func sky() -> void:
 	await check(game.crossed, "ran across the sky in %.0f s, %d falls" % [time - from, falls])
 	await run(21430)
 	await run(23000, [], 8.0)
-	await until(func() -> bool: return game.finished and not game.busy, 25.0)
-	await check(game.finished, "let her light go")
+	await until(func() -> bool: return game.baghdev.here and not game.busy, 25.0)
+	await check(game.baghdev.here and game.silent, "let her light go, and he was there")
+	await him()
 	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
 	get_tree().quit()

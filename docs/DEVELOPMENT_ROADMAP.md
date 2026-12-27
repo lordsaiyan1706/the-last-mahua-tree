@@ -16,7 +16,7 @@ Audit, reset in place, Godot chosen and run, documents written.
 - ✅ Refinement and specifications for both: turnaround, poses, expressions, silhouettes, joints, colour
 - ✅ Traveller in Godot: idle, walk, run, skid turn, jump, fall, land, climb, reach, blink; springs and scarf
 - ⬜ **Next:** your feedback on how she moves, then fine tuning
-- ⬜ Baghdev: export parts, breathing, tail, eyes, walk (no scene placement until his rules are written)
+- ✅ Baghdev: walk, breathing, tail, eyes, turning
 
 ## 3. Environment 🔶
 - ✅ Visual evolution: painted golden forest, the glade, the old root vault; light on the Traveller ([details](VISUAL_EVOLUTION.md))
@@ -45,5 +45,6 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 - 🔒 Your corrections to the [village](VILLAGE_RESEARCH.md)
 - ✅ [Chapter 3, The Bamboo Realm](CHAPTER_3.md), first version, played only by the automated player
 - ✅ [Chapter 4, The Spirit Woods](CHAPTER_4.md), first version, played only by the automated player
-- 🔒 Baghdev's encounter, which follows it: waits for his rules, which are the lead's to write
+- ✅ Baghdev's first scene, at the end of Chapter 4
+- 🔒 The questions left open in [his rules](characters/BAGHDEV.md)
 ## 7. Sound, cinematics, accessibility, performance, release ⬜
