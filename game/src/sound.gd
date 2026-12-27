@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 	_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, 700.0 if under_water else 20500.0, 1.0 - exp(-(9.0 if under_water else 4.0) * delta))
 	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 2.4       # the rest is echo
 	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
-	if _music != null: _music.volume_db = linear_to_db(_music_level * (1.0 - 0.72 * _aside))
+	if _music != null: _music.volume_db = linear_to_db(_music_level * (1.0 - 0.80 * _aside))
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
 		var now := db_to_linear(p.volume_db) if p.playing else 0.0
