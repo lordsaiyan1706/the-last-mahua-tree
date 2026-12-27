@@ -20,7 +20,7 @@ extends CharacterBody2D
 @export var warm_air := 430.0
 @export_group("Water")
 @export var swim_speed := 335.0
-@export var air_supply := 13.0           # seconds with her head under
+@export var air_supply := 17.0           # seconds with her head under
 @export_group("Forgiveness")
 @export var late_jump := 0.10
 @export var early_jump := 0.12
@@ -40,6 +40,8 @@ signal bloomed
 signal dashed
 signal hurt_by(from: Vector2)
 signal no_petals
+signal leapt                            # a second jump, in the air
+signal flung
 
 var facing := 1.0
 var held := false                       # story moments: she stands and ignores input
@@ -68,6 +70,16 @@ var _dash_rest := 0.0
 var _dash_way := Vector2.RIGHT
 var _bloom_rest := 0.0
 var _stun := 0.0
+var rope: Rope                          # what she swings on
+var bend: Bend                          # the bamboo she is bowing down
+var gusts: Array[Area2D] = []
+var mounted := false                    # on the deer's back
+var _air_jump := false
+var _flung := 0.0                       # thrown: the air does not slow her for a moment
+var _great := false                     # the leap over the gorge
+var _bend_time := 0.0
+const RIDE := 760.0
+const SADDLE := 104.0                   # how high she sits, px
 var climbable: Area2D
 var climbing := false
 var interacting := 0.0
@@ -98,11 +110,15 @@ func _physics_process(delta: float) -> void:
 	var before := interacting
 	interacting = maxf(0.0, interacting - delta)
 	if before > 0.68 and interacting <= 0.68: reached.emit()
+	_flung = maxf(0.0, _flung - delta)
+	if rope != null: return _swing(delta, wish)
+	if bend != null: return _bow(delta, wish)
 	_feel_water(delta)
 	_fight(delta, wish, up)
 	if _dash > 0.0: return _rush(delta)
 	if _stun > 0.0: wish = 0.0; up = 0.0
-	if swimming: _swim(delta, wish, up)
+	if mounted: _ride(delta)
+	elif swimming: _swim(delta, wish, up)
 	elif climbing: _climb(delta, up, wish)
 	else: _move(delta, wish, up)
 
@@ -148,6 +164,7 @@ func _fight(delta: float, wish: float, up: float) -> void:
 		safe = maxf(safe, 0.32)
 		gliding = false
 		if _dash_way.x != 0.0: facing = signf(_dash_way.x)
+		_air_jump = true
 		dashed.emit()
 
 
@@ -157,7 +174,7 @@ func _rush(delta: float) -> void:
 	velocity = _dash_way * (1120.0 if not swimming else 900.0) + Vector2(carry, 0.0)
 	move_and_slide()
 	if _dash <= 0.0: velocity = _dash_way * run_speed * Vector2(1.0, 0.7) + Vector2(carry, 0.0)
-	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, facing, &"swim" if swimming else &"")
+	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, facing, &"swim" if swimming else (&"ride" if mounted else &""))
 
 
 ## Returns whether it touched her.
@@ -169,6 +186,12 @@ func hurt(from: Vector2, much := 1.0) -> bool:
 	charge = 0.0
 	gliding = false
 	climbing = false
+	if mounted:
+		velocity.x *= 0.62
+		_stun = 0.0
+		hurt_by.emit(from)
+		if petals <= 0.0: no_petals.emit()
+		return true
 	velocity = Vector2(signf(position.x - from.x) * 380.0 + carry, -330.0 if not swimming else -90.0)
 	_sprung = true
 	hurt_by.emit(from)
@@ -246,8 +269,10 @@ func _move(delta: float, wish: float, up: float) -> void:
 	if pushing: goal = wish * PUSH_SPEED
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed
+	if not grounded: for w in gusts: goal += (w as Gust).force() * (1.0 if gliding else 0.45)
 	var rate := braking if absf(goal) < absf(velocity.x) or wish == 0.0 else acceleration
 	if goal * velocity.x < 0.0: rate = turning
+	if _flung > 0.0 and wish * velocity.x >= 0.0: rate = 0.0
 	velocity.x = move_toward(velocity.x, goal, rate * (1.0 if grounded else air_control) * delta)
 
 	if velocity.y >= 0.0: _sprung = false
@@ -264,6 +289,16 @@ func _move(delta: float, wish: float, up: float) -> void:
 		_late = 0.0
 		grounded = false
 		jumped.emit()
+
+	elif _early > 0.0 and not grounded and _air_jump and wisdom.has(&"bamboo") and _hop <= 0.0:
+		velocity.y = -2.0 * jump_height / time_to_top * 0.94
+		_early = 0.0
+		_air_jump = false
+		_sprung = false
+		_flung = 0.0
+		gliding = false
+		leapt.emit()
+	if grounded: _air_jump = true
 
 	# she turns once she has stopped going the other way; until then she skids
 	if wish != 0.0 and (velocity.x * wish > 0.0 or absf(velocity.x) < 30.0): facing = signf(wish)
@@ -287,6 +322,106 @@ func _move(delta: float, wish: float, up: float) -> void:
 
 
 const PUSH_SPEED := 105.0
+
+
+## Hanging from a rope: leaning swings it, jumping lets go with everything it has.
+func _swing(delta: float, wish: float) -> void:
+	if wish != 0.0: facing = signf(wish)
+	rope.drive(delta, wish)
+	var hands := rope.hands()
+	var speed := rope.speed()
+	position = hands + Vector2(-facing * 30.0, 150.0)
+	velocity = speed
+	puppet.advance(delta, Vector2(speed.x * 0.2, 0.0), false, facing, wish, &"climb")
+	if _early > 0.0:
+		_early = 0.0
+		velocity = speed * 1.18 + Vector2(0, -430)
+		rope.leave()
+		rope = null
+		_regrab = 0.35
+		_flung = 0.75
+		_sprung = true
+		_air_jump = true
+		jumped.emit()
+
+
+func take_rope(r: Rope) -> void:
+	rope = r
+	gliding = false
+	climbing = false
+	rope.start(velocity)
+
+
+## Up a bamboo in one pull, then bowing it down under her weight. Jump: it throws her.
+func _bow(delta: float, wish: float) -> void:
+	_bend_time += delta
+	if wish != 0.0: facing = signf(wish)
+	var up := smoothstep(0.0, 0.26, _bend_time)
+	var charge_now := clampf((_bend_time - 0.24) / 0.55, 0.0, 1.0)
+	bend.bow(-facing * charge_now, up)
+	var at := bend.at(up)
+	position = position.lerp(at + Vector2(-facing * 30.0, 150.0), 1.0 - exp(-26.0 * delta))
+	velocity = Vector2.ZERO
+	puppet.advance(delta, Vector2(0, -260.0 * (1.0 - up)), false, facing, 0.0, &"climb")
+	if _early > 0.0 and _bend_time > 0.2:
+		_early = 0.0
+		velocity = Vector2(facing * (400.0 + 300.0 * charge_now), -(960.0 + 820.0 * charge_now))
+		bend.spring()
+		bend = null
+		_regrab = 0.5
+		_flung = 0.8
+		_sprung = true
+		_air_jump = true
+		flung.emit()
+
+
+func take_bend(b: Bend) -> void:
+	bend = b
+	_bend_time = 0.0
+	gliding = false
+	velocity = Vector2.ZERO
+
+
+## On the deer: it runs by itself. Jump, strike and rush are hers.
+func mount() -> void:
+	mounted = true
+	facing = 1.0
+	puppet.position.y -= SADDLE
+
+
+func dismount() -> void:
+	if not mounted: return
+	mounted = false
+	_great = false
+	puppet.position.y += SADDLE
+
+
+func _ride(delta: float) -> void:
+	var grounded := is_on_floor()
+	_late = late_jump if grounded else maxf(0.0, _late - delta)
+	if held: velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
+	elif not _great: velocity.x = move_toward(velocity.x, RIDE, 1100.0 * delta)
+	var gravity := 1500.0 if _great else 2.0 * 285.0 / 0.2025
+	if velocity.y > 0.0 and not _great: gravity *= 1.4
+	elif velocity.y < 0.0 and not _great and not Input.is_action_pressed(&"jump"): gravity *= 2.2
+	velocity.y = minf(velocity.y + gravity * delta, max_fall)
+	if _early > 0.0 and _late > 0.0 and not held:
+		velocity.y = -2.0 * 285.0 / 0.45
+		_early = 0.0
+		_late = 0.0
+		jumped.emit()
+	var falling := velocity.y
+	move_and_slide()
+	if is_on_floor() and not grounded and falling > 60.0:
+		_great = false
+		landed.emit(falling)
+	puppet.advance(delta, velocity, is_on_floor(), 1.0, 1.0, &"ride")
+
+
+func great_leap() -> void:
+	_great = true
+	velocity = Vector2(1030.0, -1120.0)
+	position.y -= 6.0
 
 
 ## Thrown upward to a given height.
@@ -317,6 +452,10 @@ func place(at: Vector2) -> void:
 	_stun = 0.0
 	charge = 0.0
 	safe = 0.8
+	if rope != null: rope.leave(); rope = null
+	if bend != null: bend.spring(); bend = null
+	dismount()
+	_flung = 0.0
 	interacting = 0.0
 	puppet.reset_cloth()
 

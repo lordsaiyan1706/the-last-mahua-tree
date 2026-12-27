@@ -4,8 +4,8 @@ extends Node2D
 ## metadata/kind: husk, moth or pike. metadata/reach: how far it wanders. metadata/guard: a husk with bark in front,
 ## that only a blow from behind or her Bloom can reach.
 
-const LIFE := {&"husk": 3, &"moth": 2, &"pike": 3}
-const ART := {&"husk": ["husk", 5, 206.0, 0.80], &"moth": ["moth", 3, 85.0, 0.62], &"pike": ["pike", 3, 65.0, 0.72]}
+const LIFE := {&"husk": 3, &"moth": 2, &"pike": 2, &"stalk": 3}
+const ART := {&"husk": ["husk", 5, 206.0, 0.80], &"moth": ["moth", 3, 85.0, 0.62], &"pike": ["pike", 3, 65.0, 0.72], &"stalk": ["../chapter3/stalk", 3, 318.0, 0.78]}
 var world: Chapter
 var kind: StringName
 var guard := false
@@ -38,7 +38,7 @@ func _ready() -> void:
 	add_child(_art)
 
 
-func heart() -> Vector2: return position + (Vector2(0, -62) if kind == &"husk" else Vector2.ZERO)
+func heart() -> Vector2: return position + (Vector2(0, -62) if kind == &"husk" else (Vector2(0, -170) if kind == &"stalk" else Vector2.ZERO))
 
 
 func reset() -> void:
@@ -68,6 +68,7 @@ func _physics_process(delta: float) -> void:
 		&"husk": _husk(delta, to)
 		&"moth": _moth(delta, to)
 		&"pike": _pike(delta, to, she)
+		&"stalk": _stalk(to)
 	_art.scale.x = absf(_art.scale.x) * facing
 	if _state == &"leap" and to.length() < 74.0 and she.hurt(heart()): _go(&"rest", 0.9)
 
@@ -99,6 +100,29 @@ func _husk(delta: float, to: Vector2) -> void:
 	var ground := world.on_land(position.x)
 	if absf(ground - position.y) < 90.0: position.y = ground + 4.0 - (absf(sin((0.42 - _left) / 0.42 * PI)) * 40.0 if _state == &"leap" else 0.0)
 	else: position.x = clampf(position.x, _home.x - 100.0, _home.x + 100.0)
+
+
+## A dead cane: swells, then spits a splinter at her.
+func _stalk(to: Vector2) -> void:
+	facing = signf(to.x) if to.x != 0.0 else 1.0
+	match _state:
+		&"wander":
+			_art.frame = 0
+			if to.length() < 760.0 and absf(to.y) < 210.0 and _left <= 0.0 and not world.busy: _go(&"draw", 0.6); Sound.play(&"creak", 0.4, 1.5)
+		&"draw":
+			_art.frame = 1
+			_art.rotation = sin(_time * 50.0) * 0.02
+			if _left > 0.0: return
+			_art.rotation = 0.0
+			var s := Shard.new()
+			s.world = world
+			s.position = position + Vector2(facing * 50.0, -196.0)
+			s.velocity = (world.traveller.position + Vector2(0, -90 - (Traveller.SADDLE if world.traveller.mounted else 0.0)) - s.position).normalized() * 470.0
+			world.add_child(s)
+			Sound.play(&"swing", 0.5, 1.4)
+			_go(&"shoot", 0.3)
+		&"shoot": _art.frame = 2; if _left <= 0.0: _go(&"wander", 1.5)
+		_: _art.frame = 0; if _left <= 0.0: _go(&"wander", 0.6)
 
 
 func _moth(delta: float, to: Vector2) -> void:

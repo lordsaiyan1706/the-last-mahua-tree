@@ -341,7 +341,7 @@ func _remember() -> void:
 	t.tween_property($Memory, ^"modulate:a", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.6)
 	await t.finished
-	_the_end("The River's Memory", "End of Chapter Two", "")
+	_the_end("The River's Memory", "End of Chapter Two", "chapter3")
 
 
 # ------------------------------------------------------------------ saving

@@ -2,7 +2,7 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"ride", &"battle"]
+const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"ride", &"battle", &"storm", &"gallop"]
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 

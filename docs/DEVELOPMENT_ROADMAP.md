@@ -38,5 +38,6 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 - ✅ [Opening, title screen, full pause menu, saves per chapter](OPENING_AND_MENUS.md)
 - ✅ Combat, four wisdoms and the Choked Root in Chapter 2; the long opening with the painted village
 - 🔒 Your corrections to the [village](VILLAGE_RESEARCH.md)
-- ⬜ Chapter 3, The Bamboo Realm. 🔒 Bamboo Maiden or Guardian, cause of the fading
+- ✅ [Chapter 3, The Bamboo Realm](CHAPTER_3.md), first version, played only by the automated player
+- 🔒 Chapter 4, The Spirit Woods: waits for Baghdev's rules, which are the lead's to write
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

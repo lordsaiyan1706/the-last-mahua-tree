@@ -12,6 +12,10 @@ func _physics_process(delta: float) -> void: time += delta
 
 
 func _ready() -> void:
+	# the same luck every time, so a failure can be looked at again; -- --luck=5 tries another
+	var luck := 1
+	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--luck="): luck = arg.get_slice("=", 1).to_int()
+	seed(luck)
 	game = (load("res://scenes/chapter1.tscn") as PackedScene).instantiate()
 	add_child(game)
 	she = game.get_node(^"Traveller")

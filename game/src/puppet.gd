@@ -59,7 +59,7 @@ var _edges: Array[Sprite2D] = []
 var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -207,9 +207,10 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
 	elif action == &"swim": goal[&"swim"] = 1.0
+	elif action == &"ride": goal[&"ride"] = 1.0
 	elif not grounded: goal[&"glide" if action == &"glide" else &"air"] = 1.0
 	elif action == &"interact": goal[&"interact"] = 1.0
 	elif action == &"push": goal[&"push"] = 1.0
@@ -250,6 +251,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"push": q = _push(speed)
 			&"glide": q = _glide(velocity)
 			&"swim": q = _swim(velocity)
+			&"ride": q = _ride(velocity)
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
 
@@ -576,6 +578,32 @@ func _blow() -> PackedFloat32Array:
 	q[FORE_N] = -0.12
 	q[HEAD] = -q[SPINE] * 0.6
 	q[CARRY] = 1.0
+	return q
+
+
+## On the deer's back: knees gripping, leaning into the wind, staff ready, one hand at its neck.
+func _ride(v: Vector2) -> PackedFloat32Array:
+	var q := _blank()
+	var beat := sin(_time * 14.5)
+	var air := clampf(v.y / 900.0, -1.0, 1.0)
+	q[AIR] = 1.0
+	q[DROP] = 34.0 + 13.0 * beat
+	q[SPINE] = 0.30 + 0.05 * beat - 0.16 * air
+	q[NECK] = -0.12
+	q[HEAD] = -0.16 - 0.04 * beat
+	q[FOOT_NX] = 92.0
+	q[FOOT_NY] = -178.0
+	q[FOOT_NA] = 0.25
+	q[FOOT_FX] = 128.0
+	q[FOOT_FY] = -196.0
+	q[FOOT_FA] = 0.20
+	var a := _arm_angles(Vector2(FOOT.x + 236.0, 846.0 + 10.0 * beat), false, q[SPINE])
+	q[ARM_F] = a.x
+	q[FORE_F] = a.y
+	q[ARM_N] = -0.35 + 0.05 * beat
+	q[FORE_N] = -0.25
+	q[CARRY] = 1.0
+	q[STAFF_A] = 1.12 + 0.05 * beat
 	return q
 
 

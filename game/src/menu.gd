@@ -81,11 +81,11 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 # ------------------------------------------------------------------ pages every menu shares
 
 func settings() -> Array:
-	return [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], ["Full screen:  " + ("on" if Journey.fullscreen() else "off"), Journey.toggle_fullscreen, true], ["Controls", open.bind(controls)], ["Back", back]]
+	return [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], ["Full screen:  " + ("on" if Journey.fullscreen() else "off"), Journey.toggle_fullscreen, true], ["Lightning flashes:  " + ("off" if Journey.soft_light else "on"), Journey.toggle_flashes, true], ["Controls", open.bind(controls)], ["Back", back]]
 
 
 func controls() -> Array:
-	return [["Move     A  D   or arrows"], ["Jump, glide     Space   (hold in the air to glide)"], ["Climb, swim     W  S"], ["Touch     E"], ["Strike     J   or left mouse   (hold and let go: Bloom)"], ["River's Way     K   or right mouse"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
+	return [["Move     A  D   or arrows"], ["Jump, glide     Space   (hold in the air to glide)"], ["Climb, swim     W  S"], ["Touch     E"], ["Bamboo     hold W, let it bow, Space"], ["Strike     J   or left mouse   (hold and let go: Bloom)"], ["River's Way     K   or right mouse"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
 
 
 ## Asks once before something that cannot be undone.

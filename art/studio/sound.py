@@ -209,6 +209,8 @@ def prologue():
     return room(out, 3, .55)
 
 
+def thunder(): s = 4.6; t = T(s); n = N(s, 62); return room(np.tanh((band(n, 26, 130) * 5 * (np.exp(-t * .9) * (1 + .6 * slow(s, 5, 63))) + band(n, 700, 5200) * np.exp(-t * 9) * 1.1)), 2, .4)
+def twang(): s = .9; t = T(s); return sweep(150, 420, s, .25) * np.exp(-t * 5) * .5 * (1 + .6 * np.sin(2 * np.pi * 27 * t)) + pluck(262, s, .5) * .5 + band(N(s, 64), 900, 4000) * np.exp(-t * 20) * .5
 def swing(): n = N(.24, 41); return band(n, 420, 2600) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 3
 def hit(): t = T(.34); return sweep(230, 62, .34) * np.exp(-t * 15) + band(N(.34, 42), 300, 3000) * env(len(t), .001, .03) * .9 + .3 * pluck(196, .34, .4)
 def knock(): return pluck(150, .4, .35) + band(N(.4, 43), 800, 3600) * env(int(.4 * SR), .001, .016) * .8
@@ -217,6 +219,24 @@ def creak(): out = np.zeros(int(.7 * SR)); r = np.random.default_rng(45); [add(o
 def rush(): n = N(.42, 46); t = T(.42); return band(n, 300, 5200) * np.sin(np.pi * (t / .42) ** .45) ** 2 * .8 + sweep(520, 180, .42) * np.exp(-t * 9) * .2
 def bloom(): out = np.zeros(int(2.8 * SR)); t = T(1.2); add(out, sweep(70, 36, 1.2) * np.exp(-t * 3.4) * .9 + band(N(1.2, 47), 300, 6000) * np.exp(-t * 6) * .4, 0); [add(out, bell(NOTE(n + 12), 2.2) * .26, i * .05) for i, n in enumerate((0, 7, 12, 16, 19, 24))]; return room(out, 1.8, .5)
 def free(): out = np.zeros(int(1.8 * SR)); [add(out, pluck(NOTE(n + 12), .9, .9) * .3 + bell(NOTE(n + 24), .9) * .12, i * .065) for i, n in enumerate((0, 4, 7, 12, 16, 19))]; return room(out, 1.3, .45)
+def storm():
+    s = 16; out = np.zeros((int(s * SR), 2)); r = np.random.default_rng(61)
+    for ch in (0, 1): n = N(s, 170 + ch); out[:, ch] = band(n, 1400, 7600) * (.30 + .14 * slow(s, .8, ch)) + band(n, 120, 620) * (.25 + .75 * slow(s, .45, 3 + ch) ** 2) + band(n, 560, 640, 1) * 1.1 * slow(s, .5, 8 + ch) ** 3
+    return loop(out, 2)
+
+
+def gallop():
+    """Riding: four hooves and a rising figure over open fifths, 132 beats a minute."""
+    s = 16; out = np.zeros(int((s + 2) * SR)); n = 70; b = s / n
+    for i in range(n):
+        if i % 2 == 0: [add(out, (sweep(180, 74, .07) * env(int(.07 * SR), .001, .018) + band(N(.07, i * 4 + k), 300, 1600) * .16) * (.62 - .10 * k), i * b + d) for k, d in enumerate((0, .075, .16))]
+        if i % 8 in (0, 3, 6): add(out, sweep(104, 44, .34) * env(int(.34 * SR), .002, .11) * .85, i * b)
+        q = (0, 7, 12, 7, 14, 12, 16, 19)[i % 8] + (0, 3, -2, 5, 7)[(i // 14) % 5]; add(out, pluck(NOTE(q), .5, .55) * (.25 if i % 4 == 0 else .16), i * b)
+        add(out, band(N(.045, 300 + i), 4500, 9000) * env(int(.045 * SR), .001, .012) * (.10 if i % 2 else .05), i * b)
+    for k, ch in enumerate(((0, 7, 12), (3, 10, 15), (-2, 5, 10), (5, 12, 17), (7, 14, 19))): t = T(3.4); e = np.minimum(1, t / .15) * np.minimum(1, (3.4 - t) / .5); add(out, sum(np.sin(2 * np.pi * NOTE(m) * t) + .35 * np.sin(4 * np.pi * NOTE(m) * t) + .15 * np.sin(6 * np.pi * NOTE(m) * t) for m in ch) * e * .055, k * 3.2)
+    return ring(room(out, 1.1, .24), s)
+
+
 def breath(): s = 8; return loop(np.stack([band(N(s, 70 + c), 260, 1500) * (.35 + .25 * slow(s, 1.2, c)) for c in (0, 1)], 1), 1.5)
 def cloth(): s = 4; n = band(N(s, 80), 240, 2100); return loop(n * (.22 + .5 * np.abs(np.sin(2 * np.pi * 5.5 * T(s) + 2 * slow(s, 2, 1))) ** 3), .5)
 def rolling(): s = 5; n = N(s, 90); return loop(band(n, 50, 210) * 1.6 * (.4 + .6 * slow(s, 7, 1)) + band(n, 700, 2600) * .16 * slow(s, 14, 2) ** 3, .8)
@@ -250,8 +270,8 @@ def hooves(): out = np.zeros(int(1.7 * SR)); [add(out, (sweep(170, 70, .08) * en
 def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 2 * .32
 
 
-LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, battle=battle, cloth=cloth, rolling=rolling)
-ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free)}}
+LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling)
+ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang)}}
 
 
 def run(name):

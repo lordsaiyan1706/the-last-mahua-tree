@@ -11,6 +11,7 @@ const WISDOM := {
 	&"root": ["The Root's Wisdom", "Stand still in yourself, and nothing can push you aside.", "J, or left mouse, to strike with the staff.  Three in a row strike hardest", "B to strike with the staff.  Three in a row strike hardest"],
 	&"river": ["The River's Wisdom", "Water does not fight the stone. It goes on.", "K, or right mouse, to rush straight through danger", "RB to rush straight through danger"],
 	&"light": ["The Flower's Wisdom", "Open, and the dark steps back.", "Hold J until you shine, then let go", "Hold B until you shine, then let go"],
+	&"bamboo": ["The Bamboo's Wisdom", "Bend, and you will rise higher than what stands stiff.", "Press Space again in the air to leap a second time", "Press A again in the air to leap a second time"],
 }
 @onready var page: Page = $Page
 var key := ""                            # its name in the save
@@ -59,6 +60,8 @@ func begin(title: String, small: String) -> void:
 	traveller.struck.connect(_struck)
 	traveller.bloomed.connect(_bloomed)
 	traveller.dashed.connect(func() -> void: Sound.play(&"rush", 0.6, randf_range(0.95, 1.08)); _trail())
+	traveller.leapt.connect(func() -> void: Sound.play(&"openair", 0.6, 1.3); let_go(traveller.position + Vector2(0, -20), 0))
+	traveller.flung.connect(func() -> void: shake(6.0, 0.3))
 	traveller.hurt_by.connect(func(_from: Vector2) -> void: Sound.play(&"hurt", 0.7); shake(9.0, 0.35); page.wince())
 	traveller.no_petals.connect(_fallen.bind(true))
 	for f in get_tree().get_nodes_in_group(&"foe"): f.set(&"world", self)

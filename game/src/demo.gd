@@ -28,6 +28,8 @@ const CHAPTER := {
 	&"flood": [[0.3, []], [0.1, ["interact"]], [6.6, []], [2.0, ["move_right"], 11650.0], [0.35, ["move_right", "jump"]], [0.35, ["move_right"]], [0.55, []], [0.3, ["jump"]], [1.2, []], [0.3, ["jump"]], [1.2, []]],
 	&"falls": [[0.35, ["move_right"]], [3.2, ["move_right", "jump"]], [1.0, ["move_right", "jump"]], [1.6, ["move_right"]], [0.8, []]],
 	&"memory": [[0.4, []], [0.1, ["interact"]], [11.0, []]],
+	&"fling": [[0.5, []], [0.9, ["move_up"]], [0.9, ["move_right"]], [0.1, ["jump", "move_right"]], [1.0, ["move_right"]], [0.6, []]],
+	&"swings": [[0.3, []], [3.0, ["move_right"], 2575.0], [0.45, ["move_right", "jump"]], [0.75, ["move_right"]], [0.62, ["move_right"]], [0.1, ["jump", "move_right"]], [0.95, ["move_right"]], [0.55, ["move_right"]], [0.1, ["jump", "move_right"]], [1.6, ["move_right", "jump"]]],
 	&"none": [[106.5, []]],
 	&"fight": [[0.6, []], [0.1, ["interact"]], [5.6, []], [0.9, ["move_right"]], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.35, []], [0.55, ["move_right"]], [0.1, ["strike"]], [0.22, []], [0.1, ["strike"]], [0.22, []], [0.1, ["strike"]], [1.0, []]],
 	&"arts": [[0.5, []], [0.1, ["dash", "move_right"]], [0.35, []], [0.1, ["move_left"]], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.6, []], [1.1, ["strike"]], [1.2, []]],

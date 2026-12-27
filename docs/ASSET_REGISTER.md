@@ -53,7 +53,11 @@ cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of g
 ## What the Fade has made
 `foes.py`, in `environment/foes/`: `husk` (5 frames), `moth`, `pike` (3 each), `choked` with heart and arm, `thorn`, `slash`, `butterfly`.
 
-Sound: 54 files in `game/assets/sound/`, all from `sound.py`: 15 looping beds and 39 short pieces, two of them music for the opening (`prologue` is the one in use).
+## Chapter 3
+`chapter3.py`, in `environment/chapter3/`: ground, `clump_0 1 2`, `crown_0 1` with distance copies, `pole`, `tip`, `rope`, `deck_0 1`, `fallen`, `painted_cane`,
+`stalk` (3 frames), `pale_moth` and `bright_moth` (4 frames each).
+
+Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds and 41 short pieces, two of them music for the opening (`prologue` is the one in use).
 
 Font: Alegreya (SIL Open Font License, included).
 

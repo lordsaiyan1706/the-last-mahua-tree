@@ -3,14 +3,16 @@ extends Node
 
 const SAVE := "user://journey.cfg"
 const SETTINGS := "user://settings.cfg"
-const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"]]
+const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"]]
 var play_opening := false
+var soft_light := false                  # settings: no lightning flashes
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var f := ConfigFile.new()
-	if f.load(SETTINGS) == OK and f.get_value("picture", "fullscreen", false) and OS.get_cmdline_user_args().is_empty(): _screen(true)
+	if f.load(SETTINGS) == OK: soft_light = f.get_value("picture", "soft_light", false)
+	if f.has_section("picture") and f.get_value("picture", "fullscreen", false) and OS.get_cmdline_user_args().is_empty(): _screen(true)
 
 
 func read(section: String) -> Dictionary:
@@ -56,6 +58,14 @@ func _change(scene: String) -> void:
 
 
 func fullscreen() -> bool: return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+
+
+func toggle_flashes() -> void:
+	soft_light = not soft_light
+	var f := ConfigFile.new()
+	f.load(SETTINGS)
+	f.set_value("picture", "soft_light", soft_light)
+	f.save(SETTINGS)
 
 
 func toggle_fullscreen() -> void:

@@ -1,7 +1,7 @@
 class_name Drifter
 extends StaticBody2D
 ## Something afloat that carries her: a turtle swimming to and fro, or a log on the river.
-## metadata/half: half the width she can stand on. metadata/reach, pace: a turtle's journey, and seconds for a round trip.
+## metadata/half: half the width she can stand on. metadata/reach, pace: a turtle's journey, and seconds for a round trip. metadata/rise: a lift's travel up and down.
 
 var traveller: Traveller
 var velocity := Vector2.ZERO
@@ -39,7 +39,11 @@ func _physics_process(delta: float) -> void:
 	_was_on = on
 	_dip.y += ((9.0 if on else 0.0) - _dip.x) * 60.0 * delta - _dip.y * 5.0 * delta
 	_dip.x += _dip.y * delta
-	if not driven:
+	if has_meta(&"rise"):                    # a lift: up and down, taking her along
+		var was := top
+		top = _home.y + sin(_time * TAU / float(get_meta(&"pace")) + _home.x) * float(get_meta(&"rise"))
+		if on and top < was: traveller.position.y += top - was
+	elif not driven:
 		var pace: float = get_meta(&"pace")
 		var reach: float = get_meta(&"reach")
 		var a := _time * TAU / pace + _home.x * 0.01

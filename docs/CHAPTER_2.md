@@ -45,7 +45,7 @@ Dead roots and ash set moving by the Fade. **None of them is a real animal of th
 She has four petals of strength. Flowers mend a third of one; lights mend all. What she has freed stays freed.
 
 ## New rules
-- **Air:** about 13 seconds with her head under, shown as bubbles. Running out returns her to the last light. Left alone, she drifts up.
+- **Air:** about 17 seconds with her head under, shown as bubbles. Running out returns her to the last light. Left alone, she drifts up.
 - **Kick:** Space under water. At the surface, Space leaps out.
 - **The flood** never punishes a fall into the water at once: she has about 5 seconds to climb back on a log. Meeting a branch while standing does.
 

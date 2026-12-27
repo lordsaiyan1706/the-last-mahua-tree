@@ -4,6 +4,8 @@
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
+- Chapter 3 has not been played by a person. The ride's speed, the swings and the Pale Moth are first guesses.
+- The deer has nine drawings, so at full gallop it moves less smoothly than she does.
 - Combat has only been played by the automated player. Reach, timing and the Choked Root's difficulty are first guesses.
 - The village is drawn from written sources, not from visits or photographs I was given; see the open points in VILLAGE_RESEARCH.md.
 - Her abilities from Chapter 2 do not carry back into Chapter 1.
