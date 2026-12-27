@@ -53,7 +53,7 @@ walker={
 }
 village_wave={
 "type": "float",
-"value": 1e+06
+"value": 1000000.0
 }
 village_night={
 "type": "float",
