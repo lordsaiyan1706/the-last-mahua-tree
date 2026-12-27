@@ -7,7 +7,9 @@ Running this again overwrites such edits.
 import json
 from stage import *
 BOOK = json.load(open(f"{ROOT}/game/assets/environment/chapter1/pieces.json")); GOLD = json.load(open(f"{ROOT}/game/assets/environment/golden/pieces.json"))
-LAND = BOOK["land"]; W, MID, MAHUA_X, LOG_AT = 17000, 8500, 15700, 110
+LAND = BOOK["land"]; W, MID, MAHUA_X, LOG_AT = 23000, 11500, 21700, 110
+Z = lambda x: x + 6000 if x > 9240 else x                                           # the chase was put in at 9240: older places beyond it moved along
+WALK = [(9240, 646), (10150, 640), (10790, 660), (11760, 884), (12900, 800), (13330, 700), (13574, 250), (14000, 250), (14950, 800), (15300, 826)]
 
 
 def ground(x, gap=1300):
@@ -25,6 +27,7 @@ def backdrop(x):
 
 
 S = Stage(["golden", "chapter1"], ground, 21); R, mat, put, node = S.R, S.mat, S.put, S.node
+fallers = []
 flip = lambda: R.random() < .5
 
 
@@ -43,7 +46,16 @@ def layer(name, d):
     return name, at, up
 
 
-vault = lambda c: 9700 < c < 11950
+vault = lambda c: 15700 < c < 17950
+
+
+def walk(c):
+    """Height of the way she takes, also across boughs and chasms."""
+    if 4750 < c < 7400: return 560
+    if 17990 < c < 19320: return 640
+    if 9240 < c < 15300: return next(b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WALK, WALK[1:]) if a <= c <= e)
+    return backdrop(c)
+
 bare = lambda c: c > 7600
 for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84, (.36, .52), -20), ("Far", .56, 820, "_mid", .60, (.62, .76), 40), ("Near", .26, 900, "", .27, (.92, 1.06), 60)):
     L, at, up = layer(name, d); D = dict(haze=haze, sink=1.0)
@@ -55,7 +67,7 @@ for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84
     leaves = {"_far": "ab", "_mid": "abc", "": "abc"}[kind]
     for c in spread(-300, W + 400, 1000 if name != "Near" else 860, 220):
         if name == "Near" and (abs(c - MAHUA_X) < 1500 or (bare(c) and not vault(c) and R.random() < .45)): continue
-        put(f"canopy_{'c' if bare(c) and 'c' in leaves and R.random() < (1.0 if c > 13500 else .7) else R.choice(leaves)}{kind}", L, at(c), up(c) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.85, 1.08), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 5.0}[kind]))
+        put(f"canopy_{'c' if bare(c) and 'c' in leaves and R.random() < (1.0 if c > 19500 or 9240 < c < 15000 else .7) else R.choice(leaves)}{kind}", L, at(c), up(c) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.85, 1.08), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 5.0}[kind]))
     bush = {"_far": ["bush_0"], "_mid": ["bush_0", "bush_1", "fern_0"], "": ["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]}[kind]
     for c in spread(-300, W + 400, 520 if name != "Near" else 330, 110):
         if name == "Near" and (abs(c - MAHUA_X) < 620 or ground(c, None) is None): continue
@@ -68,16 +80,20 @@ for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84
 # ------------------------------------------------------------------ the plane she walks on
 P = node("Path", "Node2D", metadata__depth=0.0)
 for k, line in enumerate(LAND):                                                     # dark earth below the painted tiles
-    pts = [(a, b + 520) for a, b in line[::4] + line[-1:]] + [(line[-1][0] - (90 if k < 2 else 0), 3200), (line[0][0] + (90 if k else 0), 3200)]
+    lo, hi = line[0][0], line[-1][0]; pts = [(q, max(b for a, b in line if abs(a - q) < 170) + 520) for q in [lo + (hi - lo) * i / max(2, int((hi - lo) / 90)) for i in range(max(2, int((hi - lo) / 90)) + 1)]] ; lean = lambda y, top: 90 * (y - top) / (2300 - top); l0, l1 = (lean(pts[0][1], line[0][1]) if k else 0), (lean(pts[-1][1], line[-1][1]) if k < len(LAND) - 1 else 0)
+    pts = [(lo + l0, pts[0][1])] + [p for p in pts if lo + l0 < p[0] < hi - l1] + [(hi - l1, pts[-1][1]), (hi - (lean(3200, line[-1][1]) if k < len(LAND) - 1 else 0), 3200), (lo + (lean(3200, line[0][1]) if k else 0), 3200)]
     node("Deep", "Polygon2D", P, color="Color(0.012, 0.02, 0.016, 1)", polygon="PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")")
-for x, s, f, y in ((10120, .86, False, 60), (10800, .80, True, 70)): put("root_arch", P, x, ground(x) + y, s, f, mat("depth", haze=.05), name="RootArch")
-for x, y, s in ((9560, -330, .95), (10350, -300, 1.05), (11080, -330, 1.0), (11760, -420, .95)): put("canopy_a", P, x, y, s, flip(), mat("depth", haze=.06, wind=5.0, tint="Color(0.62, 0.66, 0.6, 1)"), name="VaultCrown")
+for x, s, f, y in ((16120, .86, False, 60), (16800, .80, True, 70)): put("root_arch", P, x, ground(x) + y, s, f, mat("depth", haze=.05), name="RootArch")
+for x, y, s in ((15560, -330, .95), (16350, -300, 1.05), (17080, -330, 1.0), (17760, -420, .95)): put("canopy_a", P, x, y, s, flip(), mat("depth", haze=.06, wind=5.0, tint="Color(0.62, 0.66, 0.6, 1)"), name="VaultCrown")
 M = node("Mahua", "Node2D", P, position=f"Vector2({MAHUA_X - 858:.0f}, {ground(MAHUA_X) + 18 - GOLD['mahua_wood']['foot']:.0f})")
 for n, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0)), ("Wood", "mahua_wood", mat("mahua_light", True)), ("DryLeaves", "mahua_leaves_dry", mat("depth", True, wind=5.0)), ("Leaves", "mahua_leaves", mat("depth", True, wind=6.0)), ("Flowers", "mahua_flowers", mat("depth", True, wind=9.0))): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", material=m)
-put("gate", P, 11800, ground(11800) + 14, 1.0, False, mat("depth"), name="Gate")
-put("bridge", P, 8930, 752, 1.0, False, mat("grow"), name="Bridge")
+put("gate", P, 17800, ground(17800) + 14, 1.0, False, mat("depth"), name="Gate")
+import math
+turn, big = -.276, 1.06; cs, sn = math.cos(turn), math.sin(turn)                     # the bridge climbs to the higher bank; it starts at (8584, 826)
+swing = lambda a, b: ((a - 14) * big * cs - (b - 74) * big * sn + 8584, (a - 14) * big * sn + (b - 74) * big * cs + 826)
+put("bridge", P, *swing(360, 0), big, False, mat("grow"), turn, name="Bridge")
 B = node("Bodies", "StaticBody2D")
-for v, x, y in ((2, 5740, 565), (1, 6590, 492), (1, 6190, 334), (1, 7770, 484), (1, 10330, 585), (1, 12170, 730), (0, 12680, 640), (1, 12400, 432)):   # great boughs: x, y is where walking starts
+for v, x, y in ((2, 5740, 565), (1, 6590, 492), (1, 6190, 334), (1, 7770, 484), (1, 16330, 585), (1, 18170, 730), (0, 18680, 640), (1, 18400, 432)):   # great boughs: x, y is where walking starts
     w = BOOK[f"platform_{v}"]["walk"][2]; put(f"platform_{v}", P, x - 90 + (w + 160) / 2, y - 60, 1.0, False, mat("depth"), name="Bough")
     S.solid("Bough", B, [(x, y + 6), (x + 40, y), (x + w / 2, y - 9), (x + w - 60, y + 4), (x + w - 20, y + 14), (x + w - 20, y + 30), (x, y + 26)], True)
 for n, v in BOOK.items():
@@ -94,51 +110,70 @@ for x in spread(60, W, 104, 42):
     y = ground(x, None)
     if y is None or abs(ground(x + 40, 0) - ground(x - 40, 0)) > 60 or (920 < x < 1950 and R.random() < .6): continue
     k = R.choice(["tuft_1", "fern_0", "tuft_1"]) if vault(x) else R.choice(["tuft_2", "tuft_1", "tuft_2"] if bare(x) else ["tuft_0", "tuft_1", "tuft_0", "tuft_2"])
-    if bare(x) and not vault(x) and R.random() < .4: continue
+    if (bare(x) and not vault(x) and R.random() < .4) or 3190 < x < 3890: continue
     put(k, P, x, None, R.uniform(.35, .5) if "fern" in k else R.uniform(.45, .85), flip(), soft)
-for x, k, s in ((180, "fern_1", .62), (850, "fern_0", .5), (1500, "fern_0", .7), (2060, "fern_1", .55), (2380, "mushrooms_0", .55), (3150, "fern_0", .55), (3490, "mushrooms_0", .7), (4040, "fern_1", .6), (4560, "sapling", .5), (5720, "fern_0", .7), (6300, "mushrooms_0", .7), (6760, "fern_1", .6), (8100, "sapling", .42), (9700, "mushrooms_1", .55), (10160, "mushrooms_1", .62), (10560, "mushrooms_1", .5), (11330, "mushrooms_1", .5), (13800, "fern_1", .5)): put(k, P, x, None, s, flip(), soft if "mush" not in k else mat("depth"))
+for x, k, s in ((180, "fern_1", .62), (850, "fern_0", .5), (1500, "fern_0", .7), (2060, "fern_1", .55), (2380, "mushrooms_0", .55), (3130, "fern_0", .5), (3300, "mushrooms_0", .7), (3560, "fern_1", .7), (4040, "fern_1", .6), (4560, "sapling", .5), (5720, "fern_0", .7), (6300, "mushrooms_0", .7), (6760, "fern_1", .6), (8100, "sapling", .42), (15700, "mushrooms_1", .55), (16160, "mushrooms_1", .62), (16560, "mushrooms_1", .5), (17330, "mushrooms_1", .5), (19800, "fern_1", .5)): put(k, P, x, None, s, flip(), soft if "mush" not in k else mat("depth"))
 
 # ------------------------------------------------------------------ things that answer her
 V = node("Vines", "Node2D")
-for t, x, top in ((0, 4880, 506), (1, 7168, 586), (0, 10296, 525)):
+for t, x, top in ((0, 4880, 506), (1, 7168, 586), (0, 16296, 525)):
     h = BOOK[f"vine_{t}"]["size"][1]
     a = node("Vine", "Area2D", V, position=f"Vector2({x}, {top})", metadata__side=1.0, metadata__ledge="true"); put(f"vine_{t}", a, 0, 0, 1.0, False, mat("depth", wind=3.0, anchor=0.0), name="Picture")
     node("Shape", "CollisionShape2D", a, position=f"Vector2(0, {h / 2:.0f})", shape=S.box(70, h))
 C = node("Lights", "Node2D")
-for x in (2330, 5130, 7430, 9400, 11240, 13480):
+for x in (2390, 5130, 7430, 9420, 15400, 17240, 19480):
     c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, mat("depth"), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
 F = node("Flowers", "Node2D")
-for x, y in ((640, 1210), (1440, 1100), (2690, 1090), (3110, 890), (3640, 980), (4880, 840), (5420, 440), (5650, 420), (6060, 430), (6480, 360), (7070, 480), (6300, 1130), (7900, 560), (8930, 640), (9900, 830), (10480, 450), (10980, 820), (11620, 640), (12085, 590), (12590, 510), (13220, 460), (14300, 590)): put("flower", F, x, y, .62, name="Flower")
+for x, y in ((640, 1210), (1440, 1100), (2690, 1090), (3010, 900), (3370, 860), (3540, 700), (3720, 860), (4700, 620), (4760, 420), (5420, 440), (5650, 420), (6060, 430), (6480, 360), (6790, 330), (7050, 190), (6300, 1130), (7900, 560), (8930, 600),
+             (10310, 400), (10470, 370), (10630, 420), (12080, 700), (12580, 640), (13470, 330), (14250, 90), (14470, 60), (14700, 210),
+             (15900, 830), (16480, 450), (16980, 820), (17620, 640), (18085, 590), (18590, 510), (19160, 400), (20300, 590)): put("flower", F, x, y, .62, name="Flower")
 Q = node("Feathers", "Node2D")
-for x, y in ((6290, 190), (7900, 330), (12510, 290)): put("feather", Q, x, y, .66, name="Feather")
+for x, y in ((6290, 190), (7900, 330), (18510, 290)): put("feather", Q, x, y, .66, name="Feather")
 D = node("Deer", "Node2D")
 for x, way in ((2050, "\"steps\""), (8060, "\"leap\"")): node("Deer", "Sprite2D", D, position=f"Vector2({x}, {ground(x) + 3:.0f})", texture=S.tex("deer"), hframes=3, vframes=3, centered="false", offset="Vector2(-180, -272)", script=S.script("deer"), metadata__way=way)
 G = node("Birds", "Node2D")
-for x, y in ((3390, None), (4300, None), (5900, 556), (6700, 486), (6250, 330), (7840, 480), (12300, 722), (12840, 632), (13000, 640), (14650, None)): node("Bird", "Sprite2D", G, position=f"Vector2({x}, {(ground(x) if y is None else y) + 2:.0f})", texture=S.tex("birds"), hframes=4, centered="false", offset="Vector2(-50, -73)", scale="Vector2(0.62, 0.62)", script=S.script("bird"))
+for x, y in ((3080, None), (4300, None), (5900, 556), (6700, 486), (6250, 330), (7840, 480), (18300, 722), (18840, 632), (19000, 640), (20650, None), (9620, None), (9760, None), (9850, None)): node("Bird", "Sprite2D", G, position=f"Vector2({x}, {(ground(x) if y is None else y) + 2:.0f})", texture=S.tex("birds"), hframes=4, centered="false", offset="Vector2(-50, -73)", scale="Vector2(0.62, 0.62)", script=S.script("bird"))
 A = node("Pattern", "Node2D", position=f"Vector2(8330, {ground(8330) + 14:.0f})"); put("pattern_asleep", A, 0, 0, .74, False, mat("depth"), name="Asleep"); put("pattern_awake", A, 0, 0, .74, name="Awake", modulate="Color(1, 1, 1, 0)")
 Z = node("SeedLamps", "Node2D")
-for n, x, light, s in (("First", 10560, 455, .52), ("Second", 11420, 640, .52), ("FirstEcho", 11722, 420, .30), ("SecondEcho", 11888, 420, .30)): put("seed_lamp", Z, x, light - 474 * s, s, False, mat("depth", True, wind=8.0, anchor=0.0, tint="Color(0.3, 0.34, 0.32, 1)"), name=n)
-T = node("Stone", "CharacterBody2D", script=S.script("push_stone"), position=f"Vector2(10700, {ground(10700) - 60:.0f})", floor_snap_length=12.0); put("stone", T, 0, 60, 1.0, False, mat("depth"), name="Picture"); node("Shape", "CollisionShape2D", T, shape=S.box(120, 116), position="Vector2(0, 2)")
-node("GateBody", "StaticBody2D", position=f"Vector2(11800, {ground(11800) - 260:.0f})"); node("Shape", "CollisionShape2D", "GateBody", shape=S.box(130, 560))
-node("BridgeBody", "StaticBody2D"); br = [(8930 - 360 + a, 752 + b) for a, b in BOOK["bridge"]["walk"]]; br = [(8520, 850)] + br[1:-1] + [(9340, 850)]; S.solid("Shape", "BridgeBody", br + [(a, b + 24) for a, b in br[::-1]], True); S.nodes[-1] += "disabled = true\n"
+for n, x, light, s in (("First", 16560, 455, .52), ("Second", 17420, 640, .52), ("FirstEcho", 17722, 420, .30), ("SecondEcho", 17888, 420, .30)): put("seed_lamp", Z, x, light - 474 * s, s, False, mat("depth", True, wind=8.0, anchor=0.0, tint="Color(0.3, 0.34, 0.32, 1)"), name=n)
+T = node("Stone", "CharacterBody2D", script=S.script("push_stone"), position=f"Vector2(16700, {ground(16700) - 60:.0f})", floor_snap_length=12.0); put("stone", T, 0, 60, 1.0, False, mat("depth"), name="Picture"); node("Shape", "CollisionShape2D", T, shape=S.box(120, 116), position="Vector2(0, 2)")
+node("GateBody", "StaticBody2D", position=f"Vector2(17800, {ground(17800) - 260:.0f})"); node("Shape", "CollisionShape2D", "GateBody", shape=S.box(130, 560))
+node("BridgeBody", "StaticBody2D"); br = [(8520, 852)] + [swing(a, b) for a, b in BOOK["bridge"]["walk"][1:-1]] + [(9330, 672)]; S.solid("Shape", "BridgeBody", br + [(a, b + 24) for a, b in br[::-1]], True); S.nodes[-1] += "disabled = true\n"
 H = node("Hints", "Node2D")
-for x, t, r in ((330, "move", 330), (2440, "jump", 170), (4830, "climb", 150), (10260, "climb", 110), (10560, "push", 130)): node("Hint", "Marker2D", H, position=f"Vector2({x}, {ground(x):.0f})", metadata__text=f'&"{t}"', metadata__reach=float(r))
+for x, t, r in ((330, "move", 330), (2440, "jump", 170), (3040, "glide", 190), (5480, "glide", 120), (16260, "climb", 110), (16560, "push", 130)): node("Hint", "Marker2D", H, position=f"Vector2({x}, {ground(x):.0f})", metadata__text=f'&"{t}"', metadata__reach=float(r))
+U = node("Springs", "Node2D")
+for x, h, s in ((3790, 520, .62), (4700, 640, .74), (5850, 800, .70), (6500, 930, .74), (13480, 610, .72)):       # great mushrooms: where, how high they throw her
+    put("spring", U, x, ground(x) + 8, s, flip(), mat("depth"), name="Spring", script=S.script("spring"), metadata__height=float(h))
+O = node("WarmAir", "Node2D")
+for x, y0, y1, w in ((3480, 640, 1410, 230), (7040, 170, 900, 210), (10470, 330, 1000, 220), (14450, 60, 980, 260), (19170, 330, 1100, 190)):
+    a = node("Draft", "Area2D", O, position=f"Vector2({x}, {(y0 + y1) / 2:.0f})", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(w, y1 - y0))
+    S.rect("Threads", a, -w * .65, (y0 - y1) / 2 - 60, w * 1.3, y1 - y0 + 60, mat("warm_air", cloud='SubResource("cloud")'))
+K = node("ScarfStone", "Node2D", position=f"Vector2(2235, {ground(2235) + 12:.0f})"); put("scarf_asleep", K, 0, 0, .72, False, mat("depth"), name="Asleep"); put("scarf_awake", K, 0, 0, .72, name="Awake", modulate="Color(1, 1, 1, 0)")
+J = node("Dying", "Node2D")                                                        # what falls in the chase
+for x, y in ((11930, 830), (12420, 770)):
+    w = BOOK["platform_1"]["walk"][2]; a = node("Bough", "StaticBody2D", J, position=f"Vector2({x + w / 2:.0f}, {y})", script=S.script("crumble"), metadata__half=w / 2.0)
+    S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["crumble"]]\n', 1); put("platform_1", a, -10, -60, 1.0, False, mat("depth", tint="Color(0.78, 0.74, 0.70, 1)"), name="Picture")
+    h = w / 2; S.solid("Shape", a, [(-h, 6), (-h + 40, 0), (0, -9), (h - 60, 4), (h - 20, 14), (h - 20, 30), (-h, 26)], True)
+for x, k, s, way in ((9720, "a", .74, 1), (10060, "c", .66, -1), (10960, "b", .78, 1), (11480, "a", .70, 1), (13020, "c", .84, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
+    put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
+    S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); fallers.append(S.nodes.pop())
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {ground(300):.0f})")
 
 # ------------------------------------------------------------------ in front of her
+first = next(i for i, n in enumerate(S.nodes) if 'parent="Path"' in n and 'type="Sprite2D"' in n); S.nodes[first:first] = fallers
 L, at, up = layer("Front", -.32)
 dark = lambda b=2.0, w=6.0, an=1.0: mat("depth", wind=w, anchor=an, tint="Color(0.075, 0.105, 0.075, 1)")
 for c in spread(100, W, 1350, 200):
-    if abs(c - MAHUA_X) < 1500: continue
-    here = 560 if 4750 < c < 7400 else (640 if 11990 < c < 13320 else backdrop(c))      # leaves hang above where she really walks
-    put("bough_soft", L, at(c), here + (here - 230 - 1080) * .32 * .55 - 960 + R.uniform(-50, 20), R.uniform(.85, 1.0), flip(), dark(1.5, 7.0, 0.0), R.uniform(-.05, .05))
+    if abs(c - MAHUA_X) < 1500 or 12300 < c < 15300 or 2900 < c < 4300: continue
+    here = walk(c)                                                                  # leaves hang above where she really walks
+    put("bough_soft", L, at(c), here + (here - 230 - 1080) * .32 * .55 - (1130 if 9240 < c < 15300 else 960) + R.uniform(-50, 20), R.uniform(.85, 1.0), flip(), dark(1.5, 7.0, 0.0), R.uniform(-.05, .05))
 for c in spread(200, W, 1250, 260):
-    if abs(backdrop(c) - ground(c, 0)) > 130 or abs(c - 8900) < 700 or abs(c - 12600) < 900 or abs(c - MAHUA_X) < 1500: continue
+    if abs(backdrop(c) - ground(c, 0)) > 130 or 8200 < c < 15200 or 17700 < c < 19500 or abs(c - MAHUA_X) < 1500: continue
     put(R.choice(["bush_0", "fern_0", "tuft_0", "tuft_1"]) + "_soft", L, at(c), up(c) + 545, R.uniform(1.4, 1.9), flip(), dark())
 
 # ------------------------------------------------------------------ light and air
 S.dust("Pollen", 0, 0, 1300, 700, 90, 10.0, -3, 20, .04, .16, "1.6, 1.15, 0.5, 0.75"); S.dust("FallingLeaves", 0, -300, 1300, 260, 14, 11.0, 16, 34, .26, .46, "1, 0.86, 0.6, 1", S.tex("leaf"), 90, False, 14)
-S.dust("Embers", 10500, 780, 1200, 420, 70, 8.0, -7, 14, .05, .20, "1.9, 0.95, 0.32, 0.9", sway=10)
+S.dust("Embers", 16500, 780, 1200, 420, 70, 8.0, -7, 14, .05, .20, "1.9, 0.95, 0.32, 0.9", sway=10)
 S.dust("Petal", MAHUA_X - 160, 60, 60, 10, 3, 9.0, 13, 12, .3, .4, "1.15, 1.05, 0.82, 1", S.tex("petal"), 100, False, 8, emitting="false", one_shot="true")
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.06\nglow_hdr_threshold = 0.82\nadjustment_enabled = true\nadjustment_contrast = 1.06\nadjustment_saturation = 1.08\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 1100)", zoom="Vector2(1.25, 1.25)")

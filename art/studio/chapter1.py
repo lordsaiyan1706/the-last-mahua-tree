@@ -15,14 +15,21 @@ from rig import Rig
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{ROOT}/game/assets/environment/chapter1"
-WORLD, TILE, MAHUA_X = 17000, 1024, 15700
+WORLD, TILE, MAHUA_X = 23000, 1024, 21700
 
 # Stretches of ground, separated by chasms. (x, y) along the top; a third value 1 marks a hard corner (ledges).
+_OLD = [(15240, 826), (15600, 850), (15880, 950), (16160, 1060), (16460, 1098), (16800, 1100), (17084, 1096, 1), (17100, 778, 1), (17400, 764), (17700, 770), (17990, 776, 1)]
 LAND = [
-    [(-300, 1350), (420, 1346), (820, 1362), (1010, 1400), (1190, 1530), (1390, 1566), (1570, 1536), (1760, 1420), (1930, 1352), (2200, 1334), (2470, 1330, 1), (2484, 1234, 1), (2700, 1222), (2900, 1220, 1), (2916, 1074, 1), (3120, 1062), (3300, 1062, 1), (3336, 1230), (3480, 1282), (3620, 1190), (3790, 1056), (4100, 1052), (4500, 1078), (4896, 1084, 1),
+    # woodland, a gully to glide over, the wall, the high ground, the hollow, the fading grove
+    [(-300, 1350), (420, 1346), (820, 1362), (1010, 1400), (1190, 1530), (1390, 1566), (1570, 1536), (1760, 1420), (1930, 1352), (2200, 1334), (2470, 1330, 1), (2484, 1234, 1), (2700, 1222), (2900, 1220, 1), (2916, 1074, 1), (3040, 1064), (3180, 1062, 1), (3200, 1330, 1), (3330, 1396), (3520, 1408), (3740, 1398), (3880, 1370, 1), (3900, 1056, 1), (4100, 1052), (4500, 1078), (4896, 1084, 1),
      (4912, 566, 1), (5150, 552), (5400, 560), (5560, 574, 1), (5580, 1210, 1), (5900, 1262), (6400, 1270), (6900, 1246), (7184, 1242, 1), (7200, 646, 1), (7520, 650), (7880, 716), (8200, 800), (8480, 832), (8620, 832, 1)],
-    [(9240, 826, 1), (9600, 850), (9880, 950), (10160, 1060), (10460, 1098), (10800, 1100), (11084, 1096, 1), (11100, 778, 1), (11400, 764), (11700, 770), (11990, 776, 1)],
-    [(13320, 566, 1), (13560, 570), (13980, 640), (14400, 716), (14860, 744), (15400, 730), (15700, 724), (16100, 732), (16600, 752), (17300, 760)],
+    # the chase
+    [(9240, 646, 1), (9500, 640), (9900, 636), (10150, 640, 1)],
+    [(10790, 660, 1), (11000, 666), (11300, 760), (11620, 880), (11760, 884, 1)],
+    [(12900, 800, 1), (13140, 800, 1), (13154, 704, 1), (13330, 700), (13560, 704, 1), (13574, 250, 1), (13780, 244), (14000, 250, 1)],
+    # the vault, then the tree
+    [(14950, 800, 1), (15100, 812)] + _OLD,
+    [(19320, 566, 1), (19560, 570), (19980, 640), (20400, 716), (20860, 744), (21400, 730), (21700, 724), (22100, 732), (22600, 752), (23300, 760)],
 ]
 LOG_AT = 110                                     # the golden forest's log, moved along
 
@@ -33,7 +40,7 @@ def top_line(k):
 
 def deep(k):
     S = top_line(k)
-    return np.r_[S, [[S[-1, 0] - (90 if k < 2 else 0), 2300], [S[0, 0] + (90 if k > 0 else 0), 2300]]]
+    return np.r_[S, [[S[-1, 0] - (90 if k < len(LAND) - 1 else 0), 2300], [S[0, 0] + (90 if k > 0 else 0), 2300]]]
 
 
 def _hash(ix, iy, k):
@@ -118,7 +125,7 @@ class Earth:
 
 def life_at(x):
     """How much life the forest has along the journey. Paint and air both follow it."""
-    return float(np.interp(x, [0, 5200, 7200, 8300, 9300, 12000, 14000, 17000], [1, 1, .8, .38, .5, .5, .42, .36]))
+    return float(np.interp(x, [0, 5200, 7200, 8300, 14900, 15300, 18000, 20000, 23000], [1, 1, .8, .38, .34, .5, .5, .42, .36]))
 
 
 def tiles():
@@ -149,7 +156,7 @@ def ground(i, y0, y1):
     life = np.array([life_at(x) for x in X[::16]]).repeat(16)[:w]
     px = a.px[..., :3].astype(np.float32); grey = px @ np.array([.3, .55, .15]); dry = np.dstack([grey * 1.10, grey * .98, grey * .74])
     k = (.30 + .70 * life)[None, :, None]; px = px * k + dry * (1 - k)
-    old = (step(9500, 10200, X.astype(float)) * (1 - step(11700, 12300, X.astype(float))))[None, :, None]
+    old = (step(15500, 16200, X.astype(float)) * (1 - step(17700, 18300, X.astype(float))))[None, :, None]
     a.px[..., :3] = np.clip(px * (1 - old * np.array([.36, .26, .18])), 0, 255)
     # everything sinks into the dark the engine continues below the picture
     level = np.full(w, 1e9)
@@ -165,7 +172,7 @@ def ground(i, y0, y1):
             rng = np.random.default_rng(kk * 100000 + j)
             wall = abs(T[j, 1]) > abs(T[j, 0]) * 1.4
             X_, Y_ = x - x0, y - y0 + 3
-            t = (.30 + .5 * noise(x / 130, 3.3, 1)) * (.55 + .45 * life_at(x)) - (.12 if 9800 < x < 11900 else 0)
+            t = (.30 + .5 * noise(x / 130, 3.3, 1)) * (.55 + .45 * life_at(x)) - (.12 if 15800 < x < 17900 else 0)
             G, Gg = (LEAF_GOLD, LEAF_GREEN) if life_at(x) > .6 else (LEAF_RUST, LEAF_GOLD)
             if wall:
                 if rng.random() < .22:
@@ -184,7 +191,7 @@ def ground(i, y0, y1):
 def ornament(a, x0, y0):
     """The patterned earth, only where the Mahua's roots reach."""
     import forest as F
-    S = top_line(2); S = S[(S[:, 0] > MAHUA_X - 1300)]
+    S = top_line(-1); S = S[(S[:, 0] > MAHUA_X - 1300)]
     b = Art(a.w, a.h); b.c.translate(-x0, -y0)
     d = 62; n_ = lambda seed: np.random.default_rng(seed)
     for z, (th, c, motif, mc) in enumerate(F.STRATA[1:11]):
@@ -226,6 +233,38 @@ def vine(n):
     foliage(a, [(90, 34, 52, 26), (112, 58, 40, 22)], 26, LEAF_GREEN, 7, 1.0, heart=.4)
     for k in range(int(h / 62)): foliage(a, [(90 + rng.choice([-1, 1]) * rng.uniform(14, 34), 40 + k * 62 + rng.normal(0, 10), 24, 14)], 24, LEAF_GREEN if k % 3 else LEAF_GOLD, k, 1.6, heart=0)
     return a, {}
+
+
+def spring():
+    """The great mushroom she bounces on. Ornamented, because it does something: a red cap means spring."""
+    L = Layer(300, 230)
+    L.tube([(150, 236), (146, 170), (150, 92)], [92, 58, 66], BARK_GREY, 51, 5, .25, plates=.4)
+    a = L.brushed(length=14, width=5)
+    G = spline([(40, 108), (90, 124), (150, 128), (210, 124), (260, 108), (212, 100), (150, 98), (88, 100)])
+    kit.shape(a, G, (232, 200, 150), lambda l, f: [l.brush(np.array([[150 + (x - 150) * .55, 98], [x, 126]]), [2, 2], (150, 104, 70), .8) for x in range(48, 256, 12)], volume=10, light=.5, ink=4, seed=1)
+    C = spline([(26, 108), (34, 72), (84, 34), (150, 22), (216, 34), (266, 72), (274, 108), (212, 100), (150, 97), (88, 100)])
+    def dots(l, f):
+        for y, n, r, c in ((84, 9, 9, kit.CREAM), (60, 6, 8, kit.MUSTARD), (40, 3, 7, kit.CREAM)):
+            w = 104 - (84 - y) * 1.3
+            for k in range(n): x = 150 + w * (2 * (k + .5) / n - 1); yy = y + ((x - 150) / 118) ** 2 * 13; l.dot(x, yy, r, kit.INK, .5); l.dot(x, yy, r * .8, c)
+    kit.shape(a, C, (196, 52, 32), dots, volume=46, light=.7, ink=5, seed=2, rim=.5)
+    for x in (110, 128, 176, 192): blades(a, x, 226, 34, 5, x, LEAF_GREEN)
+    return a, dict(foot=222, top=26)
+
+
+def scarf_stone():
+    """The first standing stone, low and round: a scarf-like wave asleep, and awake."""
+    L = Layer(260, 300)
+    L.tube([(130, 320), (126, 200), (134, 96)], [170, 158, 104], BARK_GREY, 27, 10, .5, plates=1.2)
+    a = L.brushed(length=22, width=6)
+    def motif(b, c1, c2, al):
+        rng = np.random.default_rng(3)
+        for k in range(3):
+            W = spline([(74, 178 + k * 30), (104, 154 + k * 30), (134, 172 + k * 30), (164, 188 + k * 30), (192, 164 + k * 30)], False)
+            b.line(W, c1, 5, al); kit.dots_on(b, W + (0, 13), 13, 3.8, c2, rng) if al == 1 else b.line(W + (0, 13), c2, 3, al)
+    asleep = Art(260, 300); asleep.over(a); motif(asleep, (92, 84, 68), (104, 94, 76), .62)
+    awake = Art(260, 300); motif(awake, (255, 150, 60), (255, 240, 204), 1.0)
+    return {"scarf_asleep": asleep, "scarf_awake": awake}, dict(foot=284)
 
 
 def stone():
@@ -390,7 +429,7 @@ def birds():
     return a, dict(frames=["perch", "up", "mid", "down"])
 
 
-JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "pattern": (pattern_stone,),
+JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "spring": (spring,), "scarf": (scarf_stone,), "pattern": (pattern_stone,),
         "bridge": (bridge,), "gate": (gate,), "crook": (crook,), "flower": (flower,), "feather": (feather,), "deer": (deer,), "birds": (birds,)}
 
 

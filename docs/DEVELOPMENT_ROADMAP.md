@@ -26,10 +26,12 @@ Audit, reset in place, Godot chosen and run, documents written.
 
 ## 4. First playable 🔶
 - ✅ [Chapter 1](CHAPTER_1.md) complete from start to finish, with saving and a pause menu
-- ⬜ **Next:** you play it; jumps, speed and camera are tuned to what you feel
+- ✅ First play by you: boring. Answered with the glide, mushrooms, warm air, the Fade chase and sound
+- ⬜ **Next:** you play it again; the chase, glide and sound are tuned to what you feel
+- ⬜ Ideas not built yet: a companion bird 🔒, swinging and breaking branches, flowers that heal the forest, light-carrying puzzles
 
 ## 5. Vertical slice ⬜
-Chapter 1 at release quality: sound, a longer middle, settings. 🔒 Baghdev, the settlement, cause of the fading.
+Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settlement, cause of the fading.
 
 ## 6. Remaining chapters ⬜
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

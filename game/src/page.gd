@@ -8,7 +8,9 @@ signal return_to_light
 const CREAM := Color(0.98, 0.90, 0.74)
 const WORDS := {   # keyboard, gamepad
 	&"move": ["A   D     to walk          Space     to jump", "Stick   to walk          A   to jump"], &"jump": ["Hold Space longer to jump higher", "Hold A longer to jump higher"],
-	&"climb": ["Hold W to climb", "Hold up to climb"], &"push": ["Walk against the stone to push it", "Walk against the stone to push it"], &"touch": ["E   to touch", "X   to touch"],
+	&"climb": ["Hold W to climb", "Hold up to climb"], &"push": ["Walk against the stone to push it", "Walk against the stone to push it"],
+	&"glide": ["Hold Space in the air to open your scarf", "Hold A in the air to open your scarf"], &"run": ["Run!", "Run!"],
+	&"touch": ["E   to touch", "X   to touch"],
 }
 var dark: ColorRect
 var hint := &""
@@ -17,6 +19,7 @@ var _hint: Label
 var _count: Label
 var _menu: Control
 var _pad := false
+var _sound_button: Button
 var _count_left := 0.0
 var _font := FontVariation.new()
 
@@ -73,7 +76,7 @@ func _make_menu() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.add_theme_constant_override(&"separation", 18)
 	_menu.add_child(box)
-	for entry: Array in [["Continue", pause], ["Return to the last light", func() -> void: pause(); return_to_light.emit()], ["Begin again", func() -> void: pause(); begin_again.emit()], ["Leave", func() -> void: get_tree().quit()]]:
+	for entry: Array in [["Continue", pause], ["Return to the last light", func() -> void: pause(); return_to_light.emit()], ["Sound: " + Sound.NAMES[Sound.level], func() -> void: _sound_button.text = "Sound: " + Sound.next_level()], ["Begin again", func() -> void: pause(); begin_again.emit()], ["Leave", func() -> void: get_tree().quit()]]:
 		var b := Button.new()
 		b.text = entry[0]
 		b.flat = true
@@ -83,6 +86,7 @@ func _make_menu() -> void:
 		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color"]: b.add_theme_color_override(state, Color(1.0, 0.72, 0.30))
 		b.pressed.connect(entry[1])
 		box.add_child(b)
+		if (entry[0] as String).begins_with("Sound"): _sound_button = b
 	_menu.hide()
 
 

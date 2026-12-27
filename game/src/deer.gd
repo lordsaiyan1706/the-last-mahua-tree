@@ -6,7 +6,7 @@ const GRAZE := [0, 1]
 const ALERT := 3
 const RUN := [4, 5, 6, 7, 8]
 const SPEED := 640.0
-const LIFT := {&"steps": [], &"leap": [8560.0, 9320.0, 230.0]}     # where a great leap starts, ends, and its height
+const LIFT := {&"steps": [], &"leap": [8560.0, 9300.0, 210.0, 646.0]}     # where a great leap starts, ends, and its height, and the ground beyond
 
 var traveller: Traveller
 var _way: StringName
@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 		_wary = move_toward(_wary, 1.0 if gap < 560.0 else 0.0, delta * 2.5)
 		_phase += delta
 		frame = ALERT if _wary > 0.5 else GRAZE[int(_phase * 0.7) % 2]
-		if gap < 330.0 or (gap < 460.0 and absf(traveller.velocity.x) > 300.0): _fled = true; _phase = 0.0
+		if gap < 330.0 or (gap < 460.0 and absf(traveller.velocity.x) > 300.0): _fled = true; _phase = 0.0; Sound.play(&"hooves", 0.7)
 		return
 	_speed = move_toward(_speed, SPEED, 1500.0 * delta)
 	position.x += _speed * delta
@@ -39,7 +39,8 @@ func _process(delta: float) -> void:
 	var leap: Array = LIFT[_way]
 	if not leap.is_empty() and position.x > leap[0] and position.x < leap[1]:
 		var t: float = (position.x - leap[0]) / (leap[1] - leap[0])
-		position.y = _height - leap[2] * 4.0 * t * (1.0 - t)
+		position.y = lerpf(_height, leap[3], t) - leap[2] * 4.0 * t * (1.0 - t)
+		if t > 0.97: _height = leap[3]
 		frame = RUN[0] if t < 0.62 else RUN[4]
 	else:
 		var ground := _ground_ahead()

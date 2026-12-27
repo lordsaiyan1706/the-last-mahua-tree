@@ -1,5 +1,8 @@
 # Game Design Document
 
+> Since 27 Dec 2026 the Traveller can glide on her scarf, and the fading can appear as a moving front, the Fade. Both came from
+> your feedback on Chapter 1; the Fade's nature is still open **[REVIEW]**.
+
 **[REVIEW]** marks a decision that belongs to the project lead. Nothing marked is built as final.
 
 ## 1. Promise

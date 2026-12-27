@@ -16,10 +16,11 @@ func _go() -> void:
 	a.light_index = 3
 	a.gathered = {"Flowers/Flower2": true, "Feathers/Feather": true}
 	a.bridge_grown = true
+	a.traveller.scarf_awake = true
 	a.awake[&"First"] = true
 	a.call(&"_save")
 	var b: Node = await _open()
-	var back: bool = b.light_index == 3 and b.count("Flowers") == 1 and b.count("Feathers") == 1 and b.bridge_grown and b.awake[&"First"] and not b.awake[&"Second"] and not b.gate_open and absf(b.traveller.position.x - 9390.0) < 30.0 and not b.get_node(^"BridgeBody/Shape").disabled
+	var back: bool = b.light_index == 3 and b.count("Flowers") == 1 and b.count("Feathers") == 1 and b.bridge_grown and b.awake[&"First"] and not b.awake[&"Second"] and not b.gate_open and b.traveller.scarf_awake and absf(b.traveller.position.x - 9410.0) < 30.0 and not b.get_node(^"BridgeBody/Shape").disabled
 	b.call(&"_begin_again")
 	for i in 20: await process_frame
 	var again: bool = current_scene.light_index == -1 and current_scene.traveller.position.x < 400.0

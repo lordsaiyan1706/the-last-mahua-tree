@@ -1,0 +1,84 @@
+extends Node
+## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
+
+const FOLDER := "res://assets/sound/"
+const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling"]
+const LEVELS := [0.6, 0.25, 0.0]
+const NAMES := ["on", "quiet", "off"]
+
+var level := 0
+var _voices: Array[AudioStreamPlayer] = []
+var _next := 0
+var _beds := {}
+var _want := {}
+var _cache := {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var limit := AudioEffectHardLimiter.new()        # many things at once must never crackle
+	limit.ceiling_db = -1.5
+	AudioServer.add_bus_effect(0, limit)
+	for i in 16:
+		var v := AudioStreamPlayer.new()
+		add_child(v)
+		_voices.append(v)
+	for bed in BEDS:
+		var stream := _stream(bed) as AudioStreamOggVorbis
+		stream.loop = true
+		var p := AudioStreamPlayer.new()
+		p.stream = stream
+		p.volume_db = -80.0
+		add_child(p)
+		_beds[bed] = p
+		_want[bed] = 0.0
+	var f := ConfigFile.new()
+	if f.load("user://settings.cfg") == OK: level = clampi(f.get_value("sound", "level", 0), 0, 2)
+	_apply()
+
+
+func _stream(sound: StringName) -> AudioStream:
+	if not _cache.has(sound): _cache[sound] = load(FOLDER + sound + ".ogg")
+	return _cache[sound]
+
+
+## of: how many numbered versions exist (step_0, step_1, ...); one is picked.
+func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0) -> void:
+	var v := _voices[_next]
+	_next = (_next + 1) % _voices.size()
+	v.stream = _stream(sound if of == 0 else StringName("%s_%d" % [sound, randi() % of]))
+	v.volume_db = linear_to_db(volume)
+	v.pitch_scale = pitch
+	v.play()
+
+
+func bed(sound: StringName, volume: float) -> void: _want[sound] = volume
+
+
+func silence() -> void: for b in BEDS: _want[b] = 0.0
+
+
+func _process(delta: float) -> void:
+	for b in BEDS:
+		var p: AudioStreamPlayer = _beds[b]
+		var now := db_to_linear(p.volume_db) if p.playing else 0.0
+		var quick := 5.0 if b in [&"cloth", &"rolling", &"breath"] else 1.1
+		now = move_toward(now, _want[b], delta * quick * maxf(0.3, absf(_want[b] - now)))
+		if now > 0.002:
+			if not p.playing: p.play(0.0)
+			p.volume_db = linear_to_db(now)
+		elif p.playing: p.stop()
+
+
+func next_level() -> String:
+	level = (level + 1) % 3
+	_apply()
+	var f := ConfigFile.new()
+	f.set_value("sound", "level", level)
+	f.save("user://settings.cfg")
+	return NAMES[level]
+
+
+func _apply() -> void:
+	AudioServer.set_bus_mute(0, level == 2)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.001, LEVELS[level])))

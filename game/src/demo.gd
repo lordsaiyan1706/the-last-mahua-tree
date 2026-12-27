@@ -23,6 +23,8 @@ const CHAPTER := {
 	&"deer": [[0.4, []], [3.0, ["move_right"]], [1.6, []]],
 	&"boughs": [[0.3, []], [3.0, ["move_right"], 5525.0], [0.45, ["move_right", "jump"]], [2.0, ["move_right"], 6300.0], [0.45, ["move_right", "jump"]], [0.4, ["move_right"]], [0.8, []]],
 	&"bridge": [[0.3, []], [0.1, ["interact"]], [5.8, []], [2.2, ["move_right"]]],
+	&"scarf": [[0.4, []], [0.1, ["interact"]], [3.6, []], [3.0, ["move_right"], 2430.0], [0.4, ["move_right", "jump"]], [3.0, ["move_right"], 2790.0], [0.45, ["move_right", "jump"]], [3.0, ["move_right"], 3155.0], [3.0, ["move_right", "jump"], 3960.0], [2.0, ["move_right"], 4980.0], [0.8, []]],
+	&"chase": [[4.0, ["move_right"], 10125.0], [3.0, ["move_right", "jump"], 10800.0], [4.0, ["move_right"], 11735.0], [2.0, ["move_right", "jump"], 11960.0], [2.0, ["move_right"], 12215.0], [2.0, ["move_right", "jump"], 12450.0], [2.0, ["move_right"], 12700.0], [2.0, ["move_right", "jump"], 12910.0], [2.0, ["move_right"], 13085.0], [1.0, ["move_right", "jump"], 13170.0], [3.0, ["move_right"], 13970.0], [4.0, ["move_right", "jump"], 14960.0], [2.0, ["move_right"], 15390.0], [3.0, []]],
 	&"stone": [[0.3, []], [3.4, ["move_right"]], [0.3, []]],
 	&"mahua": [[0.2, []], [1.0, ["move_right", "walk"]], [0.4, []], [0.1, ["interact"]], [8.5, []]],
 }

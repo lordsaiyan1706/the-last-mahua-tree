@@ -25,6 +25,9 @@ var still := false
 var _layers: Array[Node2D] = []
 var _ahead := 0.0
 var _height := 0.0
+var _shake := 0.0
+var _shake_fade := 1.0
+var _climbed := 0.0
 var _shadow: Sprite2D
 var _feet: Array[Sprite2D] = []
 var _dust: CPUParticles2D
@@ -46,6 +49,9 @@ func open_world() -> void:
 	traveller.puppet.ground_height = ground_height
 	traveller.puppet.reset_cloth()
 	traveller.puppet.footstep.connect(_step)
+	traveller.jumped.connect(func() -> void: Sound.play(&"hop", 0.45, randf_range(0.95, 1.08)))
+	traveller.opened.connect(func() -> void: Sound.play(&"openair", 0.7))
+	traveller.landed.connect(func(impact: float) -> void: Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.8)))
 	settle_camera()
 
 
@@ -144,6 +150,7 @@ func _make_shadows() -> void:
 
 
 func _step(foot: int, strength: float) -> void:
+	Sound.play(&"step", 0.10 + 0.26 * strength, randf_range(0.9, 1.12), 5)
 	if strength < 0.7: return
 	_dust.position = traveller.puppet.foot_world[foot]
 	_dust.restart()
@@ -210,12 +217,20 @@ func _zoom_here() -> float:
 
 func move_camera(delta: float) -> void:
 	var slow := focus != Vector2.INF
+	_shake = move_toward(_shake, 0.0, _shake_fade * delta)
+	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake
+	# what her body sounds like from moment to moment
+	Sound.bed(&"cloth", 0.55 if traveller.gliding else 0.0)
+	if traveller.climbing:
+		_climbed += absf(traveller.velocity.y) * delta
+		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here(), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
 	if still: return
 	_ahead = lerpf(_ahead, traveller.facing * look_ahead * clampf(absf(traveller.velocity.x) / 300.0, 0.25, 1.0), 1.0 - exp(-1.8 * delta))
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
 	var y := traveller.position.y
-	if traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
+	if traveller.gliding: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
+	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
 	else: _height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
 	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(1.5 if slow else follow) * delta))
 
@@ -224,6 +239,12 @@ func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
 	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift))
 	return Vector2(clampf(p.x, half.x, maxf(half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
+
+
+## Trembles the picture. amount: px.
+func shake(amount: float, seconds: float) -> void:
+	_shake = maxf(_shake, amount)
+	_shake_fade = amount / seconds
 
 
 func screenshot(path: String) -> void:

@@ -59,7 +59,7 @@ var _edges: Array[Sprite2D] = []
 var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -201,9 +201,9 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
-	elif not grounded: goal[&"air"] = 1.0
+	elif not grounded: goal[&"glide" if action == &"glide" else &"air"] = 1.0
 	elif action == &"interact": goal[&"interact"] = 1.0
 	elif action == &"push": goal[&"push"] = 1.0
 	elif skidding: goal[&"skid"] = 1.0
@@ -211,6 +211,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		goal[&"move"] = moving
 		goal[&"idle"] = 1.0 - moving
 	var quick := 30.0 if not grounded else (28.0 if skidding else 24.0)
+	if action == &"glide": quick = 20.0
 	if action == &"climb" or _weights[&"climb"] > 0.05: quick = 15.0      # arms travel far here: give them time
 	var total := 0.0
 	for k: StringName in _weights:
@@ -239,6 +240,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"skid": q = _skid()
 			&"climb": q = _climb()
 			&"push": q = _push(speed)
+			&"glide": q = _glide(velocity)
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
 
@@ -491,6 +493,34 @@ func _push(speed: float) -> PackedFloat32Array:
 	return q
 
 
+const CORNER_FRONT := Vector2(170.0, 470.0)   # where her fists hold the open scarf: x from the body line, y in the drawing
+const CORNER_BACK := Vector2(-150.0, 455.0)
+
+## Hanging under the open scarf: both arms up, legs trailing and swinging with the speed.
+func _glide(v: Vector2) -> PackedFloat32Array:
+	var q := _blank()
+	var lean := clampf(absf(v.x) / 470.0, 0.0, 1.0)
+	var swing := sin(_time * 3.1)
+	q[AIR] = 1.0
+	q[SPINE] = 0.05 + 0.12 * lean + 0.025 * swing
+	q[NECK] = -0.04
+	q[HEAD] = -0.10 - 0.06 * lean
+	var a := _arm_angles(Vector2(FOOT.x + CORNER_BACK.x, CORNER_BACK.y + 6.0 * swing), true, q[SPINE])
+	var b := _arm_angles(Vector2(FOOT.x + CORNER_FRONT.x, CORNER_FRONT.y - 6.0 * swing), false, q[SPINE])
+	q[ARM_N] = a.x
+	q[FORE_N] = a.y
+	q[ARM_F] = b.x
+	q[FORE_F] = b.y
+	q[FOOT_NX] = -70.0 - 130.0 * lean + 22.0 * swing
+	q[FOOT_NY] = -92.0 - 34.0 * lean
+	q[FOOT_NA] = 0.75
+	q[FOOT_FX] = 20.0 - 96.0 * lean - 26.0 * swing
+	q[FOOT_FY] = -140.0 - 30.0 * lean
+	q[FOOT_FA] = 0.55
+	q[CARRY] = 1.0
+	return q
+
+
 func _interact() -> PackedFloat32Array:
 	var q := _idle()
 	var t := _interact_time
@@ -563,7 +593,7 @@ func _apply(delta: float) -> void:
 	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
 	# stowed: slung through the straps, head up over the far shoulder
 	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(470.0, 760.0) - GRIP.rotated(-0.42))
-	var climbing: bool = _weights[&"climb"] + _weights[&"push"] > 0.5      # both hands busy: the staff rides on her back
+	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] > 0.5      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing
 	for s in _held: s.visible = not climbing
 
@@ -670,7 +700,20 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 		var p3 := _scarf[mini(LINKS - 1, i + 2)]
 		for s in 3: points.append(back * _scarf[i].cubic_interpolate(_scarf[i + 1], p0, p3, s / 3.0))
 	points.append(back * _scarf[LINKS - 1])
-	for line in _scarf_lines: line.points = points
+	# gliding: the same scarf, grown, held overhead by its two ends
+	var open: float = _weights[&"glide"]
+	if open > 0.01:
+		var from_hand := CORNER_BACK + Vector2(-26.0, -FOOT.y)
+		var to_hand := CORNER_FRONT + Vector2(26.0, -FOOT.y)
+		for i in points.size():
+			var u := float(i) / (points.size() - 1)
+			var t := PI * u
+			var arch := from_hand.lerp(to_hand, u) + Vector2(-cos(t) * 150.0 * sin(t) - cos(t) * 90.0, -sin(t) * (430.0 + 14.0 * sin(_time * 9.0 + u * 5.0)))
+			points[i] = points[i].lerp(arch, smoothstep(0.0, 1.0, open))
+	for line in _scarf_lines:
+		if not line.has_meta(&"width"): line.set_meta(&"width", line.width)
+		line.width = float(line.get_meta(&"width")) * (1.0 + 0.9 * open)
+		line.points = points
 
 
 func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:

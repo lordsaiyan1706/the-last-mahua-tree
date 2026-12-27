@@ -16,6 +16,7 @@ func _process(delta: float) -> void:
 		if fmod(_t + _seed, 3.7) < 0.03: flip_h = not flip_h; offset.x = -46.0 if flip_h else -50.0
 		if position.distance_to(traveller.position + Vector2(0, -60)) > REACH: return
 		_flying = true
+		Sound.play(&"wings", 0.4, randf_range(0.95, 1.15))
 		_t = 0.0
 		flip_h = position.x < traveller.position.x
 		_speed = Vector2(-1.0 if flip_h else 1.0, -0.9) * Vector2(210.0, 270.0) * (0.85 + 0.04 * _seed)

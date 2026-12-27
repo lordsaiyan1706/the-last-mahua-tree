@@ -61,6 +61,8 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `art/studio/chapter1.py`, `stage.py`, `scene_chapter1.py` | Chapter 1's ground, props and animals; writes its scene. One line drives both painting and collision |
 | `game/src/world.gd` | shared by every forest scene: layers, air, light pools, lamps, shadows, camera |
 | `game/scenes/chapter1.tscn`, `game/src/chapter1.gd` | Chapter 1 and what happens in it; saves to `user://journey.cfg` |
+| `game/src/{fade,crumble,spring,updraft}.gd`, `game/shaders/{fade,warm_air}` | the chase and its falling boughs, mushrooms, warm air |
+| `game/src/sound.gd`, `art/studio/sound.py` | plays every sound; synthesises every sound |
 | `game/src/{page,deer,bird,push_stone,mahua_tree}.gd` | words and menu, animals, the stone, the tree's state |
 | `game/tests/{chapter1.tscn,saving.gd}` | plays the whole chapter; checks saving |
 | `game/scenes/golden.tscn`, `game/src/golden.gd` | the first piece of evolved forest, a place to try things |

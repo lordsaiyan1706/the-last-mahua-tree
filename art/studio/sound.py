@@ -1,0 +1,169 @@
+"""
+Every sound in the game, synthesised here from noise and plain tones. No recordings, and no quotation of any
+traditional or sacred music.     python3 art/studio/sound.py [name-filter]     (needs ffmpeg)
+"""
+import os, sys, subprocess, tempfile
+from multiprocessing import Pool
+import numpy as np
+from scipy.signal import butter, sosfilt, fftconvolve
+from scipy.io import wavfile
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "game", "assets", "sound")); SR = 44100
+T = lambda s: np.arange(int(s * SR)) / SR
+N = lambda s, k=0: np.random.default_rng(k).normal(0, 1, int(s * SR))
+
+
+def band(x, lo=None, hi=None, order=2):
+    if lo and hi: return sosfilt(butter(order, [lo, hi], "band", fs=SR, output="sos"), x)
+    return sosfilt(butter(order, lo or hi, "high" if lo else "low", fs=SR, output="sos"), x)
+
+
+def env(n, a, d, p=1.0): t = np.arange(n) / SR; return np.minimum(1, t / max(a, 1e-4)) * np.exp(-np.maximum(0, t - a) / d) ** p
+def slow(s, rate, k): n = int(s * SR); m = max(3, int(s * rate)); v = np.random.default_rng(k).random(m); v = np.r_[v, v[0]]; x = np.linspace(0, m, n, endpoint=False); i = x.astype(int); f = x - i; f = f * f * (3 - 2 * f); return v[i] * (1 - f) + v[i + 1] * f
+
+
+def room(x, s=1.6, wet=.3, k=1):
+    """Stereo space: early air and a soft tail."""
+    n = int(s * SR); out = []
+    for ch in (0, 1):
+        ir = np.random.default_rng(k * 10 + ch).normal(0, 1, n) * np.exp(-np.arange(n) / SR * 4.6 / s); ir = band(ir, None, 5200); ir /= np.sqrt((ir ** 2).sum())
+        dry = x if x.ndim == 1 else x[:, ch]
+        out.append(np.r_[dry, np.zeros(n)] + wet * fftconvolve(dry, ir)[:len(dry) + n] if len(fftconvolve(dry, ir)) >= len(dry) + n else np.r_[dry, np.zeros(n)] + wet * np.r_[fftconvolve(dry, ir), np.zeros(len(dry) + n)][:len(dry) + n])
+    return np.stack(out, 1)
+
+
+def loop(x, over=1.5):
+    """Folds the tail over the start so it repeats without a seam."""
+    n = int(over * SR); f = np.linspace(0, 1, n); f = f[:, None] if x.ndim == 2 else f
+    body = x[:-n].copy(); body[:n] = body[:n] * np.sqrt(f) + x[-n:] * np.sqrt(1 - f); return body
+
+
+def ring(x, s):
+    """A loop of exactly s seconds: whatever sounds past the end comes round to the beginning."""
+    n = int(s * SR); out = np.zeros((n, 2)); 
+    for i in range(0, len(x), n): c = x[i:i + n]; out[:len(c)] += c
+    return out
+
+
+def pluck(f, s=1.4, soft=1.0):
+    """A wooden bar: a fundamental with quickly dying uneven overtones."""
+    t = T(s); return (np.sin(2 * np.pi * f * t) * np.exp(-t * 3.4 / soft) + .32 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 13) + .10 * np.sin(2 * np.pi * f * 9.2 * t) * np.exp(-t * 34)) * np.minimum(1, t / .003)
+
+
+def bell(f, s=2.2): t = T(s); return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d) for r, a, d in ((1, 1, 2.2), (2.01, .42, 3.6), (3.02, .18, 6), (4.2, .08, 9))) * np.minimum(1, t / .006)
+
+
+def sweep(f0, f1, s, p=1.0): t = T(s); f = f0 * (f1 / f0) ** ((t / s) ** p); return np.sin(2 * np.pi * np.cumsum(f) / SR)
+def add(buf, x, at): i = int(at * SR); e = min(len(buf), i + len(x)); buf[i:e] += x[:e - i]
+
+
+def chirp(k):
+    """One bird phrase."""
+    r = np.random.default_rng(k); out = np.zeros(int(1.6 * SR)); at = 0; f = r.uniform(2300, 4300); kind = r.integers(3)
+    for j in range(r.integers(2, 6)):
+        s = r.uniform(.05, .17); up = r.uniform(.78, 1.35) if kind else (1.25 if j % 2 else .8); n = sweep(f, f * up, s, r.uniform(.6, 1.7)) * np.sin(np.pi * np.linspace(0, 1, int(s * SR))) ** 1.3
+        if kind == 2: n *= .6 + .4 * np.sin(2 * np.pi * 34 * T(s))
+        add(out, n, at); at += s + r.uniform(.02, .11)
+    return out
+
+
+def forest():
+    s = 26; r = np.random.default_rng(4); out = np.zeros((int((s + 3) * SR), 2))
+    for ch in (0, 1): out[:, ch] = band(N(s + 3, ch), 180, 900) * (.10 + .22 * slow(s + 3, .4, ch)) + band(N(s + 3, 5 + ch), 1600, 5200) * (.02 + .07 * slow(s + 3, .6, 9 + ch) ** 2)
+    for j in range(17):
+        p, d = r.random(), r.uniform(.10, .42); c = room(chirp(j) * d * .30, 1.4, .8 - d); at = int(r.uniform(0, s) * SR); e = min(len(out), at + len(c)); out[at:e] += c[:e - at] * [1.3 * (1 - p), 1.3 * p]
+    return loop(out, 3)
+
+
+def lonely():
+    s = 22; out = np.zeros((int(s * SR), 2))
+    for ch in (0, 1):
+        n = N(s, 20 + ch); out[:, ch] = band(n, 120, 480) * (.15 + .3 * slow(s, .3, ch)) + band(n, 640, 690, 1) * .9 * slow(s, .35, 30 + ch) ** 3 + band(n, 940, 985, 1) * .6 * slow(s, .3, 40 + ch) ** 3
+    return loop(out, 3) * .8
+
+
+def deep():
+    s = 24; t = T(s); r = np.random.default_rng(3); d = sum(a * np.sin(2 * np.pi * f * t + p) for f, a, p in ((55, .5, 0), (55.4, .4, 1), (82.4, .22, 2), (110.3, .10, 3))) * (.5 + .3 * slow(s, .25, 1)); out = np.stack([d, np.roll(d, 700)], 1) * .5 + np.stack([band(N(s, k), 90, 320) for k in (1, 2)], 1) * .12
+    for j in range(11): f = r.uniform(700, 1500); c = room(sweep(f, f * 1.7, .07) * env(int(.07 * SR), .002, .02) * r.uniform(.08, .22), 2.4, 1.6); add(out, c, r.uniform(0, s - 3))
+    return loop(out, 3)
+
+
+NOTE = lambda n: 220 * 2 ** (n / 12)
+
+
+def calm():
+    """Quiet bed: slow open chords and a few wooden notes, invented for this game."""
+    s = 48; out = np.zeros(int((s + 4) * SR)); r = np.random.default_rng(8)
+    for k, ch in enumerate(((0, 7, 14, 16), (-3, 4, 12, 16), (-7, 0, 9, 14), (-5, 2, 11, 14))):
+        n = int(14 * SR); t = np.arange(n) / SR; e = np.sin(np.pi * np.clip(t / 14, 0, 1)) ** 1.3
+        for q in ch:
+            for dt in (-.13, .12): add(out, .055 * e * (np.sin(2 * np.pi * (NOTE(q - 12) * 2 ** (dt / 24)) * t) + .22 * np.sin(4 * np.pi * NOTE(q - 12) * t)), k * 12)
+        for j in range(3): add(out, pluck(NOTE(ch[r.integers(4)] + 12), 2.2, 1.8) * r.uniform(.05, .11), k * 12 + 1.5 + j * 3 + r.uniform(0, 1.6))
+    return ring(room(out, 3, .8), s)
+
+
+def chase():
+    """120 beats a minute: a heart, a wooden figure that never settles, and air rising."""
+    s = 16; out = np.zeros(int((s + 2) * SR)); b = .25
+    for i in range(int(s / b)):
+        q = i % 16
+        if q in (0, 3, 6, 8, 11, 14): n = sweep(105, 42, .26) * env(int(.26 * SR), .002, .085); add(out, n * (.95 if q in (0, 8) else .6), i * b); add(out, band(N(.03, i), 900, 3000) * .10, i * b)
+        n = (0, 7, 3, 7, 10, 7, 3, 7)[i % 8] + (0, 0, -4, -2)[(i // 16) % 4]; add(out, pluck(NOTE(n), .5, .5) * (.24 if i % 4 == 0 else .15), i * b)
+        if q % 2: add(out, band(N(.05, 50 + i), 5000, 9000) * env(int(.05 * SR), .001, .014) * .10, i * b)
+    t = T(s + 2); out += sum(np.sign(np.sin(2 * np.pi * f * t)) * a for f, a in ((55, .03), (55.3, .03))) * (.6 + .4 * np.sin(2 * np.pi * t / 4))
+    return ring(room(out, .9, .22), s)
+
+
+def fade():
+    s = 12; t = T(s); out = np.zeros((len(t), 2))
+    for ch in (0, 1):
+        n = N(s, 60 + ch); g = band(n, 28, 110) * 3.0 * (.6 + .5 * slow(s, 3, ch)) + band(n, 300, 1100) * .35 * slow(s, 5, 3 + ch) ** 2 + band(n, 3000, 8000) * .14 * slow(s, 9, 7 + ch) ** 3
+        out[:, ch] = np.tanh(g * .8)
+    return loop(out, 1.5)
+
+
+def breath(): s = 8; return loop(np.stack([band(N(s, 70 + c), 260, 1500) * (.35 + .25 * slow(s, 1.2, c)) for c in (0, 1)], 1), 1.5)
+def cloth(): s = 4; n = band(N(s, 80), 240, 2100); return loop(n * (.22 + .5 * np.abs(np.sin(2 * np.pi * 5.5 * T(s) + 2 * slow(s, 2, 1))) ** 3), .5)
+def rolling(): s = 5; n = N(s, 90); return loop(band(n, 50, 210) * 1.6 * (.4 + .6 * slow(s, 7, 1)) + band(n, 700, 2600) * .16 * slow(s, 14, 2) ** 3, .8)
+
+
+def step(k): r = np.random.default_rng(100 + k); s = .17; n = N(s, 100 + k); return band(n, 900 * r.uniform(.8, 1.3), 4800) * env(len(n), .006, .026) * .5 + band(n, 90, 260) * env(len(n), .003, .022) * 1.4 + sum(np.roll(band(N(s, 300 + k * 9 + j), 2500, 8000) * env(len(n), .001, .006), int(r.uniform(.01, .09) * SR)) for j in range(4)) * .22
+def land(): n = N(.4, 7); return band(n, 60, 190) * env(len(n), .003, .07) * 2.6 + band(n, 700, 3600) * env(len(n), .008, .07) * .5
+def hop(): n = N(.28, 8); return band(n, 500, 2400) * np.sin(np.pi * np.linspace(0, 1, len(n))) ** 2 * .5
+def openair(): n = N(.5, 9); t = T(.5); return band(n, 300, 1900) * np.sin(np.pi * np.minimum(1, t / .5) ** .5) ** 2 * .9 + sweep(180, 420, .5) * env(len(t), .06, .12) * .10
+def boing(): s = .7; t = T(s); f = 95 + 190 * (1 - np.exp(-t * 9)) + 26 * np.sin(2 * np.pi * 11 * t) * np.exp(-t * 6); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5) + .3 * pluck(330, s, .4) + band(N(s, 3), 80, 300) * env(len(t), .002, .04) * 1.5
+def flower(): return room(bell(880, 1.4) * .5 + np.r_[np.zeros(int(.07 * SR)), bell(1318.5, 1.33)[:len(bell(880, 1.4)) - int(.07 * SR)]] * .4, 1.2, .35)
+def feather(): out = np.zeros(int(2.6 * SR)); [add(out, bell(NOTE(n + 12), 1.8) * .4, i * .10) for i, n in enumerate((0, 4, 7, 11, 14, 19))]; return room(out, 1.8, .4)
+def lamp(): out = np.zeros(int(3 * SR)); t = T(2.4); add(out, sum(np.sin(2 * np.pi * NOTE(n) * t) for n in (0, 7, 12)) * np.sin(np.pi * t / 2.4) ** 1.4 * .16, 0); [add(out, bell(NOTE(n + 12), 1.8) * .30, .25 + i * .18) for i, n in enumerate((0, 7, 16))]; return room(out, 2.2, .5)
+def wake(): out = np.zeros(int(5 * SR)); t = T(4); add(out, sum(np.sin(2 * np.pi * NOTE(n) * t + k) for k, n in enumerate((-12, -5, 0, 7, 14))) * np.sin(np.pi * (t / 4) ** .7) ** 1.5 * .16, 0); [add(out, pluck(NOTE(n + 12), 1.6, 1.3) * .30, .3 + i * .16) for i, n in enumerate((0, 2, 7, 9, 14, 16, 21, 26))]; return room(out, 2.6, .5)
+def grow():
+    s = 3; out = np.zeros(int((s + .6) * SR)); r = np.random.default_rng(5)
+    for j in range(46): q = r.uniform(.02, .07); f = r.uniform(130, 520); add(out, sweep(f, f * r.uniform(.7, 1.5), q) * env(int(q * SR), .002, q / 3) * r.uniform(.1, .5) + band(N(q, j), 400, 2400) * .22, s * r.random() ** .8)
+    return room(band(out, 90, None) + np.r_[band(N(s, 6), 60, 240) * np.sin(np.pi * T(s) / s) * .9, np.zeros(len(out) - int(s * SR))], .9, .3)
+def crack(): out = np.zeros(int(1.4 * SR)); r = np.random.default_rng(6); [add(out, band(N(.05, j), 500, 4200) * env(int(.05 * SR), .001, .012) * r.uniform(.4, 1.2), .5 * r.random() ** 2) for j in range(16)]; add(out, sweep(120, 45, .5) * env(int(.5 * SR), .004, .14) * .9, .1); return room(out, .9, .3)
+def fall(): out = np.zeros(int(3 * SR)); add(out, grow()[:int(1.1 * SR), 0] * .8, 0); add(out, band(N(1.6, 2), 40, 260) * env(int(1.6 * SR), .005, .30) * 3, 1.0); add(out, band(N(1.2, 3), 1200, 6000) * env(int(1.2 * SR), .03, .28) * .5, 1.0); return room(out, 1, .3)
+def roar(): s = 3.4; t = T(s); n = N(s, 12); return room(np.tanh((band(n, 30, 140) * 4 + band(n, 240, 800) * .7) * np.sin(np.pi * (t / s) ** .55) ** 2 * 1.3) + sweep(70, 34, s) * np.sin(np.pi * t / s) * .5, 1.6, .4)
+def held(): out = np.zeros(int(4.5 * SR)); add(out, roar()[:, 0][::-1][:int(2.2 * SR)] * .5 * np.linspace(1, 0, int(2.2 * SR)), 0); add(out, wake()[:int(4 * SR), 0] * .9, .2); return room(out, 2, .3)
+def caught(): s = 1.2; t = T(s); return band(N(s, 15), 60, 900) * np.minimum(1, t / .25) * np.exp(-np.maximum(0, t - .25) * 4) * 1.6 + sweep(300, 60, s) * np.exp(-t * 3) * .35
+def wings(): out = np.zeros(int(.8 * SR)); [add(out, band(N(.06, j), 700, 3600) * np.sin(np.pi * np.linspace(0, 1, int(.06 * SR))) * (.5 - j * .05), j * .085) for j in range(8)]; add(out, chirp(77) * .16, .1); return out
+def hooves(): out = np.zeros(int(1.7 * SR)); [add(out, (sweep(170, 70, .08) * env(int(.08 * SR), .002, .02) + band(N(.08, j), 300, 1500) * .2) * (.8 - i * .14), i * .36 + j * .07) for i in range(5) for j in range(3)]; return room(out, .7, .3)
+def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 2 * .32
+
+
+LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, cloth=cloth, rolling=rolling)
+ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves)}}
+
+
+def run(name):
+    x = LOOPS[name]() if name in LOOPS else ONCE[name][0](*ONCE[name][1:])
+    if name not in LOOPS: n = min(len(x), int(.02 * SR)); f = np.linspace(1, 0, n); x[-n:] = x[-n:] * (f[:, None] if x.ndim == 2 else f)
+    peak = np.abs(x).max(); rms = np.sqrt((x ** 2).mean()); g = min(.89 / peak, (.12 if name in LOOPS else 9) / rms); x = x * g
+    with tempfile.NamedTemporaryFile(suffix=".wav") as w:
+        wavfile.write(w.name, SR, (x * 32767).astype(np.int16)); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w.name, "-c:a", "libvorbis", "-q:a", "4", f"{OUT}/{name}.ogg"], check=True)
+    seam = float(np.abs(x[0] - x[-1]).max()) if name in LOOPS else 0
+    return name, len(x) / SR, seam, bool(np.isfinite(x).all())
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True); want = sys.argv[1] if len(sys.argv) > 1 else ""
+    with Pool(4) as p:
+        for n, s, seam, ok in p.imap_unordered(run, [n for n in (*LOOPS, *ONCE) if want in n]): print(f"{n:10s} {s:5.1f} s" + (f"  seam {seam:.3f}" if seam else "") + ("" if ok else "  BROKEN"))

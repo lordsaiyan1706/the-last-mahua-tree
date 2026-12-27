@@ -6,7 +6,7 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 ![The Mahua in its glade, rendered in the engine](art/concepts/evolution/mahua_glade.webp)
 
 **Status (27 Dec 2026):** the first complete version of [Chapter 1](docs/CHAPTER_1.md) is playable from start to finish.
-There is **no sound yet**, and it has not been played by a person or measured on a real graphics card.
+It has sound, a gliding scarf and a chase. Its feel is being tuned from play by the project lead.
 
 ## See it running
 
@@ -20,10 +20,10 @@ There is **no sound yet**, and it has not been played by a person or measured on
 | Control | Action |
 |---|---|
 | A / D or arrows | run (hold Shift to walk) |
-| Space | jump; hold for higher |
+| Space | jump; hold for higher; keep holding to glide once the scarf is awake |
 | W / S at a vine | climb; Space to let go |
 | E | touch |
-| Esc | pause, return to the last light, begin again |
+| Esc | pause, sound, return to the last light, begin again |
 | - and = | zoom |
 
 A gamepad works too: stick, A to jump, X to touch, Start to pause.

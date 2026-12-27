@@ -33,12 +33,16 @@ All made by `chapter1.py`, in `environment/chapter1/`, in engine.
 
 | Pieces | Type | Notes |
 |---|---|---|
-| `ground_00` to `ground_16` | terrain | 1024 px wide, join invisibly |
+| `ground_00` to `ground_22` | terrain | 1024 px wide, join invisibly |
 | `platform_0 1 2`, `bridge`, `gate`, `vine_0 1`, `stone` | gameplay | natural; the bridge carries one ornamented thread |
 | `pattern_asleep`, `pattern_awake`, `crook`, `crook_light` | interaction | two states each |
+| `spring` | gameplay | the bouncing mushroom; ornamented so it reads as something that acts |
+| `scarf_asleep`, `scarf_awake` | interaction | the stone that wakes her scarf |
 | `flower`, `feather` | collectibles | ornamented |
 | `deer` | animal | 9 frames, ornamented: graze, stand, alert, run |
 | `birds` | animal | 4 frames: perch and wing beats |
+
+Sound: 33 files in `game/assets/sound/`, all from `sound.py`: 9 looping beds and 24 short sounds.
 
 Font: Alegreya (SIL Open Font License, included).
 
@@ -57,4 +61,4 @@ The approved originals are in `art/concepts/v1_approved/`. These boards are **no
 | Objects | moving platform, rope | 5 |
 | Interface | drawn frame and buttons, chapter select, settings | 5 |
 | River, bamboo, spirit woods, caves | per chapter | 6 |
-| Sound | ambience, footsteps, music | 5 to 7 |
+| Sound | wood and stone footsteps, more music | 5 to 7 |
