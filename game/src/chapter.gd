@@ -13,6 +13,7 @@ const WISDOM := {
 	&"river": ["The River's Wisdom", "Water does not fight the stone. It goes on.", "K, or right mouse, to rush straight through danger", "RB to rush straight through danger"],
 	&"light": ["The Flower's Wisdom", "Open, and the dark steps back.", "Hold J until you shine, then let go", "Hold B until you shine, then let go"],
 	&"night": ["The Night's Wisdom", "A light held close shows only your own feet.", "B to send your light ahead.  Hold W or S to send it up or down", "Y to send your light ahead.  Hold up or down to send it there"],
+	&"memory": ["The Memory's Wisdom", "What was, is still under what is.", "B to remember, for a few breaths.  B again to let go", "Y to remember, for a few breaths.  Y again to let go"],
 	&"bamboo": ["The Bamboo's Wisdom", "Bend, and you will rise higher than what stands stiff.", "Press Space again in the air to leap a second time", "Press A again in the air to leap a second time"],
 }
 @onready var page: Page = $Page
@@ -97,13 +98,16 @@ func begin(title: String, small: String) -> void:
 	settle_camera()
 	_follow_air()
 	_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty() and not Journey.play_opening
-	if _title_up: page.title(title, small)
 	if Journey.play_opening or "--opening" in OS.get_cmdline_user_args():
 		Journey.play_opening = false
 		director = _cinematic()
-		add_child(director)
-		director.play(self)
-	else: page.fade(0.0, 1.6)
+		if director != null:
+			add_child(director)
+			director.play(self)
+	if director == null:
+		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty()
+		if _title_up: page.title(title, small)
+		page.fade(0.0, 2.4)
 	Engine.time_scale = TEMPO if director == null else 1.0
 
 
@@ -156,7 +160,8 @@ func every_frame(delta: float) -> void:
 		if not busy and i > light_index and traveller.is_on_floor() and absf(traveller.position.x - c.node.position.x) < 80.0 and absf(traveller.position.y - c.node.position.y) < 80.0:
 			light_index = i
 			traveller.petals = Traveller.PETALS
-			Sound.play(&"lamp", 0.6)
+			Sound.play(&"lamp", 0.5)
+			Sound.answer(0.30)
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
@@ -295,7 +300,8 @@ func _chime() -> void:
 	var now := Time.get_ticks_msec()
 	_run_of = _run_of + 1 if now - _last_chime < 2600 else 0
 	_last_chime = now
-	Sound.play(&"pick", 0.42, randf_range(0.85, 1.25))
+	Sound.play(&"pick", 0.30, randf_range(0.85, 1.25))
+	Sound.play(StringName("ting_%d" % (mini(_run_of, 5) + randi() % 3)), 0.20)
 
 
 func count(kind: String) -> int:

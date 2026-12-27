@@ -350,8 +350,45 @@ def hooves(): out = np.zeros(int(1.7 * SR)); [add(out, (sweep(170, 70, .08) * en
 def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 2 * .32
 
 
-LOOPS = dict(forest=forest, lonely=lonely, deep=deep, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)
-ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
+# ------------------------------------------------------------------ mist: what the forest sounds like when nothing happens
+
+def cave(x, s=6.0, wet=1.0, k=1, dark_=2600):
+    """A very long, dark echo: a valley full of fog."""
+    n = int(s * SR); out = []
+    for ch in (0, 1): ir = np.random.default_rng(900 + k * 10 + ch).normal(0, 1, n) * np.exp(-np.arange(n) / SR * 5.2 / s) * np.clip(np.arange(n) / SR / .09, 0, 1); ir = band(ir, 140, dark_); ir /= np.sqrt((ir ** 2).sum()); w = fftconvolve(x, ir); out.append(w * wet + np.r_[x, np.zeros(n - 1)][:len(w)])
+    return np.stack(out, 1)
+
+
+def mist():
+    """Air moving through a great many trees, so slowly that it almost becomes a chord. Breath, not strings: narrow bands of wind on low D, A and D, swelling one after another."""
+    s = 48; out = np.zeros((int((s + 5) * SR), 2))
+    for ch in (0, 1):
+        for i, (f, g) in enumerate(((73.4, 1.5), (110, 1.0), (146.8, .85), (220, .42), (261.6, .22), (349.2, .13))):
+            n = N(s + 5, 700 + i * 2 + ch); out[:, ch] += band(n, f * .988, f * 1.012, 1) * g * 5.5 * (.12 + .88 * slow(s + 5, .13, 720 + i) ** 2)
+        out[:, ch] += band(N(s + 5, 740 + ch), 180, 700) * .20 * slow(s + 5, .16, 742 + ch) ** 1.5 + band(N(s + 5, 744 + ch), 2200, 6000) * .035 * slow(s + 5, .2, 746 + ch) ** 2
+    return loop(out, 5)
+
+
+TINGS = (17, 20, 22, 24, 27, 29, 32, 34)                # D F G A C D F G, high up: the notes of "By the Fire"
+def ting(k):
+    """A drop of water on something thin and hard, a long way inside the fog."""
+    f = NOTE(TINGS[k]); s = 2.4; t = T(s); r = np.random.default_rng(750 + k)
+    x = sum(a * np.sin(2 * np.pi * f * q * t + r.uniform(0, 6)) * np.exp(-t * d) for q, a, d in ((1, 1, 2.6), (2.756, .20, 7), (5.40, .06, 15), (1.003, .5, 2.2))) * np.minimum(1, t / .004)
+    x += .10 * band(N(s, 760 + k), 2500, 7000) * np.exp(-t * 70); return cave(x * .5, 6.5, .85, k)
+
+
+def far(k):
+    """Something, somewhere: a hollow trunk knocked by the wind, old wood turning, one bird asking, a branch letting go."""
+    if k == 0: x = np.zeros(int(2.2 * SR)); [add(x, pluck(118 * q, .7, .5) * v, a) for a, q, v in ((0, 1, 1), (.34, 1.06, .6), (1.3, .94, .4))]
+    elif k == 1: x = np.zeros(int(2.4 * SR)); [add(x, mono(creak()) * v, a) for a, v in ((0, .8), (.8, .5), (1.5, .3))]; x = band(x, 90, 900) * 1.6
+    elif k == 2: x = np.zeros(int(2.6 * SR)); add(x, whistle((880, 1046, 988), .7, .001) * .7, 0); add(x, whistle((988, 880, 784), .9, .001) * .5, 1.1)
+    elif k == 3: x = np.zeros(int(2 * SR)); add(x, mono(crack()) * .6, 0); add(x, band(N(.9, 780), 60, 260) * np.exp(-T(.9) * 7) * 1.5, .7)
+    else: x = np.zeros(int(3 * SR)); [add(x, whistle((f, f * 1.02, f * .98), .42, .002) * v, a) for a, f, v in ((0, 523, .6), (.75, 523, .5), (1.5, 466, .45))]
+    return cave(x, 7.0, 2.2, 20 + k, 1500)
+
+
+LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)
+ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
 
 
 def run(name):

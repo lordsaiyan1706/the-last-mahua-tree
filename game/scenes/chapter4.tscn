@@ -5692,8 +5692,8 @@ offset = Vector2(-324, -24)
 material = SubResource("m35")
 
 [node name="lens_2" type="Sprite2D" parent="Front"]
-position = Vector2(1083, 1386)
-scale = Vector2(-2.480, 2.480)
+position = Vector2(1083, 1506)
+scale = Vector2(-5.000, 5.000)
 texture = ExtResource("lens_2")
 centered = false
 offset = Vector2(-90, -482)

@@ -174,7 +174,7 @@ def lens(k):
         for q in range(9): x = 90 + q * 115 + r.normal(0, 30); L = r.uniform(260, 960) * (1 if q % 3 else .5); spray(a, [(x, -10), (x + r.normal(0, 40), L * .5), (x + r.normal(0, 60), L)], 8, 40, [B, B], q, 0, 7, .7)
         return a, {}
     if k == 2:                                                                       # one great stem
-        L = Layer(620, 1900); L.tube([(290, 1920), (320, 1300), (280, 700), (330, -20)], [400, 300, 280, 300], SAL, 4, 10, .1, plates=1.4); L.tube([(300, 640), (440, 420), (620, 330)], [90, 60, 40], SAL, 6, 5, .1); a = L.brushed(density=.4); creeper(a, resample(spline([(330, 1800), (400, 1200), (380, 700)], False), 10), 7, 60, 30, [B, B]); return a, dict(foot=1880)
+        L = Layer(620, 1900); L.tube([(290, 1920), (320, 1300), (280, 700), (330, -20)], [215, 160, 146, 158], SAL, 4, 10, .1, plates=1.4); L.tube([(300, 640), (440, 420), (620, 330)], [60, 40, 22], SAL, 6, 5, .1); a = L.brushed(density=.4); creeper(a, resample(spline([(330, 1800), (400, 1200), (380, 700)], False), 10), 7, 60, 30, [B, B]); return a, dict(foot=1880)
     a = Art(1100, 420)                                                               # long grass
     for q in range(210): x = r.uniform(120, 980); g = r.normal(0, .35); L = r.uniform(130, 390) * math.sin(math.pi * (x - 60) / 980); S = spline([(x, 420), (x + g * L * .3, 420 - L * .6), (x + g * L * .9 + 20, 420 - L)], False, 9); a.fill(stroke_poly(S, [7, 6, 3.4, .6]), B)
     return a, dict(foot=410)

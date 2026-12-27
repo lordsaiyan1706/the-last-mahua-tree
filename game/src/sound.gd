@@ -2,11 +2,16 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme"]
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme"]
 const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4"]      # heard in the cinematics only: in play the forest does the talking
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
+var hush_in := 34.0                      # seconds until the jungle next holds its breath
+var _quiet := 0.0                        # 0 as usual, 1 holding it
+var _ting_in := 5.0
+var _far_in := 14.0
+var _last_ting := 3
 var level := 0
 var under_water := false                 # everything sounds far away with her head under
 var alive := 1.0                         # how much of the forest around her has its colour back: grey is wind, colour is birds
@@ -32,7 +37,7 @@ func _ready() -> void:
 	var limit := AudioEffectHardLimiter.new()        # many things at once must never crackle
 	limit.ceiling_db = -1.5
 	AudioServer.add_bus_effect(0, limit)
-	for i in 16:
+	for i in 24:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
 		_voices.append(v)
@@ -120,13 +125,15 @@ func hush() -> void:
 ## A place asks for "forest" or "lonely"; what is heard of it depends on how much has come back to life.
 func _wish(b: StringName) -> float:
 	var place: float = _want[&"forest"] + 0.5 * alive * _want[&"lonely"]
+	var held := 1.0 - 0.80 * _quiet
 	match b:
-		&"forest": return _want[b] * (0.12 + 0.28 * alive)
-		&"lonely": return _want[b] * (1.0 - 0.6 * alive) + _want[&"forest"] * (1.0 - alive) * 0.85
-		&"morning": return place * alive * (0.62 + 0.38 * stir) * (1.0 - night)
-		&"insects": return place * maxf(alive, night) * (0.30 + 0.45 * night)
-		&"dark": return place * night * 0.9
-		&"leaves": return place * (0.10 + 0.22 * alive + 0.45 * stir)
+		&"mist": return minf(1.0, place * 1.5) * (0.62 + 0.25 * _quiet)
+		&"forest": return _want[b] * (0.07 + 0.16 * alive) * held
+		&"lonely": return (_want[b] * (1.0 - 0.6 * alive) + _want[&"forest"] * (1.0 - alive) * 0.85) * 0.55 * held
+		&"morning": return place * alive * (0.30 + 0.26 * stir) * (1.0 - night) * held
+		&"insects": return place * maxf(alive, night) * (0.15 + 0.30 * night) * held
+		&"dark": return place * night * 0.75 * held
+		&"leaves": return place * (0.08 + 0.14 * alive + 0.36 * stir) * held
 	return _want[b]
 
 
@@ -135,10 +142,11 @@ func _process(delta: float) -> void:
 	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 2.4       # the rest is echo
 	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
 	if _music != null: _music.volume_db = linear_to_db(_music_level * (1.0 - 0.80 * _aside))
+	_small_hours(delta)
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
 		var now := db_to_linear(p.volume_db) if p.playing else 0.0
-		var quick := 5.0 if b in [&"cloth", &"rolling", &"breath"] else 1.1
+		var quick := 5.0 if b in [&"cloth", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"] else 0.42      # places melt into one another
 		var goal := _wish(b)
 		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))
 		if p.stream == null: continue
@@ -146,6 +154,35 @@ func _process(delta: float) -> void:
 			if not p.playing: p.play(0.0)
 			p.volume_db = linear_to_db(now)
 		elif p.playing: p.stop()
+
+
+## The small things: a ting in the fog now and then, something far away, and the moments when everything holds its breath.
+func _small_hours(delta: float) -> void:
+	var place := maxf(_want[&"forest"], _want[&"lonely"])
+	hush_in -= delta
+	_quiet = move_toward(_quiet, 1.0 if hush_in < 0.0 and hush_in > -7.0 else 0.0, delta * 0.45)
+	if hush_in < -11.0: hush_in = randf_range(38.0, 75.0)
+	if place < 0.05 or _want[&"battle"] + _want[&"chase"] + _want[&"theme"] + _want[&"gallop"] > 0.05 or (_teller.playing or _music != null) or get_tree().paused: return
+	_ting_in -= delta * (1.0 + 0.8 * alive)
+	if _ting_in < 0.0:
+		_ting_in = randf_range(5.0, 13.0)
+		_tings(1 if randf() < 0.55 else randi_range(2, 3), 0.13 + 0.05 * randf())
+	_far_in -= delta
+	if _far_in < 0.0:
+		_far_in = randf_range(19.0, 42.0)
+		play(&"far", randf_range(0.10, 0.22), randf_range(0.88, 1.08), 5)
+
+
+## One to three drops, each near the last, never in time.
+func _tings(n: int, volume: float) -> void:
+	for i in n:
+		_last_ting = clampi(_last_ting + [-2, -1, 1, 2][randi() % 4], 0, 7)
+		play(StringName("ting_%d" % _last_ting), volume * (1.0 - 0.22 * i))
+		await get_tree().create_timer(randf_range(0.28, 0.95)).timeout
+
+
+## Something gave way to her: a flower let go, a light took. The fog answers.
+func answer(volume := 0.26) -> void: _tings(2, volume)
 
 
 func next_level() -> String:

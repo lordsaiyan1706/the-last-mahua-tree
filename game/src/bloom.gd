@@ -9,6 +9,7 @@ const PLANT := 62.0                      # px between plants
 
 var world: Chapter
 var flow := 0.0
+var hand := false                        # the chapter itself says where the colours are
 var paints := true                       # this chapter returns its colour to her
 var life := PackedFloat32Array()
 var around := 1.0                        # how alive the picture is where the camera looks
@@ -144,7 +145,7 @@ func _process(delta: float) -> void:
 	if flow >= 1.0 and not _was_full: _full()
 	_was_full = flow > 0.8 if _was_full else flow >= 1.0
 	# ---- colour
-	if paints:
+	if paints and not hand:
 		_reach(she.position.x, 130.0 + 210.0 * flow, delta * 3.0)
 		for w in _waves:
 			w.r += w.speed * delta

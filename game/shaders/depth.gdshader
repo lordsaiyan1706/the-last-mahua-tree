@@ -20,11 +20,13 @@ uniform float edge = 1.0;                   // how much sun its rim catches
 uniform float mass = 0.0;                   // 1: earth and rock. Lit along its top, and dark within
 uniform float depthless = 0.0;              // 1: a drawn thing that must keep its own colours (the Mahua, signs)
 varying vec2 world;
+varying vec4 tone;                          // what the scene does to its modulate
 varying flat vec2 side;                     // which way the picture's own x and y run on the screen
 varying flat vec2 down;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	tone = COLOR;
 	vec2 a = (MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xy;
 	vec2 b = (MODEL_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xy;
 	side = a / max(dot(a, a), 0.0001);
@@ -82,5 +84,5 @@ void fragment() {
 	float thickness = clamp(haze + glow * 0.34 * smoothstep(0.02, 0.4, haze), 0.0, 1.0);
 	c.rgb = mix(body, air, thickness);
 	c.a *= opacity * tint.a * (1.0 - sink * smoothstep(0.72, 1.0, UV.y));
-	COLOR = c;
+	COLOR = c * tone;
 }

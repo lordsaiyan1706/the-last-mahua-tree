@@ -1,0 +1,303 @@
+extends Node
+## Plays Chapter 5 from start to finish with the same keys a player has, and checks every step of it.
+##   godot --headless --fixed-fps 60 --path game res://tests/chapter5.tscn
+
+var game: Node2D
+var she: Traveller
+var log_: Array[String] = []
+var time := 0.0
+
+
+func _physics_process(delta: float) -> void: time += delta
+
+
+func _ready() -> void:
+	# the same luck every time, so a failure can be looked at again; -- --luck=5 tries another
+	var luck := 1
+	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--luck="): luck = arg.get_slice("=", 1).to_int()
+	seed(luck)
+	game = (load("res://scenes/chapter5.tscn") as PackedScene).instantiate()
+	add_child(game)
+	she = game.get_node(^"Traveller")
+	if "--shoot" in OS.get_cmdline_user_args(): return
+	_play()
+
+
+func frames(n: int) -> void: for i in roundi(n / Engine.time_scale): await get_tree().physics_frame
+
+
+func check(ok: bool, what: String) -> void:
+	log_.append(what)
+	print("ok   " if ok else "FAIL ", what, "   (%d, %d) at %.0f s" % [she.position.x, she.position.y, time])
+	if ok: return
+	print("CHAPTER FAILED")
+	get_tree().quit(1)
+	set_process(false)
+	await get_tree().create_timer(100.0).timeout
+
+
+## Runs to x, jumping (full height) as she passes each x in jumps. Hops when a step stops her.
+func run(to: float, jumps: Array = [], seconds := 14.0) -> void:
+	var way := signf(to - she.position.x)
+	var act := &"move_right" if way > 0.0 else &"move_left"
+	var left := jumps.duplicate()
+	var end := time + seconds
+	Input.action_press(act)
+	while (to - she.position.x) * way > 0.0 and time < end:
+		if not left.is_empty() and (she.position.x - float(left[0])) * way >= 0.0 and she.is_on_floor():
+			left.pop_front()
+			Input.action_press(&"jump")
+			await frames(27)
+			Input.action_release(&"jump")
+		await frames(1)
+	Input.action_release(act)
+	await frames(12)
+
+
+func fight(reach := 620.0, seconds := 20.0) -> void:
+	var end := time + seconds
+	while time < end and not game.busy:
+		var near: Node2D = null
+		for f in get_tree().get_nodes_in_group(&"foe"):
+			if not (f is Foe) or f.gone or absf(f.position.x - she.position.x) > reach or absf(f.position.y - she.position.y) > 330.0: continue
+			if near == null or absf(f.position.x - she.position.x) < absf(near.position.x - she.position.x): near = f
+		if near == null: break
+		var d := near.position.x - she.position.x
+		if absf(d) > 105.0 and game.on_land(she.position.x + signf(d) * 70.0) != 1000.0: _go_to(near.position.x)
+		else:
+			_go_to(she.position.x + 0.0)
+			if signf(d) != she.facing: _go_to(she.position.x + signf(d) * 40.0); await frames(3)
+			await tap(&"strike", 12)
+		await frames(1)
+	still()
+	await frames(8)
+
+
+func touch() -> void:
+	Input.action_press(&"interact")
+	await frames(3)
+	Input.action_release(&"interact")
+	await frames(40)
+	var end := time + 14.0
+	while game.busy and time < end: await frames(1)
+
+
+func tap(key: StringName, wait_for: int) -> void:
+	Input.action_press(key)
+	await frames(2)
+	Input.action_release(key)
+	await frames(wait_for)
+
+
+func still() -> void: for a: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
+
+
+func _steer(x: float) -> void:
+	if x > she.position.x + 16.0: Input.action_release(&"move_left"); Input.action_press(&"move_right")
+	elif x < she.position.x - 16.0: Input.action_release(&"move_right"); Input.action_press(&"move_left")
+	else: Input.action_release(&"move_right"); Input.action_release(&"move_left")
+
+
+## Leaps from the edge at x to land around to.
+func leap(x: float, to: float, twice := false) -> void:
+	var end := time + 8.0
+	Input.action_press(&"move_right")
+	while she.position.x < x and she.is_on_floor() and time < end: await frames(1)
+	Input.action_press(&"jump")
+	await frames(24)
+	Input.action_release(&"jump")
+	var again := twice
+	while not she.is_on_floor() and time < end and not game.busy:
+		_go_to(to)
+		if again and she.velocity.y > 60.0: again = false; await tap(&"jump", 14)
+		await frames(1)
+	for a: StringName in [&"move_left", &"move_right"]: Input.action_release(a)
+
+
+func _go_to(x: float) -> void:
+	var off := x - she.position.x
+	if off > 26.0: Input.action_release(&"move_left"); Input.action_press(&"move_right")
+	elif off < -26.0: Input.action_release(&"move_right"); Input.action_press(&"move_left")
+	else: Input.action_release(&"move_left"); Input.action_release(&"move_right")
+
+
+func until(what: Callable, seconds: float) -> bool:
+	var end := time + seconds
+	while not what.call() and time < end: await frames(1)
+	return what.call()
+
+
+func settle() -> void:
+	while game.busy: await frames(1)
+	await frames(20)
+
+
+## Presses B until the world is what it was (or what it is).
+func remember(on := true) -> void:
+	var end := time + 6.0
+	while game.remembering != on and time < end:
+		await tap(&"bloom", 6)
+	await frames(18)
+
+
+func rested() -> void: await until(func() -> bool: return game.held_breath > 0.98, 6.0)
+
+
+func _play() -> void:
+	await frames(40)
+	var part := ""
+	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--from="): part = arg.get_slice("=", 1)
+	if part != "": await _from(part)
+	else:
+		await run(960)
+		await touch()
+		await check(she.wisdom.has(&"memory"), "the stone taught her to remember")
+		await run(1500)
+		await check(she.position.x < 1470.0, "rubble fills the passage now")
+		await remember()
+		await run(2200)
+		await check(she.position.x > 2150.0 and game.light_index == 1, "walked through it as it was")
+		await remember(false)
+		await rested()
+		await run(2230)
+		await remember()
+		await run(3760)
+		await check(she.position.x > 3700.0 and she.position.y < 720.0, "crossed the bridge that is no longer there")
+		await remember(false)
+		await fight(900.0)
+		await run(5030)
+		Input.action_press(&"move_right")
+		await until(func() -> bool: return she.position.y > 1100.0 and she.is_on_floor(), 5.0)
+		still()
+		await check(she.position.y > 1100.0, "down in the dry tank")
+	if part in ["", "tank"]:
+		await run(5820)
+		await rested()
+		await remember()
+		var end := time + 7.0
+		while she.position.x < 6040.0 and time < end:
+			Input.action_press(&"move_right")
+			Input.action_press(&"move_up")
+			if she.swimming and she.position.y - 730.0 < 160.0: await tap(&"jump", 14); Input.action_press(&"jump"); await frames(26); Input.action_release(&"jump")
+			await frames(1)
+		still()
+		await frames(20)
+		await check(she.position.x > 5990.0 and she.position.y < 440.0, "swam up in water that is long gone")
+	if part in ["", "tank", "tree"]:
+		await run(6120)
+		await rested()
+		await run(6690)
+		await remember()
+		await touch()
+		await check(game.tended, "tended the sapling")
+		await until(func() -> bool: return not game.remembering, 3.0)
+		await frames(20)
+		await run(6400)
+		await _up(6560.0, 150.0)
+		await _up(6900.0, -60.0)
+		await _up(7360.0, -240.0)
+		await check(she.position.y < -200.0 and she.position.x > 7290.0, "climbed the tree it became")
+	if part in ["", "tank", "tree", "slabs"]:
+		await fight(700.0)
+		await run(8230)
+		await rested()
+		await leap(8290.0, 8620.0)
+		await check(absf(she.position.x - 8620.0) < 190.0 and she.position.y < -200.0, "first slab, now")
+		await run(8760)
+		await _across(9260.0, true)
+		await check(absf(she.position.x - 9260.0) < 190.0 and she.position.y < -150.0, "second slab, then")
+		await run(9400)
+		await _across(9900.0, false)
+		await check(absf(she.position.x - 9900.0) < 190.0 and she.position.y < -80.0, "third slab, now")
+		await rested()
+		await run(10040)
+		await _across(10540.0, true)
+		await run(10680)
+		await leap(10690.0, 11140.0, true)
+		await check(she.position.x > 11080.0 and she.position.y < 270.0, "over the chasm through both times")
+		await remember(false)
+	if part in ["", "tank", "tree", "slabs", "watcher"]:
+		await run(11180)
+		await check(game.light_index == 5, "the light before the field")
+		var seen := 0.0
+		for x: float in [11750.0, 12400.0, 13050.0, 13700.0, 14350.0, 15180.0]:
+			await until(func() -> bool: return absf(game.watcher.beam_x - she.position.x) > 420.0 and (game.watcher.beam_x < she.position.x or game.watcher.beam_x > x + 380.0), 25.0)
+			await run(x, [], 6.0)
+			seen = maxf(seen, game.watcher.alarm)
+		await check(game.light_index == 6, "crossed the field unseen (alarm at most %.2f)" % seen)
+	if part in ["", "tank", "tree", "slabs", "watcher", "stone"]:
+		await run(15500)
+		for i in 3:
+			await rested()
+			await remember()
+			await run(17100.0, [], 5.4)
+			if game.door_open: break
+			await remember(false)
+			await run(she.position.x - 60.0)
+		await check(game.door_open, "pushed the stone while nothing held it, in %d goes" % game.get_node(^"Cube").position.x)
+		await settle()
+		await remember(false)
+		await leap(she.position.x + 10.0, 16800.0, true)
+		await fight(700.0)
+		await run(17480)
+		await check(game.light_index == 7, "through the door, to the light before the chase")
+	await rested()
+	await _run_for_it()
+	await check(game.light_index == 8 and not game.fade.running, "outran the Fade through both times")
+	await run(23800)
+	await touch()
+	await until(func() -> bool: return not game.busy, 25.0)
+	await check(game.finished, "the patterns came back")
+	print("chapter ok   %d s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
+	get_tree().quit()
+
+
+func _up(x: float, y: float) -> void:
+	for i in 4:
+		if she.is_on_floor() and she.position.y < y + 12.0 and absf(she.position.x - x) < 190.0: return
+		await leap(she.position.x + 6.0 if x > she.position.x else -1e6, x, true)
+		await frames(10)
+
+
+## A leap that changes time on the way.
+func _across(to: float, then: bool) -> void:
+	Input.action_press(&"move_right")
+	Input.action_press(&"jump")
+	await frames(14)
+	await tap(&"bloom", 1)
+	await frames(8)
+	Input.action_release(&"jump")
+	var again := true
+	var end := time + 5.0
+	while not she.is_on_floor() and time < end and not game.busy:
+		_go_to(to)
+		if again and she.velocity.y > 60.0: again = false; await tap(&"jump", 12)
+		await frames(1)
+	still()
+	await frames(6)
+
+
+func _run_for_it() -> void:
+	var end := time + 30.0
+	Input.action_press(&"move_right")
+	while game.light_index < 8 and time < end and not game.busy:
+		var x := she.position.x
+		if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 20 == 0: print("trace %d,%d v%d fade %d past %.1f breath %.2f light %d held %s" % [x, she.position.y, she.velocity.x, game.fade.x, game.past, game.held_breath, game.light_index, she.held])
+		if x > 17950.0 and x < 18100.0 and not game.remembering: await tap(&"bloom", 4)
+		if x > 20090.0 and x < 20250.0 and game.remembering: await tap(&"bloom", 4)
+		if x > 21110.0 and x < 21160.0 and she.is_on_floor(): Input.action_press(&"jump"); await frames(26); Input.action_release(&"jump"); await frames(3); Input.action_press(&"jump"); await frames(24); Input.action_release(&"jump")
+		await frames(1)
+	still()
+	await settle()
+
+
+## Starts a later part directly, for looking at one thing.
+func _from(part: String) -> void:
+	game._learn_quietly()
+	var at := {"tank": [2, 5500.0, 1170.0], "tree": [3, 6120.0, 410.0], "slabs": [4, 8000.0, -250.0], "watcher": [4, 11130.0, 230.0], "stone": [6, 15180.0, 240.0], "chase": [7, 17480.0, 230.0]}[part] as Array
+	game.light_index = at[0]
+	if part != "tank" and part != "tree": game.tended = true
+	if part == "chase": game.door_open = true; game._settle()
+	she.place(Vector2(at[1], at[2]))
+	game.settle_camera()
+	await frames(40)

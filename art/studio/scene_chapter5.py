@@ -1,0 +1,99 @@
+"""Places Chapter 5 and writes game/scenes/chapter5.tscn.    python3 art/studio/scene_chapter5.py    (discards changes made by hand in Godot)"""
+import json, re
+from stage import *
+J_ = lambda f: json.load(open(f"{ROOT}/game/assets/environment/{f}/pieces.json"))
+BOOK, ONE = J_("chapter5"), J_("chapter1"); LAND = BOOK["land"]; W, MID = 25600, 12000
+WAY = [(-900, 700), (5000, 690), (6100, 440), (7000, 420), (7500, -200), (8300, -240), (11000, 220), (21300, 244), (22000, 310), (27500, 320)]
+
+
+def ground(x, gap=None):
+    for line in LAND:
+        if line[0][0] <= x <= line[-1][0]:
+            for (a, b), (c, d) in zip(line, line[1:]):
+                if a <= x <= c and c > a: return b + (d - b) * (x - a) / (c - a)
+    return gap
+
+
+way = lambda c: next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WAY, WAY[1:]) if a <= c <= e), 320)
+S = Stage(["golden", "chapter1", "chapter5"], ground, 23); S.where.update({k: "chapter5" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
+S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "scarf_asleep", "scarf_awake", "platform_0", "platform_1", "platform_2", "vine_0", "vine_1")}); S.book.update({k: v for k, v in ONE.items() if k in S.where and S.where[k] == "chapter1"})
+for k in ("mural_wall", "mural_tree", "mural_deer", "mural_birds", "mural_people"): S.where[k] = "village"
+node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
+for n, d in (("Distance", .80), ("Far", .56), ("Near", .26)): node(n, "Node2D", metadata__depth=d)
+P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
+for k, line in enumerate(LAND):
+    lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
+    node("Deep", "Polygon2D", P, color="Color(0.1, 0.12, 0.11, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
+# what is left of the place, standing behind the way
+for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (12050, 0, .95, .16, 1), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
+for x, k, s in ((180, "a", .9), (1240, "b", .85), (4950, "c", .72), (7050, "a", .78), (7700, "b", .76), (11420, "b", .8), (15480, "a", .84), (17050, "c", .8), (19980, "b", .7), (22200, "a", .9), (25000, "c", 1.0)):
+    if ground(x) is not None: put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08))
+for n, v in BOOK.items():
+    if n.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth"))
+B = node("Bodies", "StaticBody2D")
+for line in LAND: S.solid("Land", B, [tuple(p) for p in line] + [(line[-1][0] - 60, 2000), (line[0][0] + 60, 2000)])
+S.sub.append('[sub_resource type="WorldBoundaryShape2D" id="wall"]\n'); E = node("Ends", "StaticBody2D")
+node("Left", "CollisionShape2D", E, position="Vector2(70, 0)", rotation=1.5707964, shape='SubResource("wall")'); node("Right", "CollisionShape2D", E, position="Vector2(25250, 0)", rotation=-1.5707964, shape='SubResource("wall")')
+soft = mat("depth", wind=9.0, bend=26.0); x = 60
+while x < W:
+    q = x + R.uniform(-44, 44); x += 84; y = ground(q)
+    if y is None or abs(ground(q + 40, y) - ground(q - 40, y)) > 60: continue
+    put(R.choice(["tuft_0", "tuft_1", "tuft_1", "fern_0", "tuft_2"]), P, q, None, R.uniform(.4, .85), flip(), soft)
+
+# the wall of patterns, at the end
+Z = node("Patterns", "Node2D", position=f"Vector2(22980, {ground(23800) - 700:.0f})", scale="Vector2(0.76, 0.76)")
+node("Stone", "Sprite2D", Z, texture=S.tex("mural_wall"), centered="false", modulate="Color(0.30, 0.30, 0.31, 1)")
+for n in ("deer", "people", "tree", "birds"): node(n.capitalize(), "Sprite2D", Z, texture=S.tex(f"mural_{n}"), centered="false", modulate="Color(0.72, 0.68, 0.62, 1)", material=mat("grow", True, grown=0.0))
+
+# ------------------------------------------------------------------ what is only there then, or only there now
+T = node("Times", "Node2D"); D = lambda: mat("depth")
+
+
+def thing(name, then, x, y, piece, at, size=None, shape_at=(0, 0), s=1.0, one_way=False, **meta):
+    a = node(name, "StaticBody2D", T, position=f"Vector2({x}, {y})", script=S.script("then"), metadata__then="true" if then else "false", **{f"metadata__{k}": v for k, v in meta.items()})
+    if piece: v = S.book[piece]; node("Art", "Sprite2D", a, texture=S.tex(piece), centered="false", offset=f"Vector2({at[0]}, {at[1]})", scale=f"Vector2({s}, {s})", material=D())
+    if size: node("Shape", "CollisionShape2D", a, position=f"Vector2({shape_at[0]}, {shape_at[1]})", shape=S.box(*size), **(dict(one_way_collision="true") if one_way else {}))
+    return a
+
+
+def gate_(x): y = ground(x) + 8; thing("Passage", True, x, y, "gateway_then", (-380, -870)); thing("Rubble", False, x, y, "gateway_now", (-380, -870), (620, 640), (0, -320))
+gate_(1750); gate_(18330)
+for x in (2300, 18700): y = ground(x - 6); w = 1350 if x == 2300 else 1340; thing("Bridge", True, x, y, "span_then", (-32, -60), (w + 40, 22), (w / 2, 11)); thing("Broken", False, x, y, "span_now", (-32, -60))
+for x, y, then in ((8620, -230, 0), (9260, -190, 1), (9900, -120, 0), (10540, -20, 1)): thing("Slab", bool(then), x, y, "slab_then" if then else "slab_now", (-200, -28), (352, 24), (0, 12), 1.0, True)
+# the sapling, and the tree it became
+thing("Sapling", True, 6700, ground(6700) + 6, "sapling", (-205, -606), s=.42)
+A = thing("Tree", False, 6700, ground(6700) + 30, "trunk_c", (-380, -1724), s=.92, after='"tended"')
+for x, y, v, f in ((6560, 150, 1, 1), (6930, -60, 1, 0)):
+    w = ONE[f"platform_{v}"]["walk"][2]; pw = ONE[f"platform_{v}"]["size"][0]; thing("Bough", False, x, y, f"platform_{v}", (-pw / 2, -62), (w - 30, 22), (0, 14), 1.0, True, after='"tended"')
+# in the past this gate was shut, and only there: in the chase she must let go in time
+thing("Shut", True, 20640, ground(20640) + 8, "gateway_then", (-380, -870), (620, 880), (0, -440)); node("Leaf", "Sprite2D", "Times/Shut", texture=S.tex("door"), centered="false", offset="Vector2(-110, -590)", scale="Vector2(1.3, 0.66)", material=D())
+
+# the stone, its plate and the door
+c = node("Cube", "CharacterBody2D", position=f"Vector2(15650, {ground(15650):.0f})", script=S.script("push_stone")); node("Art", "Sprite2D", c, texture=S.tex("cube"), centered="false", offset="Vector2(-95, -174)", material=D()); node("Roots", "Sprite2D", c, texture=S.tex("roots_on"), centered="false", offset="Vector2(-150, -226)", material=D()); node("Shape", "CollisionShape2D", c, position="Vector2(0, -80)", shape=S.box(152, 156))
+put("plate", ".", 16520, ground(16520) + 8, 1.0, False, D(), name="Plate"); d = node("Door", "StaticBody2D", position=f"Vector2(17240, {ground(17240) + 6:.0f})"); node("Art", "Sprite2D", d, texture=S.tex("door"), centered="false", offset="Vector2(-110, -590)", material=D()); node("Shape", "CollisionShape2D", d, position="Vector2(0, -290)", shape=S.box(130, 580))
+for x in (17130, 17350): put("pillar_0", ".", x, ground(17240) + 12, 1.12, x > 17240, D(), name="Post")
+
+node("Memory", "Node2D", position=f"Vector2(960, {ground(960) + 12:.0f})"); put("scarf_asleep", "Memory", 0, 0, .8, False, D(), name="Asleep"); put("scarf_awake", "Memory", 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
+node("Vines", "Node2D"); C = node("Lights", "Node2D")
+for x in (420, 2190, 3780, 6120, 8200, 11180, 15180, 17480, 22250): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, D(), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
+F = node("Flowers", "Node2D")
+for x, y in ((640, 560), (1180, 540), (1750, 560), (2560, 560), (2960, 540), (3360, 560), (4100, 540), (4600, 540), (5300, 1040), (5700, 1040), (5520, 800), (6300, 280), (6560, 30), (6930, -180), (7500, -380), (7950, -380), (8620, -380), (9260, -350), (9900, -280), (10540, -190), (11600, 90), (12250, 90), (12900, 90), (13550, 90), (14200, 90), (15000, 90), (16100, 90), (16900, 90), (18330, 90), (19000, 100), (19500, 100), (20300, 90), (21000, 90), (21400, 60), (22700, 160), (24400, 160)): put("flower", F, x, y, .62, name="Flower")
+Q = node("Feathers", "Node2D")
+for x, y in ((5530, 1080), (6700, -330), (14650, -120)): put("feather", Q, x, y, .66, name="Feather")
+Y = node("Foes", "Node2D")
+for x, reach in ((4500, 100), (7750, 90), (16850, 80)): node("Foe", "Node2D", Y, position=f"Vector2({x}, {ground(x) + 4:.0f})", script=S.script("foe"), metadata__kind='"husk"', metadata__reach=float(reach), groups_="foe")
+S.nodes[:] = [n.replace("groups_ = foe\n", "") for n in S.nodes]
+node("Hints", "Node2D")
+node("Waters", "Node2D"); node("Tank", "Node2D", "Waters", position="Vector2(5058, 730)", script=S.script("water"), size="Vector2(946, 480)", life=.9, mirror=.4, murk=.0009)
+node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(240, {ground(240):.0f})")
+# what she can stand behind
+K = node("Cover", "Node2D")
+for i, x in enumerate((11750, 12400, 13050, 13700, 14350)): put(f"pillar_{i % 3}", K, x, ground(x) + 14, 1.0, bool(i % 2), mat("depth"), name="Pillar")
+for i in range(70): x = 11300 + i * 55; put(R.choice(["tuft_0", "tuft_1", "fern_0"]), K, x + R.uniform(-20, 20), ground(x) + 18, R.uniform(.35, .6), flip(), soft)
+node("Front", "Node2D", metadata__depth=-.32)
+S.dust("Pollen", 0, 0, 1300, 700, 70, 10.0, -3, 18, .03, .11, "1.0, 0.95, 0.8, 0.6"); S.dust("FallingLeaves", 0, -300, 1300, 260, 10, 11.0, 16, 30, .22, .42, "0.8, 0.75, 0.6, 1", S.tex("leaf"), 90, False, 14)
+S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.0\nglow_hdr_threshold = 1.0\n')
+node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 500)", zoom="Vector2(1.08, 1.08)")
+node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+S.compose(W, MID, way, clear=lambda c: 5000 < c < 6100 or 8400 < c < 11000 or 23000 < c < 24700, low=lambda c: .5 if 8400 < c < 11000 else 0, seed=9, lens=lambda c: not (5000 < c < 11100 or 11300 < c < 15100 or 17300 < c < 22200))
+print(S.write("chapter5", "Chapter5", "chapter5"), "nodes")

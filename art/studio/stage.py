@@ -115,7 +115,7 @@ class Stage:
             o = airy(c); q = c + R.uniform(-150, 150); c += 1500 + 1100 * o; k += 1
             if not lens(q): continue
             b = up(q) + 690
-            if k % 5 == 2 and not clear(q): self.put("lens_2", "Front", at(q), b + 300, .62, flip(), black())
+            if k % 5 == 2 and not clear(q): self.put("lens_2", "Front", at(q), b + 420, 1.25, flip(), black())
             elif k % 5 == 4: self.put("lens_0", "Front", at(q), b, R.uniform(.9, 1.15), flip(), black(5.0))
             else: self.put("lens_3", "Front", at(q), b - 60, R.uniform(1.0, 1.3), flip(), black(7.0))
             if o < .62 and not clear(q): self.put(R.choice(["lens_1", "bough_soft", "bough_soft"]), "Front", at(q + 500), up(q) - 1000 + R.uniform(-50, 10), R.uniform(.9, 1.1), flip(), black(7.0, 0.0))

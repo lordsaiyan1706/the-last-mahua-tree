@@ -565,7 +565,7 @@ func _first_light() -> void:
 	bloom.wave(27700.0, 1500.0, 420.0)
 	await wait(4.2)
 	_look_slow = 1.5
-	_the_end("The Spirit Woods", "End of Chapter Four", "")
+	_the_end("The Spirit Woods", "End of Chapter Four", "chapter5")
 
 
 var _morning := 0.0
