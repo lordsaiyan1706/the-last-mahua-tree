@@ -1,5 +1,14 @@
 # The Traveller: design specification
 
+> **Second design, 28 Dec 2026** (`art/studio/wanderer.py`). Everything below about her look describes the first one; her movement and rig are the same.
+> - A girl of about twelve with real proportions: nearly six heads tall instead of three and a half, long legs, narrow frame.
+> - Handloom cotton in ash, ochre and charcoal, barefoot. **One red thing: her shawl**, which is also what she glides on.
+> - Silhouette: untidy knot of hair, trailing shawl, small back basket, a stick with a bend in it.
+> - No ink line and no pale outline: only sunlight along the edge that faces it.
+> - She breathes, and her head turns to what is near: danger first, then what shines, then what lives.
+> - Her clothes are plain and belong to no named community. The strokes along her hem are this game's own **[REVIEW]**.
+
+
 Version 2, 27 Dec 2026. Refines the approved original (`art/concepts/v1_approved/traveller.webp`).
 These boards guide production. They are not sprite sheets.
 

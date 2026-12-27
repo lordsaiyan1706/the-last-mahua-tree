@@ -3,6 +3,10 @@
 ## Limits right now
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
+- Nobody has played the new look, the slower pace, Chapter 5 or Chapter 6. The automated player finishes all of them; difficulty for a person is a guess.
+- The Android build has never run on a phone.
+- Nobody has listened to the new forest sound (mist, tings, far things); it was checked by measurement.
+- Chapters 5 and 6 have no cinematic: the story comes first.
 - Two lines of the opening and all of the cinematics of Chapters 2 and 4 have no voice yet, only words ([STORY.md](STORY.md)). Their timing was guessed from the length of the lines.
 - The new cinematics were checked in stills and by measurement; nobody has listened to their music.
 - The voice in the opening was made on a free ElevenLabs plan: settle its licence before any release. It was checked by measurement, not by ear.

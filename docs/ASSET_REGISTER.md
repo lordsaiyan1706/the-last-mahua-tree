@@ -90,3 +90,14 @@ Made by `chapter4.py`, in `environment/chapter4/`, in engine: `ground_*`, `bough
 
 ## Baghdev in motion
 Made by `baghdev_moves.py` from the approved rig, in `characters/baghdev/`, in engine: `walk` (20 frames), `stand` (6 expressions and 3 views), `moves.json`.
+
+## Second art direction, 28 Dec 2026
+| | Made by |
+|---|---|
+| Trees, leaves, bushes, ferns, grass in `environment/golden` (repainted under their old names); hills, groves, thickets, lens pieces in `environment/wild` | `wild.py` |
+| The Traveller, second design, `characters/traveller` | `wanderer.py`, cut by `export_puppet.py` |
+| Old settlement, `environment/chapter5` | `chapter5.py` |
+| Heart, balance, inside of the tree, great bough, `environment/chapter6` | `chapter6.py` |
+| Sounds `mist`, `ting_0` to `ting_7`, `far_0` to `far_4` | `sound.py` |
+
+All our own; no outside pictures or recordings.

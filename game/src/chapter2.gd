@@ -85,6 +85,7 @@ func _ready() -> void:
 	traveller.out_of_air.connect(_fallen.bind(true))
 	_show_stones()
 	begin("The River's Memory", "Chapter Two")
+	_glimpse(8800.0, 10900.0)
 
 
 func _logs() -> Array: return [$Afloat/LogA, $Afloat/LogB, $Afloat/LogC]

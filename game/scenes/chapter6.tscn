@@ -259,6 +259,7 @@ shader_parameter/anchor = 0.0
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.24
 shader_parameter/wind = 5.0
+shader_parameter/sink = 1.0
 
 [sub_resource type="ShaderMaterial" id="m25"]
 shader = ExtResource("s_depth")

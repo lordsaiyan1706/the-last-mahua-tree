@@ -1,5 +1,7 @@
 # The story
 
+> **On hold, 28 Dec 2026.** The lead did not like this version (it repeats the petal, and the unfinished wall contradicts the opening). The cinematics stay as they are for now. A new story, about a missing brother, is being talked about.
+
 One story runs through every chapter. It is written for this game: **not a Gond story**, and nothing in it is presented as one **[REVIEW]**.
 
 ## In one breath

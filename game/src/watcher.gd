@@ -23,6 +23,7 @@ var _eye: Sprite2D
 var _beam: Polygon2D
 var _pool: Sprite2D
 signal caught
+var distant := false                     # only a glimpse: small, pale, far off between the trees, going its own way
 
 
 func _ready() -> void:
@@ -82,7 +83,9 @@ func reset() -> void:
 func _physics_process(delta: float) -> void:
 	if world == null: return
 	var she: Traveller = world.traveller
-	var there: float = 1.0 - float(world.past)
+	var gone: Variant = world.get(&"past")
+	var there: float = 1.0 - float(gone if gone != null else 0.0)
+	if distant: there *= smoothstep(from - 700.0, from + 300.0, she.position.x) * (1.0 - smoothstep(to - 300.0, to + 700.0, she.position.x))
 	visible = there > 0.02 and she.position.x > from - 1700.0 and she.position.x < to + 1500.0
 	if not visible: return
 	modulate.a = there
@@ -90,7 +93,11 @@ func _physics_process(delta: float) -> void:
 	# it keeps a little ahead of her, comes back over her, and passes on: a long slow tide
 	var middle := clampf(she.position.x, from, to)
 	var goal := middle + 200.0 + 760.0 * sin(_time * 0.36)
-	position = Vector2(0, 0)
+	if distant: goal = lerpf(to + 300.0, from - 300.0, fposmod(_time / 60.0, 1.0))        # it crosses once a minute, the other way
+	position = Vector2.ZERO
+	if distant:                                                    # a point between her and the hills: it moves with them as the camera goes
+		scale = Vector2.ONE * 0.52
+		position = Vector2(world.camera.position.x * 0.48, (world.on_land(clampf(she.position.x, from, to)) - 40.0) * 0.48)
 	_head.x = lerpf(_head.x if _head.x != 0.0 else goal, goal, 1.0 - exp(-0.8 * delta))
 	var ground: float = world.on_land(clampf(_head.x, from, to))
 	_head.y = ground - 700.0 + 16.0 * sin(_time * 1.1)
@@ -115,7 +122,7 @@ func _soft(p: Array) -> PackedVector2Array:
 
 func _draw_it(ground: float, delta: float) -> void:
 	var here: Dictionary = world.mood(world.camera.position.x)
-	var bark: Color = (here.away as Color).darkened(0.12)
+	var bark: Color = (here.away as Color).darkened(0.12) if not distant else (here.away as Color).lerp(here.near, 0.30)
 	for l: Line2D in _legs + [_body, _neck]: l.default_color = bark
 	var hip := Vector2(_head.x - 150.0, _head.y - 190.0)
 	for i in 3:

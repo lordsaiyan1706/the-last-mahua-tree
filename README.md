@@ -3,10 +3,10 @@
 A story-driven 2D adventure platformer. An ancient Mahua tree stops blooming, the painted
 patterns of the forest begin to fade, and a young traveller sets out to learn why.
 
-![The Mahua in its glade, rendered in the engine](art/concepts/evolution/mahua_glade.webp)
+![The end: the Mahua in bloom at dawn, in the engine](art/concepts/evolution/mahua_dawn.webp)
 
-**Status (27 Dec 2026):** playable from the title screen through an opening, [Chapter 1](docs/CHAPTER_1.md),
-[Chapter 2](docs/CHAPTER_2.md) and [Chapter 3](docs/CHAPTER_3.md). Its feel is being tuned from play by the project lead.
+**Status (28 Dec 2026):** playable from the title screen to the end, six chapters: [1](docs/CHAPTER_1.md), [2](docs/CHAPTER_2.md), [3](docs/CHAPTER_3.md), [4](docs/CHAPTER_4.md), [5](docs/CHAPTER_5.md), [6](docs/CHAPTER_6.md).
+Chapters 5 and 6, the new look and the [Android build](docs/ANDROID.md) wait for their first human player.
 
 ## See it running
 
@@ -27,7 +27,7 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 | W at a living bamboo | climb it and bow it down; Space to be thrown |
 | E | touch |
 | J or left mouse | strike with the staff; hold and let go to bloom (Chapter 2) |
-| B | send her light ahead (Chapter 4) |
+| B | send her light ahead (Chapter 4); remember (Chapters 5 and 6) |
 | K or right mouse | River's Way: rush through danger (Chapter 2) |
 | Esc | pause: continue, last light, restart, settings, main menu |
 | - and = | zoom |
@@ -68,7 +68,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
-[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
+[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Chapter 5](docs/CHAPTER_5.md) · [Chapter 6](docs/CHAPTER_6.md) · [Android](docs/ANDROID.md) · [**Art direction**](docs/ART_DIRECTION.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
 [Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·

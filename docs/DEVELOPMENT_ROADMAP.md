@@ -48,4 +48,11 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 - ✅ [Chapter 4, The Spirit Woods](CHAPTER_4.md), first version, played only by the automated player
 - ✅ Baghdev's first scene, at the end of Chapter 4
 - 🔒 The questions left open in [his rules](characters/BAGHDEV.md)
+- ✅ [Second art direction](ART_DIRECTION.md) in every chapter; the Traveller redesigned
+- ✅ [Chapter 5, The Lost Patterns](CHAPTER_5.md) and [Chapter 6, The Heart of the Mahua](CHAPTER_6.md), first versions, played only by the automated player
+- ✅ [Android](ANDROID.md): touch controls and a test build, never run on a phone
+- ✅ Sound of mist: hush, tings, far things, slow fades
+- ⬜ **Next:** you play all six and the phone build; then the story is decided and the cinematics follow it
+- 🔒 The story ([STORY.md](STORY.md) describes the version you did not like; the missing brother was your favourite of the new ideas)
+
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

@@ -108,7 +108,7 @@ class Stage:
             if o < .55 and R.random() < trees and low(q) < .3:
                 self.put(R.choice(["trunk_a", "trunk_c", "trunk_b"]), "Near", at(q), up(q) + 90, R.uniform(1.12, 1.36), flip(), mat("depth", haze=.17, sink=1.0))
                 if o < .3: self.put(R.choice(["trunk_b", "trunk_a"]), "Near", at(q + R.uniform(210, 330)), up(q) + 80, R.uniform(.95, 1.1), flip(), mat("depth", haze=.21, sink=1.0)); self.put(f"canopy_{R.choice('ab')}", "Near", at(q + 100), up(q) - 1420 + R.uniform(-40, 60), 1.15, flip(), mat("depth", haze=.14, wind=5.0, anchor=0.0))
-            for j in range(2): self.put(R.choice(["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]), "Near", at(q + R.uniform(-330, 330)), up(q) + R.uniform(36, 70), R.uniform(.95, 1.35), flip(), mat("depth", haze=.24, wind=5.0))
+            for j in range(2): self.put(R.choice(["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]), "Near", at(q + R.uniform(-330, 330)), up(q) + R.uniform(36, 70), R.uniform(.95, 1.35), flip(), mat("depth", haze=.24, wind=5.0, sink=1.0))
         # against the lens: a stem that passes, fronds and long grass from below, creepers from above. Never where she must see her feet
         at, up = plane("Front", -.32); black = lambda w=0.0, a=1.0: mat("depth", wind=w, anchor=a, edge=0.0, tint="Color(0.05, 0.07, 0.06, 1)"); c = 2300; k = 0
         while c < W:

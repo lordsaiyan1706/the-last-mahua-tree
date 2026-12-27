@@ -55,6 +55,7 @@ func _ready() -> void:
 	for n in $Deer.get_children() + $Birds.get_children() + $Springs.get_children() + get_tree().get_nodes_in_group(&"crumble"): n.set(&"traveller", traveller)
 	MahuaTree.show_life($Path/Mahua, 0.0)
 	begin("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
+	_glimpse(7100.0, 9000.0)
 
 
 func _cinematic() -> Node: return Opening.new()

@@ -120,6 +120,17 @@ func veils() -> void:
 		for n in get_node(layer).get_children(): if n is ColorRect: n.visible = not light or (layer == "Far" and n.name.begins_with("Mist")) or (layer == "Near" and n.name.begins_with("Rays"))
 
 
+## Far off between the trees something is walking. Nothing is said about it.
+func _glimpse(from: float, to: float) -> void:
+	var w: Node2D = (load("res://src/watcher.gd") as GDScript).new()
+	w.set(&"world", self)
+	w.set(&"from", from)
+	w.set(&"to", to)
+	w.set(&"distant", true)
+	add_child(w)
+	move_child(w, $Near.get_index())
+
+
 ## The scene this chapter begins with.
 func _cinematic() -> Node: return Story.new()
 func _picture(_delta: float) -> void: pass               ## what must go on moving while it plays

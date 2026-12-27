@@ -1,0 +1,22 @@
+# Android
+
+The whole game, for phones with a 64-bit ARM chip (nearly all since 2017) and Android 7 or newer.
+
+## Playing with thumbs
+| | |
+|---|---|
+| Left half of the glass | put the thumb down anywhere and lean |
+| A | jump; hold it in the air to glide |
+| X | touch; it appears only where there is something to touch |
+| B, RB, Y | strike, rush, light or remember; each appears once she has learned it |
+| Top right corner, or the phone's back button | pause |
+
+## Building it
+Needs Godot's export templates, the Android SDK (build-tools 35, platform 35), Java 17 or newer, and a signing key, all set in Godot under *Editor Settings, Export, Android*.
+```bash
+godot --headless --path game --export-debug "Android" export/TheLastMahuaTree.apk
+```
+The APK is not kept in the repository (about 170 MB). It is signed with a throwaway debug key: good for testing, **not for the Play Store**. That needs a release key only you hold, and an app bundle (AAB).
+
+## Tested, and not
+Finger events are tested automatically (`game/tests/touch.gd`). **It has never run on a real phone.** Speed, heat, sound and how the buttons feel are unknown until you try it. If it is slow, tell me the phone's name.
