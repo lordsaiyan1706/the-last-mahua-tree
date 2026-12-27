@@ -41,9 +41,9 @@ class Page:
         elif how == "slow": hits = ((0, "b"), (2, 1), (3, 2), (5, 1))
         else: hits = ((0, "b"), (1, 1), (2, 2), (3, 0), (4, 2), (5, 1))
         for p, w in hits: self.note(bass if w == "b" else s[w], bar, p, vel + (.12 if w == "b" else -.07 * (p % 3 != 0)), 3.6 if w == "b" else 1.9, 0, -.2 if w == "b" else .16, w == 2)
-        if g.random() < .3: place(self.x, squeak(bar), self.at(bar, -.3), .1)
+        if g.random() < .3: place(self.x, squeak(int(bar)), self.at(bar, -.3), .1)
     def brush(self, chord, bar, p=0, vel=.42):
-        bass, s = HOLD[chord]; [place(self.x, pluck2(n, vel - .02 * i, 3.4, 0, i + bar, i == 2), self.at(bar, p) + i * .034, -.25 + i * .12) for i, n in enumerate((bass,) + s)]
+        bass, s = HOLD[chord]; [place(self.x, pluck2(n, vel - .02 * i, 3.4, 0, int(i + bar), i == 2), self.at(bar, p) + i * .034, -.25 + i * .12) for i, n in enumerate((bass,) + s)]
     def hum(self, bar, line, high, vel=1.0, up=0, seed=0, pan=0.0, singers=5):
         seq = [(n + up, p * E, ((line[i + 1][1] if i + 1 < len(line) else p + 3.6) - p) * E * (.62 if (line is B_ and i == 1) else 1.02)) for i, (n, p, _) in enumerate(line)]
         v = voices(seq, high, singers, seed, vel); i0 = int((bar * self.per * E + .05) * SR); e = min(len(self.far), i0 + len(v)); self.far[i0:e] += v[:e - i0] * [1.15 * (1 - pan) / 1.4, 1.15 * (1 + pan) / 1.4]

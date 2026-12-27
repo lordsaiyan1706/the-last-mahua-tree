@@ -17,7 +17,7 @@ Beautiful to look at, satisfying to move through, quiet enough to notice things.
 
 ## 2. Story
 An ancient Mahua stops blooming. Animals leave, rivers are disturbed, paths vanish and the painted
-patterns fade. A young traveller goes to find out why.
+patterns fade. A young traveller goes to find out why. The whole story: [STORY.md](STORY.md).
 
 This is **original fiction**, inspired by Gond visual traditions. It is not an established Gond folktale. Sheet v2's
 subtitle says "inspired by Gond folklore"; v1 says "Gond traditions". I suggest the second wording. **[REVIEW]**

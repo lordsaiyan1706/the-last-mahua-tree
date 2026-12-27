@@ -60,7 +60,6 @@ func current() -> String: return read("journey").get("chapter", "chapter1")
 
 func new_journey() -> void:
 	if started(): DirAccess.remove_absolute(SAVE)
-	play_opening = true
 	go("chapter1")
 
 
@@ -68,6 +67,7 @@ func new_journey() -> void:
 func go(chapter: String, fresh := false) -> void:
 	if demo and chapter != "chapter1": return title()
 	if fresh: write(chapter, {})
+	play_opening = read(chapter).is_empty()                # a chapter that has not been begun opens with its cinematic
 	write("journey", {chapter = chapter})
 	_change("res://scenes/%s.tscn" % chapter)
 

@@ -19,8 +19,6 @@ var fade: Fade
 var awake := {&"First": false, &"Second": false}
 var gate_open := false
 var bloom_air := 0.0                     # the opening: the glade as it was before the fading
-var director: Opening
-var air := {}                            # the opening: the air of a place that is not on the map
 var _seeds := {}
 var _pattern: Dictionary
 var _scarf: Dictionary
@@ -57,11 +55,9 @@ func _ready() -> void:
 	for n in $Deer.get_children() + $Birds.get_children() + $Springs.get_children() + get_tree().get_nodes_in_group(&"crumble"): n.set(&"traveller", traveller)
 	MahuaTree.show_life($Path/Mahua, 0.0)
 	begin("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
-	if Journey.play_opening or "--opening" in OS.get_cmdline_user_args():
-		Journey.play_opening = false
-		director = Opening.new()
-		add_child(director)
-		director.play(self)
+
+
+func _cinematic() -> Node: return Opening.new()
 
 
 func _argument(arg: String) -> void:

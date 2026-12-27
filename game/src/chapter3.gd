@@ -73,7 +73,11 @@ func mood(x: float) -> Dictionary:
 	return m
 
 
+func _picture(delta: float) -> void: _weather(delta)
+
+
 func _process(delta: float) -> void:
+	if director != null: return director.frame(delta)
 	every_frame(delta)
 	_steed(delta)
 	_weather(delta)

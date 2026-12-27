@@ -5,10 +5,10 @@ Played by the game itself, not a film file (`game/src/opening.gd`), and timed to
 
 | Seconds | Picture | Words |
 |---|---|---|
-| 0 | a village wall is painted before our eyes; its birds leave the wall | *In the villages at the forest's edge, every wall told a story.* |
+| 0 | a village wall is painted before our eyes; its birds leave the wall | *In the villages at the forest's edge, every wall told a story.* / *And one old woman painted the best of them.* |
 | 11 | the painted village at dawn: gathering, carrying, painting, children running | *Before the sun was up, the women went out for the Mahua's flowers.* / *The flowers were food, and sweetness, and seed for the next year.* |
 | 32 | up into the crowns | *And deep in the forest stood the oldest Mahua of them all.* |
-| 38 | the great tree in bloom | |
+| 38 | the great tree in bloom | *Every spring, the old woman told its story. And every spring, she stopped before the end.* |
 | 49 | it fades | *Then, one morning, it stopped.* |
 | 56 | the colour runs out of the village, house by house; empty baskets under the tree | *The colour went out of the walls.* / *No flowers fell. The baskets stayed empty.* |
 | 69 | night; families walk away; the lamps go out one by one | *One by one, the families left.* |
@@ -18,11 +18,11 @@ Played by the game itself, not a film file (`game/src/opening.gd`), and timed to
 Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVIEW]**. What the village is based on: [VILLAGE_RESEARCH.md](VILLAGE_RESEARCH.md).
 
 ### The storyteller
-A deep, slow voice speaks the ten lines above; the words stay on screen as subtitles. Nothing was added to the story.
+A deep, slow voice speaks the lines above; the words stay on screen as subtitles. The two about the old woman are not recorded yet. Who he is, and the whole story: [STORY.md](STORY.md).
 - Recorded with ElevenLabs (model `eleven_v4`, library voice "Vedant - Deep, Warm, Expressive"). A second reading, "Harish - Cinematic Narrator", is kept as a spare. Raw recordings: `art/voice/`.
 - `python3 art/studio/voice.py vedant` (or `harish`) cuts the lines, slows them by 6 %, lowers them a semitone and adds a dark echo: `game/assets/sound/voice_0..9.ogg`.
 - The music steps back by 11 dB while he speaks and comes back after. Skipping stops him at once.
-- He is a nameless storyteller: not Baghdev, not a deity, not an ancestor. **[REVIEW]**
+- He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
 - **Licence: not cleared for sale.** Made on ElevenLabs' free plan, which allows no commercial use and asks for a credit to elevenlabs.io on anything published ([their help page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform), read 27 Dec 2026). Before the game, a demo or a trailer earns money, make the lines again on a paid plan (about 650 credits a reading) or use a real actor. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
 
 ## Title screen

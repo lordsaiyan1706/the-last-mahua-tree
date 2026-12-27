@@ -126,7 +126,13 @@ func _process(delta: float) -> void:
 	var she := world.traveller
 	var quiet: bool = world.get("director") != null
 	_shown = 0.0 if quiet else minf(1.0, _shown + delta * 0.45)
-	if quiet: return _send()
+	if quiet:
+		if world.director.get("grey") == true:           # the petal wakes the forest in passing, and it falls asleep again behind
+			_shown = 1.0
+			if paints:
+				for c in CELLS: if life[c] > 0.0: life[c] = maxf(0.0, life[c] - delta * 0.42)
+				if world.director.waking() > 0.0: _reach(world.director.waking(), 520.0, delta * 3.2)
+		return _send()
 	# ---- flow
 	var speed := she.velocity.length()
 	var moving := speed > 150.0 and not world.busy

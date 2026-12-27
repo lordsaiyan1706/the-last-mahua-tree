@@ -76,7 +76,7 @@ func _first() -> Array:
 
 
 func _chapters() -> Array:
-	var page: Array = [["Chapters, each from its beginning"], ["Watch the opening", _leave.bind(func() -> void: Journey.play_opening = true; Journey.go("chapter1", true))]]
+	var page: Array = [["Chapters, each from its beginning"]]
 	for c: Array in Journey.CHAPTERS: page.append([c[1], _leave.bind(Journey.go.bind(c[0], true))])
 	page.append(["Back", _menu.back])
 	return page

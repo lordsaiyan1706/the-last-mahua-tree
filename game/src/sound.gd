@@ -3,6 +3,7 @@ extends Node
 
 const FOLDER := "res://assets/sound/"
 const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme"]
+const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4"]      # heard in the cinematics only: in play the forest does the talking
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
@@ -76,14 +77,25 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0) -> void:
 	v.volume_db = linear_to_db(volume)
 	v.pitch_scale = pitch
 	v.play()
-	if sound == &"prologue":
+	if sound in MUSIC:
 		_music = v
 		_music_level = volume
 	elif v == _music: _music = null
 
 
+## The scene is over: its music goes, and the forest is alone again.
+func music_away(seconds: float) -> void:
+	if _music == null: return
+	var v := _music
+	_music = null
+	var t := create_tween()
+	t.tween_property(v, ^"volume_db", -60.0, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(v.stop)
+
+
 ## The storyteller. Music steps back for as long as he is speaking.
 func speak(line: StringName) -> void:
+	if not ResourceLoader.exists(FOLDER + line + ".ogg"): return          # not recorded yet: the words are on the screen
 	_teller.stream = _stream(line)
 	_teller.play()
 

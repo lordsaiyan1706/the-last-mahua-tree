@@ -16,6 +16,8 @@ const WISDOM := {
 }
 @onready var page: Page = $Page
 var key := ""                            # its name in the save
+var director: Node                       # the cinematic, while it plays
+var air := {}                            # its air: that of a place that is not on the map
 var version := 1                         # saves from another version start over
 var land: Array = []
 var light_index := -1                    # the last crook she woke; -1 is the beginning
@@ -30,6 +32,7 @@ var _glow: Sprite2D
 var _full := false
 const Bloom := preload("res://src/bloom.gd")
 const Song := preload("res://src/song.gd")
+const Story := preload("res://src/story.gd")
 var bloom: Bloom
 var songs: Array[Song] = []
 var _songs_done: Array = []
@@ -94,7 +97,18 @@ func begin(title: String, small: String) -> void:
 	_follow_air()
 	_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty() and not Journey.play_opening
 	if _title_up: page.title(title, small)
-	if not Journey.play_opening: page.fade(0.0, 1.6)
+	if Journey.play_opening or "--opening" in OS.get_cmdline_user_args():
+		Journey.play_opening = false
+		director = _cinematic()
+		add_child(director)
+		director.play(self)
+	else: page.fade(0.0, 1.6)
+
+
+## The scene this chapter begins with.
+func _cinematic() -> Node: return Story.new()
+func _picture(_delta: float) -> void: pass               ## what must go on moving while it plays
+func mood(x: float) -> Dictionary: return super(x) if air.is_empty() else air
 
 
 func on_land(x: float) -> float:

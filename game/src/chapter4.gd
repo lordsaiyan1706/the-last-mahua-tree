@@ -418,7 +418,11 @@ func _new_steps() -> void: for s in _steps: s.left = 2.6; s.touched = false; s.u
 
 # ------------------------------------------------------------------ every frame
 
+func _picture(delta: float) -> void: _shine(delta)
+
+
 func _process(delta: float) -> void:
+	if director != null: return director.frame(delta)
 	_shine(delta)
 	_sky_road(delta)
 	every_frame(delta)

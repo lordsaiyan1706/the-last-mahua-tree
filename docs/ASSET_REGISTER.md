@@ -59,6 +59,8 @@ cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of g
 
 Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds and 41 short pieces, two of them music for the opening (`prologue` is the one in use).
 
+Story between the chapters: `environment/story/` by `story.py` (the unfinished wall, its chalk drawing, river, bamboo and its patterns, moth, three small pictures, grandmother, little girl, boy, brush and bowl). Music `story_2` to `story_4` by `story_music.py`. Voice `voice_3_0` to `voice_3_6` from `art/voice/chapter3.mp3` (ElevenLabs, same licence note as below).
+
 Voice: `voice_0` to `voice_9`, the storyteller of the opening, cut by `voice.py` from `art/voice/vedant.mp3` (spare: `harish.mp3`). Made with ElevenLabs, not by our own tools; free plan, so **not cleared for release**.
 
 Font: Alegreya (SIL Open Font License, included).

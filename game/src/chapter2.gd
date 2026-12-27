@@ -28,7 +28,6 @@ var riding := false
 var lotus_open := false                  # it has seen the sun
 var root_awake := false                  # she has laid her hand on the Mahua's root
 var rising := false                      # the river is carrying the flower up the shaft
-var air := {}                            # the air of a place that is not on the map
 var _stream := 0.0                       # which way the water in the well turns: -1, 0, 1
 var _stream_way := -1.0
 var _sun := 0.0                          # seconds of sunlight the lotus has had
@@ -103,6 +102,7 @@ func _argument(arg: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if director != null: return director.frame(delta)
 	every_frame(delta)
 	_beds()
 	page.breath(traveller.breath if traveller.head_under or traveller.breath < 0.98 else -1.0)
@@ -114,7 +114,6 @@ func _physics_process(delta: float) -> void:
 	_well(delta)
 
 
-func mood(x: float) -> Dictionary: return super(x) if air.is_empty() else air
 
 
 # ------------------------------------------------------------------ the well: a sleeping lotus, a beam of sun, a root

@@ -1,5 +1,5 @@
-"""The storyteller of the opening. Cuts a recording (art/voice, made with ElevenLabs) into its ten lines, slows and
-lowers it a little, and sets it in a dark, quiet space. python3 voice.py [vedant|harish]"""
+"""The storyteller. Cuts a recording (art/voice, made with ElevenLabs) into its lines, slows and lowers it a little, and sets it
+in a dark, quiet space. python3 voice.py [vedant|harish|chapter3]"""
 import os, subprocess, sys, tempfile
 import numpy as np
 from scipy.io import wavfile
@@ -13,6 +13,8 @@ CUTS = {
     "vedant": [(0, 5.4), (6.6, 10.75), (11.6, 16.25), (17.05, 21.2), (22.05, 24.95), (25.75, 27.65), (28.45, 31.75), (32.6, 35.25), (36.05, 38.25), (38.95, 42.1)],
     "harish": [(0, 5.4), (6.4, 10.75), (11.5, 16.25), (17.15, 21.15), (22.1, 25.1), (25.85, 27.65), (28.4, 31.75), (32.4, 35.15), (35.85, 38.05), (38.7, 41.8)],
 }
+CUTS["chapter3"] = [(0.1, 6.3), (7.08, 13.9), (14.7, 16.1), (16.9, 24.95), (25.2, 31.3), (31.5, 36.5), (36.62, 39.6)]
+NAMES = {"chapter3": "voice_3_"}         # what the pieces are called; the opening's are voice_0 to voice_9
 SLOWER, LOWER = 0.94, 2 ** (-1.0 / 12)
 LOUD = 0.115                             # of the spoken parts
 
@@ -54,7 +56,7 @@ def main(who):
         y = np.where(abs(y) > 0.6, np.sign(y) * (0.6 + 0.35 * np.tanh((abs(y) - 0.6) / 0.35)), y)      # the loudest syllables, rounded
         with tempfile.NamedTemporaryFile(suffix=".wav") as w:
             wavfile.write(w.name, SR, (y * 32767).astype(np.int16))
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w.name, "-c:a", "libvorbis", "-q:a", "5", f"{OUT}/voice_{i}.ogg"], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w.name, "-c:a", "libvorbis", "-q:a", "5", f"{OUT}/{NAMES.get(who, 'voice_')}{i}.ogg"], check=True)
         print(i, "spoken %.2f s" % (len(s) / SR), "peak %.2f" % abs(y).max())
 
 

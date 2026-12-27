@@ -36,6 +36,7 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 ## 6. Remaining chapters 🔶
 - ✅ [Chapter 2, The River's Memory](CHAPTER_2.md), first version, played only by the automated player
 - ✅ [Opening, title screen, full pause menu, saves per chapter](OPENING_AND_MENUS.md)
+- ✅ [One story through all chapters](STORY.md), with a cinematic at the start of each
 - ✅ Combat, four wisdoms and the Choked Root in Chapter 2; the long opening with the painted village
 - ✅ Movement with weight, landings, feelings and idle habits, in every chapter
 - ✅ One showpiece section, gorge to grey lake in Chapter 2, played only by the automated player

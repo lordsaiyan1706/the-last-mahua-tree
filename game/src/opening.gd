@@ -1,5 +1,5 @@
 class_name Opening
-extends Node2D
+extends "res://src/cinema.gd"
 ## The opening, played by the game itself and timed to its music (seconds in brackets):
 ## a painted wall [0], the village at its morning's work [11.5], the great Mahua in bloom [38], its fading [49],
 ## what that does to the village [56], and its last petal, carried over everything the player is about to cross,
@@ -16,41 +16,22 @@ const TREE := Vector2(21700, 724)
 const PATH := [Vector2(21560, 40), Vector2(20900, 330), Vector2(20000, 400), Vector2(19000, 380), Vector2(17900, 470), Vector2(16500, 700), Vector2(15400, 560), Vector2(14450, 360), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
 	Vector2(8300, 520), Vector2(7200, 380), Vector2(6200, 260), Vector2(5200, 320), Vector2(4400, 660), Vector2(3500, 780), Vector2(2400, 940), Vector2(1500, 1000), Vector2(780, 1060)]
 const FLIGHT := 15.6                     # seconds
-var world: Node                          # the first chapter
 var _way := Curve2D.new()
 var _petal: Sprite2D
 var _trail: CPUParticles2D
 var _light: Sprite2D
 var _deer: Sprite2D
 var village: Village
-var _away := false                       # the camera is in the village
-var _flash: ColorRect
-var _shots: Array[Tween] = []            # camera moves of the present shot
-var _look := Vector2.ZERO
-var _zoom := 1.0
 var _follow := false
-var _over := false
 var _running := false
-var _time := 0.0
 
 
 func play(chapter: Node) -> void:
-	world = chapter
-	z_index = 1
-	world.busy = true
-	world.traveller.held = true
-	world.page.may_pause = false
-	world.page.dark.color.a = 1.0
+	_curtain_up(chapter)
 	world.bloom_air = 1.0
 	village = (load("res://scenes/village.tscn") as PackedScene).instantiate()
 	village.position = HERE
 	add_child(village)
-	_flash = ColorRect.new()
-	_flash.color = Color(1.0, 0.86, 0.58, 0.0)
-	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.page.add_child(_flash)
-	world.page.move_child(_flash, 0)
 	MahuaTree.show_life(world.get_node(^"Path/Mahua"), 1.0)
 	for i in PATH.size():
 		var before: Vector2 = PATH[maxi(0, i - 1)]
@@ -91,17 +72,6 @@ func play(chapter: Node) -> void:
 	_script()
 
 
-func _tween(what: Object, property: NodePath, to: Variant, seconds: float) -> Tween:
-	var t := create_tween()
-	t.tween_property(what, property, to, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if what == self: _shots.append(t)
-	return t
-
-
-func _until(second: float) -> void:
-	while _time < second and not _over: await get_tree().process_frame
-
-
 ## Cuts to a place. The village has its own air.
 func _place(in_village: bool, look: Vector2, zoom: float, air := {}) -> void:
 	for t in _shots: t.kill()
@@ -121,25 +91,7 @@ func _air_to(to: Dictionary, seconds: float) -> void:
 		world.air = m, 0.0, 1.0, seconds)
 
 
-## A wash of light over the cut between two places.
-func _wash(colour: Color, at: float) -> void:
-	await _until(at - 0.7)
-	if _over: return
-	_flash.color = Color(colour, 0.0)
-	var t := create_tween()
-	t.tween_property(_flash, ^"color:a", 1.0, 0.68)
-	t.tween_property(_flash, ^"color:a", 0.0, 1.5)
-	await _until(at)
-
-
 func _grow(piece: NodePath, seconds: float) -> void: create_tween().tween_method(func(v: float) -> void: village.wall(piece, v), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE)
-
-
-## A line of the story: written, and spoken by the storyteller a breath later.
-func _tell(i: int, words: String, seconds: float) -> void:
-	world.page.say(words, seconds)
-	await _until(_time + 0.45)
-	if not _over: Sound.speak(StringName("voice_%d" % i))
 
 
 func _script() -> void:
@@ -156,7 +108,7 @@ func _script() -> void:
 	_tween(self, ^"_zoom", 0.80, 9.4)
 	await _until(1.4)
 	if _over: return
-	_tell(0, "In the villages at the forest's edge, every wall told a story.", 4.6)
+	_tell("0", "In the villages at the forest's edge, every wall told a story.", 4.6)
 	_grow(^"Tree", 4.0)
 	await _until(3.6)
 	if _over: return
@@ -170,6 +122,7 @@ func _script() -> void:
 	create_tween().tween_property(village.get_node(^"Mural/Birds"), ^"modulate:a", 0.0, 0.5)
 	for i in 9: _fly_off(Vector2(12330 + (i * 397) % 1650, 300 + (i * 131) % 330), i)
 	_tween(self, ^"_look:y", 452.0, 2.6)
+	_tell("10", "And one old woman painted the best of them.", 2.4)
 	await _wash(Color(1.0, 0.88, 0.62), 11.5)
 	if _over: return
 
@@ -178,17 +131,17 @@ func _script() -> void:
 	_tween(self, ^"_look:x", 3380.0, 16.0)
 	await _until(13.2)
 	if _over: return
-	_tell(1, "Before the sun was up, the women went out for the Mahua's flowers.", 4.4)
+	_tell("1", "Before the sun was up, the women went out for the Mahua's flowers.", 4.4)
 	await _until(19.6)
 	if _over: return
-	_tell(2, "The flowers were food, and sweetness, and seed for the next year.", 4.4)
+	_tell("2", "The flowers were food, and sweetness, and seed for the next year.", 4.4)
 	await _until(27.4)
 	if _over: return
 	_tween(self, ^"_look", Vector2(5130, 850), 6.0)
 	_tween(self, ^"_zoom", 1.22, 6.0)
 	await _until(32.0)
 	if _over: return
-	_tell(3, "And deep in the forest stood the oldest Mahua of them all.", 4.2)
+	_tell("3", "And deep in the forest stood the oldest Mahua of them all.", 4.2)
 	await _until(34.6)
 	if _over: return
 	_tween(self, ^"_look", Vector2(5700, 380), 3.4)
@@ -202,6 +155,9 @@ func _script() -> void:
 	_tween(self, ^"_zoom", 0.60, 10.0)
 	world.get_node(^"Petal").set(&"one_shot", false)
 	world.get_node(^"Petal").set(&"emitting", true)
+	await _until(40.4)
+	if _over: return
+	_tell("11", "Every spring, the old woman told its story. And every spring, she stopped before the end.", 5.6)
 	await _until(48.4)
 	if _over: return
 	Sound.play(&"roar", 0.45, 0.62)
@@ -213,7 +169,7 @@ func _script() -> void:
 	fading.tween_property(world, ^"bloom_air", 0.0, 4.6)
 	await _until(49.8)
 	if _over: return
-	_tell(4, "Then, one morning, it stopped.", 3.2)
+	_tell("4", "Then, one morning, it stopped.", 3.2)
 	Sound.play(&"hooves", 0.6)
 	_running = true
 	_tween(_deer, ^"position:x", 19700.0, 2.6)
@@ -231,10 +187,10 @@ func _script() -> void:
 	_tween(self, ^"_look:x", 2060.0, 11.0)
 	await _until(57.4)
 	if _over: return
-	_tell(5, "The colour went out of the walls.", 3.4)
+	_tell("5", "The colour went out of the walls.", 3.4)
 	await _until(63.4)
 	if _over: return
-	_tell(6, "No flowers fell. The baskets stayed empty.", 3.8)
+	_tell("6", "No flowers fell. The baskets stayed empty.", 3.8)
 	_tween(self, ^"_zoom", 1.06, 4.0)
 	await _until(68.4)
 	if _over: return
@@ -246,7 +202,7 @@ func _script() -> void:
 	village.nobody_waits()
 	_air_to(NIGHT, 7.0)
 	create_tween().tween_method(village.night, 0.0, 1.0, 6.4)
-	_tell(7, "One by one, the families left.", 3.6)
+	_tell("7", "One by one, the families left.", 3.6)
 	await _until(73.4)
 	if _over: return
 	village.dim(4.0)
@@ -258,7 +214,7 @@ func _script() -> void:
 	await _until(76.4)
 	if _over: return
 	village.reach()
-	_tell(8, "One girl walked the other way.", 3.4)
+	_tell("8", "One girl walked the other way.", 3.4)
 	await _until(77.9)
 	if _over: return
 	village.walk(118.0)
@@ -272,7 +228,7 @@ func _script() -> void:
 	await _until(FLIGHT_AT)
 	if _over: return
 	# the flight
-	_tell(9, "The tree's last petal went looking for her.", 4.0)
+	_tell("9", "The tree's last petal went looking for her.", 4.0)
 	_trail.emitting = true
 	_follow = true
 	_tween(self, ^"_zoom", 0.72, 3.0)
@@ -301,7 +257,7 @@ func _script() -> void:
 	_tween(_light, ^"scale", _light.scale * 2.2, 0.7)
 	_tween(_light, ^"modulate:a", 0.0, 1.6)
 	_tween(_petal, ^"modulate:a", 0.0, 1.0)
-	page.title("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
+	_title()
 	await _until(FLIGHT_AT + FLIGHT + 5.0)
 	if _over: return
 	_finish()
@@ -363,43 +319,16 @@ func frame(delta: float) -> void:
 	world.update_air()
 
 
-func _input(event: InputEvent) -> void:
-	if _over or _time < 0.6: return
-	if event.is_action_pressed(&"jump") or event.is_action_pressed(&"interact") or event.is_action_pressed(&"pause"):
-		get_viewport().set_input_as_handled()
-		_skip()
-
-
-func _skip() -> void:
-	_over = true
-	world.page.quiet()
-	await world.page.fade(1.0, 0.35)
-	Sound.hush()
-	world.page.title("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
-	_finish()
-	world.settle_camera()
-	world.page.fade(0.0, 0.9)
+func _title() -> void: world.page.title("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
 
 
 func _finish() -> void:
-	_over = true
 	Sound.bed(&"breath", 0.0)
 	MahuaTree.show_life(world.get_node(^"Path/Mahua"), 0.0)
 	world.get_node(^"Petal").set(&"emitting", false)
 	world.get_node(^"Petal").set(&"one_shot", true)
 	world.bloom_air = 0.0
-	world.air = {}
-	_flash.queue_free()
 	village.wave(1e6)
 	village.night(0.0)
-	world.focus = Vector2.INF
-	world.busy = false
-	world.traveller.held = false
-	world.page.may_pause = true
-	world.page.bars(false)
-	world.page.may_skip(false)
-	world._title_up = true
-	world.director = null
-	world._save()
 	_light.queue_free()
-	queue_free()
+	_hand_over()

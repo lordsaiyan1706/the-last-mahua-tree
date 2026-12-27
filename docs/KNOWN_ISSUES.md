@@ -3,6 +3,8 @@
 ## Limits right now
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
+- Two lines of the opening and all of the cinematics of Chapters 2 and 4 have no voice yet, only words ([STORY.md](STORY.md)). Their timing was guessed from the length of the lines.
+- The new cinematics were checked in stills and by measurement; nobody has listened to their music.
 - The voice in the opening was made on a free ElevenLabs plan: settle its licence before any release. It was checked by measurement, not by ear.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
 - Chapter 3 has not been played by a person. The ride's speed, the swings and the Pale Moth are first guesses.
