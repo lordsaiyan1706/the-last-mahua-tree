@@ -115,7 +115,49 @@ func touch() -> void:
 	while game.busy and time < end: await frames(1)
 
 
+const Song := preload("res://src/song.gd")
+
+
+## The three sleeping songs, by hand.
+func songs() -> void:
+	game._restore_scarf()
+	for which: int in 3:
+		var song: Song = game.songs[which]
+		game.light_index = [0, 1, 5][which]
+		if which == 2: game._restore_gate()
+		she.place(song.position + Vector2(-100 if which < 2 else -130, -12))
+		game.settle_camera()
+		await frames(20)
+		var from := time
+		match which:
+			0:
+				await run(3080, [2790])
+				await glide(3150, 3950)
+			1:
+				await run(6760, [6300])
+				await run(6450, [6700])
+				await run(6290)
+			2:
+				await run(18420, [17960])
+				await run(18900, [18455])
+				await run(18800)
+				await run(18660, [18780])
+				await run(18530)
+				await run(18900)
+				await run(19480, [19085])
+		await frames(10)
+		await check(song.done, "song %s: %d of %d seeds, %.1f s left" % [song.key, song._taken, song.seeds.size(), song._left])
+		await frames(60)
+	await frames(200)
+	print("songs ok")
+
+
 func _play() -> void:
+	if "--songs" in OS.get_cmdline_user_args():
+		await frames(30)
+		await songs()
+		get_tree().quit()
+		return
 	await frames(50)
 	await run(2120)
 	await check(she.position.y < 1345, "crossed the log")

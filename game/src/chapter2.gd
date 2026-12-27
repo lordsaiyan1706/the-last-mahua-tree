@@ -20,6 +20,7 @@ const LOG_BREAKS := {&"LogA": 14060.0, &"LogB": 16980.0}      # where the river 
 const LIP := 19400.0
 
 var awake := {&"First": false, &"Second": false, &"Third": false}
+const Elder := preload("res://src/elder.gd")
 const BEAM := 7332.0                     # where the sun touches the water in the well, x
 const SHAFT := Vector2(7050.0, 7735.0)   # how far the flower can go to either side
 
@@ -400,6 +401,10 @@ func _lost() -> bool:
 	if traveller.position.y > 2700.0: return true
 	# the grey water: nothing can swim in it
 	return traveller.water != null and traveller.water.foul and traveller.position.y > traveller.water.surface() + 70.0
+
+
+func _songs() -> Array: return [
+	{key = "pool", at = Vector2(1345, on_land(1345.0) + 4.0), seconds = 7.0, creature = "fish", seeds = [Vector2(1490, 900), Vector2(1632, 1068), Vector2(1840, 1150), Vector2(2028, 1330), Vector2(2200, 1322), Vector2(2378, 1182), Vector2(2540, 960), Vector2(2690, 760)]}]
 
 
 func _own_feeling() -> StringName:

@@ -20,6 +20,10 @@
 - The jump now leaves the ground 0.05 s after the key. Meant to be felt as weight, not delay; `GATHER` in `traveller.gd` sets it.
 - Her afraid and cold poses are close to each other when she stands still.
 
+- The living forest (colour, music, songs) has been played only by an automated player. Whether it delights is yours to judge.
+- Chapter 3 has no songs yet.
+- **After an update, open the project in Godot and let it finish importing before playing.** If not, the game now says so. Before, Chapter 2 opened to a black screen: its script used a new script that Godot had not yet listed.
+
 ## Art to improve
 - Rock beside the well is almost black, as everywhere below the ground line.
 - The Mahua's painted leaves keep an ink outline while the foliage around has none: deliberate, but worth your eye.

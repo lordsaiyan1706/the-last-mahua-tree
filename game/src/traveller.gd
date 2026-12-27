@@ -81,6 +81,7 @@ var _great := false                     # the leap over the gorge
 var _bend_time := 0.0
 const RIDE := 760.0
 const SADDLE := 104.0                   # how high she sits, px
+var lightness := 1.0                    # the forest carries her a little: up to 8 % faster
 const GATHER := 0.05                    # she sinks into her knees this long before she leaves the ground
 var _gather := 0.0
 var _settle := 0.0                      # after a hard landing her legs need a moment
@@ -270,7 +271,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 	gliding = scarf_awake and not grounded and not held and _hop <= 0.0 and Input.is_action_pressed(&"jump") and (velocity.y > 20.0 or not drafts.is_empty() or (gliding and velocity.y > -500.0 and not _sprung))
 	if gliding and not before: opened.emit()
 
-	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed)
+	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed * lightness)
 	if pushing: goal = wish * PUSH_SPEED
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed

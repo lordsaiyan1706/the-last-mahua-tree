@@ -51,10 +51,110 @@ func go(chapter: String, fresh := false) -> void:
 func title() -> void: _change("res://scenes/title.tscn")
 
 
+var _loading := ""
+var _cover: CanvasLayer
+var _dots: Label
+var _bud: Sprite2D
+var _full: Array = [0.0]
+
+
+## Loads while a flower opens on the screen. If a chapter cannot be opened, it says so and says what to do.
 func _change(scene: String) -> void:
 	get_tree().paused = false
 	Sound.silence()
-	get_tree().change_scene_to_file.call_deferred(scene)
+	if _loading != "": return
+	_loading = scene
+	_curtain()
+	var needs: Array = Array(ResourceLoader.get_dependencies(scene)).map(func(d: String) -> String: return d.get_slice("::", 2) if d.contains("::") else d)
+	needs.append("res://assets/environment/bloom/sprouts.webp")
+	for d: String in needs: if not _prepared(d): return _sorry(d)
+	if ResourceLoader.load_threaded_request(scene, "PackedScene") != OK: _sorry("could not start")
+
+
+func _process(_delta: float) -> void:
+	if _loading == "": return
+	var how := ResourceLoader.load_threaded_get_status(_loading, _full)
+	if _bud != null: _bud.scale = Vector2.ONE * (0.35 + 0.65 * float(_full[0])); _bud.rotation = 0.06 * sin(Time.get_ticks_msec() * 0.002)
+	if how == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+	var scene := _loading
+	_loading = ""
+	var ready := ResourceLoader.load_threaded_get(scene) as PackedScene if how == ResourceLoader.THREAD_LOAD_LOADED else null
+	if ready == null or not ready.can_instantiate(): return _sorry(scene.get_file())
+	var place := ready.instantiate()
+	var mind := place.get_script() as Script
+	if mind == null or not mind.can_instantiate(): place.free(); return _sorry(scene.get_file())      # its script is broken: a black screen, otherwise
+	place.free()
+	get_tree().change_scene_to_packed(ready)
+	var old := _cover
+	_cover = null
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var t := create_tween()
+	t.tween_property(old.get_child(0), ^"modulate:a", 0.0, 0.5)
+	t.tween_callback(old.queue_free)
+
+
+## Has Godot made its own copy of this picture yet? It does that when the project is opened after an update.
+func _prepared(path: String) -> bool:
+	if not ResourceLoader.exists(path): return false
+	var f := ConfigFile.new()
+	if f.load(path + ".import") != OK: return true
+	var copy: String = f.get_value("remap", "path", "")
+	return copy == "" or FileAccess.file_exists(copy)
+
+
+func _curtain() -> void:
+	if _cover != null: _cover.queue_free()
+	_cover = CanvasLayer.new()
+	_cover.layer = 90
+	add_child(_cover)
+	var all := Control.new()
+	all.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cover.add_child(all)
+	var dark := ColorRect.new()
+	dark.color = Color(0.012, 0.018, 0.016)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	all.add_child(dark)
+	_bud = null
+	var art := load("res://assets/environment/bloom/sprouts.webp") as Texture2D
+	if art != null:
+		_bud = Sprite2D.new()
+		_bud.texture = art
+		_bud.hframes = 8
+		_bud.frame = 7
+		_bud.centered = false
+		_bud.offset = Vector2(-90, -234)
+		_bud.scale = Vector2.ONE * 0.35
+		_bud.position = get_viewport().get_visible_rect().size * Vector2(0.5, 0.62)
+		all.add_child(_bud)
+
+
+func _sorry(what: String) -> void:
+	_loading = ""
+	push_error("Could not open %s" % what)
+	if _bud != null: _bud.hide()
+	var l := Label.new()
+	l.text = "This chapter has new pictures that Godot has not prepared yet.\n\nClose the game and wait in Godot until the progress bar is done.\nThen choose  Project  >  Reload Current Project,  and play again.\n\nPress any key to go back"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.add_theme_font_size_override(&"font_size", 34)
+	l.add_theme_color_override(&"font_color", Color(0.94, 0.86, 0.68))
+	_cover.get_child(0).add_child(l)
+	failed = true
+
+
+var failed := false                      # a chapter could not be opened, and the player is being told
+
+
+func _input(event: InputEvent) -> void:
+	if not failed: return
+	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed(): return
+	failed = false
+	get_viewport().set_input_as_handled()
+	_cover.queue_free()
+	_cover = null
+	get_tree().change_scene_to_file("res://scenes/title.tscn")
 
 
 func fullscreen() -> bool: return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN

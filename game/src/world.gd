@@ -334,8 +334,11 @@ func _light_the_traveller(here: Dictionary) -> void:
 		_feet[i].modulate.a = (0.0 if traveller.swimming else 0.75) * exp(-maxf(0.0, g - f.y) / 9.0)
 
 
+func _tone(m: Dictionary) -> Dictionary: return m
+
+
 func update_air() -> void:
-	var here := mood(camera.position.x)
+	var here := _tone(mood(camera.position.x))
 	RenderingServer.global_shader_parameter_set(&"haze_near_sun", (here.near as Color).srgb_to_linear())
 	RenderingServer.global_shader_parameter_set(&"haze_away", (here.away as Color).srgb_to_linear())
 	RenderingServer.global_shader_parameter_set(&"sun_on_screen", here.sun)

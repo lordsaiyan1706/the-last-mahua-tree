@@ -8,6 +8,10 @@ var log_: Array[String] = []
 var time := 0.0
 
 
+const Song := preload("res://src/song.gd")
+const Elder := preload("res://src/elder.gd")
+
+
 func _physics_process(delta: float) -> void: time += delta
 
 
@@ -454,6 +458,18 @@ func _play() -> void:
 			await odd(a.get_slice("=", 1))
 			get_tree().quit()
 			return
+	if "--song" in OS.get_cmdline_user_args():
+		she.place(Vector2(1250, game.on_land(1250.0) - 10.0))
+		game.settle_camera()
+		await frames(20)
+		var song: Song = game.songs[0]
+		Input.action_press(&"move_right")
+		await frames(34)
+		still()
+		for at: Vector2 in song.seeds: await swim(at, 2.0, 60.0) if at.y < 1400.0 and at.x < 2600.0 else await leap_out()
+		await check(song.done, "song pool: %d of %d seeds, %.1f s left" % [song._taken, song.seeds.size(), song._left])
+		get_tree().quit()
+		return
 	if "--section" in OS.get_cmdline_user_args():             # only the showpiece
 		she.wisdom = [&"wind", &"root"]
 		game.light_index = 1

@@ -24,7 +24,7 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 
 ## The Fade
 - A front of grey smoke that drains colour and light. Trees and boughs die as it arrives.
-- It hurries when far behind and hesitates when close, settling about 500 px behind a clean run. Standing still is always fatal.
+- It hurries when far behind and hesitates when close, settling about 410 px behind a clean run. Standing still is always fatal.
 - Being caught costs only the chase: she wakes at the light just before it.
 - A light holds it back. **What it is and where it comes from is not said** **[REVIEW]**.
 

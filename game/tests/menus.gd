@@ -34,6 +34,14 @@ func choose(word: String) -> void:
 	check(false, "found \"%s\" in the menu" % word)
 
 
+## Waits for whatever is being opened, then a little longer.
+func opened(n: int) -> void:
+	var end := Time.get_ticks_msec() + 30000
+	for i in 120: if root.get_node(^"Journey").get("_loading") == "": await process_frame
+	while root.get_node(^"Journey").get("_loading") != "" and Time.get_ticks_msec() < end: await process_frame
+	await frames(n)
+
+
 func words() -> String: return " | ".join(root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree()).map(func(b: Button) -> String: return b.text))
 
 
@@ -48,7 +56,7 @@ func _go() -> void:
 	await press(&"pause")
 	check(words().begins_with("New journey"), "Esc steps back to the first page")
 	await choose("New journey")
-	await frames(90)
+	await opened(90)
 	check(current_scene.name == "Chapter1" and current_scene.director != null, "New journey plays the opening")
 	var she: Node2D = current_scene.get_node(^"Traveller")
 	var from := she.position.x
@@ -75,28 +83,28 @@ func _go() -> void:
 	check(paused and words().begins_with("Continue"), "changing her mind keeps the journey")
 	await choose("Restart chapter")
 	await choose("Yes, start over")
-	await frames(30)
+	await opened(30)
 	check(not paused and current_scene.light_index == -1 and current_scene.director == null, "Restart chapter starts it over, without the opening")
 	await press(&"pause")
 	await choose("Main menu")
-	await frames(30)
+	await opened(30)
 	check(current_scene.name == "Title" and words().begins_with("Continue"), "Main menu offers Continue")
 	await choose("Chapters")
 	await choose("The River's Memory")
-	await frames(90)
+	await opened(90)
 	check(current_scene.name == "Chapter2", "Chapters opens the second chapter")
 	current_scene.light_index = 3
 	current_scene._save()
 	Journey_title()
-	await frames(30)
+	await opened(30)
 	await choose("Continue")
-	await frames(90)
+	await opened(90)
 	check(current_scene.name == "Chapter2" and current_scene.light_index == 3, "Continue returns to the same light")
 	Journey_title()
-	await frames(30)
+	await opened(30)
 	await choose("New journey")
 	await choose("Begin anew")
-	await frames(90)
+	await opened(90)
 	await press(&"jump")
 	await frames(60)
 	check(current_scene.name == "Chapter1" and current_scene.director == null and not current_scene.busy, "Space skips the opening")

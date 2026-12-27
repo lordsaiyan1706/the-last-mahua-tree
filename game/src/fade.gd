@@ -6,7 +6,7 @@ extends CanvasLayer
 signal caught
 
 const FAR := 1050.0                      # where it appears, behind her
-const NEAR := 500.0                      # where it settles while she runs well: well inside the picture
+const NEAR := 410.0                      # where it settles while she runs well: well inside the picture
 var x := -1e6
 var running := false
 var power := 0.0                         # 0 unseen, 1 fully there

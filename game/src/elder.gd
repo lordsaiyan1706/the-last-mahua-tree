@@ -1,4 +1,4 @@
-class_name Elder
+# No class_name: Godot learns those only when the editor has scanned the project, and a chapter must open right after an update. Use preload.
 extends Sprite2D
 ## The old fish of the gorge. It goes ahead through the dark, its scales glowing, waits for her, and lets her swim in its wake.
 

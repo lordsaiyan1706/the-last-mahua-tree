@@ -27,6 +27,11 @@ var _crooks: Array[Dictionary] = []
 var _title_up := false
 var _glow: Sprite2D
 var _full := false
+const Bloom := preload("res://src/bloom.gd")
+const Song := preload("res://src/song.gd")
+var bloom: Bloom
+var songs: Array[Song] = []
+var _songs_done: Array = []
 var _forced := &""                       # for stills
 var _joy := 0.0                          # seconds of gladness left
 var _run_of := 0
@@ -70,7 +75,19 @@ func begin(title: String, small: String) -> void:
 	page.begin_again.connect(_begin_again)
 	page.return_to_light.connect(_fallen)
 	_saves = get_tree().current_scene == self and OS.get_cmdline_user_args().is_empty()
+	bloom = Bloom.new()
+	add_child(bloom)
+	move_child(bloom, traveller.get_index())
+	bloom.setup(self, _returns_colour())
+	for about: Dictionary in _songs():
+		var s := Song.new()
+		add_child(s)
+		move_child(s, traveller.get_index())
+		s.setup(self, about)
+		songs.append(s)
 	if _saves: _load()
+	for s in songs: if s.key in _songs_done: s.wake_quietly()
+	if light_index >= 0: bloom.alive_to(traveller.position.x + 300.0)
 	_arguments()
 	settle_camera()
 	_follow_air()
@@ -124,6 +141,7 @@ func every_frame(delta: float) -> void:
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"lamp", 0.6)
 			_joy = 2.6
+			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
 			_save()
 		var goal := 1.0 if i <= light_index else 0.0
@@ -167,6 +185,47 @@ func _feels() -> StringName:
 func _own_feeling() -> StringName: return &""
 
 
+# ------------------------------------------------------------------ the forest answers (bloom.gd, song.gd)
+
+func _returns_colour() -> bool: return true          ## does colour come back where she goes?
+func _songs() -> Array: return []                    ## key, at, seeds, seconds, creature
+func _tone(m: Dictionary) -> Dictionary: return m if bloom == null else bloom.tone(m)
+
+
+## All the seeds of a song: it opens, and a creature of light crosses the forest.
+func song_done(s: Song) -> void:
+	_songs_done.append(s.key)
+	Sound.play(&"sing", 0.95)
+	Sound.play(&"memory", 0.55, 1.12)
+	bloom.flow = 1.0
+	bloom.wave(traveller.position.x, 3200.0, 1500.0)
+	_joy = 5.0
+	page.song(_songs_done.size(), songs.size())
+	let_go(traveller.position + Vector2(0, -110), 7)
+	_creature(s.creature)
+	_save()
+
+
+func _creature(which: String) -> void:
+	var c := Sprite2D.new()
+	c.texture = load("res://assets/environment/bloom/%s.webp" % which)
+	c.material = _add
+	var way := traveller.facing
+	c.flip_h = way < 0.0
+	c.modulate = Color(1.5, 1.4, 1.25, 0.0)
+	add_child(c)
+	move_child(c, $Path.get_index())
+	var from := camera.position
+	var t := c.create_tween()
+	t.tween_method(func(v: float) -> void:
+		var view := get_viewport_rect().size / camera.zoom
+		c.scale = Vector2.ONE * view.x * 0.46 / c.texture.get_width() * (1.0 + 0.03 * sin(v * 40.0))
+		c.position = camera.position + Vector2(way * lerpf(-0.62, 0.66, v) * view.x, -view.y * (0.10 + 0.17 * sin(v * PI)))
+		c.rotation = way * (-0.24 * cos(v * PI))
+		c.modulate.a = smoothstep(0.0, 0.14, v) * (1.0 - smoothstep(0.80, 1.0, v)), 0.0, 1.0, 6.5)
+	t.tween_callback(c.queue_free)
+
+
 # ------------------------------------------------------------------ gathering and hints
 
 func _gather() -> void:
@@ -181,6 +240,9 @@ func _gather() -> void:
 			var middle_of := f.position + Vector2(0, 37)
 			if absf(middle_of.x - heart.x) > (90.0 if traveller.swimming else 62.0) or absf(middle_of.y - heart.y) > 125.0: continue
 			gathered[name_of] = true
+			bloom.add(0.07)
+			bloom.wave(f.position.x, 1500.0 if gathered.size() == 1 else 560.0, 1250.0)
+			if gathered.size() == 1: Sound.play(&"sing", 0.75)          # the first flower of all: the forest wakes
 			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
 			else: Sound.play(&"feather", 0.7); _joy = 3.0
 			var t := f.create_tween().set_parallel()
@@ -373,6 +435,7 @@ func _fallen(taken := false) -> void:
 	if taken: Sound.play(&"caught", 0.9)
 	await page.fade(1.0, 0.5 if taken else 0.28)
 	traveller.petals = Traveller.PETALS
+	bloom.fallen()
 	for f in get_tree().get_nodes_in_group(&"foe"): f.call(&"reset")
 	_calm_down()
 	traveller.place(_start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8))
@@ -385,7 +448,7 @@ func _fallen(taken := false) -> void:
 
 func _save() -> void:
 	if not _saves: return
-	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes()}
+	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes(), songs = _songs_done}
 	all.merge(_state())
 	Journey.write(key, all)
 
@@ -401,6 +464,7 @@ func _load() -> void:
 		var n := get_node_or_null(NodePath(k)) as Sprite2D
 		if n != null: gathered[k] = true; n.hide()
 	finished = from.get("finished", false)
+	_songs_done = from.get("songs", [])
 	for w: String in from.get("wisdom", []): if not traveller.wisdom.has(StringName(w)): traveller.wisdom.append(StringName(w))
 	for f: Node2D in get_tree().get_nodes_in_group(&"foe"): if String(f.name) in from.get("foes", []): f.set(&"gone", true); f.hide()
 	_restore(from)

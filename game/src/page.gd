@@ -245,11 +245,10 @@ func wince() -> void:
 ## A thing learned: its name, its line, its use.
 func wisdom(of: Array) -> void:
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.offset_top = -330.0
-	box.add_theme_constant_override(&"separation", 6)
+	box.offset_top = 64.0                                 # high up: she must stay in sight
+	box.add_theme_constant_override(&"separation", 0)
 	for l: Array in [[of[0], 76], [of[1], 40], [of[3] if _pad else of[2], 32]]: box.add_child(_label(l[0], l[1]))
 	(box.get_child(2) as Label).add_theme_color_override(&"font_color", Color(1.0, 0.76, 0.36))
 	box.modulate.a = 0.0
@@ -276,6 +275,11 @@ func _process(delta: float) -> void:
 func gathered(flowers: int, of_flowers: int, feathers: int, of_feathers: int) -> void:
 	_count.text = "Mahua flowers  %d / %d" % [flowers, of_flowers] + ("        Feathers  %d / %d" % [feathers, of_feathers] if feathers > 0 else "")
 	_count_left = 3.0
+
+
+func song(done: int, of: int) -> void:
+	_count.text = "The forest's songs  %d / %d" % [done, of]
+	_count_left = 6.0
 
 
 func title(big: String, small: String) -> void:

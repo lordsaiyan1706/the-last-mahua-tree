@@ -77,3 +77,6 @@ The approved originals are in `art/concepts/v1_approved/`. These boards are **no
 | Interface | drawn frame and buttons, chapter select, settings | 5 |
 | River, bamboo, spirit woods, caves | per chapter | 6 |
 | Sound | wood and stone footsteps, more music | 5 to 7 |
+
+## Living forest
+Made by `bloom.py`, in `environment/bloom/`, in engine: `sprouts` (7 plants and the song bud), `bird`, `butterfly`, `deer`, `fish` (creatures of light). Sounds by `sound.py`: `note`, `low`, `skin`, `sing`.

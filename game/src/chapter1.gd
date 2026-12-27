@@ -75,6 +75,7 @@ func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	every_frame(delta)
 	_chase()
+	if fade.running: bloom.drain(fade.x + 80.0, delta)
 	_beds()
 	finish_frame(delta)
 
@@ -93,6 +94,13 @@ func _woke(light: int) -> void:
 
 func _lost() -> bool: return traveller.position.y > (1640.0 if traveller.position.x < 8600.0 else 1400.0)
 func _calm_down() -> void: fade.reset()
+
+
+## Three sleeping songs, each harder than the last. The seeds hang where her leaps really go (tests/chapter1.tscn -- --songs).
+func _songs() -> Array: return [
+	{key = "wind", at = Vector2(2620, 1234), seconds = 5.0, creature = "bird", seeds = [Vector2(2790, 1115), Vector2(2960, 890), Vector2(3120, 955), Vector2(3325, 712), Vector2(3510, 580), Vector2(3650, 500), Vector2(3840, 545), Vector2(3970, 600)]},
+	{key = "boughs", at = Vector2(6085, 564), seconds = 4.8, creature = "butterfly", seeds = [Vector2(6310, 465), Vector2(6448, 272), Vector2(6541, 228), Vector2(6700, 385), Vector2(6560, 205), Vector2(6440, 145), Vector2(6290, 228)]},
+	{key = "chasm", at = Vector2(17925, 780), seconds = 8.6, creature = "deer", seeds = [Vector2(18091, 480), Vector2(18190, 425), Vector2(18354, 622), Vector2(18593, 385), Vector2(18790, 537), Vector2(18627, 284), Vector2(18530, 325), Vector2(18790, 410), Vector2(19040, 540), Vector2(19222, 361), Vector2(19330, 265), Vector2(19470, 455)]}]
 
 
 func _own_feeling() -> StringName:

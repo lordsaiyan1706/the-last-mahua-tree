@@ -6,6 +6,8 @@ global uniform vec4 haze_away : source_color;
 global uniform vec2 sun_on_screen;
 global uniform vec3 walker;                 // world x, y, and how fast she is moving (0..1)
 global uniform vec4 thump;                 // where she last landed: world x, y, seconds ago, how hard
+global uniform sampler2D life_map : filter_linear, repeat_disable;
+global uniform vec3 life_span;             // where the map begins, how wide it is, how far it counts (see bloom.gd)
 uniform float haze : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float wind = 0.0;                   // px at the free end
@@ -32,6 +34,14 @@ void fragment() {
 	vec2 at = UV - d * vec2(-1.0, 1.0) * TEXTURE_PIXEL_SIZE;
 	vec4 c = texture(TEXTURE, at);
 	c.rgb *= tint.rgb;
+	if (life_span.z > 0.0) {
+		// faded until she comes; colour enters with a ragged golden edge
+		float x = world.x + 46.0 * sin(world.y * 0.011 + world.x * 0.004) + 20.0 * sin(world.y * 0.037 + world.x * 0.021);
+		float alive = mix(1.0, texture(life_map, vec2((x - life_span.x) / life_span.y, 0.5)).r, life_span.z);
+		float grey = dot(c.rgb, vec3(0.3, 0.55, 0.15));
+		vec3 faded = mix(vec3(grey) * vec3(0.88, 0.93, 0.98), c.rgb, 0.16) * 0.88;
+		c.rgb = mix(faded, c.rgb * 1.06, smoothstep(0.15, 0.85, alive)) + vec3(1.0, 0.62, 0.20) * pow(max(0.0, 4.0 * alive * (1.0 - alive)), 3.0) * 0.26 * (0.35 + grey);
+	}
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 1.9);
 	vec3 air = mix(haze_away.rgb, haze_near_sun.rgb, glow);

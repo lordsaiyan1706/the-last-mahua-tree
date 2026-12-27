@@ -211,6 +211,17 @@ def prologue():
 
 def thunder(): s = 4.6; t = T(s); n = N(s, 62); return room(np.tanh((band(n, 26, 130) * 5 * (np.exp(-t * .9) * (1 + .6 * slow(s, 5, 63))) + band(n, 700, 5200) * np.exp(-t * 9) * 1.1)), 2, .4)
 def twang(): s = .9; t = T(s); return sweep(150, 420, s, .25) * np.exp(-t * 5) * .5 * (1 + .6 * np.sin(2 * np.pi * 27 * t)) + pluck(262, s, .5) * .5 + band(N(s, 64), 900, 4000) * np.exp(-t * 20) * .5
+def note(): s = 1.9; t = T(s); f = NOTE(12); return room((np.sin(2 * np.pi * f * t + .7 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t * 16)) * np.exp(-t * 3.4) + .22 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 5) + .10 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t * 22)) * np.minimum(1, t / .003) * .5, 1.6, .38)
+def low(): s = 3.4; t = T(s); f = NOTE(-12); e = np.minimum(1, t / .09) * np.exp(-t * 1.0) * np.minimum(1, (s - t) / .4); return room(e * (np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 1.5 * t) + .28 * np.sin(4 * np.pi * f * t) + .1 * np.sin(6 * np.pi * f * t)) * .34, 1.6, .35)
+def skin(): s = .5; t = T(s); return room(np.sin(2 * np.pi * np.cumsum(96 + 70 * np.exp(-t * 34)) / SR) * np.exp(-t * 11) * .8 + band(N(s, 77), 500, 2600) * np.exp(-t * 60) * .25, .7, .2)
+def sing():
+    """The forest breathes in: an open chord swelling, and bells running up through it."""
+    out = np.zeros(int(6 * SR)); t = T(5); e = np.minimum(1, t / .5) * np.exp(-np.maximum(0, t - .5) * .8) * np.minimum(1, (5 - t) / .5)
+    for n in (-12, -5, 0, 4, 7, 14): [add(out, .052 * e * (np.sin(2 * np.pi * NOTE(n) * 2 ** (d / 1200) * t + .3 * np.sin(2 * np.pi * 4.6 * t)) + .25 * np.sin(4 * np.pi * NOTE(n) * t)), 0) for d in (-7, 6)]
+    [add(out, bell(NOTE(n), 2.4) * .12, .05 + i * .085) for i, n in enumerate((0, 4, 7, 12, 14, 16, 19, 24, 28))]
+    return room(out, 2.6, .5)
+
+
 def memory():
     """The root wakes: one low breath, a slow climb of bells, and the Mahua's own few notes from the opening."""
     out = np.zeros(int(16 * SR))
@@ -281,7 +292,7 @@ def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * 
 
 
 LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling)
-ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory)}}
+ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, note, low, skin, sing)}}
 
 
 def run(name):

@@ -223,6 +223,10 @@ func _touch(what: StringName) -> void:
 			_mount()
 
 
+## Its colour returns when the moth is free, not before: here she only wakes plants and music.
+func _returns_colour() -> bool: return false
+
+
 func _own_feeling() -> StringName:
 	if fade.running: return &"afraid"
 	if focus != Vector2.INF or dawn > 0.3: return &"wonder"
