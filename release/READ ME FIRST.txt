@@ -1,0 +1,20 @@
+THE LAST MAHUA TREE: DEMO
+
+The opening and the first chapter. Nothing to install.
+
+MAC
+  Unzip, then open "The Last Mahua Tree".
+  The Mac will say it cannot check the maker, because this demo is not yet registered with Apple.
+  Choose Done, then open System Settings > Privacy & Security, scroll down, and choose Open Anyway.
+
+WINDOWS
+  Open "TheLastMahuaTree_Demo.exe".
+  If Windows shows a blue warning, choose More info, then Run anyway.
+
+KEYS                          GAMEPAD
+  A D       walk              Stick
+  Space     jump, hold: glide A
+  E         touch             X
+  Esc       pause             Start
+
+Best with sound.

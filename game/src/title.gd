@@ -38,6 +38,12 @@ func _ready() -> void:
 	_menu.closed.connect(func() -> void: _menu.open(_first))
 	paper.add_child(_menu)
 	_menu.open(_first)
+	if not Journey.thanks.is_empty(): _menu.open(_goodbye)
+	if Journey.demo:
+		var l := Label.new()
+		l.text = "Demo"
+		_menu._dress(l, 40, Menu.LIT)
+		_name.add_child(l)
 	_dark.color = Color(0.02, 0.03, 0.02)
 	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,11 +57,19 @@ func _ready() -> void:
 			(glade as ForestWorld).screenshot(arg.get_slice("=", 1))
 
 
+## The end of the demo: thanks, and what is still hidden in the forest.
+func _goodbye() -> Array:
+	var t: Dictionary = Journey.thanks
+	return [["Thank you for walking with her."], ["The journey goes on."],
+		["Flowers %d / %d    Songs %d / %d" % (t.flowers + t.songs)],
+		["Back to the forest", func() -> void: Journey.thanks = {}; _menu.back()]]
+
+
 func _first() -> Array:
 	var page: Array = []
 	if Journey.started(): page.append(["Continue", _leave.bind(func() -> void: Journey.go(Journey.current()))])
 	page.append(["New journey", _menu.open.bind(_menu.sure.bind("This replaces the journey you have begun.", "Begin anew", _leave.bind(Journey.new_journey))) if Journey.started() else _leave.bind(Journey.new_journey)])
-	page.append(["Chapters", _menu.open.bind(_chapters)])
+	if not Journey.demo: page.append(["Chapters", _menu.open.bind(_chapters)])
 	page.append(["Settings", _menu.open.bind(_menu.settings)])
 	page.append(["Leave", func() -> void: get_tree().quit()])
 	return page

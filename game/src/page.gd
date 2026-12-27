@@ -41,6 +41,7 @@ var _font := FontVariation.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if "--clean" in OS.get_cmdline_user_args(): hide()          # filming without words
 	_font.base_font = load("res://assets/fonts/Alegreya.ttf")
 	_title = VBoxContainer.new()
 	_title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)

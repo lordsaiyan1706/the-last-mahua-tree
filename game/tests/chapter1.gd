@@ -122,6 +122,7 @@ const Song := preload("res://src/song.gd")
 func songs() -> void:
 	game._restore_scarf()
 	for which: int in 3:
+		if "--only=chasm" in OS.get_cmdline_user_args() and which != 2: continue
 		var song: Song = game.songs[which]
 		game.light_index = [0, 1, 5][which]
 		if which == 2: game._restore_gate()
@@ -148,7 +149,7 @@ func songs() -> void:
 		await frames(10)
 		await check(song.done, "song %s: %d of %d seeds, %.1f s left" % [song.key, song._taken, song.seeds.size(), song._left])
 		await frames(60)
-	await frames(200)
+	await frames(440 if "--only=chasm" in OS.get_cmdline_user_args() else 200)
 	print("songs ok")
 
 

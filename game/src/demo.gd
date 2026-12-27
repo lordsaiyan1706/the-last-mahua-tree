@@ -31,6 +31,7 @@ const CHAPTER := {
 	&"fling": [[0.5, []], [0.9, ["move_up"]], [0.9, ["move_right"]], [0.1, ["jump", "move_right"]], [1.0, ["move_right"]], [0.6, []]],
 	&"swings": [[0.3, []], [3.0, ["move_right"], 2575.0], [0.45, ["move_right", "jump"]], [0.75, ["move_right"]], [0.62, ["move_right"]], [0.1, ["jump", "move_right"]], [0.95, ["move_right"]], [0.55, ["move_right"]], [0.1, ["jump", "move_right"]], [1.6, ["move_right", "jump"]]],
 	&"moves": [[0.5, []], [0.55, ["move_right"]], [0.4, ["move_right", "jump"]], [0.75, ["move_right"]], [0.45, ["move_left"]], [0.5, []], [0.42, ["jump"]], [1.5, []]],
+	&"wake": [[4.6, []], [7.0, ["move_right"]]],                 # the trailer's first shot
 	&"none": [[106.5, []]],
 	&"fight": [[0.6, []], [0.1, ["interact"]], [5.6, []], [0.9, ["move_right"]], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.35, []], [0.55, ["move_right"]], [0.1, ["strike"]], [0.22, []], [0.1, ["strike"]], [0.22, []], [0.1, ["strike"]], [1.0, []]],
 	&"arts": [[0.5, []], [0.1, ["dash", "move_right"]], [0.35, []], [0.1, ["move_left"]], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.6, []], [1.1, ["strike"]], [1.2, []]],

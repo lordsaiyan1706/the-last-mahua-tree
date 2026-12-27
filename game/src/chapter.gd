@@ -220,7 +220,7 @@ func _creature(which: String) -> void:
 	t.tween_method(func(v: float) -> void:
 		var view := get_viewport_rect().size / camera.zoom
 		c.scale = Vector2.ONE * view.x * 0.46 / c.texture.get_width() * (1.0 + 0.03 * sin(v * 40.0))
-		c.position = camera.position + Vector2(way * lerpf(-0.62, 0.66, v) * view.x, -view.y * (0.10 + 0.17 * sin(v * PI)))
+		c.position = camera.position + Vector2(way * lerpf(-0.62, 0.66, v) * view.x, -view.y * (0.06 + 0.13 * sin(v * PI)))
 		c.rotation = way * (-0.24 * cos(v * PI))
 		c.modulate.a = smoothstep(0.0, 0.14, v) * (1.0 - smoothstep(0.80, 1.0, v)), 0.0, 1.0, 6.5)
 	t.tween_callback(c.queue_free)
@@ -422,7 +422,8 @@ func _the_end(big: String, small: String, next: String) -> void:
 	page.clear_title()
 	if not _saves: return _moment_over()                  # tests and films stay here
 	await page.fade(1.0, 1.6)
-	if next == "": Journey.title()
+	if Journey.demo: Journey.thanks = {flowers = [count("Flowers"), $Flowers.get_child_count()], feathers = [count("Feathers"), $Feathers.get_child_count()], songs = [_songs_done.size(), songs.size()]}
+	if next == "" or Journey.demo: Journey.title()
 	else: Journey.go(next)
 
 

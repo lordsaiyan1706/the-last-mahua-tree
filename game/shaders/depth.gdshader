@@ -40,7 +40,7 @@ void fragment() {
 		float alive = mix(1.0, texture(life_map, vec2((x - life_span.x) / life_span.y, 0.5)).r, life_span.z);
 		float grey = dot(c.rgb, vec3(0.3, 0.55, 0.15));
 		vec3 faded = mix(vec3(grey) * vec3(0.88, 0.93, 0.98), c.rgb, 0.16) * 0.88;
-		c.rgb = mix(faded, c.rgb * 1.06, smoothstep(0.15, 0.85, alive)) + vec3(1.0, 0.62, 0.20) * pow(max(0.0, 4.0 * alive * (1.0 - alive)), 3.0) * 0.26 * (0.35 + grey);
+		c.rgb = mix(faded, c.rgb * 1.06, smoothstep(0.15, 0.85, alive)) + vec3(1.0, 0.62, 0.20) * pow(max(0.0, 4.0 * alive * (1.0 - alive)), 3.0) * 0.26 * (0.35 + grey) * smoothstep(0.012, 0.09, grey);          // black rock stays black
 	}
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 1.9);

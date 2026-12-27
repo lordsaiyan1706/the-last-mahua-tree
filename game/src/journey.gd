@@ -1,10 +1,12 @@
 extends Node
 ## Where the player is in the whole story: which chapter comes next, saves, settings, and moving between scenes.
 
-const SAVE := "user://journey.cfg"
 const SETTINGS := "user://settings.cfg"
 const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"]]
 var play_opening := false
+var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
+var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey
+var thanks := {}                         # what she found, when the demo has just ended: the title screen says goodbye
 var soft_light := false                  # settings: no lightning flashes
 
 
@@ -43,6 +45,7 @@ func new_journey() -> void:
 
 ## Opens a chapter where it was left. fresh: from its beginning.
 func go(chapter: String, fresh := false) -> void:
+	if demo and chapter != "chapter1": return title()
 	if fresh: write(chapter, {})
 	write("journey", {chapter = chapter})
 	_change("res://scenes/%s.tscn" % chapter)
