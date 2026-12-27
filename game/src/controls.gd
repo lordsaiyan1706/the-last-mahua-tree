@@ -21,7 +21,6 @@ func compare(from: Node, share: float) -> void:
 
 
 func _enter_tree() -> void:
-	RenderingServer.global_shader_parameter_set(&"fine", 0.0 if touch else 1.0)
 	for action: StringName in KEYS:
 		InputMap.add_action(action, 0.2)
 		for key: Key in KEYS[action]:

@@ -135,7 +135,7 @@ def sapling():
 def ridge_(k):
     """Hills. A long slow line with the forest as a nap along it."""
     w, h = 2400, 640; X = np.arange(w); f = X / w * 2 * np.pi; r = RG(60 + k); y = 210 + sum(r.uniform(.5, 1) * 74 / n * np.sin(f * n + r.uniform(0, 6)) for n in (1, 2, 3, 5)); y = y + (noise(X / 26, X * 0 + k, 0) - .5) * 24 + (noise(X / 8, X * 0 + k + 9, 1) - .5) * 13
-    Y = np.arange(h)[:, None]; al = np.clip(Y - y[None], 0, 1) * (1 - step(330, 630, Y.astype(float))); d = np.clip((Y - y[None]) / 260, 0, 1); n = noise(X[None] / 30 + np.zeros((h, 1)), Y / 22 + np.zeros((1, w)), 2)
+    Y = np.arange(h)[:, None]; al = np.clip(Y - y[None], 0, 1) * (1 - step(330, 630, Y.astype(float))) * (step(0, 200, X.astype(float)) * (1 - step(w - 200, w - 1, X.astype(float))))[None]; d = np.clip((Y - y[None]) / 260, 0, 1); n = noise(X[None] / 30 + np.zeros((h, 1)), Y / 22 + np.zeros((1, w)), 2)
     c = ramp(np.clip(.62 - .5 * d + (n - .5) * .16, 0, 1), (24, 32, 28), (52, 64, 52), (96, 104, 82)); a = Art(w, h); a.px[..., :3] = (c * al[..., None]).astype(np.uint8); a.px[..., 3] = (al * 255).astype(np.uint8); return a, dict(foot=560)
 
 

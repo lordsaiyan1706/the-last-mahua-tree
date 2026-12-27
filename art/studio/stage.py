@@ -86,7 +86,7 @@ class Stage:
         first = next(i for i, n in enumerate(self.nodes) if 'name="Distance"' in n); count = len(self.nodes); self.node("Hills", "Node2D", metadata__depth=.92); at, up = plane("Hills", .92)
         for row, (haze, y, s) in enumerate(((.90, -150, 1.5), (.80, -20, 1.25))):
             x = at(-1500) - row * 700
-            while x < at(W + 1500) + 1200: c = (x - mid * .92) / .08; self.put(f"ridge_{R.randrange(3)}", "Hills", x, up(min(max(c, 0), W)) + 330 + y, s, flip(), mat("depth", haze=haze, edge=.5)); x += 2350 * s * .93
+            while x < at(W + 1500) + 1200: c = (x - mid * .92) / .08; self.put(f"ridge_{R.randrange(3)}", "Hills", x, up(min(max(c, 0), W)) + 330 + y, s, flip(), mat("depth", haze=haze, edge=.5)); x += 2350 * s * .84
         moved = self.nodes[count:]; del self.nodes[count:]; self.nodes[first:first] = moved
         # far stands of sal
         at, up = plane("Distance", .80); c = -400

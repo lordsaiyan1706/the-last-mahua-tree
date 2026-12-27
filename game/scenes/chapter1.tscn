@@ -572,7 +572,7 @@ offset = Vector2(-612, -292)
 material = SubResource("m52")
 
 [node name="ridge_22" type="Sprite2D" parent="Hills"]
-position = Vector2(13738, 1215)
+position = Vector2(13421, 1215)
 scale = Vector2(3.000, 3.000)
 texture = ExtResource("ridge_2")
 centered = false
@@ -588,7 +588,7 @@ offset = Vector2(-612, -292)
 material = SubResource("m53")
 
 [node name="ridge_24" type="Sprite2D" parent="Hills"]
-position = Vector2(12492, 1345)
+position = Vector2(12228, 1324)
 scale = Vector2(-2.500, 2.500)
 texture = ExtResource("ridge_2")
 centered = false

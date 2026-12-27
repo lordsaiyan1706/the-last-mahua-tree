@@ -7,6 +7,7 @@ var play_opening := false
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey
 var thanks := {}                         # what she found, when the demo has just ended: the title screen says goodbye
+var light_picture := false               # settings: fewer pixels and less light, for phones and old computers
 var soft_light := false                  # settings: no lightning flashes
 
 
@@ -14,6 +15,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var f := ConfigFile.new()
 	if f.load(SETTINGS) == OK: soft_light = f.get_value("picture", "soft_light", false)
+	light_picture = f.get_value("picture", "light", Controls.touch) if f.has_section("picture") else Controls.touch
+	_picture()
 	if f.has_section("picture") and f.get_value("picture", "fullscreen", false) and OS.get_cmdline_user_args().is_empty(): _screen(true)
 
 
@@ -224,6 +227,16 @@ func _input(event: InputEvent) -> void:
 	get_tree().change_scene_to_file("res://scenes/title.tscn")
 
 
+## A phone's back button does what Esc does.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST: return
+	for down: bool in [true, false]:
+		var e := InputEventAction.new()
+		e.action = &"pause"
+		e.pressed = down
+		Input.parse_input_event(e)
+
+
 func fullscreen() -> bool: return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 
 
@@ -233,6 +246,24 @@ func toggle_flashes() -> void:
 	f.load(SETTINGS)
 	f.set_value("picture", "soft_light", soft_light)
 	f.save(SETTINGS)
+
+
+func toggle_picture() -> void:
+	light_picture = not light_picture
+	_picture()
+	var f := ConfigFile.new()
+	f.load(SETTINGS)
+	f.set_value("picture", "light", light_picture)
+	f.save(SETTINGS)
+
+
+## Light: never more than 1080 lines, however fine the glass; each piece is looked at less often, and there are fewer veils of mist (chapter.gd).
+func _picture() -> void:
+	RenderingServer.global_shader_parameter_set(&"fine", 0.0 if light_picture else 1.0)
+	var w := get_tree().root
+	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if light_picture else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	var place := get_tree().current_scene
+	if place is Chapter: (place as Chapter).veils()
 
 
 func toggle_fullscreen() -> void:

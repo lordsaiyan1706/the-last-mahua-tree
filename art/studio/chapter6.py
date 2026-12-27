@@ -47,12 +47,12 @@ def inner(k):
     """The living wall inside the trunk: long folds of wood, running up."""
     L = Layer(700, 1500); r = RG(30 + k)
     for q in range(7): x = 60 + q * 98 + r.normal(0, 14); L.tube([(x, 1540), (x + r.normal(0, 40), 1000), (x + r.normal(0, 50), 500), (x + r.normal(0, 40), -40)], [r.uniform(110, 150), 118, 128, 116], wild.SAL, q + 10 * k, 12, .1, plates=1.6)
-    return L.brushed(density=.6, length=40), {}
+    a = L.brushed(density=.6, length=40); X = np.arange(700.0); a.px[:] = (a.px * (step(0, 60, X) * (1 - step(640, 699, X)))[None, :, None]).astype(np.uint8); return a, {}
 
 
 def perch(k):
     """A shelf of living wood growing out of the wall."""
-    w = (380, 520)[k]; L = Layer(w, 190); L.tube([(-10, 86), (w * .4, 60), (w * .8, 58), (w - 14, 66)], [96, 62, 44, 16], wild.SAL, 7 + k, 6, .45, plates=1.0); a = L.brushed(density=.8)
+    w = (380, 520)[k]; L = Layer(w, 190); L.tube([(16, 92), (w * .22, 78), (w * .5, 62), (w * .8, 58), (w - 14, 66)], [12, 74, 62, 44, 14], wild.SAL, 7 + k, 6, .45, plates=1.0); a = L.brushed(density=.8)
     for q in range(5 + k * 2): x = 50 + q * 70; wild.spray(a, [(x, 74), (x + 6, 110), (x - 4, 130 + 24 * (q % 2))], 4, 19, wild.LEAF_, q, 0, 7)
     return a, dict(top=36, half=w / 2 - 18)
 
