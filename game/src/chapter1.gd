@@ -32,7 +32,7 @@ var _petals := 0.0
 
 func _ready() -> void:
 	middle = 8500.0
-	width = 16560.0
+	width = 17200.0
 	ceiling = -900.0
 	floor_line = 1900.0
 	for w: Array in WAY:
