@@ -5,9 +5,9 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 
 ![The Mahua in bloom, rendered in the engine](art/concepts/forest_in_engine_bloom.webp)
 
-**Status (26 Dec 2026):** fresh start in Godot. Repository reset, art direction and the first four
-concepts are done and running in the engine. There is **no gameplay yet**: that comes after the
-character and environment art (see the [roadmap](docs/DEVELOPMENT_ROADMAP.md)).
+**Status (27 Dec 2026):** fresh start in Godot. Art direction and character designs are
+done, and the Traveller is animated and can be walked around the forest. This is a movement test, not a
+level: there are **no puzzles, goals or sound yet** (see the [roadmap](docs/DEVELOPMENT_ROADMAP.md)).
 
 ## See it running
 
@@ -20,9 +20,14 @@ character and environment art (see the [roadmap](docs/DEVELOPMENT_ROADMAP.md)).
 
 | Control | Action |
 |---|---|
-| Left / Right | move the camera |
-| Up / Down, mouse wheel | zoom |
-| Space | the Mahua fades, or blooms again |
+| A / D or arrows | run (hold Shift to walk) |
+| Space | jump; hold for higher |
+| W / S at the hanging vine | climb; Space to let go |
+| E, standing still | reach out |
+| B | the Mahua fades, or blooms again |
+| - and = | zoom |
+
+A gamepad works too: stick, A to jump, X to reach, Y for the tree.
 
 ## Technology in one paragraph
 
@@ -50,6 +55,9 @@ python3 art/studio/build.py
 ```
 ```bash
 python3 art/studio/boards.py
+```
+```bash
+python3 art/studio/export_puppet.py
 ```
 
 ## Documents

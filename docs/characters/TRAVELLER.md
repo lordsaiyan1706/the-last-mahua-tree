@@ -8,7 +8,7 @@ These boards guide production. They are not sprite sheets.
 ## 1. What did not change
 Bun-basket-scarf-staff silhouette; palette; hairline and swept hair; large kohl-lined eye; face profile;
 tunic, sash, banded skirt, striped leggings, bare feet; triangle band on the basket; ringed staff head;
-ivory outline on dark teal; head-to-body proportion and height (233 px on screen).
+ivory outline on dark teal; head-to-body proportion and height (about 233 px on screen with bun and outline).
 
 ## 2. What changed, and why
 Numbers match the board.
@@ -35,13 +35,13 @@ Honest note: at the smallest size the two versions look alike. The gain is at fu
 
 | Landmark | Height above sole (source px) | On screen |
 |---|---|---|
-| Crown | 1316 | 233 px |
-| Eyes | 1115 | 197 |
-| Chin | 929 | 164 |
-| Shoulder | 852 | 151 |
-| Waist | 612 | 108 |
-| Hem | 372 | 66 |
-| Knee | 260 | 46 |
+| Crown | 1316 | 219 px |
+| Eyes | 1115 | 186 |
+| Chin | 929 | 155 |
+| Shoulder | 852 | 142 |
+| Waist | 612 | 102 |
+| Hem | 372 | 62 |
+| Knee | 260 | 43 |
 
 She is 3.4 heads tall. She holds the staff in her right hand; the sash is tied on her right. Turning her
 round in the game mirrors the picture, so the staff changes hands: a normal 2D convention, accepted here.
@@ -88,7 +88,7 @@ Only eyelid, gaze, brow and mouth move. Eight set faces; blends between them are
 | Scarf (4 to 5 bones) | free | long, light |
 | Skirt sway, lift | -50 to 30 px, -15 to 70 px | medium |
 
-Ranges in degrees, tried in still poses only. Parts of one leg share an ink line: all outlines are drawn first, then all fills.
+Ranges in degrees. Parts of one leg share an ink line: all outlines are drawn first, then all fills.
 
 ## 9. Colour and pattern
 ![Colour](../../art/concepts/traveller/6_colour_and_pattern.webp)
@@ -98,3 +98,7 @@ Patterns are decoration drawn for this game. They carry no cultural or religious
 ## 10. Checklist for every new drawing of her
 Bun, tie, basket, scarf and staff all present · nothing crosses the face · two legs visible when moving ·
 light from the upper right · ivory outline round the whole figure, not each part · matches the landmark table.
+
+## 11. In the game
+Movement is built in `game/src/puppet.gd`; how it works is in [TECHNICAL_ARCHITECTURE.md](../TECHNICAL_ARCHITECTURE.md#5-how-the-traveller-is-animated).
+Re-export after changing the drawings: `python3 art/studio/export_puppet.py`.

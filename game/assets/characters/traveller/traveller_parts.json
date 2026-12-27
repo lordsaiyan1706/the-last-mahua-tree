@@ -1,0 +1,982 @@
+{
+ "scale": 0.3333333333333333,
+ "groups": [
+  [
+   "arm_far",
+   "forearm_far"
+  ],
+  [
+   "thigh_far",
+   "shin_far",
+   "foot_far"
+  ],
+  [
+   "basket"
+  ],
+  [
+   "scarf"
+  ],
+  [
+   "thigh_near",
+   "shin_near",
+   "foot_near"
+  ],
+  [
+   "torso"
+  ],
+  [
+   "skirt"
+  ],
+  [
+   "neck"
+  ],
+  [
+   "wrap"
+  ],
+  [
+   "bun"
+  ],
+  [
+   "head"
+  ],
+  [
+   "staff"
+  ],
+  [
+   "forearm_near",
+   "arm_near"
+  ]
+ ],
+ "parts": [
+  {
+   "name": "arm_far",
+   "joint": "arm_far",
+   "layer": "outline",
+   "at": [
+    663,
+    642
+   ],
+   "rect": [
+    760,
+    539,
+    46,
+    77
+   ]
+  },
+  {
+   "name": "arm_far",
+   "joint": "arm_far",
+   "layer": "ink",
+   "at": [
+    666,
+    645
+   ],
+   "rect": [
+    904,
+    539,
+    43,
+    74
+   ]
+  },
+  {
+   "name": "arm_far",
+   "joint": "arm_far",
+   "layer": "fill",
+   "at": [
+    669,
+    648
+   ],
+   "rect": [
+    41,
+    645,
+    42,
+    72
+   ]
+  },
+  {
+   "name": "forearm_far",
+   "joint": "forearm_far",
+   "layer": "outline",
+   "at": [
+    699,
+    774
+   ],
+   "rect": [
+    864,
+    539,
+    36,
+    75
+   ]
+  },
+  {
+   "name": "forearm_far",
+   "joint": "forearm_far",
+   "layer": "ink",
+   "at": [
+    702,
+    777
+   ],
+   "rect": [
+    4,
+    645,
+    33,
+    73
+   ]
+  },
+  {
+   "name": "forearm_far",
+   "joint": "forearm_far",
+   "layer": "fill",
+   "at": [
+    705,
+    783
+   ],
+   "rect": [
+    137,
+    645,
+    31,
+    70
+   ]
+  },
+  {
+   "name": "thigh_far",
+   "joint": "thigh_far",
+   "layer": "outline",
+   "at": [
+    627,
+    927
+   ],
+   "rect": [
+    477,
+    396,
+    49,
+    120
+   ]
+  },
+  {
+   "name": "thigh_far",
+   "joint": "thigh_far",
+   "layer": "ink",
+   "at": [
+    633,
+    930
+   ],
+   "rect": [
+    583,
+    396,
+    46,
+    118
+   ]
+  },
+  {
+   "name": "thigh_far",
+   "joint": "thigh_far",
+   "layer": "fill",
+   "at": [
+    636,
+    936
+   ],
+   "rect": [
+    683,
+    396,
+    43,
+    115
+   ]
+  },
+  {
+   "name": "shin_far",
+   "joint": "shin_far",
+   "layer": "outline",
+   "at": [
+    648,
+    1173
+   ],
+   "rect": [
+    213,
+    539,
+    40,
+    95
+   ]
+  },
+  {
+   "name": "shin_far",
+   "joint": "shin_far",
+   "layer": "ink",
+   "at": [
+    651,
+    1179
+   ],
+   "rect": [
+    402,
+    539,
+    38,
+    91
+   ]
+  },
+  {
+   "name": "shin_far",
+   "joint": "shin_far",
+   "layer": "fill",
+   "at": [
+    657,
+    1182
+   ],
+   "rect": [
+    582,
+    539,
+    35,
+    89
+   ]
+  },
+  {
+   "name": "foot_far",
+   "joint": "foot_far",
+   "layer": "outline",
+   "at": [
+    648,
+    1383
+   ],
+   "rect": [
+    614,
+    645,
+    64,
+    42
+   ]
+  },
+  {
+   "name": "foot_far",
+   "joint": "foot_far",
+   "layer": "ink",
+   "at": [
+    654,
+    1386
+   ],
+   "rect": [
+    822,
+    645,
+    61,
+    39
+   ]
+  },
+  {
+   "name": "foot_far",
+   "joint": "foot_far",
+   "layer": "fill",
+   "at": [
+    657,
+    1392
+   ],
+   "rect": [
+    110,
+    722,
+    58,
+    36
+   ]
+  },
+  {
+   "name": "basket",
+   "joint": "basket",
+   "layer": "outline",
+   "at": [
+    303,
+    519
+   ],
+   "rect": [
+    232,
+    4,
+    99,
+    140
+   ]
+  },
+  {
+   "name": "basket",
+   "joint": "basket",
+   "layer": "fill",
+   "at": [
+    306,
+    525
+   ],
+   "rect": [
+    376,
+    396,
+    97,
+    136
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "joint": "thigh_near",
+   "layer": "outline",
+   "at": [
+    567,
+    927
+   ],
+   "rect": [
+    530,
+    396,
+    49,
+    120
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "joint": "thigh_near",
+   "layer": "ink",
+   "at": [
+    570,
+    930
+   ],
+   "rect": [
+    633,
+    396,
+    46,
+    118
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "joint": "thigh_near",
+   "layer": "fill",
+   "at": [
+    576,
+    936
+   ],
+   "rect": [
+    730,
+    396,
+    43,
+    115
+   ]
+  },
+  {
+   "name": "shin_near",
+   "joint": "shin_near",
+   "layer": "outline",
+   "at": [
+    585,
+    1173
+   ],
+   "rect": [
+    257,
+    539,
+    41,
+    95
+   ]
+  },
+  {
+   "name": "shin_near",
+   "joint": "shin_near",
+   "layer": "ink",
+   "at": [
+    591,
+    1179
+   ],
+   "rect": [
+    444,
+    539,
+    37,
+    91
+   ]
+  },
+  {
+   "name": "shin_near",
+   "joint": "shin_near",
+   "layer": "fill",
+   "at": [
+    594,
+    1182
+   ],
+   "rect": [
+    621,
+    539,
+    35,
+    89
+   ]
+  },
+  {
+   "name": "foot_near",
+   "joint": "foot_near",
+   "layer": "outline",
+   "at": [
+    588,
+    1383
+   ],
+   "rect": [
+    682,
+    645,
+    64,
+    42
+   ]
+  },
+  {
+   "name": "foot_near",
+   "joint": "foot_near",
+   "layer": "ink",
+   "at": [
+    591,
+    1386
+   ],
+   "rect": [
+    887,
+    645,
+    61,
+    39
+   ]
+  },
+  {
+   "name": "foot_near",
+   "joint": "foot_near",
+   "layer": "fill",
+   "at": [
+    597,
+    1392
+   ],
+   "rect": [
+    172,
+    722,
+    58,
+    36
+   ]
+  },
+  {
+   "name": "torso",
+   "joint": "spine",
+   "layer": "outline",
+   "at": [
+    537,
+    603
+   ],
+   "rect": [
+    777,
+    396,
+    83,
+    104
+   ]
+  },
+  {
+   "name": "torso",
+   "joint": "spine",
+   "layer": "fill",
+   "at": [
+    543,
+    606
+   ],
+   "rect": [
+    4,
+    539,
+    80,
+    102
+   ]
+  },
+  {
+   "name": "skirt",
+   "joint": "skirt",
+   "layer": "outline",
+   "at": [
+    477,
+    837
+   ],
+   "rect": [
+    864,
+    396,
+    125,
+    103
+   ]
+  },
+  {
+   "name": "skirt",
+   "joint": "skirt",
+   "layer": "fill",
+   "at": [
+    483,
+    843
+   ],
+   "rect": [
+    88,
+    539,
+    121,
+    100
+   ]
+  },
+  {
+   "name": "neck",
+   "joint": "neck",
+   "layer": "outline",
+   "at": [
+    591,
+    471
+   ],
+   "rect": [
+    660,
+    539,
+    47,
+    81
+   ]
+  },
+  {
+   "name": "neck",
+   "joint": "neck",
+   "layer": "fill",
+   "at": [
+    594,
+    474
+   ],
+   "rect": [
+    711,
+    539,
+    45,
+    79
+   ]
+  },
+  {
+   "name": "wrap",
+   "joint": "spine",
+   "layer": "outline",
+   "at": [
+    549,
+    567
+   ],
+   "rect": [
+    172,
+    645,
+    70,
+    44
+   ]
+  },
+  {
+   "name": "wrap",
+   "joint": "spine",
+   "layer": "fill",
+   "at": [
+    552,
+    573
+   ],
+   "rect": [
+    750,
+    645,
+    68,
+    41
+   ]
+  },
+  {
+   "name": "bun",
+   "joint": "bun",
+   "layer": "outline",
+   "at": [
+    288,
+    132
+   ],
+   "rect": [
+    302,
+    539,
+    96,
+    94
+   ]
+  },
+  {
+   "name": "bun",
+   "joint": "bun",
+   "layer": "fill",
+   "at": [
+    294,
+    135
+   ],
+   "rect": [
+    485,
+    539,
+    93,
+    91
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "outline",
+   "at": [
+    465,
+    159
+   ],
+   "rect": [
+    106,
+    4,
+    122,
+    143
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "neutral",
+   "rect": [
+    335,
+    4,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "curious",
+   "rect": [
+    459,
+    4,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "determined",
+   "rect": [
+    583,
+    4,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "joyful",
+   "rect": [
+    707,
+    4,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "worried",
+   "rect": [
+    831,
+    4,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "sad",
+   "rect": [
+    4,
+    396,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "effort",
+   "rect": [
+    128,
+    396,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    468,
+    165
+   ],
+   "face": "resting",
+   "rect": [
+    252,
+    396,
+    120,
+    139
+   ]
+  },
+  {
+   "name": "staff",
+   "joint": "staff",
+   "layer": "outline",
+   "at": [
+    828,
+    339
+   ],
+   "rect": [
+    4,
+    4,
+    48,
+    388
+   ]
+  },
+  {
+   "name": "staff",
+   "joint": "staff",
+   "layer": "fill",
+   "at": [
+    831,
+    345
+   ],
+   "rect": [
+    56,
+    4,
+    46,
+    385
+   ]
+  },
+  {
+   "name": "forearm_near",
+   "joint": "forearm_near",
+   "layer": "outline",
+   "at": [
+    624,
+    780
+   ],
+   "rect": [
+    4,
+    722,
+    102,
+    39
+   ]
+  },
+  {
+   "name": "forearm_near",
+   "joint": "forearm_near",
+   "layer": "ink",
+   "at": [
+    630,
+    783
+   ],
+   "rect": [
+    234,
+    722,
+    98,
+    36
+   ]
+  },
+  {
+   "name": "forearm_near",
+   "joint": "forearm_near",
+   "layer": "fill",
+   "at": [
+    633,
+    786
+   ],
+   "rect": [
+    336,
+    722,
+    96,
+    34
+   ]
+  },
+  {
+   "name": "arm_near",
+   "joint": "arm_near",
+   "layer": "outline",
+   "at": [
+    576,
+    642
+   ],
+   "rect": [
+    810,
+    539,
+    50,
+    77
+   ]
+  },
+  {
+   "name": "arm_near",
+   "joint": "arm_near",
+   "layer": "ink",
+   "at": [
+    582,
+    645
+   ],
+   "rect": [
+    951,
+    539,
+    46,
+    74
+   ]
+  },
+  {
+   "name": "arm_near",
+   "joint": "arm_near",
+   "layer": "fill",
+   "at": [
+    582,
+    648
+   ],
+   "rect": [
+    87,
+    645,
+    46,
+    72
+   ]
+  },
+  {
+   "name": "scarf",
+   "joint": "spine",
+   "layer": "outline",
+   "at": [
+    0,
+    0
+   ],
+   "rect": [
+    246,
+    645,
+    180,
+    44
+   ]
+  },
+  {
+   "name": "scarf",
+   "joint": "spine",
+   "layer": "fill",
+   "at": [
+    0,
+    0
+   ],
+   "rect": [
+    430,
+    645,
+    180,
+    44
+   ]
+  }
+ ],
+ "joints": {
+  "root": [
+   null,
+   668.0,
+   1000.0
+  ],
+  "thigh_near": [
+   "root",
+   640.0,
+   1004.0
+  ],
+  "shin_near": [
+   "thigh_near",
+   648.0,
+   1232.0
+  ],
+  "foot_near": [
+   "shin_near",
+   642.0,
+   1424.0
+  ],
+  "thigh_far": [
+   "root",
+   702.0,
+   1004.0
+  ],
+  "shin_far": [
+   "thigh_far",
+   710.0,
+   1232.0
+  ],
+  "foot_far": [
+   "shin_far",
+   704.0,
+   1424.0
+  ],
+  "spine": [
+   "root",
+   668.0,
+   890.0
+  ],
+  "skirt": [
+   "root",
+   668.0,
+   880.0
+  ],
+  "basket": [
+   "spine",
+   574.0,
+   690.0
+  ],
+  "scarf": [
+   "spine",
+   598.0,
+   640.0
+  ],
+  "neck": [
+   "spine",
+   656.0,
+   640.0
+  ],
+  "head": [
+   "neck",
+   656.0,
+   566.0
+  ],
+  "bun": [
+   "head",
+   520.0,
+   262.0
+  ],
+  "arm_near": [
+   "spine",
+   636.0,
+   690.0
+  ],
+  "forearm_near": [
+   "arm_near",
+   674.0,
+   822.0
+  ],
+  "staff": [
+   "forearm_near",
+   888.0,
+   842.0
+  ],
+  "arm_far": [
+   "spine",
+   722.0,
+   690.0
+  ],
+  "forearm_far": [
+   "arm_far",
+   742.0,
+   822.0
+  ]
+ }
+}

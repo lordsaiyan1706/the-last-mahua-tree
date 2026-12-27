@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/traveller.gd" id="body"]
+[ext_resource type="Script" path="res://src/puppet.gd" id="puppet"]
+
+[sub_resource type="CapsuleShape2D" id="shape"]
+radius = 22.0
+height = 196.0
+
+[node name="Traveller" type="CharacterBody2D"]
+floor_snap_length = 14.0
+script = ExtResource("body")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -98)
+shape = SubResource("shape")
+
+[node name="Puppet" type="Node2D" parent="."]
+script = ExtResource("puppet")

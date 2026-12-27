@@ -1,0 +1,156 @@
+extends Node2D
+## Lays out every movement as a strip of frames, and measures it.
+##   xvfb-run -a godot --path game --resolution 1920x1560 res://tests/motion.tscn -- --sheet=/tmp/motion.png
+##   godot --headless --path game res://tests/motion.tscn          (numbers only)
+
+const STEP := 1.0 / 60.0
+const COLUMNS := 8
+var failed := 0
+
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color("17302e"))
+	_measure()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--sheet="):
+			await _sheet(arg.get_slice("=", 1))
+	print("FAILED %d" % failed if failed > 0 else "motion ok")
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _check(what: String, value: float, limit: float) -> void:
+	var good := value <= limit
+	if not good: failed += 1
+	print("%s  %-46s %.2f  (limit %.2f)" % ["ok  " if good else "FAIL", what, value, limit])
+
+
+func _puppet(at: Vector2) -> TravellerPuppet:
+	var p := TravellerPuppet.new()
+	p.position = at
+	add_child(p)
+	return p
+
+
+func _run(p: TravellerPuppet, v: Vector2, seconds: float, grounded := true, action := &"", facing := 1.0, wish := 0.0) -> void:
+	for i in roundi(seconds / STEP):
+		p.position += v * STEP
+		p.advance(STEP, v, grounded, facing, wish, action)
+
+
+func _measure() -> void:
+	for speed: float in [60.0, 130.0, 260.0, 430.0]:
+		for facing: float in [1.0, -1.0]:
+			var p := _puppet(Vector2.ZERO)
+			_run(p, Vector2(speed * facing, 0.0), 1.0, true, &"", facing)
+			var worst := 0.0
+			var float_up := 0.0
+			var planted := [Vector2.INF, Vector2.INF]
+			for i in 240:
+				_run(p, Vector2(speed * facing, 0.0), STEP, true, &"", facing)
+				for f in 2:
+					var here := p.foot_world[f]
+					# the contact point moves from heel to ball when the foot rolls: compare only while it is the same point
+					if p.foot_contact[f]:
+						if planted[f] != Vector2.INF and absf(here.x - planted[f].x) < 10.0: worst = maxf(worst, absf(here.x - planted[f].x))
+						float_up = maxf(float_up, absf(here.y))
+						planted[f] = here
+					else: planted[f] = Vector2.INF
+			_check("foot slip per frame, %d px/s %s" % [speed, "right" if facing > 0 else "left"], worst, 0.6)
+			_check("planted foot above or below ground, %d px/s" % speed, float_up, 2.0)
+			p.free()
+	# nothing may jump between two frames when states change
+	var q := _puppet(Vector2.ZERO)
+	var last := {}
+	var worst_jump := 0.0
+	var where := ""
+	var run_x := 0.0
+	var plan := [[0.6, 0.0, 0.0, true, &""], [0.6, 430.0, 0.0, true, &""], [0.80, 430.0, -1190.0, false, &""], [0.4, 430.0, 0.0, true, &""], [0.5, 0.0, 0.0, true, &""], [0.6, 0.0, 0.0, true, &"interact"], [0.4, 0.0, 0.0, true, &""], [0.6, 0.0, -110.0, false, &"climb"], [0.4, 0.0, 0.0, true, &""]]
+	for s: Array in plan:
+		var flying: bool = not s[3] and s[4] == &""
+		for i in roundi(s[0] / STEP):
+			# a real jump: gravity turns the speed round; and she needs time to reach running speed
+			var vy: float = s[2] + (2834.0 * i * STEP if flying else 0.0)
+			run_x = move_toward(run_x, s[1], 2300.0 * STEP)
+			_run(q, Vector2(run_x, vy), STEP, s[3], s[4])
+			if flying and i == roundi(s[0] / STEP) - 1: q.land(vy)
+			for child in q.get_children():
+				if child is Sprite2D and child.visible and not String(child.name).contains("staff"):
+					var c: Vector2 = child.transform * ((child as Sprite2D).texture.get_size() * 0.5) * TravellerPuppet.UNIT
+					if last.has(child.name) and last[child.name].distance_to(c) > worst_jump:
+						worst_jump = last[child.name].distance_to(c)
+						where = "%s in %s %s" % [child.name, s[4], s[1]]
+					last[child.name] = c
+	_check("largest part movement in one frame, px (%s)" % where, worst_jump, 24.0)
+	q.free()
+
+
+func _label(text: String, y: float) -> void:
+	var l := Label.new()
+	l.text = text
+	l.position = Vector2(12, y)
+	l.add_theme_font_size_override(&"font_size", 22)
+	add_child(l)
+
+
+func _sheet(path: String) -> void:
+	var rows := [["walk", 130.0], ["run", 430.0], ["jump", 430.0], ["climb", 0.0], ["idle, interact", 0.0]]
+	for r in rows.size():
+		var ground := 290.0 + r * 305.0
+		_label(rows[r][0], ground - 270.0)
+		var line := Line2D.new()
+		line.points = [Vector2(0, ground), Vector2(1920, ground)]
+		line.width = 2.0
+		line.default_color = Color("8a6a34")
+		if r != 3: add_child(line)
+		for c in COLUMNS:
+			var at := Vector2(130.0 + c * 236.0, ground)
+			var speed: float = rows[r][1]
+			var p: TravellerPuppet
+			match r:
+				0, 1:
+					var cycle := p_cycle(speed)
+					var seconds := roundf(((ceilf(speed * 1.5 / cycle) + float(c) / COLUMNS) * cycle / speed) / STEP) * STEP
+					p = _puppet(at - Vector2(speed * seconds, 0.0))
+					p.reset_cloth()
+					_run(p, Vector2(speed, 0.0), seconds)
+				2:
+					var gravity := 2.0 * 250.0 / (0.42 * 0.42)
+					var t := roundf(c * 0.115 / STEP) * STEP
+					var path_x := speed * (1.0 + t)
+					p = _puppet(at - Vector2(path_x, 0.0))
+					p.reset_cloth()
+					_run(p, Vector2(speed, 0.0), 1.0)
+					var vy := -2.0 * 250.0 / 0.42
+					var y := 0.0
+					var up := true
+					for i in roundi(t / STEP):
+						if y >= 0.0 and i > 0 and up: up = false; p.land(vy); vy = 0.0; y = 0.0
+						if up: y += vy * STEP
+						p.position = Vector2(p.position.x + speed * STEP, at.y + minf(0.0, y) * 0.28)
+						p.advance(STEP, Vector2(speed, vy if up else 0.0), not up, 1.0)
+						if up: vy += gravity * (1.55 if vy > 0.0 else 1.0) * STEP
+				3:
+					p = _puppet(at + Vector2(0.0, 110.0 * (1.0 + c * 0.077)))
+					p.reset_cloth()
+					_run(p, Vector2(0.0, -110.0), 1.0 + c * 0.077, false, &"climb")
+					var vine := Line2D.new()
+					vine.points = [at + Vector2(TravellerPuppet.VINE_AHEAD * TravellerPuppet.UNIT, -280.0), at + Vector2(TravellerPuppet.VINE_AHEAD * TravellerPuppet.UNIT, 6.0)]
+					vine.width = 5.0
+					vine.default_color = Color("5e7e35")
+					add_child(vine)
+					move_child(vine, 0)
+				_:
+					p = _puppet(at)
+					p.reset_cloth()
+					_run(p, Vector2.ZERO, 1.5 + c)
+					if c > 2: _run(p, Vector2.ZERO, (c - 2) * 0.14, true, &"interact")
+	for i in 3: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	print("sheet ", error_string(Snapshot.save(get_viewport(), path)))
+
+
+func p_cycle(speed: float) -> float:
+	var p := TravellerPuppet.new()
+	var l := p._cycle_length(speed)
+	p.free()
+	return l

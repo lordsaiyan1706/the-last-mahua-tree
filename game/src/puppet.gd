@@ -1,0 +1,654 @@
+class_name TravellerPuppet
+extends Node2D
+## The Traveller's body: draws the cut-out parts and moves them.
+##
+## Give it velocity, ground contact and an action every frame through [method advance].
+## It never moves the character itself, so gameplay and animation can be tuned separately.
+##
+## Everything inside is in the drawing's own pixels (6 of them make 1 world pixel), with the
+## bind pose, joints and part positions read from traveller_parts.json. Angles are radians,
+## positive clockwise. Poses are plain arrays, so states blend by weighted average.
+
+const UNIT := 1.0 / 6.0
+const FOOT := Vector2(668.0, 1492.0)          # point of the drawing that sits on the node's origin
+const DATA := "res://assets/characters/traveller/traveller_parts.json"
+const ATLAS := preload("res://assets/characters/traveller/traveller_parts.webp")
+const CLOTH := preload("res://shaders/skirt.gdshader")
+
+## One pose. Legs are stored as ankle targets, not angles: the knees are solved afterwards,
+## so a planted foot stays planted whatever the body does.
+enum { DROP, SHIFT, SPINE, NECK, HEAD, ARM_N, FORE_N, ARM_F, FORE_F, FOOT_NX, FOOT_NY, FOOT_NA, FOOT_FX, FOOT_FY, FOOT_FA,
+	STAFF_A, STAFF_X, STAFF_Y, CARRY, AIR, SIZE }
+## STAFF_X, STAFF_Y: where the staff's tip should stand. CARRY 1 ignores the tip and holds it at STAFF_A instead.
+## AIR 1: feet hang from the hips; 0: feet stand on the ground.
+
+const HIP_N := Vector2(640, 1004)
+const HIP_F := Vector2(702, 1004)
+const KNEE_N := Vector2(648, 1232)
+const KNEE_F := Vector2(710, 1232)
+const ANKLE_N := Vector2(642, 1424)
+const ANKLE_F := Vector2(704, 1424)
+const GRIP := Vector2(888, 842)
+const TIP := Vector2(856, 1488)
+const NAPE := Vector2(598, 640)
+const SOLE := 68.0                            # ankle height above the sole
+const BALL := 78.0                            # ankle to ball of foot
+const HEEL := 32.0                            # ankle to heel
+const STAND_N := -26.0
+const STAND_F := 36.0
+
+## Speeds in world pixels per second that the walk and the run are drawn for.
+@export var walk_speed := 130.0
+@export var run_speed := 430.0
+
+## Returns the height (world px, y down) of the ground at a world x. Optional: feet then follow slopes.
+var ground_height := Callable()
+var phase := 0.0
+var foot_contact: Array[bool] = [false, false]    # near, far: for footstep sounds, dust and tests
+var foot_world: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+
+signal footstep(foot: int, strength: float)
+
+var _joints := {}
+var _sprites: Array[Dictionary] = []
+var _faces := {}
+var _stowed: Array[Sprite2D] = []
+var _held: Array[Sprite2D] = []
+var _skirt_material: ShaderMaterial
+var _scarf_lines: Array[Line2D] = []
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
+var _rates := {}                              # speed of change of each weight: states ease in as well as out
+var _pose := PackedFloat32Array()
+var _time := 0.0
+var _facing := 1.0
+var _turn := 1.0
+var _accel := 0.0
+var _last_velocity := Vector2.ZERO
+var _climb_phase := 0.0
+var _interact_time := 0.0
+var _blink := 2.0
+var _face := &"neutral"
+# springs: value, speed
+var _knees := Vector2.ZERO
+var _bun := Vector2.ZERO
+var _basket := Vector2.ZERO
+var _sway := Vector2.ZERO
+var _lift := Vector2.ZERO
+var _lean := Vector2.ZERO
+# scarf: a chain of points in world space
+const LINKS := 9
+const LINK := 534.0 / 8.0 * UNIT
+var _flutter := 0.0
+var _scarf := PackedVector2Array()
+var _scarf_old := PackedVector2Array()
+
+
+func _ready() -> void:
+	_pose.resize(SIZE)
+	var data: Dictionary = (load(DATA) as JSON).data
+	for key: String in data.joints:
+		var j: Array = data.joints[key]
+		_joints[StringName(key)] = Vector2(j[1], j[2])
+	_build(data)
+	reset_cloth()
+
+
+# ------------------------------------------------------------------ building
+
+func _build(data: Dictionary) -> void:
+	var scale_up: float = 1.0 / float(data.scale)
+	var by_layer := {}
+	for p: Dictionary in data.parts:
+		by_layer.get_or_add(p.layer, []).append(p)
+	for p: Dictionary in by_layer.outline:                         # every ivory edge first
+		_add(p, scale_up)
+		if p.name == "staff": _add(p, scale_up, true)
+	for group: Array in data.groups:
+		if group[0] == "basket":                                   # the stowed staff rides between back and basket
+			for p: Dictionary in by_layer.fill:
+				if p.name == "staff": _add(p, scale_up, true)
+		for layer: String in ["ink", "fill"]:
+			for part_name: String in group:
+				for p: Dictionary in by_layer[layer]:
+					if p.name == part_name: _add(p, scale_up)
+
+
+func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
+	var region := Rect2(p.rect[0], p.rect[1], p.rect[2], p.rect[3])
+	var texture := AtlasTexture.new()
+	texture.atlas = ATLAS
+	texture.region = region
+	if p.name == "scarf":
+		var line := Line2D.new()
+		line.texture = _strip(region)
+		line.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+		line.width = region.size.y * scale_up
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		line.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(line)
+		_scarf_lines.append(line)
+		return
+	if p.has("face"):
+		_faces[StringName(p.face)] = texture
+		if p.face != "neutral": return
+	var s := Sprite2D.new()
+	s.name = "%s_%s%s" % [p.name, p.layer, "_stowed" if stowed else ""]
+	s.texture = texture
+	s.centered = false
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(s)
+	if p.name == "skirt":
+		if _skirt_material == null:
+			_skirt_material = ShaderMaterial.new()
+			_skirt_material.shader = CLOTH
+		# room for the hem to swing: the shader reads outside the picture and must not hit a neighbour in the atlas
+		s.texture = _padded(region, 36)
+		s.material = _skirt_material
+		p = p.duplicate()
+		p.at = [p.at[0] - 36.0 * scale_up, p.at[1] - 36.0 * scale_up]
+	_sprites.append({node = s, name = StringName(p.name), at = Vector2(p.at[0], p.at[1]), scale = scale_up, face = p.has("face"), stowed = stowed})
+	if p.name == "staff": (_stowed if stowed else _held).append(s)
+
+
+func _strip(region: Rect2) -> Texture2D:
+	return _padded(region, 0)
+
+
+func _padded(region: Rect2, margin: int) -> Texture2D:
+	var source := ATLAS.get_image()
+	if source.is_compressed(): source.decompress()
+	source.convert(Image.FORMAT_RGBA8)
+	source.clear_mipmaps()
+	var image := Image.create_empty(int(region.size.x) + margin * 2, int(region.size.y) + margin * 2, false, Image.FORMAT_RGBA8)
+	image.blit_rect(source, Rect2i(region), Vector2i(margin, margin))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+# ------------------------------------------------------------------ the frame
+
+## action: &"" or &"climb" or &"interact". facing: +1 right, -1 left. wish: the direction being pressed, -1..1.
+func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wish := 0.0, action := &"") -> void:
+	if delta <= 0.0: return
+	_time += delta
+	_accel = lerpf(_accel, (velocity.x - _last_velocity.x) / delta, 1.0 - exp(-14.0 * delta))
+	var forward := velocity.x * facing
+	var speed := absf(velocity.x)
+
+	# which states are wanted, and how quickly each may take over
+	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
+	var moving := smoothstep(4.0, 46.0, speed)
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
+	if action == &"climb": goal[&"climb"] = 1.0
+	elif not grounded: goal[&"air"] = 1.0
+	elif action == &"interact": goal[&"interact"] = 1.0
+	elif skidding: goal[&"skid"] = 1.0
+	else:
+		goal[&"move"] = moving
+		goal[&"idle"] = 1.0 - moving
+	var quick := 30.0 if not grounded else (28.0 if skidding else 24.0)
+	if action == &"climb" or _weights[&"climb"] > 0.05: quick = 15.0      # arms travel far here: give them time
+	var total := 0.0
+	for k: StringName in _weights:
+		var w := _spring(Vector2(_weights[k], _rates.get(k, 0.0)), goal[k], quick * quick, quick * 2.0, delta)
+		_weights[k] = clampf(w.x, 0.0, 1.0)
+		_rates[k] = w.y
+		total += _weights[k]
+
+	# distance drives the walk, so feet cannot slip at any speed
+	var before := phase
+	if grounded: phase = fposmod(phase + forward * delta / _cycle_length(speed), 1.0)
+	_climb_phase = fposmod(_climb_phase - velocity.y * delta / (CLIMB_REACH / CLIMB_DUTY * UNIT), 1.0) if action == &"climb" else _climb_phase
+	# keep the reach where it was while it fades out; start again only from rest
+	if action == &"interact": _interact_time += delta
+	elif _weights[&"interact"] < 0.02: _interact_time = 0.0
+
+	_pose.fill(0.0)
+	for k: StringName in _weights:
+		var w: float = _weights[k] / total
+		if w < 0.002: continue
+		var q: PackedFloat32Array
+		match k:
+			&"idle": q = _idle()
+			&"move": q = _gait(speed)
+			&"air": q = _air(velocity.y)
+			&"skid": q = _skid()
+			&"climb": q = _climb()
+			_: q = _interact()
+		for i in SIZE: _pose[i] += q[i] * w
+
+	# springs: heavy things settle, light things whip
+	_knees = _spring(_knees, 0.0, 260.0, 24.0, delta)
+	_lean = _spring(_lean, clampf(_accel * facing * 0.00011, -0.20, 0.20), 120.0, 18.0, delta)
+	var gust := 0.03 * sin(_time * 1.3)
+	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 190.0, 9.0, delta)
+	_basket = _spring(_basket, clampf(_accel * facing * 0.00005 + velocity.y * 0.00010, -0.11, 0.13), 150.0, 11.0, delta)
+	_sway = _spring(_sway, clampf(-forward * 0.085 - _accel * facing * 0.010, -52.0, 34.0) + sin(phase * TAU * 2.0) * 7.0 * _weights[&"move"], 130.0, 12.0, delta)
+	_lift = _spring(_lift, clampf(forward * 0.11 + maxf(0.0, velocity.y) * 0.085 - maxf(0.0, -velocity.y) * 0.03, -16.0, 74.0), 110.0, 13.0, delta)
+
+	_facing = signf(facing) if facing != 0.0 else _facing
+	_turn = move_toward(_turn, _facing, delta / 0.075)           # a paper turn: narrows, flips, opens
+	_expression(delta, velocity, grounded, action, speed)
+	_apply(delta)
+	_steps(before, grounded and _weights[&"move"] > 0.5, speed)
+	_last_velocity = velocity
+
+
+## Called by the character on touchdown. impact: downward speed in world px/s.
+func land(impact: float) -> void:
+	_knees.y += impact * 2.7
+	phase = 0.52                                                   # come down on the leading (far) foot, then run on
+	_bun.y -= impact * 0.006
+	_basket.y += impact * 0.003
+
+
+func _spring(s: Vector2, target: float, stiffness: float, damping: float, delta: float) -> Vector2:
+	var steps := ceili(delta / 0.009)
+	var h := delta / steps
+	for i in steps:
+		s.y += ((target - s.x) * stiffness - s.y * damping) * h
+		s.x += s.y * h
+	return s
+
+
+# ------------------------------------------------------------------ states
+
+func _run_amount(speed: float) -> float:
+	return smoothstep(walk_speed * 1.2, run_speed * 0.74, speed)
+
+
+func _duty(speed: float) -> float:
+	return lerpf(0.62, 0.34, _run_amount(speed))
+
+
+## Ground covered by one planted foot (drawing px). Short steps when slow, long when fast.
+func _stance(speed: float) -> float:
+	return lerpf(lerpf(120.0, 300.0, smoothstep(0.0, walk_speed, speed)), 400.0, _run_amount(speed))
+
+
+func _cycle_length(speed: float) -> float:
+	return _stance(speed) / _duty(speed) * UNIT
+
+
+## Ankle (relative to the pelvis line and the ground) and foot angle for one foot at phase p.
+func _foot(p: float, duty: float, stance: float, lift: float, strike: float, push: float) -> Vector3:
+	if p < duty: return _planted(p / duty, stance, strike, push)
+	var v := (p - duty) / (1.0 - duty)
+	var a := _planted(1.0, stance, strike, push)
+	var b := _planted(0.0, stance, strike, push)
+	# leave and arrive at the speed of the ground, so contact is soft
+	var m := -stance * (1.0 - duty) / duty * 0.55
+	var v2 := v * v
+	var v3 := v2 * v
+	var x := (2.0 * v3 - 3.0 * v2 + 1.0) * a.x + (v3 - 2.0 * v2 + v) * m + (3.0 * v2 - 2.0 * v3) * b.x + (v3 - v2) * m
+	var y := lerpf(a.y, b.y, smoothstep(0.0, 1.0, v)) - lift * sin(PI * pow(v, 0.78))
+	return Vector3(x, y, lerpf(push + 0.25 * sin(PI * minf(1.0, v * 2.2)), strike, smoothstep(0.15, 0.95, v)))
+
+
+func _planted(u: float, stance: float, strike: float, push: float) -> Vector3:
+	var x := stance * (0.5 - u)
+	var angle := strike * (1.0 - smoothstep(0.0, 0.22, u)) + push * pow(clampf((u - 0.52) / 0.48, 0.0, 1.0), 1.7)
+	# toes up: roll over the heel. heel up: roll over the ball of the foot.
+	if angle < 0.0:
+		var h := Vector2(x - HEEL, 0.0) + Vector2(HEEL, -SOLE).rotated(angle)
+		return Vector3(h.x, h.y, angle)
+	var b := Vector2(x + BALL, 0.0) + Vector2(-BALL, -SOLE).rotated(angle)
+	return Vector3(b.x, b.y, angle)
+
+
+func _blank() -> PackedFloat32Array:
+	var q := PackedFloat32Array()
+	q.resize(SIZE)
+	return q
+
+
+func _idle() -> PackedFloat32Array:
+	var q := _blank()
+	var breath := sin(_time * 1.9)
+	var weight := sin(_time * 0.41)
+	q[DROP] = 5.0 + breath * 2.5 + weight * 1.5
+	q[SHIFT] = weight * 7.0
+	q[SPINE] = 0.014 + breath * 0.011 + weight * 0.012
+	q[NECK] = -breath * 0.007
+	q[HEAD] = -0.02 + sin(_time * 0.63) * 0.035 + maxf(0.0, sin(_time * 0.27)) * -0.05
+	q[ARM_N] = 0.02 - breath * 0.012
+	q[ARM_F] = 0.05 + breath * 0.02
+	q[FORE_F] = -0.05 - breath * 0.02
+	q[FOOT_NX] = STAND_N
+	q[FOOT_FX] = STAND_F
+	q[FOOT_NY] = -SOLE
+	q[FOOT_FY] = -SOLE
+	q[STAFF_X] = TIP.x - FOOT.x + 8.0
+	return q
+
+
+func _gait(speed: float) -> PackedFloat32Array:
+	var q := _blank()
+	var r := _run_amount(speed)
+	var go := smoothstep(0.0, walk_speed, speed)
+	var duty := _duty(speed)
+	var stance := _stance(speed)
+	var lift := lerpf(lerpf(14.0, 26.0, go), 190.0, r)
+	var strike := lerpf(-0.30 * go, -0.10, r)
+	var push := lerpf(0.75 * go, 1.05, r)
+	var centre := lerpf(4.0, -34.0, r)                             # runners land closer under the body
+	var near := _foot(phase, duty, stance, lift, strike, push)
+	var far := _foot(fposmod(phase + 0.5, 1.0), duty, stance, lift, strike, push)
+	q[FOOT_NX] = near.x + centre - 8.0
+	q[FOOT_NY] = near.y
+	q[FOOT_NA] = near.z
+	q[FOOT_FX] = far.x + centre + 10.0
+	q[FOOT_FY] = far.y
+	q[FOOT_FA] = far.z
+	# body height: a walk vaults over the standing leg; a run sinks into it, then flies
+	var step := phase * TAU * 2.0
+	var walk_bob := 11.0 * go * cos(step - duty * TAU * 0.10)
+	var run_bob := 31.0 * cos(step - duty * TAU)
+	q[DROP] = lerpf(6.0 + 11.0 * go, 52.0, r) + 14.0 * sin(PI * r) + lerpf(walk_bob, run_bob, r)
+	var swing := cos(phase * TAU)                                  # +1: near leg forward
+	q[SPINE] = lerpf(0.045 * go, 0.25, r) + sin(step) * lerpf(0.012, 0.03, r)
+	q[NECK] = lerpf(0.0, -0.07, r)
+	q[HEAD] = lerpf(-0.03, -0.14, r) - sin(step) * lerpf(0.010, 0.026, r)
+	q[ARM_N] = lerpf(0.10 * swing * go, -0.06 + 0.13 * swing, r)
+	q[FORE_N] = lerpf(0.05 * swing * go, 0.04 + 0.05 * sin(step), r)
+	q[ARM_F] = lerpf(0.06 - 0.42 * swing * go, -0.02 - 0.92 * swing, r)
+	q[FORE_F] = lerpf(-0.16 - 0.12 * swing * go, -1.22 + 0.22 * swing, r)
+	# the staff walks too: planted for half the cycle, in step with the far leg
+	var sp := fposmod(phase + 0.5, 1.0)
+	var reach := stance / duty * 0.52                           # exactly the ground covered while it stands
+	if sp < 0.52: q[STAFF_X] = 214.0 + reach * (0.12 - sp / 0.52)
+	else:
+		var v := (sp - 0.52) / 0.48
+		q[STAFF_X] = 220.0 + reach * lerpf(-0.88, 0.12, smoothstep(0.0, 1.0, v))
+		q[STAFF_Y] = -52.0 * go * sin(PI * v)
+	q[CARRY] = smoothstep(0.05, 0.6, r)
+	q[STAFF_A] = 1.30 + 0.05 * sin(step + 0.6)
+	return q
+
+
+func _air(vy: float) -> PackedFloat32Array:
+	var q := _blank()
+	var rise := smoothstep(120.0, -420.0, vy)                      # 1 going up, 0 coming down
+	var down := smoothstep(80.0, 620.0, vy)
+	q[AIR] = 1.0
+	q[SPINE] = lerpf(0.05, 0.12, rise) + 0.05 * down
+	q[NECK] = -0.05
+	q[HEAD] = lerpf(0.06, -0.17, rise)
+	q[FOOT_NX] = lerpf(-120.0, -196.0, rise) + 90.0 * down
+	q[FOOT_NY] = lerpf(-150.0, -150.0, rise) + 66.0 * down
+	q[FOOT_NA] = lerpf(0.60, 1.05, rise) - 0.35 * down
+	q[FOOT_FX] = lerpf(120.0, 118.0, rise) - 20.0 * down
+	q[FOOT_FY] = lerpf(-215.0, -292.0, rise) + 120.0 * down
+	q[FOOT_FA] = lerpf(0.10, 0.42, rise) - 0.15 * down
+	q[ARM_N] = lerpf(-0.45, -0.82, rise)
+	q[FORE_N] = -0.18
+	q[ARM_F] = lerpf(0.75, 1.02, rise) + 0.5 * down
+	q[FORE_F] = -0.55
+	q[CARRY] = 1.0
+	q[STAFF_A] = lerpf(1.18, 0.98, rise)
+	return q
+
+
+func _skid() -> PackedFloat32Array:
+	var q := _blank()
+	q[DROP] = 74.0
+	q[SHIFT] = -46.0
+	q[SPINE] = -0.24
+	q[HEAD] = 0.16
+	q[FOOT_NX] = -20.0
+	q[FOOT_NY] = -SOLE - 12.0
+	q[FOOT_NA] = 0.25
+	q[FOOT_FX] = 178.0
+	q[FOOT_FY] = -SOLE - 10.0
+	q[FOOT_FA] = -0.34
+	q[ARM_N] = -0.18
+	q[ARM_F] = 0.9
+	q[FORE_F] = -0.5
+	q[STAFF_A] = 0.55
+	q[CARRY] = 1.0
+	return q
+
+
+const CLIMB_REACH := 250.0
+const CLIMB_DUTY := 0.56
+const VINE_AHEAD := 178.0                     # the vine hangs this far in front of the body line (drawing px)
+
+func _climb() -> PackedFloat32Array:
+	var q := _blank()
+	q[AIR] = 1.0
+	q[DROP] = 0.0
+	q[SPINE] = -0.03 + 0.03 * sin(_climb_phase * TAU * 2.0)
+	q[HEAD] = -0.16
+	# each hand holds one place on the vine while the body rises past it, then reaches up
+	var n := _hold(_climb_phase)
+	var f := _hold(fposmod(_climb_phase + 0.5, 1.0))
+	var a := _arm_angles(Vector2(FOOT.x + VINE_AHEAD - n.x * 46.0, 545.0 + n.y), true, q[SPINE])
+	var b := _arm_angles(Vector2(FOOT.x + VINE_AHEAD - f.x * 46.0, 545.0 + f.y), false, q[SPINE])
+	q[ARM_N] = a.x
+	q[FORE_N] = a.y
+	q[ARM_F] = b.x
+	q[FORE_F] = b.y
+	# feet grip opposite the hands
+	q[FOOT_NX] = VINE_AHEAD - 72.0 - f.x * 40.0
+	q[FOOT_NY] = -190.0 + f.y * 0.62
+	q[FOOT_NA] = 0.10
+	q[FOOT_FX] = VINE_AHEAD - 52.0 - n.x * 40.0
+	q[FOOT_FY] = -190.0 + n.y * 0.62
+	q[FOOT_FA] = 0.05
+	q[CARRY] = 1.0
+	return q
+
+
+## x: how far the hand is off the vine (0 gripping). y: height, sliding down past the body while it holds.
+func _hold(p: float) -> Vector2:
+	if p < CLIMB_DUTY: return Vector2(0.0, CLIMB_REACH * (p / CLIMB_DUTY - 0.5))
+	var v := (p - CLIMB_DUTY) / (1.0 - CLIMB_DUTY)
+	return Vector2(sin(PI * v), CLIMB_REACH * lerpf(0.5, -0.5, smoothstep(0.0, 1.0, v)))
+
+
+func _interact() -> PackedFloat32Array:
+	var q := _idle()
+	var t := _interact_time
+	var gather := smoothstep(0.0, 0.16, t) * (1.0 - smoothstep(0.16, 0.36, t))      # a small draw back before reaching
+	var reach := smoothstep(0.14, 0.44, t)
+	q[DROP] += 46.0 * reach + 10.0 * gather
+	q[SHIFT] += 34.0 * reach - 14.0 * gather
+	q[SPINE] += 0.21 * reach - 0.06 * gather
+	q[HEAD] += -0.10 * reach
+	var touch := sin(_time * 5.0) * 5.0 * reach
+	var spot := Vector2(FOOT.x + 360.0 + touch, 752.0 + touch)
+	var a := _arm_angles(spot, false, q[SPINE])
+	q[ARM_F] = lerpf(q[ARM_F] + 0.35 * gather, a.x, reach)
+	q[FORE_F] = lerpf(q[FORE_F] - 0.3 * gather, a.y, reach)
+	return q
+
+
+# ------------------------------------------------------------------ solving
+
+static func _about(pivot: Vector2, angle: float) -> Transform2D:
+	return Transform2D(angle, pivot - pivot.rotated(angle))
+
+
+## Angles that bring a hand to a point given in unleaned body space.
+func _arm_angles(point: Vector2, near: bool, spine: float) -> Vector2:
+	var shoulder: Vector2 = _joints[&"arm_near" if near else &"arm_far"]
+	var elbow: Vector2 = _joints[&"forearm_near" if near else &"forearm_far"]
+	var hand := GRIP if near else Vector2(762.0, 966.0)
+	var local := _about(_joints[&"spine"], spine).affine_inverse() * point
+	var s := _bend(shoulder, elbow, hand, local, 1.0)
+	return Vector2(s.x, s.y - s.x)
+
+
+## Two-bone reach. Returns the turn of the upper and lower bone from the bind pose. side: which way the middle joint bends.
+func _bend(root: Vector2, mid: Vector2, end: Vector2, target: Vector2, side: float) -> Vector2:
+	var a := root.distance_to(mid)
+	var b := mid.distance_to(end)
+	var to := target - root
+	var d := clampf(to.length(), absf(a - b) + 1.0, a + b - 0.5)
+	var spread := acos(clampf((a * a + d * d - b * b) / (2.0 * a * d), -1.0, 1.0)) * side
+	var upper := to.angle() + spread
+	var knee := root + Vector2(a, 0.0).rotated(upper)
+	var tip := root + to.normalized() * d
+	return Vector2(angle_difference((mid - root).angle(), upper), angle_difference((end - mid).angle(), (tip - knee).angle()))
+
+
+func _apply(delta: float) -> void:
+	var q := _pose
+	scale = Vector2(UNIT * (_turn if absf(_turn) > 0.12 else 0.12 * _facing), UNIT)
+	var air := q[AIR]
+	# slopes: each foot finds its own ground, and the hips come down to the lower one
+	var gn := _ground_offset(q[FOOT_NX]) * (1.0 - air)
+	var gf := _ground_offset(q[FOOT_FX]) * (1.0 - air)
+	var drop := q[DROP] + clampf(_knees.x, -40.0, 170.0) + maxf(0.0, maxf(gn, gf)) * 0.7
+	var hips := Transform2D(0.0, Vector2(q[SHIFT], drop))
+	var m := {}
+	m[&"root"] = hips
+	m[&"spine"] = hips * _about(_joints[&"spine"], q[SPINE] + _lean.x)
+	m[&"skirt"] = hips * _about(_joints[&"skirt"], (q[SPINE] + _lean.x) * 0.35)
+	m[&"neck"] = m[&"spine"] * _about(_joints[&"neck"], q[NECK] - _lean.x * 0.4)
+	m[&"head"] = m[&"neck"] * _about(_joints[&"head"], q[HEAD] - _lean.x * 0.4)
+	m[&"bun"] = m[&"head"] * _about(_joints[&"bun"], _bun.x)
+	m[&"basket"] = m[&"spine"] * _about(_joints[&"basket"], _basket.x)
+	m[&"arm_near"] = m[&"spine"] * _about(_joints[&"arm_near"], q[ARM_N])
+	m[&"forearm_near"] = m[&"arm_near"] * _about(_joints[&"forearm_near"], q[FORE_N])
+	m[&"arm_far"] = m[&"spine"] * _about(_joints[&"arm_far"], q[ARM_F])
+	m[&"forearm_far"] = m[&"arm_far"] * _about(_joints[&"forearm_far"], q[FORE_F])
+	_leg(m, hips, true, Vector2(FOOT.x + q[FOOT_NX], FOOT.y + q[FOOT_NY] + gn + air * drop), q[FOOT_NA], q[FOOT_NX], air)
+	_leg(m, hips, false, Vector2(FOOT.x + q[FOOT_FX], FOOT.y + q[FOOT_FY] + gf + air * drop), q[FOOT_FA], q[FOOT_FX], air)
+	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
+	# stowed: slung through the straps, head up over the far shoulder
+	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(470.0, 760.0) - GRIP.rotated(-0.42))
+	var climbing: bool = _weights[&"climb"] > 0.5
+	for s in _stowed: s.visible = climbing
+	for s in _held: s.visible = not climbing
+
+	var origin := Transform2D(0.0, -FOOT)
+	for s: Dictionary in _sprites:
+		var j: Transform2D = stow if s.stowed else m[_PART_JOINT.get(s.name, s.name)]
+		(s.node as Sprite2D).transform = origin * j * Transform2D(0.0, Vector2(s.scale, s.scale), 0.0, s.at)
+	_skirt_material.set_shader_parameter(&"sway", _sway.x / 3.0)
+	_skirt_material.set_shader_parameter(&"lift", _lift.x / 3.0)
+	_simulate_scarf(delta, global_transform * origin * (m[&"spine"] * NAPE), global_transform * origin * (m[&"spine"] * (NAPE + Vector2(-60.0, 6.0))))
+
+
+const _PART_JOINT := {&"torso": &"spine", &"wrap": &"spine"}
+
+
+func _leg(m: Dictionary, hips: Transform2D, near: bool, ankle: Vector2, angle: float, foot_x: float, air: float) -> void:
+	var hip := HIP_N if near else HIP_F
+	var knee := KNEE_N if near else KNEE_F
+	var rest := ANKLE_N if near else ANKLE_F
+	var at := hips * hip
+	var reach := hip.distance_to(knee) + knee.distance_to(rest) - 1.0
+	if at.distance_to(ankle) > reach:                              # leg too short: go up on the toes rather than float
+		ankle = at + (ankle - at).normalized() * reach
+	var s := _bend(at, at + (knee - hip), at + (rest - hip), ankle, -1.0)
+	var knee_now := at + (knee - hip).rotated(s.x)
+	var slope := _ground_slope(foot_x) * (1.0 - air) * (1.0 - clampf(absf(angle) * 1.5, 0.0, 1.0))
+	var tag := "near" if near else "far"
+	m[StringName("thigh_" + tag)] = Transform2D(s.x, at - hip.rotated(s.x))
+	m[StringName("shin_" + tag)] = Transform2D(s.y, knee_now - knee.rotated(s.y))
+	m[StringName("foot_" + tag)] = Transform2D(angle + slope, ankle - rest.rotated(angle + slope))
+	var pivot := Vector2(BALL if angle > 0.0 else -HEEL, SOLE).rotated(angle + slope)
+	foot_world[0 if near else 1] = global_transform * (ankle + pivot - FOOT)
+
+
+func _staff(hand: Vector2, q: PackedFloat32Array) -> Transform2D:
+	var tip := Vector2(FOOT.x + q[STAFF_X], FOOT.y - 4.0 + q[STAFF_Y] + _ground_offset(q[STAFF_X]) * (1.0 - q[AIR]))
+	var reach := tip - hand
+	var rest := TIP - GRIP
+	var angle := lerp_angle(angle_difference(rest.angle(), reach.angle()), q[STAFF_A], q[CARRY])
+	# the staff slides a little through the fist so its tip can stand exactly on the ground
+	var slide := (clampf(reach.length() - rest.length(), -120.0, 90.0)) * (1.0 - q[CARRY])
+	return Transform2D(angle, hand - (GRIP - rest.normalized() * slide).rotated(angle))
+
+
+func _ground_offset(local_x: float) -> float:
+	if not ground_height.is_valid(): return 0.0
+	var x := global_position.x + local_x * UNIT * _facing
+	return clampf((float(ground_height.call(x)) - global_position.y) / UNIT, -90.0, 90.0)
+
+
+func _ground_slope(local_x: float) -> float:
+	if not ground_height.is_valid(): return 0.0
+	var x := global_position.x + local_x * UNIT * _facing
+	return atan2(float(ground_height.call(x + 8.0)) - float(ground_height.call(x - 8.0)), 16.0) * _facing
+
+
+# ------------------------------------------------------------------ cloth, face, steps
+
+func reset_cloth() -> void:
+	_scarf.resize(LINKS)
+	_scarf_old.resize(LINKS)
+	var nape := global_position + Vector2(-12.0 * _facing, -142.0)
+	for i in LINKS:
+		_scarf[i] = nape + Vector2(-LINK * i * 0.9 * _facing, LINK * i * 0.35)
+		_scarf_old[i] = _scarf[i]
+
+
+func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
+	if _scarf[0].distance_to(anchor) > 220.0: reset_cloth()        # teleported
+	var steps := maxi(1, roundi(delta * 120.0))
+	var h := delta / steps
+	var from := _scarf[0]
+	var rush := _last_velocity.length()
+	_flutter += delta * (2.3 + rush * 0.022)                        # faster air, quicker ripples
+	for k in steps:
+		var a := from.lerp(anchor, float(k + 1) / steps)
+		for i in range(1, LINKS):
+			var p := _scarf[i]
+			var v := (p - _scarf_old[i]) / h
+			var u := float(i) / (LINKS - 1)
+			# a light breeze keeps it alive; thicker air at speed makes it stream behind her
+			var wind := Vector2(-_facing * (120.0 + 60.0 * sin(_time * 1.7 - u * 3.0)), -90.0 * u + (80.0 + rush * 0.8) * sin(_flutter - u * 5.0)) * (0.1 + 1.5 * u * u)
+			v += (Vector2(0.0, 520.0) + (wind - v) * 3.6) * h
+			_scarf_old[i] = p
+			_scarf[i] = p + v * h
+		_scarf[0] = a
+		_scarf_old[0] = a
+		for n in 10:
+			_scarf[1] = _scarf[1].lerp(a + (lead - a).normalized() * LINK, 0.12)       # it leaves the neck backwards
+			for i in LINKS - 1:
+				var d := _scarf[i + 1] - _scarf[i]
+				var length := maxf(0.001, d.length())
+				var fix := d * (1.0 - LINK / length)
+				if i == 0: _scarf[1] -= fix
+				else:
+					_scarf[i] += fix * 0.5
+					_scarf[i + 1] -= fix * 0.5
+		for i in range(1, LINKS - 1):                                    # cloth has body: resist only sharp folds
+			_scarf[i] = _scarf[i].lerp((_scarf[i - 1] + _scarf[i + 1]) * 0.5, 0.05)
+	var back := global_transform.affine_inverse()
+	var points := PackedVector2Array()
+	for i in LINKS - 1:                                             # smooth curve through the chain
+		var p0 := _scarf[maxi(0, i - 1)]
+		var p3 := _scarf[mini(LINKS - 1, i + 2)]
+		for s in 3: points.append(back * _scarf[i].cubic_interpolate(_scarf[i + 1], p0, p3, s / 3.0))
+	points.append(back * _scarf[LINKS - 1])
+	for line in _scarf_lines: line.points = points
+
+
+func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:
+	var want := &"neutral"
+	if action == &"climb": want = &"determined"
+	elif action == &"interact": want = &"curious"
+	elif not grounded: want = &"worried" if velocity.y > 520.0 else &"curious"
+	elif _knees.x > 60.0: want = &"effort"
+	elif speed > run_speed * 0.7: want = &"determined"
+	_blink -= delta
+	if _blink < 0.0:
+		want = &"resting"
+		if _blink < -0.11: _blink = randf_range(1.8, 5.0)
+	if want == _face: return
+	_face = want
+	for s: Dictionary in _sprites:
+		if s.face: (s.node as Sprite2D).texture = _faces[want]
+
+
+func _steps(before: float, walking: bool, speed: float) -> void:
+	var duty := _duty(speed)
+	for i in 2:
+		var p := fposmod(phase + 0.5 * i, 1.0)
+		var was := fposmod(before + 0.5 * i, 1.0)
+		foot_contact[i] = walking and p < duty
+		if walking and p < 0.2 and was > 0.8: footstep.emit(i, remap(clampf(speed, 0.0, run_speed), 0.0, run_speed, 0.3, 1.0))

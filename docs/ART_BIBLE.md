@@ -40,7 +40,7 @@ Full specification: [characters/TRAVELLER.md](characters/TRAVELLER.md)
 ![Traveller](../art/concepts/traveller/1_turnaround.webp)
 
 - **Recognised by:** high bun with red tie, woven basket of leaves, long trailing scarf, ringed staff.
-- About 3.4 heads tall (large head for expression). On screen: 233 px.
+- About 3.4 heads tall (large head for expression). On screen: about 233 px with bun.
 - Terracotta tunic with sprig motif, mustard sash, banded hem, striped leggings, bare feet, one anklet per foot and two bangles.
 - A 17-joint puppet plus scarf bones. Scarf, bun, basket and skirt move separately so they can trail and settle.
 

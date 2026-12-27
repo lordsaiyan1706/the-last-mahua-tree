@@ -14,8 +14,8 @@ Audit, reset in place, Godot chosen and run, documents written.
 
 ## 2. Characters 🔶
 - ✅ Refinement and specifications for both: turnaround, poses, expressions, silhouettes, joints, colour
-- ⬜ **Next:** export the Traveller's parts, build the skeleton in Godot, springs for scarf, bun, basket and skirt
-- Idle, walk, run, jump, fall, land, climb, interact, with blending; blink and glance
+- ✅ Traveller in Godot: idle, walk, run, skid turn, jump, fall, land, climb, reach, blink; springs and scarf
+- ⬜ **Next:** your feedback on how she moves, then fine tuning
 - ⬜ Baghdev: export parts, breathing, tail, eyes, walk (no scene placement until his rules are written)
 
 ## 3. Environment ⬜

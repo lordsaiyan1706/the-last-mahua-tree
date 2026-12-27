@@ -56,20 +56,51 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `art/studio/kit.py` | splines, contour patterns, lanes, light, grain, ink line |
 | `art/studio/{traveller,baghdev,mahua,forest}.py` | the drawings, split into parts or layers |
 | `art/studio/build.py` | renders and exports everything in parallel |
-| `game/scenes/look_dev.tscn`, `game/src/look_dev.gd` | the look-development scene |
+| `art/studio/export_puppet.py` | cuts the Traveller into game parts, plus the ground line and vine |
+| `game/scenes/forest.tscn`, `game/src/forest.gd` | the forest with parallax, camera and the tree's fade |
+| `game/src/traveller.gd` | movement: input, speed, jumping, climbing |
+| `game/src/puppet.gd` | the body: poses, gait, limb solving, springs, scarf, face |
+| `game/tests/motion.tscn` | measures movement and lays it out frame by frame |
 | `game/shaders/sway` | wind; `memory`: colour draining from patterns; `shafts`: falling light |
 
-## 5. Checking without a monitor
+## 5. How the Traveller is animated
+
+`traveller.gd` decides where she goes and tells `puppet.gd` her speed, ground contact and action. The puppet never moves her.
+
+| Part | How |
+|---|---|
+| Legs | Foot positions come first, knees are solved from them. A planted foot travels back at exactly her speed, so it cannot slide. The foot rolls from heel to ball. |
+| Walk to run | One gait whose stride, timing, lift and lean change smoothly with speed |
+| Staff | When walking, its tip stands on the ground for about half of each cycle; the angle follows from hand and tip. When running or jumping it is carried. |
+| Slopes | Each foot finds its own ground height |
+| States | idle, move, air, skid, climb, reach: weights ease between them, so nothing snaps |
+| Weight | Landing pushes a spring in the knees; bun, basket, skirt and lean follow on their own springs |
+| Scarf | A simulated chain of nine points with wind, drawn as a bending strip |
+| Outline | Every part has an ivory silhouette drawn before all others, so the edge surrounds the whole figure |
+
+**Trade-off:** movement is written in code rather than on the editor's animation timeline. That buys feet that never slide and
+smooth blending; the cost is that poses are changed as numbers in `puppet.gd`, not by dragging keys. Story moments
+that need hand-posed acting can still be added later with the timeline.
+
+## 6. Checking without a monitor
 
 ```bash
 godot --headless --path game --import
 ```
 ```bash
-xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --resolution 1920x1080 -- --bloom=1 --x=2048 --shot=/tmp/shot.png
+xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --resolution 1920x1080 -- --bloom=1 --zoom=0.62 --camera=2048,890 --shot=/tmp/shot.png
 ```
-Options after `--`: `--bloom=0..1`, `--x=`, `--y=`, `--zoom=`, `--shot=file.png`.
+Options after `--`: `--bloom=0..1`, `--x=` (Traveller), `--camera=x,y` (fixed view), `--zoom=`, `--demo`, `--shot=file.png`.
 
-## 6. Planned for gameplay (Milestone 4)
-`CharacterBody2D` with a tuned acceleration model (coyote time, jump buffering, variable height);
-`Skeleton2D` + `AnimationTree` for blending; springs for scarf, bun and basket; a camera with
-look-ahead and framing zones; collision drawn from the same ground profile as the artwork.
+Movement tests (numbers only, a few seconds):
+```bash
+godot --headless --path game res://tests/motion.tscn
+```
+A film of a fixed demonstration:
+```bash
+xvfb-run -a godot --path game --write-movie /tmp/out.avi --fixed-fps 30 -- --zoom=1.7 --demo
+```
+
+## 7. Planned for gameplay (Milestone 4)
+Movement tuned by playing; camera framing zones; interaction with real objects; footstep dust and sound
+(the puppet already signals each step).

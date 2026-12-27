@@ -3,7 +3,9 @@
 [ext_resource type="Shader" path="res://shaders/sway.gdshader" id="sway"]
 [ext_resource type="Shader" path="res://shaders/memory.gdshader" id="memory"]
 [ext_resource type="Shader" path="res://shaders/shafts.gdshader" id="shafts"]
-[ext_resource type="Script" path="res://src/look_dev.gd" id="script"]
+[ext_resource type="Script" path="res://src/forest.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/traveller.tscn" id="traveller"]
+[ext_resource type="Texture2D" path="res://assets/environment/forest/vine.webp" id="vine"]
 [ext_resource type="Texture2D" path="res://assets/environment/forest/sky.webp" id="environment/forest/sky.webp"]
 [ext_resource type="Texture2D" path="res://assets/environment/forest/far.webp" id="environment/forest/far.webp"]
 [ext_resource type="Texture2D" path="res://assets/environment/forest/mid.webp" id="environment/forest/mid.webp"]
@@ -13,7 +15,6 @@
 [ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_leaves_bloom.webp" id="environment/mahua/mahua_leaves_bloom.webp"]
 [ext_resource type="Texture2D" path="res://assets/environment/mahua/mahua_flowers.webp" id="environment/mahua/mahua_flowers.webp"]
 [ext_resource type="Texture2D" path="res://assets/environment/forest/plants.webp" id="environment/forest/plants.webp"]
-[ext_resource type="Texture2D" path="res://assets/characters/traveller/traveller_standing.webp" id="characters/traveller/traveller_standing.webp"]
 [ext_resource type="Texture2D" path="res://assets/environment/forest/ground.webp" id="environment/forest/ground.webp"]
 [ext_resource type="Texture2D" path="res://assets/environment/forest/front.webp" id="environment/forest/front.webp"]
 
@@ -81,6 +82,11 @@ fill_to = Vector2(1, 0.5)
 offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
+[sub_resource type="WorldBoundaryShape2D" id="wall"]
+
+[sub_resource type="RectangleShape2D" id="vine_shape"]
+size = Vector2(70, 560)
+
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -88,7 +94,7 @@ glow_intensity = 0.55
 glow_bloom = 0.05
 glow_hdr_threshold = 0.95
 
-[node name="LookDev" type="Node2D"]
+[node name="Forest" type="Node2D"]
 script = ExtResource("script")
 
 [node name="Sky" type="Sprite2D" parent="."]
@@ -112,6 +118,19 @@ offset_top = -60.0
 offset_right = 3700.0
 offset_bottom = 1560.0
 mouse_filter = 2
+
+[node name="Vine" type="Area2D" parent="."]
+position = Vector2(1470, 1330)
+
+[node name="Picture" type="Sprite2D" parent="Vine"]
+position = Vector2(0, -290)
+texture = ExtResource("vine")
+region_enabled = true
+region_rect = Rect2(0, 320, 150, 580)
+
+[node name="Shape" type="CollisionShape2D" parent="Vine"]
+position = Vector2(0, -260)
+shape = SubResource("vine_shape")
 
 [node name="Mahua" type="Node2D" parent="."]
 position = Vector2(1272, 5)
@@ -146,11 +165,24 @@ centered = false
 material = SubResource("plants")
 texture = ExtResource("environment/forest/plants.webp")
 
-[node name="Traveller" type="Sprite2D" parent="."]
-position = Vector2(1560, 1376)
-scale = Vector2(0.5, 0.5)
-offset = Vector2(-16, -270.5)
-texture = ExtResource("characters/traveller/traveller_standing.webp")
+[node name="Path" type="StaticBody2D" parent="."]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Path"]
+
+[node name="Ends" type="StaticBody2D" parent="."]
+
+[node name="Left" type="CollisionShape2D" parent="Ends"]
+position = Vector2(60, 0)
+rotation = 1.5707964
+shape = SubResource("wall")
+
+[node name="Right" type="CollisionShape2D" parent="Ends"]
+position = Vector2(4036, 0)
+rotation = -1.5707964
+shape = SubResource("wall")
+
+[node name="Traveller" parent="." instance=ExtResource("traveller")]
+position = Vector2(1130, 1399)
 
 [node name="Ground" type="Sprite2D" parent="."]
 centered = false
@@ -201,4 +233,4 @@ environment = SubResource("env")
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(2048, 890)
-zoom = Vector2(0.62, 0.62)
+zoom = Vector2(1.25, 1.25)
