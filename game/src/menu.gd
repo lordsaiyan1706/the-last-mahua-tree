@@ -1,0 +1,93 @@
+class_name Menu
+extends VBoxContainer
+## A column of words to choose from, by mouse, keys or gamepad. Pages stack: Esc or B goes back one.
+
+signal closed                            # back was pressed on the first page
+const CREAM := Color(0.98, 0.90, 0.74)
+const LIT := Color(1.0, 0.72, 0.30)
+var size_of_text := 46
+var align := HORIZONTAL_ALIGNMENT_CENTER
+var _pages: Array[Callable] = []
+var _font: Font = load("res://assets/fonts/Alegreya.ttf")
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_theme_constant_override(&"separation", 14)
+
+
+## build returns the page's entries: [text or Callable giving text, what to do]. An entry with no action is a heading.
+func open(build: Callable) -> void:
+	_pages.append(build)
+	_show()
+
+
+func back() -> void:
+	_pages.pop_back()
+	Sound.play(&"rustle_0", 0.4)
+	if _pages.is_empty(): closed.emit()
+	else: _show()
+
+
+func clear() -> void:
+	_pages.clear()
+	for c in get_children(): remove_child(c); c.queue_free()
+
+
+func depth() -> int: return _pages.size()
+
+
+func _show(keep := 0) -> void:
+	for c in get_children(): remove_child(c); c.queue_free()
+	var first: Button = null
+	var i := 0
+	for entry: Array in _pages[-1].call():
+		if entry.size() == 1:
+			var l := Label.new()
+			l.text = entry[0]
+			l.horizontal_alignment = align
+			_dress(l, size_of_text - 12, CREAM * Color(0.85, 0.85, 0.85, 0.85))
+			add_child(l)
+			continue
+		var b := Button.new()
+		b.text = entry[0]
+		b.flat = true
+		b.alignment = align
+		_dress(b, size_of_text, CREAM * Color(0.82, 0.82, 0.82))
+		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]: b.add_theme_color_override(state, LIT)
+		b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+		var number := i
+		b.focus_entered.connect(func() -> void: Sound.play(&"rustle_1", 0.18, 1.3))
+		b.mouse_entered.connect(b.grab_focus)
+		b.pressed.connect(func() -> void:
+			Sound.play(&"flower", 0.3, 0.7)
+			(entry[1] as Callable).call()
+			if entry.size() > 2 and not _pages.is_empty(): _show(number))        # a setting: show its new value
+		add_child(b)
+		if first == null or i == keep: first = b
+		i += 1
+	if first != null: first.grab_focus()
+
+
+func _dress(c: Control, size: int, colour: Color) -> void:
+	c.add_theme_font_override(&"font", _font)
+	c.add_theme_font_size_override(&"font_size", size)
+	c.add_theme_color_override(&"font_color", colour)
+	c.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7))
+	c.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.35))
+	c.add_theme_constant_override(&"outline_size", 6)
+
+
+# ------------------------------------------------------------------ pages every menu shares
+
+func settings() -> Array:
+	return [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], ["Full screen:  " + ("on" if Journey.fullscreen() else "off"), Journey.toggle_fullscreen, true], ["Controls", open.bind(controls)], ["Back", back]]
+
+
+func controls() -> Array:
+	return [["Move     A  D   or arrows"], ["Jump, glide     Space   (hold in the air to glide)"], ["Climb, swim     W  S"], ["Touch     E"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
+
+
+## Asks once before something that cannot be undone.
+func sure(question: String, yes: String, act: Callable) -> Array:
+	return [[question], ["No, go back", back], [yes, act]]

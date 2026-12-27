@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="The Last Mahua Tree"
-run/main_scene="res://scenes/chapter1.tscn"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
 Controls="*res://src/controls.gd"
 Sound="*res://src/sound.gd"
+Journey="*res://src/journey.gd"
 
 [display]
 

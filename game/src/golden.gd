@@ -7,7 +7,9 @@ const GOLD := {near = Color("ffd27a"), away = Color("6b6230"), shade = Color(0.7
 const OLD := {near = Color("ea8436"), away = Color("173a37"), shade = Color(0.66, 0.70, 0.68), sun = Vector2(0.52, 0.52), zoom = 0.70, lift = 0.0}
 
 var bloom := 1.0
+var showcase := false                    # behind the title screen: no player, no keys, a drifting camera
 var _bloom_goal := 1.0
+var _wander := 0.0
 
 
 func _at(x: float, m: Dictionary, zoom := -1.0, lift := 0.0) -> Dictionary:
@@ -84,6 +86,17 @@ func _tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if showcase:
+		_wander += delta
+		traveller.hide()
+		_shadow.hide()
+		for f in _feet: f.hide()
+		traveller.held = true
+		traveller.position.x = 3000.0
+		camera.zoom = Vector2.ONE * (0.66 + 0.02 * sin(_wander * 0.13))
+		camera.position = Vector2(2860.0 + 150.0 * sin(_wander * 0.07), 830.0 + 24.0 * sin(_wander * 0.11))
+		_tree()
+		return update_air()
 	if Input.is_action_just_pressed(&"bloom"): _bloom_goal = 0.0 if _bloom_goal > 0.5 else 1.0
 	if Input.is_action_just_pressed(&"compare"): return Controls.compare(self, traveller.position.x / width)
 	player_zoom = clampf(player_zoom + Input.get_axis(&"zoom_out", &"zoom_in") * delta, 0.62, 3.0)

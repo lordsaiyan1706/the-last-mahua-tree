@@ -2,7 +2,10 @@
 
 ## Limits right now
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
-- All ground sounds the same underfoot. No key-change settings.
+- All ground sounds the same underfoot. No key changing in the settings.
+- Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
+- Water draws over a copy of the picture each frame; its cost on your Mac is unmeasured.
+- Under water she is animated by turning her whole side-view body; there is no separate front crawl drawing.
 - The rebuilt Chapter 1 has been completed only by an automated player. Whether the chase is fun and fair is yours to judge.
 - Progress saved in the first version of Chapter 1 starts over.
 - **Tested only on Linux with a software renderer.** Not yet run on a Mac or a real graphics card; speed is unmeasured.

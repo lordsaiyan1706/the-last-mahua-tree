@@ -52,6 +52,9 @@ func open_world() -> void:
 	traveller.jumped.connect(func() -> void: Sound.play(&"hop", 0.45, randf_range(0.95, 1.08)))
 	traveller.opened.connect(func() -> void: Sound.play(&"openair", 0.7))
 	traveller.landed.connect(func(impact: float) -> void: Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.8)))
+	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
+	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
+	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
 	settle_camera()
 
 
@@ -156,6 +159,30 @@ func _step(foot: int, strength: float) -> void:
 	_dust.restart()
 
 
+## Drops thrown up where she breaks the surface.
+func _spray(strength: float) -> void:
+	if traveller.water == null: return
+	var p := CPUParticles2D.new()
+	p.texture = dot
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = int(26 * strength)
+	p.lifetime = 0.8
+	p.direction = Vector2(0, -1)
+	p.spread = 48.0
+	p.gravity = Vector2(0, 1100)
+	p.initial_velocity_min = 160.0
+	p.initial_velocity_max = 520.0
+	p.scale_amount_min = 0.06
+	p.scale_amount_max = 0.2
+	p.color = Color(0.86, 1.0, 0.96, 0.85)
+	p.position = Vector2(traveller.position.x, traveller.water.surface())
+	p.z_index = 1
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.emitting = true
+
+
 ## 0..1: how much sun falls at a place.
 func sun_at(x: float) -> float:
 	var s := 0.0
@@ -187,14 +214,14 @@ func _light_the_traveller(here: Dictionary) -> void:
 	var slope := atan2(rise, 40.0) if absf(rise) < 60.0 else 0.0
 	_shadow.position = Vector2(x - 12.0 - 26.0 * up, ground + 6.0)
 	_shadow.rotation = slope
-	_shadow.modulate.a = (0.40 + 0.34 * sun) * (1.0 - up) * (0.0 if traveller.climbing else 1.0)
+	_shadow.modulate.a = (0.40 + 0.34 * sun) * (1.0 - up) * (0.0 if traveller.climbing or traveller.swimming else 1.0)
 	_shadow.scale = Vector2(74, 15) / 32.0 * (1.0 + up * 0.5)
 	for i in 2:
 		var f := traveller.puppet.foot_world[i]
 		var g := ground_height(f.x)
 		_feet[i].position = Vector2(f.x - 2.0, g + 4.0)
 		_feet[i].rotation = slope
-		_feet[i].modulate.a = 0.75 * exp(-maxf(0.0, g - f.y) / 9.0)
+		_feet[i].modulate.a = (0.0 if traveller.swimming else 0.75) * exp(-maxf(0.0, g - f.y) / 9.0)
 
 
 func update_air() -> void:
@@ -229,7 +256,8 @@ func move_camera(delta: float) -> void:
 	_ahead = lerpf(_ahead, traveller.facing * look_ahead * clampf(absf(traveller.velocity.x) / 300.0, 0.25, 1.0), 1.0 - exp(-1.8 * delta))
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
 	var y := traveller.position.y
-	if traveller.gliding: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
+	Sound.under_water = traveller.head_under
+	if traveller.gliding or traveller.swimming: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
 	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
 	else: _height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
 	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(1.5 if slow else follow) * delta))

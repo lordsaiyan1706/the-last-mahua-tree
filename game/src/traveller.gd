@@ -18,6 +18,9 @@ extends CharacterBody2D
 @export var glide_fall := 130.0
 @export var glide_speed := 470.0
 @export var warm_air := 430.0
+@export_group("Water")
+@export var swim_speed := 300.0
+@export var air_supply := 13.0           # seconds with her head under
 @export_group("Forgiveness")
 @export var late_jump := 0.10
 @export var early_jump := 0.12
@@ -28,6 +31,10 @@ signal reached                          # her hand has arrived, half a second in
 signal jumped
 signal landed(impact: float)
 signal opened                           # the scarf
+signal splashed(speed: float)
+signal surfaced
+signal out_of_air
+signal kicked
 
 var facing := 1.0
 var held := false                       # story moments: she stands and ignores input
@@ -35,6 +42,13 @@ var pushing := false
 var scarf_awake := false                # once woken, holding jump in the air opens the scarf
 var gliding := false
 var drafts: Array[Area2D] = []
+var water: Water                        # the water her body is in, or null
+var swimming := false
+var head_under := false
+var breath := 1.0                       # 1 full, 0 none left
+var currents: Array[Area2D] = []
+var carry := 0.0                        # speed of whatever she stands on
+var keep_carry := false                 # on the rapids: the log's speed stays with her through a jump
 var climbable: Area2D
 var climbing := false
 var interacting := 0.0
@@ -46,6 +60,11 @@ var _pushed := 0.0
 var _sprung := false                    # thrown up by a mushroom: letting go of jump must not cut it short
 
 @onready var puppet: TravellerPuppet = $Puppet
+
+
+func _ready() -> void:
+	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
+	platform_floor_layers = 0                                                  # she is carried by hand, see _move
 
 
 func _physics_process(delta: float) -> void:
@@ -60,12 +79,70 @@ func _physics_process(delta: float) -> void:
 	var before := interacting
 	interacting = maxf(0.0, interacting - delta)
 	if before > 0.68 and interacting <= 0.68: reached.emit()
-	if climbing: _climb(delta, up, wish)
+	_feel_water(delta)
+	if swimming: _swim(delta, wish, up)
+	elif climbing: _climb(delta, up, wish)
 	else: _move(delta, wish, up)
+
+
+func _feel_water(delta: float) -> void:
+	water = null
+	for w: Water in get_tree().get_nodes_in_group(&"water"):
+		if w.holds(position + Vector2(0, -6)): water = w
+	var deep := position.y - water.surface() if water != null else 0.0
+	var before := swimming
+	swimming = water != null and not climbing and deep > (92.0 if swimming else 120.0)
+	if swimming and not before:
+		splashed.emit(velocity.y)
+		water.splash(position.x, clampf(absf(velocity.y) / 700.0, 0.2, 1.4))
+		velocity *= Vector2(0.7, 0.42)
+		gliding = false
+		_sprung = false
+		carry = 0.0
+	var under := swimming and deep > 196.0
+	if head_under and not under: surfaced.emit(); if water != null: water.splash(position.x, 0.4)
+	head_under = under
+	breath = clampf(breath - delta / air_supply if under else breath + delta * 1.6, 0.0, 1.0)
+	if breath <= 0.0 and not held: out_of_air.emit()
+
+
+func _swim(delta: float, wish: float, up: float) -> void:
+	var deep := position.y - water.surface()
+	var drift := Vector2(water.flow, 0.0)
+	for c in currents: drift.x += float(c.get_meta(&"push"))
+	var goal := Vector2(wish, -up).limit_length(1.0) * swim_speed
+	if up == 0.0: goal.y = -46.0 if deep > 130.0 else 0.0                    # she rises slowly by herself
+	velocity = velocity.lerp(goal + drift, 1.0 - exp(-4.6 * delta))
+	if deep < 128.0 and velocity.y < 0.0 and velocity.y > -500.0: velocity.y = lerpf(velocity.y, (128.0 - deep) * 5.0, 1.0 - exp(-14.0 * delta))
+	if _early > 0.0:
+		_early = 0.0
+		if deep < 165.0:                                                      # out of the water in one leap
+			velocity.y = -1120.0
+			_sprung = true
+			position.y -= 34.0
+			swimming = false
+			jumped.emit()
+			water.splash(position.x, 0.8)
+		else:
+			var way := goal.normalized() if goal.length() > 60.0 else Vector2(0, -1)
+			velocity += way * 330.0
+			kicked.emit()
+	if wish != 0.0: facing = signf(wish)
+	move_and_slide()
+	puppet.advance(delta, velocity - drift, false, facing, wish, &"swim")
 
 
 func _move(delta: float, wish: float, up: float) -> void:
 	var grounded := is_on_floor()
+	# whatever she stands on takes her along
+	velocity.x -= carry
+	if grounded or not keep_carry:
+		var under := 0.0
+		if grounded:
+			for d: Drifter in get_tree().get_nodes_in_group(&"drifter"):
+				if d.carries(self): under = d.velocity.x
+		elif carry != 0.0: velocity.x += carry
+		carry = under
 	_late = late_jump if grounded else maxf(0.0, _late - delta)
 	if grounded and Input.is_action_just_pressed(&"interact") and absf(velocity.x) < 120.0 and not held: reach()
 	if interacting > 0.0: wish = 0.0
@@ -100,6 +177,8 @@ func _move(delta: float, wish: float, up: float) -> void:
 	# she turns once she has stopped going the other way; until then she skids
 	if wish != 0.0 and (velocity.x * wish > 0.0 or absf(velocity.x) < 30.0): facing = signf(wish)
 	var falling := velocity.y
+	if water != null and grounded: velocity.x = move_toward(velocity.x, velocity.x * 0.72, 900.0 * delta)          # wading
+	velocity.x += carry
 	move_and_slide()
 	if is_on_floor() and not grounded and falling > 60.0:
 		puppet.land(falling)
@@ -113,7 +192,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 				_pushed = 0.12
 				velocity.x = signf(wish) * PUSH_SPEED
 	if climbable != null and _regrab <= 0.0 and up > 0.4 and interacting <= 0.0: _grab()
-	puppet.advance(delta, velocity, is_on_floor(), facing, wish, &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
+	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
 
 
 const PUSH_SPEED := 105.0
@@ -140,6 +219,9 @@ func place(at: Vector2) -> void:
 	climbable = null
 	gliding = false
 	_sprung = false
+	swimming = false
+	breath = 1.0
+	carry = 0.0
 	interacting = 0.0
 	puppet.reset_cloth()
 

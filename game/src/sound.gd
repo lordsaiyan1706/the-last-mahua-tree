@@ -2,11 +2,13 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling"]
+const BEDS: Array[StringName] = [&"forest", &"lonely", &"deep", &"calm", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"ride"]
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
 var level := 0
+var under_water := false                 # everything sounds far away with her head under
+var _muffle: AudioEffectLowPassFilter
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _beds := {}
@@ -16,6 +18,9 @@ var _cache := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_muffle = AudioEffectLowPassFilter.new()
+	_muffle.cutoff_hz = 20500.0
+	AudioServer.add_bus_effect(0, _muffle)
 	var limit := AudioEffectHardLimiter.new()        # many things at once must never crackle
 	limit.ceiling_db = -1.5
 	AudioServer.add_bus_effect(0, limit)
@@ -55,10 +60,17 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0) -> void:
 func bed(sound: StringName, volume: float) -> void: _want[sound] = volume
 
 
-func silence() -> void: for b in BEDS: _want[b] = 0.0
+func silence() -> void:
+	under_water = false
+	for b in BEDS: _want[b] = 0.0
+
+
+## Stops short sounds that are still ringing (a skipped opening).
+func hush() -> void: for v in _voices: v.stop()
 
 
 func _process(delta: float) -> void:
+	_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, 700.0 if under_water else 20500.0, 1.0 - exp(-(9.0 if under_water else 4.0) * delta))
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
 		var now := db_to_linear(p.volume_db) if p.playing else 0.0
@@ -74,6 +86,7 @@ func next_level() -> String:
 	level = (level + 1) % 3
 	_apply()
 	var f := ConfigFile.new()
+	f.load("user://settings.cfg")
 	f.set_value("sound", "level", level)
 	f.save("user://settings.cfg")
 	return NAMES[level]

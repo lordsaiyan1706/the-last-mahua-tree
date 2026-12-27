@@ -5,8 +5,8 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 
 ![The Mahua in its glade, rendered in the engine](art/concepts/evolution/mahua_glade.webp)
 
-**Status (27 Dec 2026):** the first complete version of [Chapter 1](docs/CHAPTER_1.md) is playable from start to finish.
-It has sound, a gliding scarf and a chase. Its feel is being tuned from play by the project lead.
+**Status (27 Dec 2026):** playable from the title screen through an opening, [Chapter 1](docs/CHAPTER_1.md) and
+[Chapter 2](docs/CHAPTER_2.md). Its feel is being tuned from play by the project lead.
 
 ## See it running
 
@@ -22,8 +22,9 @@ It has sound, a gliding scarf and a chase. Its feel is being tuned from play by 
 | A / D or arrows | run (hold Shift to walk) |
 | Space | jump; hold for higher; keep holding to glide once the scarf is awake |
 | W / S at a vine | climb; Space to let go |
+| A D W S in water | swim; Space to kick, or leap out at the surface |
 | E | touch |
-| Esc | pause, sound, return to the last light, begin again |
+| Esc | pause: continue, last light, restart, settings, main menu |
 | - and = | zoom |
 
 A gamepad works too: stick, A to jump, X to touch, Start to pause.
@@ -62,7 +63,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
-[Chapter 1](docs/CHAPTER_1.md) ·
+[Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) ·
 [Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·

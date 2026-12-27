@@ -33,5 +33,8 @@ Audit, reset in place, Godot chosen and run, documents written.
 ## 5. Vertical slice ⬜
 Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settlement, cause of the fading.
 
-## 6. Remaining chapters ⬜
+## 6. Remaining chapters 🔶
+- ✅ [Chapter 2, The River's Memory](CHAPTER_2.md), first version, played only by the automated player
+- ✅ [Opening, title screen, full pause menu, saves per chapter](OPENING_AND_MENUS.md)
+- ⬜ Chapter 3, The Bamboo Realm. 🔒 Bamboo Maiden or Guardian, cause of the fading
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

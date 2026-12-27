@@ -55,7 +55,7 @@ turning has a short skid, never a snap.
 
 ## 6. Collectibles, failure, saving
 Mahua flowers mark the path; feathers reward curiosity. Falling returns you to the last marker in
-a breath, with no game-over screen. Progress saves at markers.
+a breath, with no game-over screen. Progress saves at markers. Under water she has about 13 seconds of air.
 
 ## 7. Sound
 Forest ambience, soft wooden and breath tones. No sacred or community music without permission **[REVIEW]**.

@@ -42,7 +42,11 @@ All made by `chapter1.py`, in `environment/chapter1/`, in engine.
 | `deer` | animal | 9 frames, ornamented: graze, stand, alert, run |
 | `birds` | animal | 4 frames: perch and wing beats |
 
-Sound: 33 files in `game/assets/sound/`, all from `sound.py`: 9 looping beds and 24 short sounds.
+## Chapter 2
+All made by `chapter2.py`, in `environment/chapter2/`, in engine: `ground_00` to `ground_25`, `fish` (2 kinds, 3 frames), `turtle` (3 frames),
+`raft`, `snag`, `lily_0 1`, `reed_0 1`, `river_asleep`, `river_awake`. Fish and turtle are ornamented; the rest is natural.
+
+Sound: 44 files in `game/assets/sound/`, all from `sound.py`: 14 looping beds and 30 short pieces, one of them the opening's music.
 
 Font: Alegreya (SIL Open Font License, included).
 

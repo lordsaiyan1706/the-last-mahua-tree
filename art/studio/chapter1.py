@@ -31,6 +31,11 @@ LAND = [
     [(14950, 800, 1), (15100, 812)] + _OLD,
     [(19320, 566, 1), (19560, 570), (19980, 640), (20400, 716), (20860, 744), (21400, 730), (21700, 724), (22100, 732), (22600, 752), (23300, 760)],
 ]
+# Settings another chapter may change before painting its own ground
+ROCKS = []                                       # free-standing rock: (top edge left to right, underside right to left)
+BOTTOM, DEEPEST = 2300, 2140
+SOIL = BARK_RED
+VAULT = (15500, 16200, 17700, 18300)              # where the ground is dark and damp: fades in, in, out, out
 LOG_AT = 110                                     # the golden forest's log, moved along
 
 
@@ -40,7 +45,16 @@ def top_line(k):
 
 def deep(k):
     S = top_line(k)
-    return np.r_[S, [[S[-1, 0] - (90 if k < len(LAND) - 1 else 0), 2300], [S[0, 0] + (90 if k > 0 else 0), 2300]]]
+    return np.r_[S, [[S[-1, 0] - (90 if k < len(LAND) - 1 else 0), BOTTOM], [S[0, 0] + (90 if k > 0 else 0), BOTTOM]]]
+
+
+def rock(k):
+    return spline(ROCKS[k][0] + ROCKS[k][1], True, 30)
+
+
+def edges():
+    """Every edge where things grow: the lands, then the tops of the rocks."""
+    return [top_line(k) for k in range(len(LAND))] + [spline(r[0], False, 30) for r in ROCKS]
 
 
 def _hash(ix, iy, k):
@@ -57,9 +71,13 @@ class Earth:
         self.L = Layer(w, h)
 
     def soil(self, k, seed=7):
+        if k >= len(LAND): poly = rock(k - len(LAND)); return self._soil(poly, resample(np.r_[poly, poly[:1]], 5), seed)
         poly, S = deep(k), resample(top_line(k), 5)
         side = [resample(np.array([S[-1], poly[-2]]), 5)[1:], resample(np.array([poly[-1], S[0]]), 5)[:-1]]
         R = np.r_[side[1], S, side[0]]                                              # the whole visible rim: left wall, top, right wall
+        self._soil(poly, R, seed)
+
+    def _soil(self, poly, R, seed):
         keep = (R[:, 0] > self.x0 - 700) & (R[:, 0] < self.x0 + self.w + 700)
         if not keep.any(): return
         m = Art(self.w, self.h); m.c.translate(-self.x0, -self.y0); m.fill(poly, (255, 255, 255))
@@ -81,7 +99,7 @@ class Earth:
         nx, ny, nz = -gx * inv, -gy * inv, inv
         lit = np.clip(nx * SUN[0] + ny * SUN[1] + nz * SUN[2], 0, 1)
         tone = np.clip(g * .85 + (noise(xx / 70 + o, yy / 50, 4) - .5) * .6, 0, 1)
-        base = ramp(tone, *BARK_RED)
+        base = ramp(tone, *SOIL)
         up = -np.cos(ang) * 0 + np.abs(np.cos(ang))                                   # 1 on level ground, 0 on walls
         moss = step(.50, .80, .30 + .34 * up * np.exp(-v / 150) + (noise(xx / 84 + o, yy / 60 + o, 1) - .5) * .95 + (c - .5) * .22)
         fuzz = noise(xx / 5, yy / 5, 0) * .55 + noise(xx / 13, yy / 13, 2) * .45
@@ -132,8 +150,8 @@ def tiles():
     out = []
     lines = [top_line(k) for k in range(len(LAND))]
     for i in range(math.ceil(WORLD / TILE)):
-        ys = np.concatenate([S[(S[:, 0] > i * TILE - 30) & (S[:, 0] < (i + 1) * TILE + 30), 1] for S in lines])
-        if len(ys): out.append((i, int(ys.min()) - 70, int(min(ys.max() + 640, 2140))))
+        ys = np.concatenate([S[(S[:, 0] > i * TILE - 30) & (S[:, 0] < (i + 1) * TILE + 30), 1] for S in lines + [rock(k) for k in range(len(ROCKS))]])
+        if len(ys): out.append((i, int(ys.min()) - 70, int(min(ys.max() + 640, DEEPEST))))
     return out
 
 
@@ -141,7 +159,7 @@ def ground(i, y0, y1):
     M = 60                                                                         # painted margin, cut off afterwards
     x0 = i * TILE - M; w = TILE + 2 * M; h = y1 - y0
     E = Earth(x0, y0, w, h)
-    for k in range(len(LAND)): E.soil(k)
+    for k in range(len(LAND) + len(ROCKS)): E.soil(k)
     for k in range(len(LAND)):                                                      # roots that break the surface
         S = top_line(k); span = S[-1, 0] - S[0, 0]
         rng = np.random.default_rng(40 + k); at = lambda x: float(np.interp(x, S[:, 0], S[:, 1]))
@@ -156,7 +174,7 @@ def ground(i, y0, y1):
     life = np.array([life_at(x) for x in X[::16]]).repeat(16)[:w]
     px = a.px[..., :3].astype(np.float32); grey = px @ np.array([.3, .55, .15]); dry = np.dstack([grey * 1.10, grey * .98, grey * .74])
     k = (.30 + .70 * life)[None, :, None]; px = px * k + dry * (1 - k)
-    old = (step(15500, 16200, X.astype(float)) * (1 - step(17700, 18300, X.astype(float))))[None, :, None]
+    old = (step(VAULT[0], VAULT[1], X.astype(float)) * (1 - step(VAULT[2], VAULT[3], X.astype(float))))[None, :, None]
     a.px[..., :3] = np.clip(px * (1 - old * np.array([.36, .26, .18])), 0, 255)
     # everything sinks into the dark the engine continues below the picture
     level = np.full(w, 1e9)
@@ -164,15 +182,15 @@ def ground(i, y0, y1):
         S_ = top_line(k_); near = np.interp(X, S_[:, 0], S_[:, 1]); near[(X < S_[0, 0] - 120) | (X > S_[-1, 0] + 120)] = 1e9; level = np.minimum(level, near)
     dark = step(330, 600, (np.arange(h) + y0)[:, None] - level[None])[..., None]
     a.px[..., :3] = (a.px[..., :3] * (1 - dark) + np.array([3, 5, 4]) * (a.px[..., 3:4] / 255.0) * dark).astype(np.uint8)
-    for kk in range(len(LAND)):                                                     # the living edge
-        S = resample(top_line(kk), 13)
+    for kk, line in enumerate(edges()):                                             # the living edge
+        S = resample(line, 13)
         T = np.gradient(S, axis=0)
         for j, (x, y) in enumerate(S):
             if x < x0 - 60 or x > x0 + w + 60: continue
             rng = np.random.default_rng(kk * 100000 + j)
             wall = abs(T[j, 1]) > abs(T[j, 0]) * 1.4
             X_, Y_ = x - x0, y - y0 + 3
-            t = (.30 + .5 * noise(x / 130, 3.3, 1)) * (.55 + .45 * life_at(x)) - (.12 if 15800 < x < 17900 else 0)
+            t = (.30 + .5 * noise(x / 130, 3.3, 1)) * (.55 + .45 * life_at(x)) - (.12 if VAULT[0] + 300 < x < VAULT[3] - 400 else 0)
             G, Gg = (LEAF_GOLD, LEAF_GREEN) if life_at(x) > .6 else (LEAF_RUST, LEAF_GOLD)
             if wall:
                 if rng.random() < .22:

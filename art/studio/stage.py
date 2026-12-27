@@ -73,3 +73,31 @@ class Stage:
         s = self.script(script)
         open(f"{ROOT}/game/scenes/{name}.tscn", "w").write("[gd_scene format=3]\n\n" + "\n".join(self.ext) + "\n\n" + "\n".join(self.sub) + f'\n[node name="{root}" type="Node2D"]\nscript = {s}\n\n' + "\n".join(self.nodes))
         return len(self.nodes)
+
+    def layer(self, name, d, mid):
+        """A plane that follows the camera by d. Returns its name and where to put what is seen when the camera is at c."""
+        self.node(name, "Node2D", metadata__depth=d); return name, lambda c: c * (1 - d) + mid * d
+
+    def forest(self, W, mid, line, bare=lambda c: 0.0, dark=lambda c: False, clear=lambda c: False):
+        """Three planes of trees, crowns, bushes, mist and light. line(c): height of the way; bare: 0..1 how few leaves; dark: no sunbeams; clear: keep the nearest plane open."""
+        R, mat, put = self.R, self.mat, self.put; flip = lambda: R.random() < .5
+        for name, d, step, kind, haze, size, foot in (("Distance", .80, 760, "_far", .84, (.36, .54), -20), ("Far", .56, 820, "_mid", .60, (.62, .78), 40), ("Near", .26, 900, "", .27, (.92, 1.06), 60)):
+            L, at = self.layer(name, d, mid); up = lambda c: line(c) - (line(c) - 230 - 1080) * d * .55; D = dict(haze=haze, sink=1.0); near = name == "Near"; c = -300
+            while c < W + 400:
+                q = c + R.uniform(-.26, .26) * step; c += step
+                if near and clear(q): continue
+                put(f"trunk_{R.choice('abc')}{kind}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D))
+            c = -300
+            while c < W + 400:
+                q = c + R.uniform(-220, 220); c += 940
+                if (near and clear(q)) or R.random() < bare(q) * .8: continue
+                put(f"canopy_{'c' if R.random() < bare(q) and kind != '_far' else R.choice('ab')}{kind}", L, at(q), up(q) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.85, 1.08), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 5.0}[kind]))
+            c = -300
+            while c < W + 400:
+                q = c + R.uniform(-110, 110); c += 330 if near else 520
+                if near and clear(q): continue
+                put(R.choice({"_far": ["bush_0"], "_mid": ["bush_0", "bush_1", "fern_0"], "": ["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]}[kind]) + kind, L, at(q), up(q) + foot + R.uniform(-30, 0), R.uniform(1.0, 1.45) if kind else R.uniform(.8, 1.15), flip(), mat("depth", haze=haze, **(dict(wind=5.0) if near else dict(sink=1.0))))
+            for c in range(0, W, 2400):
+                x0, x1, y = at(c - 300), at(c + 2700), up(c + 1200)
+                self.rect("Mist", L, x0 - 700, y - {"_far": 430, "_mid": 370, "": 230}[kind], x1 - x0 + 1400, {"_far": 900, "_mid": 800, "": 620}[kind], mat("mist", strength={"_far": .75, "_mid": .70, "": .42}[kind], cloud='SubResource("cloud")'))
+                if not dark(c + 1200): self.rect("Rays", L, x0, y - 1420, x1 - x0, 1560, mat("rays", strength=.7 if near else .9, count=float(5 + c // 2400 % 3), seed=float(c % 97)))

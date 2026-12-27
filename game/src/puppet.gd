@@ -59,7 +59,7 @@ var _edges: Array[Sprite2D] = []
 var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -71,6 +71,9 @@ var _climb_phase := 0.0
 var _interact_time := 0.0
 var _blink := 2.0
 var _face := &"neutral"
+var _roll := 0.0
+var _shift := Vector2.ZERO
+var _stroke := 0.0
 # springs: value, speed
 var _knees := Vector2.ZERO
 var _bun := Vector2.ZERO
@@ -201,8 +204,9 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
+	elif action == &"swim": goal[&"swim"] = 1.0
 	elif not grounded: goal[&"glide" if action == &"glide" else &"air"] = 1.0
 	elif action == &"interact": goal[&"interact"] = 1.0
 	elif action == &"push": goal[&"push"] = 1.0
@@ -212,6 +216,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		goal[&"idle"] = 1.0 - moving
 	var quick := 30.0 if not grounded else (28.0 if skidding else 24.0)
 	if action == &"glide": quick = 20.0
+	if action == &"swim" or _weights[&"swim"] > 0.05: quick = 13.0
 	if action == &"climb" or _weights[&"climb"] > 0.05: quick = 15.0      # arms travel far here: give them time
 	var total := 0.0
 	for k: StringName in _weights:
@@ -241,6 +246,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"climb": q = _climb()
 			&"push": q = _push(speed)
 			&"glide": q = _glide(velocity)
+			&"swim": q = _swim(velocity)
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
 
@@ -252,6 +258,17 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_basket = _spring(_basket, clampf(_accel * facing * 0.00005 + velocity.y * 0.00010, -0.11, 0.13), 150.0, 11.0, delta)
 	_sway = _spring(_sway, clampf(-forward * 0.085 - _accel * facing * 0.010, -52.0, 34.0) + sin(phase * TAU * 2.0) * 7.0 * _weights[&"move"], 130.0, 12.0, delta)
 	_lift = _spring(_lift, clampf(forward * 0.11 + maxf(0.0, velocity.y) * 0.085 - maxf(0.0, -velocity.y) * 0.03, -16.0, 74.0), 110.0, 13.0, delta)
+
+	# in water her whole body turns the way she swims, about its middle
+	var turn := 0.0
+	if action == &"swim":
+		turn = angle_difference(0.0, velocity.angle() + PI * 0.5) * smoothstep(40.0, 190.0, velocity.length()) if velocity.length() > 1.0 else 0.0
+		turn = clampf(turn, -2.5, 2.5) + 0.10 * facing
+	_roll = lerp_angle(_roll, turn, 1.0 - exp(-(6.0 if action == &"swim" else 11.0) * delta))
+	rotation = _roll
+	var shift := Vector2(0, -98) - Vector2(0, -98).rotated(_roll)
+	position += shift - _shift
+	_shift = shift
 
 	_facing = signf(facing) if facing != 0.0 else _facing
 	_turn = move_toward(_turn, _facing, delta / 0.075)           # a paper turn: narrows, flips, opens
@@ -521,6 +538,35 @@ func _glide(v: Vector2) -> PackedFloat32Array:
 	return q
 
 
+## Swimming: long pulls of the arms, a loose flutter of the legs; treading water when she is still.
+func _swim(v: Vector2) -> PackedFloat32Array:
+	var q := _blank()
+	var go := smoothstep(30.0, 230.0, v.length())
+	_stroke += get_physics_process_delta_time() * lerpf(0.55, 1.35, go)
+	var pull := _stroke * TAU
+	q[AIR] = 1.0
+	q[SPINE] = 0.06 + 0.05 * sin(pull)
+	q[NECK] = lerpf(0.0, -0.12, go)
+	q[HEAD] = lerpf(-0.04, -0.34, go)
+	for near: bool in [true, false]:
+		var shoulder: Vector2 = _joints[&"arm_near" if near else &"arm_far"]
+		var a := pull + (0.0 if near else PI)
+		var crawl := shoulder + Vector2(95.0 + 120.0 * sin(a), -60.0 - 215.0 * cos(a))
+		var tread := shoulder + Vector2(150.0 + 60.0 * sin(a), 150.0 + 46.0 * cos(a))
+		var s := _arm_angles(tread.lerp(crawl, go), near, q[SPINE])
+		q[ARM_N if near else ARM_F] = s.x
+		q[FORE_N if near else FORE_F] = s.y
+	var kick := sin(pull * lerpf(1.0, 2.6, go))
+	q[FOOT_NX] = -34.0 + 72.0 * kick
+	q[FOOT_FX] = -10.0 - 72.0 * kick
+	q[FOOT_NY] = -92.0 - 26.0 * absf(kick)
+	q[FOOT_FY] = -104.0 - 20.0 * absf(kick)
+	q[FOOT_NA] = 0.85
+	q[FOOT_FA] = 0.85
+	q[CARRY] = 1.0
+	return q
+
+
 func _interact() -> PackedFloat32Array:
 	var q := _idle()
 	var t := _interact_time
@@ -593,7 +639,7 @@ func _apply(delta: float) -> void:
 	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
 	# stowed: slung through the straps, head up over the far shoulder
 	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(470.0, 760.0) - GRIP.rotated(-0.42))
-	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] > 0.5      # both hands busy: the staff rides on her back
+	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] > 0.5      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing
 	for s in _held: s.visible = not climbing
 
@@ -718,7 +764,7 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 
 func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:
 	var want := &"neutral"
-	if action == &"climb": want = &"determined"
+	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
 	elif action == &"push": want = &"effort"
 	elif action == &"interact": want = &"curious"
 	elif not grounded: want = &"worried" if velocity.y > 520.0 else &"curious"

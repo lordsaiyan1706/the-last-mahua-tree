@@ -60,11 +60,15 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `art/studio/painterly.py`, `golden.py`, `scene_golden.py` | natural painting, the forest pieces, and their placement |
 | `art/studio/chapter1.py`, `stage.py`, `scene_chapter1.py` | Chapter 1's ground, props and animals; writes its scene. One line drives both painting and collision |
 | `game/src/world.gd` | shared by every forest scene: layers, air, light pools, lamps, shadows, camera |
-| `game/scenes/chapter1.tscn`, `game/src/chapter1.gd` | Chapter 1 and what happens in it; saves to `user://journey.cfg` |
+| `game/src/chapter.gd` | what every chapter shares: lights, gathering, hints, touch, story moments, falling, saving |
+| `game/scenes/chapter1.tscn`, `chapter2.tscn` and their scripts | what happens in each chapter |
+| `game/src/{journey,menu,title,opening}.gd` | chapter order and saves, menus, title screen, opening |
+| `game/src/{water,current,drifter,fish}.gd`, `game/shaders/{water,falls,stream}` | water that rises, clears and flows; turtles, logs, fish |
+| `art/studio/chapter2.py`, `scene_chapter2.py` | the river's ground, animals and props; writes its scene |
 | `game/src/{fade,crumble,spring,updraft}.gd`, `game/shaders/{fade,warm_air}` | the chase and its falling boughs, mushrooms, warm air |
 | `game/src/sound.gd`, `art/studio/sound.py` | plays every sound; synthesises every sound |
 | `game/src/{page,deer,bird,push_stone,mahua_tree}.gd` | words and menu, animals, the stone, the tree's state |
-| `game/tests/{chapter1.tscn,saving.gd}` | plays the whole chapter; checks saving |
+| `game/tests/{chapter1,chapter2}.tscn`, `saving.gd`, `menus.gd` | play whole chapters; check saving, menus and the opening |
 | `game/scenes/golden.tscn`, `game/src/golden.gd` | the first piece of evolved forest, a place to try things |
 | `game/scenes/forest.tscn`, `game/src/forest.gd` | the first version, kept for comparison (V) |
 | `game/shaders/depth, air, rays, mist, mahua_light, rim, vignette` | the atmosphere |

@@ -4,12 +4,15 @@ extends CanvasLayer
 
 signal begin_again
 signal return_to_light
+signal leave
 
 const CREAM := Color(0.98, 0.90, 0.74)
 const WORDS := {   # keyboard, gamepad
 	&"move": ["A   D     to walk          Space     to jump", "Stick   to walk          A   to jump"], &"jump": ["Hold Space longer to jump higher", "Hold A longer to jump higher"],
 	&"climb": ["Hold W to climb", "Hold up to climb"], &"push": ["Walk against the stone to push it", "Walk against the stone to push it"],
 	&"glide": ["Hold Space in the air to open your scarf", "Hold A in the air to open your scarf"], &"run": ["Run!", "Run!"],
+	&"swim": ["A  D  W  S   to swim          Space   to kick, or leap out", "Stick   to swim          A   to kick, or leap out"], &"air": ["You need air", "You need air"], &"ride": ["Jump the branches!", "Jump the branches!"], &"log": ["Jump to the next log!", "Jump to the next log!"],
+	&"skip": ["Space   to skip", "A   to skip"],
 	&"touch": ["E   to touch", "X   to touch"],
 }
 var dark: ColorRect
@@ -17,9 +20,15 @@ var hint := &""
 var _title: VBoxContainer
 var _hint: Label
 var _count: Label
-var _menu: Control
+var _menu: Menu
+var _shade: ColorRect
+var _bars: Array[ColorRect] = []
+var _line: Label
+var _bubbles: HBoxContainer
+var _saying: Tween
+var may_pause := true
+var _title_tween: Tween
 var _pad := false
-var _sound_button: Button
 var _count_left := 0.0
 var _font := FontVariation.new()
 
@@ -66,40 +75,115 @@ func _label(text: String, size: int) -> Label:
 
 
 func _make_menu() -> void:
-	_menu = ColorRect.new()
-	(_menu as ColorRect).color = Color(0.02, 0.04, 0.03, 0.72)
-	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_menu)
-	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.add_theme_constant_override(&"separation", 18)
-	_menu.add_child(box)
-	for entry: Array in [["Continue", pause], ["Return to the last light", func() -> void: pause(); return_to_light.emit()], ["Sound: " + Sound.NAMES[Sound.level], func() -> void: _sound_button.text = "Sound: " + Sound.next_level()], ["Begin again", func() -> void: pause(); begin_again.emit()], ["Leave", func() -> void: get_tree().quit()]]:
-		var b := Button.new()
-		b.text = entry[0]
-		b.flat = true
-		b.add_theme_font_override(&"font", _font)
-		b.add_theme_font_size_override(&"font_size", 46)
-		b.add_theme_color_override(&"font_color", CREAM * Color(0.8, 0.8, 0.8))
-		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color"]: b.add_theme_color_override(state, Color(1.0, 0.72, 0.30))
-		b.pressed.connect(entry[1])
-		box.add_child(b)
-		if (entry[0] as String).begins_with("Sound"): _sound_button = b
-	_menu.hide()
+	_shade = ColorRect.new()
+	_shade.color = Color(0.02, 0.04, 0.03, 0.74)
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.hide()
+	add_child(_shade)
+	_menu = Menu.new()
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_menu.closed.connect(resume)
+	_shade.add_child(_menu)
+
+
+func _paused_page() -> Array:
+	return [["Paused"], ["Continue", _menu.back], ["Return to the last light", func() -> void: resume(); return_to_light.emit()],
+		["Restart chapter", _menu.open.bind(_menu.sure.bind("Start this chapter over? What you found in it is lost.", "Yes, start over", func() -> void: resume(); begin_again.emit()))],
+		["Settings", _menu.open.bind(_menu.settings)], ["Main menu", func() -> void: resume(); leave.emit(); Journey.title()]]
 
 
 func pause() -> void:
-	_menu.visible = not _menu.visible
-	get_tree().paused = _menu.visible
-	if _menu.visible: (_menu.get_child(0).get_child(0) as Button).grab_focus()
+	if _shade.visible or not may_pause: return
+	_shade.show()
+	get_tree().paused = true
+	_menu.clear()
+	_menu.open(_paused_page)
+
+
+func resume() -> void:
+	_menu.clear()
+	_shade.hide()
+	get_tree().paused = false
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey: _pad = false
 	elif event is InputEventJoypadButton: _pad = true
-	if event.is_action_pressed(&"pause"): pause()
+	if not event.is_action_pressed(&"pause") and not (event.is_action_pressed(&"ui_cancel") and _shade.visible): return
+	get_viewport().set_input_as_handled()
+	if _shade.visible: _menu.back()
+	else: pause()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _shade != null and OS.get_cmdline_user_args().is_empty(): pause()       # another window came in front
+
+
+## Dark bars above and below, for scenes that play by themselves.
+func bars(on: bool, seconds := 1.2) -> void:
+	if _bars.is_empty():
+		for i in 2:
+			var b := ColorRect.new()
+			b.color = Color.BLACK
+			b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
+			add_child(b)
+			move_child(b, 0)
+			_bars.append(b)
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property(_bars[0], ^"offset_bottom", 118.0 if on else 0.0, seconds)
+	t.tween_property(_bars[1], ^"offset_top", -118.0 if on else 0.0, seconds)
+
+
+## One line of story, low in the picture.
+func say(text: String, seconds := 4.0) -> void:
+	if _line == null:
+		_line = _label("", 44)
+		_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_line.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_line.offset_bottom = -150.0
+		_line.modulate.a = 0.0
+		add_child(_line)
+	if _saying != null: _saying.kill()
+	_line.text = text
+	_line.modulate.a = 0.0
+	_saying = create_tween()
+	_saying.tween_property(_line, ^"modulate:a", 1.0, 0.9)
+	_saying.tween_interval(seconds)
+	_saying.tween_property(_line, ^"modulate:a", 0.0, 0.9)
+
+
+## Her air, as a row of bubbles over the hint line. below 0: hidden.
+func breath(left: float) -> void:
+	if _bubbles == null:
+		_bubbles = HBoxContainer.new()
+		_bubbles.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_bubbles.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_bubbles.offset_top = 46.0
+		_bubbles.add_theme_constant_override(&"separation", 10)
+		_bubbles.modulate.a = 0.0
+		for i in 8:
+			var b := Panel.new()
+			var ball := StyleBoxFlat.new()
+			ball.bg_color = Color(0.72, 0.96, 0.92, 0.75)
+			ball.border_color = Color(0.95, 1.0, 0.96, 0.95)
+			ball.set_border_width_all(3)
+			ball.set_corner_radius_all(14)
+			b.add_theme_stylebox_override(&"panel", ball)
+			b.custom_minimum_size = Vector2(26, 26)
+			_bubbles.add_child(b)
+		add_child(_bubbles)
+	_bubbles.modulate.a = move_toward(_bubbles.modulate.a, 1.0 if left >= 0.0 else 0.0, 0.06)
+	if left < 0.0: return
+	for i in 8: (_bubbles.get_child(i) as Control).modulate.a = clampf(left * 8.0 - i, 0.12, 1.0)
+
+
+func quiet() -> void:
+	if _saying != null: _saying.kill()
+	if _line != null: _line.modulate.a = 0.0
 
 
 func _process(delta: float) -> void:
@@ -118,10 +202,19 @@ func title(big: String, small: String) -> void:
 	for c in _title.get_children(): c.queue_free()
 	_title.add_child(_label(big, 104))
 	_title.add_child(_label(small, 42))
-	create_tween().tween_property(_title, ^"modulate:a", 1.0, 1.6)
+	_fading_title()
+	_title_tween = create_tween()
+	_title_tween.tween_property(_title, ^"modulate:a", 1.0, 1.6)
 
 
-func clear_title() -> void: create_tween().tween_property(_title, ^"modulate:a", 0.0, 1.4)
+func _fading_title() -> void:
+	if _title_tween != null: _title_tween.kill()
+
+
+func clear_title() -> void:
+	_fading_title()
+	_title_tween = create_tween()
+	_title_tween.tween_property(_title, ^"modulate:a", 0.0, 1.4)
 
 
 func fade(to: float, seconds: float) -> void:

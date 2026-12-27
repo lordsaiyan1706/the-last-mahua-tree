@@ -1,6 +1,6 @@
 # Chapter 1: The Fading Bloom
 
-Playable from start to finish: `game/scenes/chapter1.tscn`, now the scene that opens when you press Play.
+Playable from start to finish: `game/scenes/chapter1.tscn`, which a new journey starts with, after the opening.
 
 ![The bare Mahua](../art/concepts/chapter1/bare_mahua.webp)
 
