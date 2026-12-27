@@ -52,14 +52,14 @@ func _go() -> void:
 	check(current_scene.name == "Chapter1" and current_scene.director != null, "New journey plays the opening")
 	var she: Node2D = current_scene.get_node(^"Traveller")
 	var from := she.position.x
-	await frames(60 * 37)
+	await frames(60 * 105)
 	check(current_scene.director == null and not current_scene.busy, "the opening ends by itself and hands over")
 	Input.action_press(&"move_right")
 	await frames(60)
 	Input.action_release(&"move_right")
 	check(she.position.x > from + 150.0, "she can walk")
 	await press(&"pause")
-	check(paused and words().begins_with("Continue | Return to the last light | Restart chapter | Settings | Main menu"), "Esc pauses: " + words())
+	check(paused and words().begins_with("Continue | Return to the last light | What the forest taught | Restart chapter | Settings | Main menu"), "Esc pauses: " + words())
 	from = she.position.x
 	Input.action_press(&"move_right")
 	await frames(30)

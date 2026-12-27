@@ -72,6 +72,9 @@ var _interact_time := 0.0
 var _blink := 2.0
 var _face := &"neutral"
 var _roll := 0.0
+var _strike_time := 9.0
+var _strike_kind := 0
+var _striking := false
 var _shift := Vector2.ZERO
 var _stroke := 0.0
 # springs: value, speed
@@ -249,6 +252,16 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"swim": q = _swim(velocity)
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
+
+	# a strike lies over whatever her legs are doing
+	_strike_time += delta
+	var blow := smoothstep(0.0, 0.04, _strike_time) * (1.0 - smoothstep(0.24, 0.40, _strike_time))
+	if blow > 0.0:
+		var q := _blow()
+		for i: int in [ARM_N, FORE_N, STAFF_A, CARRY]: _pose[i] = lerpf(_pose[i], q[i], blow)
+		_pose[SPINE] += q[SPINE] * blow
+		_pose[HEAD] += q[HEAD] * blow
+	_striking = blow > 0.2
 
 	# springs: heavy things settle, light things whip
 	_knees = _spring(_knees, 0.0, 260.0, 24.0, delta)
@@ -538,6 +551,34 @@ func _glide(v: Vector2) -> PackedFloat32Array:
 	return q
 
 
+func strike(kind: int) -> void:
+	_strike_kind = kind
+	_strike_time = 0.0
+
+
+## The staff's head: down and forward, back up again, then once all the way round.
+func _blow() -> PackedFloat32Array:
+	var q := _blank()
+	var t := smoothstep(0.03, 0.17, _strike_time)
+	match _strike_kind:
+		0:
+			q[STAFF_A] = lerpf(-0.9, 2.05, t)
+			q[ARM_N] = lerpf(-2.5, -0.95, t)
+			q[SPINE] = lerpf(-0.16, 0.24, t)
+		1:
+			q[STAFF_A] = lerpf(2.2, -0.55, t)
+			q[ARM_N] = lerpf(-0.7, -2.1, t)
+			q[SPINE] = lerpf(0.22, -0.10, t)
+		_:
+			q[STAFF_A] = lerpf(-0.9, TAU + 1.5, smoothstep(0.0, 0.24, _strike_time))
+			q[ARM_N] = lerpf(-1.9, -1.4, t)
+			q[SPINE] = lerpf(-0.12, 0.20, t)
+	q[FORE_N] = -0.12
+	q[HEAD] = -q[SPINE] * 0.6
+	q[CARRY] = 1.0
+	return q
+
+
 ## Swimming: long pulls of the arms, a loose flutter of the legs; treading water when she is still.
 func _swim(v: Vector2) -> PackedFloat32Array:
 	var q := _blank()
@@ -639,7 +680,7 @@ func _apply(delta: float) -> void:
 	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
 	# stowed: slung through the straps, head up over the far shoulder
 	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(470.0, 760.0) - GRIP.rotated(-0.42))
-	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] > 0.5      # both hands busy: the staff rides on her back
+	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] > 0.5 and not _striking      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing
 	for s in _held: s.visible = not climbing
 

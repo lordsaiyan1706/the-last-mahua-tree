@@ -90,6 +90,12 @@ for x, y0, y1, w in ((20260, 620, 1480, 230), (8560, -60, 330, 200)):
 N = node("Currents", "Node2D")
 for x0, x1, y0, y1, push in ((3560, 4420, 1520, 1790, 150.0), (4640, 5330, 1580, 1800, -330.0)):
     a = node("Current", "Area2D", N, position=f"Vector2({(x0 + x1) / 2}, {(y0 + y1) / 2})", script=S.script("current"), metadata__push=push); node("Shape", "CollisionShape2D", a, shape=S.box(x1 - x0, y1 - y0)); S.rect("Threads", a, (x0 - x1) / 2, (y0 - y1) / 2, x1 - x0, y1 - y0, mat("stream", speed=push, cloud=CLOUD))
+for n, x in (("RootStone", 560), ("FlowerStone", 8440)): a = node(n, "Node2D", position=f"Vector2({x}, {ground(x) + 12:.0f})"); put("scarf_asleep", a, 0, 0, .72, n == "FlowerStone", mat("depth"), name="Asleep"); put("scarf_awake", a, 0, 0, .72, n == "FlowerStone", name="Awake", modulate="Color(1, 1, 1, 0)")
+W_ = node("Foes", "Node2D")
+for x, y, kind, reach, guard in ((960, None, "husk", 90, 0), (1290, None, "husk", 60, 0), (3080, None, "husk", 110, 0), (3140, 700, "moth", 90, 0), (3820, 1610, "pike", 120, 0), (4570, 1300, "pike", 80, 0), (5440, 1240, "pike", 50, 0), (6080, None, "husk", 120, 0), (6330, 640, "moth", 100, 0), (6460, None, "husk", 70, 0), (7560, 760, "moth", 60, 0),
+                              (8230, None, "husk", 60, 1), (8600, 60, "moth", 80, 0), (20900, 1800, "pike", 200, 0), (21500, 1700, "pike", 160, 0), (21000, 1980, "pike", 180, 0), (23180, None, "husk", 90, 1), (23420, 1200, "moth", 80, 0)):
+    node("Foe", "Node2D", W_, position=f"Vector2({x}, {ground(x) + 4 if y is None else y:.0f})", script=S.script("foe"), metadata__kind=f'"{kind}"', metadata__reach=float(reach), metadata__guard="true" if guard else "false")
+node("Choked", "Node2D", position=f"Vector2(11482, {ground(11482) + 6:.0f})", script=S.script("choked"))
 H = node("Hints", "Node2D")
 for x, y, t, r in ((1560, 1130, "swim", 330), (8640, 340, "glide", 130)): node("Hint", "Marker2D", H, position=f"Vector2({x}, {y})", metadata__text=f'&"{t}"', metadata__reach=float(r))
 # the tree as the water remembers it: hangs upside down below the still pool

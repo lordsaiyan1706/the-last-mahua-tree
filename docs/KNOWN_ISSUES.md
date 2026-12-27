@@ -4,6 +4,9 @@
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
+- Combat has only been played by the automated player. Reach, timing and the Choked Root's difficulty are first guesses.
+- The village is drawn from written sources, not from visits or photographs I was given; see the open points in VILLAGE_RESEARCH.md.
+- Her abilities from Chapter 2 do not carry back into Chapter 1.
 - Water draws over a copy of the picture each frame; its cost on your Mac is unmeasured.
 - Under water she is animated by turning her whole side-view body; there is no separate front crawl drawing.
 - The rebuilt Chapter 1 has been completed only by an automated player. Whether the chase is fun and fair is yours to judge.

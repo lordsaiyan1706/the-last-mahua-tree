@@ -51,3 +51,11 @@ walker={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+village_wave={
+"type": "float",
+"value": 1e+06
+}
+village_night={
+"type": "float",
+"value": 0.0
+}

@@ -46,7 +46,14 @@ All made by `chapter1.py`, in `environment/chapter1/`, in engine.
 All made by `chapter2.py`, in `environment/chapter2/`, in engine: `ground_00` to `ground_25`, `fish` (2 kinds, 3 frames), `turtle` (3 frames),
 `raft`, `snag`, `lily_0 1`, `reed_0 1`, `river_asleep`, `river_awake`. Fish and turtle are ornamented; the rest is natural.
 
-Sound: 44 files in `game/assets/sound/`, all from `sound.py`: 14 looping beds and 30 short pieces, one of them the opening's music.
+## The village
+All made by `village.py`, in `environment/village/`: three homes, each as clay and as paint; a great wall painting in five layers; 12 figures of people;
+cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of ground with their painted border.
+
+## What the Fade has made
+`foes.py`, in `environment/foes/`: `husk` (5 frames), `moth`, `pike` (3 each), `choked` with heart and arm, `thorn`, `slash`, `butterfly`.
+
+Sound: 54 files in `game/assets/sound/`, all from `sound.py`: 15 looping beds and 39 short pieces, two of them music for the opening (`prologue` is the one in use).
 
 Font: Alegreya (SIL Open Font License, included).
 

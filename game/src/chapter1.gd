@@ -20,6 +20,7 @@ var awake := {&"First": false, &"Second": false}
 var gate_open := false
 var bloom_air := 0.0                     # the opening: the glade as it was before the fading
 var director: Opening
+var air := {}                            # the opening: the air of a place that is not on the map
 var _seeds := {}
 var _pattern: Dictionary
 var _scarf: Dictionary
@@ -79,6 +80,7 @@ func _process(delta: float) -> void:
 
 
 func mood(x: float) -> Dictionary:
+	if not air.is_empty(): return air
 	if bloom_air <= 0.0: return super(x)
 	var m := super(x).duplicate()
 	for k: String in ["near", "away", "shade", "sun"]: m[k] = lerp(m[k], GOLD[k], bloom_air)
@@ -164,11 +166,13 @@ func _wake_scarf() -> void:
 	await t.finished
 	glow.queue_free()
 	_restore_scarf()
+	page.wisdom(WISDOM[&"wind"])
 	_moment_over()
 
 
 func _restore_scarf() -> void:
 	traveller.scarf_awake = true
+	if not traveller.wisdom.has(&"wind"): traveller.wisdom.append(&"wind")
 	$ScarfStone/Awake.modulate.a = 1.0
 	_scarf.power = 0.8
 

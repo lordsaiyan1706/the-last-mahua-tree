@@ -24,6 +24,8 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 | W / S at a vine | climb; Space to let go |
 | A D W S in water | swim; Space to kick, or leap out at the surface |
 | E | touch |
+| J or left mouse | strike with the staff; hold and let go to bloom (Chapter 2) |
+| K or right mouse | River's Way: rush through danger (Chapter 2) |
 | Esc | pause: continue, last light, restart, settings, main menu |
 | - and = | zoom |
 
@@ -63,7 +65,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
-[Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) ·
+[Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
 [Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·

@@ -9,7 +9,9 @@
 Beautiful to look at, satisfying to move through, quiet enough to notice things.
 
 - **Movement first.** Weight, momentum and precision. Leo's Fortune is our bar for feel, tone, camera and polish, never for content.
-- **Restoration, not conquest.** No combat. Challenge comes from traversal and understanding.
+- **Restoration, not conquest.** Since 27 Dec 2026 there is combat, at the lead's request: only against dead things the Fade has set moving,
+  never the forest's animals or people, and winning always frees something. Baghdev is never fought.
+- **Wisdom.** The forest teaches her as she goes; each chapter adds abilities she keeps.
 - **The world tells the story** through its state: colour, leaves, animals, water.
 - **Room to breathe.** Quiet stretches between challenges are designed, not leftover.
 

@@ -96,6 +96,63 @@ func swim(to: Vector2, seconds := 12.0, near := 46.0) -> void:
 	still()
 
 
+## Fights whatever is near until nothing within reach is left. Turns to face, keeps its distance, strikes, rushes past bark.
+func fight(reach := 620.0, seconds := 30.0) -> void:
+	var end := time + seconds
+	while time < end:
+		while game.busy and time < end: await frames(1)
+		var foe: Foe = null
+		for f in get_tree().get_nodes_in_group(&"foe"):
+			if f is Foe and not f.gone and f.heart().distance_to(she.position + Vector2(0, -90)) < reach and (f.kind != &"pike" or she.swimming):
+				if foe == null or absf(f.position.x - she.position.x) < absf(foe.position.x - she.position.x): foe = f
+		if foe == null: break
+		var d := foe.heart() - (she.position + Vector2(0, -98))
+		var way := &"move_right" if d.x > 0.0 else &"move_left"
+		if she.swimming: await swim(foe.heart(), 0.15, 120.0)
+		elif absf(d.x) > 135.0 and (foe.kind == &"husk" or absf(d.x) > 420.0): Input.action_press(way); await frames(3); Input.action_release(way)
+		else: Input.action_press(way); await frames(1); Input.action_release(way)
+		if d.length() < 190.0 or foe._state == &"leap":
+			if foe.guard and foe._state == &"wander" and she.wisdom.has(&"river") and signf(she.position.x - foe.position.x) == foe.facing: await tap(&"dash", 14); continue
+			await tap(&"strike", 9)
+		await frames(1)
+	still()
+	await frames(8)
+
+
+func tap(key: StringName, wait_for: int) -> void:
+	Input.action_press(key)
+	await frames(2)
+	Input.action_release(key)
+	await frames(wait_for)
+
+
+func foes_left(from: float, to: float) -> int: return get_tree().get_nodes_in_group(&"foe").filter(func(f: Node) -> bool: return f is Foe and not f.gone and f.position.x > from and f.position.x < to).size()
+
+
+## The guardian: step aside from what is marked on the ground, go in when its heart opens.
+func guardian() -> void:
+	var boss: Choked = game.guardian
+	var end := time + 120.0
+	while not boss.gone and time < end:
+		var x := she.position.x
+		var goal := 11190.0
+		if boss.open > 0.25: goal = 11374.0
+		else:
+			for s: Dictionary in boss._spears: if s.age > 0.0 and s.age < 1.2 and absf(goal - s.x) < 95.0: goal = s.x - 120.0 if s.x > 11060.0 else s.x + 125.0
+			for t: Dictionary in boss._thorns: if absf(goal - t.x) < 46.0: goal = t.x + 41.0
+		_steer(goal)
+		if absf(x - goal) < 40.0 and boss.open > 0.25: Input.action_press(&"move_right"); await frames(1); Input.action_release(&"move_right"); await tap(&"strike", 13)
+		else:
+			for m in boss._moths: if is_instance_valid(m) and not m.gone and m.position.distance_to(she.position + Vector2(0, -98)) < 180.0: await tap(&"strike", 6)
+		if game.busy and not boss.gone: deaths += 1; still(); while game.busy: await frames(1)
+		await frames(1)
+	still()
+	while game.busy and time < end + 20.0: await frames(1)
+
+
+var deaths := 0
+
+
 func still() -> void: for a: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
 
 
@@ -157,6 +214,22 @@ func _steer(x: float) -> void:
 
 func _play() -> void:
 	await frames(50)
+	if "--guardian" in OS.get_cmdline_user_args():           # only the great fight, for filming and tuning
+		she.wisdom = [&"wind", &"root", &"river", &"light"]
+		game.light_index = 5
+		she.place(Vector2(10940, 350))
+		game.settle_camera()
+		await guardian()
+		print("guardian ok   %.0f s, falls %d, petals %.1f" % [time, deaths, she.petals])
+		get_tree().quit()
+		return
+	await run(560)
+	await touch()
+	await check(she.wisdom.has(&"root"), "the first stone taught her to strike")
+	await fight()
+	await run(1010)
+	await fight()
+	await check(foes_left(700, 1500) == 0, "struck down the husks on the bank, %.1f petals left" % she.petals)
 	await run(1080)
 	await check(game.light_index == 0, "first light woke")
 	await run(1700)
@@ -168,7 +241,10 @@ func _play() -> void:
 	await leap_out()
 	await check(she.position.y < 940 and she.position.x > 2650, "leapt out on the far bank")
 	await run(2860)
+	await fight(760.0)
+	await check(foes_left(2700, 3300) == 0, "cleared the second bank, %.1f petals left" % she.petals)
 	await run(3420)
+	await fight(700.0)
 	await swim(Vector2(3800, 1500))
 	await swim(Vector2(4180, 1600))
 	await swim(Vector2(4560, 1420))
@@ -183,13 +259,18 @@ func _play() -> void:
 	still()
 	await check(she.position.x < 4960, "the deep current holds her back")
 	she.place(Vector2(4600, 1240))
+	await fight(420.0, 3.0)
+	await swim(Vector2(4640, 1330))
 	await swim(Vector2(4800, 1420))
 	await swim(Vector2(5230, 1420))
-	await check(she.position.x > 5180, "past it, close under the rock")
+	await fight(420.0, 3.0)
+	await check(she.position.x > 5100, "past it, close under the rock")
 	await swim(Vector2(5480, 1010))
 	await leap_out()
 	await check(she.position.y < 940 and she.position.x > 5570, "out of the gorge")
 	await run(5760)
+	await fight(900.0)
+	await check(foes_left(3300, 6700) <= 2, "fought in the water and out of it, %.1f petals left" % she.petals)
 	she.place(Vector2(4180, 1700))
 	Input.action_press(&"move_down")
 	await frames(840)
@@ -203,6 +284,7 @@ func _play() -> void:
 	await touch()
 	await frames(150)
 	await check(game.awake[&"First"] and game.get_node(^"Waters/Well").position.y < 1005.0, "the first stone raised the water")
+	await fight(700.0, 12.0)
 	await swim(Vector2(7560, 990))
 	await leap_out()
 	await check(she.position.y < 970 and she.position.x > 7650, "climbed to the ledge")
@@ -212,15 +294,30 @@ func _play() -> void:
 	await swim(Vector2(7800, 375), 14.0)
 	await leap_out()
 	await check(she.position.y < 345 and she.position.x > 7890, "rose out of the well with the water")
+	await check(she.wisdom.has(&"river"), "the well taught her River's Way")
 	await run(8080)
+	await fight(500.0)
+	await check(foes_left(8000, 8700) == 0, "got behind the barked husk, %.1f petals left" % she.petals)
+	await run(8440)
+	await touch()
+	await check(she.wisdom.has(&"light"), "the flower stone taught her to bloom")
+	Input.action_press(&"strike")
+	await frames(60)
+	Input.action_release(&"strike")
+	await frames(4)
+	await check(she._bloom_rest > 0.0, "she bloomed")
 	await run(8730)
 	await run(8900)
 	await frames(90)
 	await check(absf(she.position.x - 8070) < 40, "the grey water let nothing swim, woke at the light")
+	await run(8560)
+	await fight(600.0, 14.0)
 	await run(8700)
 	await glide_to_turtles()
 	await check(she.position.x > 10890 and she.position.y < 370, "crossed on the turtles")
 	await run(11000)
+	await guardian()
+	await check(game.guardian.gone, "freed the Choked Root, falling %d times" % deaths)
 	await run(11330)
 	await touch()
 	await check(game.awake[&"Third"] and game.get_node(^"Waters/River").position.y < 475.0, "the river came back")
@@ -247,6 +344,7 @@ func _play() -> void:
 	await swim(Vector2(21300, 1520))
 	await swim(Vector2(22500, 1510))
 	await run(22960)
+	await fight(700.0)
 	await check(game.light_index == 6, "last light woke")
 	await run(23950, [23570])
 	await check(she.position.y < 1445, "stands over the still water")

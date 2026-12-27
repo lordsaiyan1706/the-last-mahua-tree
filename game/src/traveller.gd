@@ -19,7 +19,7 @@ extends CharacterBody2D
 @export var glide_speed := 470.0
 @export var warm_air := 430.0
 @export_group("Water")
-@export var swim_speed := 300.0
+@export var swim_speed := 335.0
 @export var air_supply := 13.0           # seconds with her head under
 @export_group("Forgiveness")
 @export var late_jump := 0.10
@@ -35,6 +35,11 @@ signal splashed(speed: float)
 signal surfaced
 signal out_of_air
 signal kicked
+signal struck(at: Vector2, radius: float, power: int)      # her staff, or the light she lets go, reaches this far
+signal bloomed
+signal dashed
+signal hurt_by(from: Vector2)
+signal no_petals
 
 var facing := 1.0
 var held := false                       # story moments: she stands and ignores input
@@ -49,6 +54,20 @@ var breath := 1.0                       # 1 full, 0 none left
 var currents: Array[Area2D] = []
 var carry := 0.0                        # speed of whatever she stands on
 var keep_carry := false                 # on the rapids: the log's speed stays with her through a jump
+const PETALS := 4
+var wisdom: Array[StringName] = []      # what the forest has taught her: wind, root, river, light
+var petals := float(PETALS)             # her strength
+var safe := 0.0                         # seconds in which nothing can hurt her
+var charge := 0.0                       # 0..1 light gathered by holding strike
+var _strike := 0.0
+var _combo := 0
+var _since := 9.0
+var _landed := false
+var _dash := 0.0
+var _dash_rest := 0.0
+var _dash_way := Vector2.RIGHT
+var _bloom_rest := 0.0
+var _stun := 0.0
 var climbable: Area2D
 var climbing := false
 var interacting := 0.0
@@ -80,9 +99,81 @@ func _physics_process(delta: float) -> void:
 	interacting = maxf(0.0, interacting - delta)
 	if before > 0.68 and interacting <= 0.68: reached.emit()
 	_feel_water(delta)
+	_fight(delta, wish, up)
+	if _dash > 0.0: return _rush(delta)
+	if _stun > 0.0: wish = 0.0; up = 0.0
 	if swimming: _swim(delta, wish, up)
 	elif climbing: _climb(delta, up, wish)
 	else: _move(delta, wish, up)
+
+
+func _fight(delta: float, wish: float, up: float) -> void:
+	safe = maxf(0.0, safe - delta)
+	_stun = maxf(0.0, _stun - delta)
+	_dash_rest = maxf(0.0, _dash_rest - delta)
+	_bloom_rest = maxf(0.0, _bloom_rest - delta)
+	_since += delta
+	modulate.a = 1.0 if safe <= 0.0 or _dash > 0.0 or fmod(safe, 0.16) > 0.07 else 0.35
+	if _strike > 0.0:
+		_strike -= delta
+		if not _landed and _strike < 0.21:
+			_landed = true
+			var way := Vector2(facing, 0.0) if not swimming or velocity.length() < 60.0 else velocity.normalized()
+			struck.emit(position + Vector2(0, -98) + way * 78.0, 118.0, 2 if _combo == 2 else 1)
+	if held or climbing or interacting > 0.0 or _stun > 0.0: charge = 0.0; return
+	if wisdom.has(&"root") and Input.is_action_just_pressed(&"strike") and _strike < 0.10:
+		_combo = (_combo + 1) % 3 if _since < 0.62 else 0
+		_strike = 0.28
+		_since = 0.0
+		_landed = false
+		gliding = false
+		if is_on_floor() and wish != 0.0: facing = signf(wish)
+		if is_on_floor(): velocity.x += facing * 90.0
+		puppet.strike(_combo)
+	# holding gathers light; letting go opens it all round her
+	if wisdom.has(&"light") and Input.is_action_pressed(&"strike") and _bloom_rest <= 0.0: charge = minf(1.0, charge + delta / 0.75)
+	elif charge >= 1.0:
+		charge = 0.0
+		_bloom_rest = 2.2
+		safe = maxf(safe, 0.5)
+		puppet.strike(2)
+		bloomed.emit()
+		struck.emit(position + Vector2(0, -98), 290.0, 3)
+	else: charge = 0.0
+	if wisdom.has(&"river") and Input.is_action_just_pressed(&"dash") and _dash_rest <= 0.0:
+		_dash_way = Vector2(wish if wish != 0.0 or (swimming and up != 0.0) else facing, -up if swimming else 0.0).normalized()
+		if _dash_way == Vector2.ZERO: _dash_way = Vector2(facing, 0)
+		_dash = 0.20
+		_dash_rest = 0.62
+		safe = maxf(safe, 0.32)
+		gliding = false
+		if _dash_way.x != 0.0: facing = signf(_dash_way.x)
+		dashed.emit()
+
+
+## River's Way: she goes through things, as water does.
+func _rush(delta: float) -> void:
+	_dash -= delta
+	velocity = _dash_way * (1120.0 if not swimming else 900.0) + Vector2(carry, 0.0)
+	move_and_slide()
+	if _dash <= 0.0: velocity = _dash_way * run_speed * Vector2(1.0, 0.7) + Vector2(carry, 0.0)
+	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, facing, &"swim" if swimming else &"")
+
+
+## Returns whether it touched her.
+func hurt(from: Vector2, much := 1.0) -> bool:
+	if safe > 0.0 or held or _dash > 0.0: return false
+	petals = maxf(0.0, petals - much)
+	safe = 1.25
+	_stun = 0.26
+	charge = 0.0
+	gliding = false
+	climbing = false
+	velocity = Vector2(signf(position.x - from.x) * 380.0 + carry, -330.0 if not swimming else -90.0)
+	_sprung = true
+	hurt_by.emit(from)
+	if petals <= 0.0: no_petals.emit()
+	return true
 
 
 func _feel_water(delta: float) -> void:
@@ -222,6 +313,10 @@ func place(at: Vector2) -> void:
 	swimming = false
 	breath = 1.0
 	carry = 0.0
+	_dash = 0.0
+	_stun = 0.0
+	charge = 0.0
+	safe = 0.8
 	interacting = 0.0
 	puppet.reset_cloth()
 

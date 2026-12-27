@@ -12,6 +12,7 @@ const WORDS := {   # keyboard, gamepad
 	&"climb": ["Hold W to climb", "Hold up to climb"], &"push": ["Walk against the stone to push it", "Walk against the stone to push it"],
 	&"glide": ["Hold Space in the air to open your scarf", "Hold A in the air to open your scarf"], &"run": ["Run!", "Run!"],
 	&"swim": ["A  D  W  S   to swim          Space   to kick, or leap out", "Stick   to swim          A   to kick, or leap out"], &"air": ["You need air", "You need air"], &"ride": ["Jump the branches!", "Jump the branches!"], &"log": ["Jump to the next log!", "Jump to the next log!"],
+	&"strike": ["J   or left mouse   to strike", "B   to strike"], &"behind": ["Its bark is in front: rush through it with K, then strike", "Its bark is in front: rush through it with RB, then strike"], &"heart": ["Its heart is open!", "Its heart is open!"],
 	&"skip": ["Space   to skip", "A   to skip"],
 	&"touch": ["E   to touch", "X   to touch"],
 }
@@ -25,6 +26,8 @@ var _shade: ColorRect
 var _bars: Array[ColorRect] = []
 var _line: Label
 var _bubbles: HBoxContainer
+var _petals: HBoxContainer
+var _skip: Label
 var _saying: Tween
 var may_pause := true
 var _title_tween: Tween
@@ -90,8 +93,18 @@ func _make_menu() -> void:
 
 func _paused_page() -> Array:
 	return [["Paused"], ["Continue", _menu.back], ["Return to the last light", func() -> void: resume(); return_to_light.emit()],
+		["What the forest taught", _menu.open.bind(_learned)],
 		["Restart chapter", _menu.open.bind(_menu.sure.bind("Start this chapter over? What you found in it is lost.", "Yes, start over", func() -> void: resume(); begin_again.emit()))],
 		["Settings", _menu.open.bind(_menu.settings)], ["Main menu", func() -> void: resume(); leave.emit(); Journey.title()]]
+
+
+## Everything she has learned so far, and what is still to come.
+func _learned() -> Array:
+	var out: Array = [["What the forest taught her"]]
+	var she := get_parent().get_node_or_null(^"Traveller") as Traveller
+	for k: StringName in Chapter.WISDOM: out.append([(Chapter.WISDOM[k][0] + "      " + Chapter.WISDOM[k][3 if _pad else 2]) if she != null and she.wisdom.has(k) else "..."])
+	out.append(["Back", _menu.back])
+	return out
 
 
 func pause() -> void:
@@ -137,6 +150,20 @@ func bars(on: bool, seconds := 1.2) -> void:
 	t.tween_property(_bars[1], ^"offset_top", -118.0 if on else 0.0, seconds)
 
 
+## A small word at the top while the opening plays.
+func may_skip(on: bool) -> void:
+	if _skip == null:
+		_skip = _label("", 26)
+		_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		_skip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_skip.offset_right = -60.0
+		_skip.offset_top = 40.0
+		_skip.modulate.a = 0.0
+		add_child(_skip)
+	_skip.text = WORDS[&"skip"][1 if _pad else 0]
+	create_tween().tween_property(_skip, ^"modulate:a", 0.6 if on else 0.0, 0.8)
+
+
 ## One line of story, low in the picture.
 func say(text: String, seconds := 4.0) -> void:
 	if _line == null:
@@ -144,7 +171,7 @@ func say(text: String, seconds := 4.0) -> void:
 		_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		_line.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_line.offset_bottom = -150.0
+		_line.offset_bottom = -34.0                    # inside the dark bar
 		_line.modulate.a = 0.0
 		add_child(_line)
 	if _saying != null: _saying.kill()
@@ -179,6 +206,55 @@ func breath(left: float) -> void:
 	_bubbles.modulate.a = move_toward(_bubbles.modulate.a, 1.0 if left >= 0.0 else 0.0, 0.06)
 	if left < 0.0: return
 	for i in 8: (_bubbles.get_child(i) as Control).modulate.a = clampf(left * 8.0 - i, 0.12, 1.0)
+
+
+## Her strength, as Mahua petals in the corner.
+func petals(left: float, of: int, show_them: bool) -> void:
+	if _petals == null:
+		_petals = HBoxContainer.new()
+		_petals.position = Vector2(50, 92)
+		_petals.add_theme_constant_override(&"separation", -8)
+		_petals.modulate.a = 0.0
+		for i in of:
+			var p := TextureRect.new()
+			p.texture = load("res://assets/environment/chapter1/flower.webp")
+			p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			p.custom_minimum_size = Vector2(62, 68)
+			p.pivot_offset = Vector2(31, 34)
+			_petals.add_child(p)
+		add_child(_petals)
+	_petals.modulate.a = move_toward(_petals.modulate.a, 1.0 if show_them else 0.0, 0.05)
+	for i in of:
+		var p := _petals.get_child(i) as TextureRect
+		var full := clampf(left - i, 0.0, 1.0)
+		p.modulate = p.modulate.lerp(Color(0.16, 0.16, 0.18, 0.75).lerp(Color.WHITE, full), 0.2)
+		p.scale = p.scale.lerp(Vector2.ONE * (0.78 + 0.22 * full), 0.2)
+
+
+func wince() -> void:
+	if _petals == null: return
+	var t := _petals.create_tween()
+	for i in 4: t.tween_property(_petals, ^"position:x", 50.0 + (9.0 if i % 2 == 0 else -9.0), 0.04)
+	t.tween_property(_petals, ^"position:x", 50.0, 0.05)
+
+
+## A thing learned: its name, its line, its use.
+func wisdom(of: Array) -> void:
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	box.offset_top = -330.0
+	box.add_theme_constant_override(&"separation", 6)
+	for l: Array in [[of[0], 76], [of[1], 40], [of[3] if _pad else of[2], 32]]: box.add_child(_label(l[0], l[1]))
+	(box.get_child(2) as Label).add_theme_color_override(&"font_color", Color(1.0, 0.76, 0.36))
+	box.modulate.a = 0.0
+	add_child(box)
+	var t := box.create_tween()
+	t.tween_property(box, ^"modulate:a", 1.0, 0.7)
+	t.tween_interval(5.2)
+	t.tween_property(box, ^"modulate:a", 0.0, 1.0)
+	t.tween_callback(box.queue_free)
 
 
 func quiet() -> void:

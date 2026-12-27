@@ -36,5 +36,7 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 ## 6. Remaining chapters 🔶
 - ✅ [Chapter 2, The River's Memory](CHAPTER_2.md), first version, played only by the automated player
 - ✅ [Opening, title screen, full pause menu, saves per chapter](OPENING_AND_MENUS.md)
+- ✅ Combat, four wisdoms and the Choked Root in Chapter 2; the long opening with the painted village
+- 🔒 Your corrections to the [village](VILLAGE_RESEARCH.md)
 - ⬜ Chapter 3, The Bamboo Realm. 🔒 Bamboo Maiden or Guardian, cause of the fading
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

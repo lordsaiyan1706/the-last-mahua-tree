@@ -85,7 +85,7 @@ func settings() -> Array:
 
 
 func controls() -> Array:
-	return [["Move     A  D   or arrows"], ["Jump, glide     Space   (hold in the air to glide)"], ["Climb, swim     W  S"], ["Touch     E"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
+	return [["Move     A  D   or arrows"], ["Jump, glide     Space   (hold in the air to glide)"], ["Climb, swim     W  S"], ["Touch     E"], ["Strike     J   or left mouse   (hold and let go: Bloom)"], ["River's Way     K   or right mouse"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
 
 
 ## Asks once before something that cannot be undone.

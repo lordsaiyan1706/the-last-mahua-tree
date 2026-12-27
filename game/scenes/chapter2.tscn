@@ -83,6 +83,10 @@
 [ext_resource type="Shader" path="res://shaders/warm_air.gdshader" id="s_warm_air"]
 [ext_resource type="Script" path="res://src/current.gd" id="g_current"]
 [ext_resource type="Shader" path="res://shaders/stream.gdshader" id="s_stream"]
+[ext_resource type="Texture2D" path="res://assets/environment/chapter1/scarf_asleep.webp" id="scarf_asleep"]
+[ext_resource type="Texture2D" path="res://assets/environment/chapter1/scarf_awake.webp" id="scarf_awake"]
+[ext_resource type="Script" path="res://src/foe.gd" id="g_foe"]
+[ext_resource type="Script" path="res://src/choked.gd" id="g_choked"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/mahua_crown.webp" id="mahua_crown"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/mahua_wood.webp" id="mahua_wood"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/mahua_leaves.webp" id="mahua_leaves"]
@@ -6295,6 +6299,176 @@ offset_right = 345.0
 offset_bottom = 110.0
 mouse_filter = 2
 material = SubResource("m40")
+
+[node name="RootStone" type="Node2D" parent="."]
+position = Vector2(560, 908)
+
+[node name="Asleep" type="Sprite2D" parent="RootStone"]
+position = Vector2(0, 0)
+scale = Vector2(0.720, 0.720)
+texture = ExtResource("scarf_asleep")
+centered = false
+offset = Vector2(-130, -284)
+material = SubResource("m35")
+
+[node name="Awake" type="Sprite2D" parent="RootStone"]
+position = Vector2(0, 0)
+scale = Vector2(0.720, 0.720)
+texture = ExtResource("scarf_awake")
+centered = false
+offset = Vector2(-130, -284)
+modulate = Color(1, 1, 1, 0)
+
+[node name="FlowerStone" type="Node2D" parent="."]
+position = Vector2(8440, 344)
+
+[node name="Asleep" type="Sprite2D" parent="FlowerStone"]
+position = Vector2(0, 0)
+scale = Vector2(-0.720, 0.720)
+texture = ExtResource("scarf_asleep")
+centered = false
+offset = Vector2(-130, -284)
+material = SubResource("m35")
+
+[node name="Awake" type="Sprite2D" parent="FlowerStone"]
+position = Vector2(0, 0)
+scale = Vector2(-0.720, 0.720)
+texture = ExtResource("scarf_awake")
+centered = false
+offset = Vector2(-130, -284)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Foes" type="Node2D" parent="."]
+
+[node name="Foe" type="Node2D" parent="Foes"]
+position = Vector2(960, 907)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 90.0
+metadata/guard = false
+
+[node name="Foe2" type="Node2D" parent="Foes"]
+position = Vector2(1290, 926)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 60.0
+metadata/guard = false
+
+[node name="Foe3" type="Node2D" parent="Foes"]
+position = Vector2(3080, 922)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 110.0
+metadata/guard = false
+
+[node name="Foe4" type="Node2D" parent="Foes"]
+position = Vector2(3140, 700)
+script = ExtResource("g_foe")
+metadata/kind = "moth"
+metadata/reach = 90.0
+metadata/guard = false
+
+[node name="Foe5" type="Node2D" parent="Foes"]
+position = Vector2(3820, 1610)
+script = ExtResource("g_foe")
+metadata/kind = "pike"
+metadata/reach = 120.0
+metadata/guard = false
+
+[node name="Foe6" type="Node2D" parent="Foes"]
+position = Vector2(4570, 1300)
+script = ExtResource("g_foe")
+metadata/kind = "pike"
+metadata/reach = 80.0
+metadata/guard = false
+
+[node name="Foe7" type="Node2D" parent="Foes"]
+position = Vector2(5440, 1240)
+script = ExtResource("g_foe")
+metadata/kind = "pike"
+metadata/reach = 50.0
+metadata/guard = false
+
+[node name="Foe8" type="Node2D" parent="Foes"]
+position = Vector2(6080, 913)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 120.0
+metadata/guard = false
+
+[node name="Foe9" type="Node2D" parent="Foes"]
+position = Vector2(6330, 640)
+script = ExtResource("g_foe")
+metadata/kind = "moth"
+metadata/reach = 100.0
+metadata/guard = false
+
+[node name="Foe10" type="Node2D" parent="Foes"]
+position = Vector2(6460, 904)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 70.0
+metadata/guard = false
+
+[node name="Foe11" type="Node2D" parent="Foes"]
+position = Vector2(7560, 760)
+script = ExtResource("g_foe")
+metadata/kind = "moth"
+metadata/reach = 60.0
+metadata/guard = false
+
+[node name="Foe12" type="Node2D" parent="Foes"]
+position = Vector2(8230, 334)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 60.0
+metadata/guard = true
+
+[node name="Foe13" type="Node2D" parent="Foes"]
+position = Vector2(8600, 60)
+script = ExtResource("g_foe")
+metadata/kind = "moth"
+metadata/reach = 80.0
+metadata/guard = false
+
+[node name="Foe14" type="Node2D" parent="Foes"]
+position = Vector2(20900, 1800)
+script = ExtResource("g_foe")
+metadata/kind = "pike"
+metadata/reach = 200.0
+metadata/guard = false
+
+[node name="Foe15" type="Node2D" parent="Foes"]
+position = Vector2(21500, 1700)
+script = ExtResource("g_foe")
+metadata/kind = "pike"
+metadata/reach = 160.0
+metadata/guard = false
+
+[node name="Foe16" type="Node2D" parent="Foes"]
+position = Vector2(21000, 1980)
+script = ExtResource("g_foe")
+metadata/kind = "pike"
+metadata/reach = 180.0
+metadata/guard = false
+
+[node name="Foe17" type="Node2D" parent="Foes"]
+position = Vector2(23180, 1430)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 90.0
+metadata/guard = true
+
+[node name="Foe18" type="Node2D" parent="Foes"]
+position = Vector2(23420, 1200)
+script = ExtResource("g_foe")
+metadata/kind = "moth"
+metadata/reach = 80.0
+metadata/guard = false
+
+[node name="Choked" type="Node2D" parent="."]
+position = Vector2(11482, 361)
+script = ExtResource("g_choked")
 
 [node name="Hints" type="Node2D" parent="."]
 

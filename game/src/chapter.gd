@@ -4,6 +4,14 @@ extends ForestWorld
 ## A chapter extends this, fills in [member key] and [member pieces], calls [method begin], and overrides what it needs.
 
 const TOUCH := 125.0
+## What the forest teaches, in the order it is learned: name, its one line, and how to use it (keyboard, gamepad).
+## The lines are written for this game. They are not proverbs of the Gond or of anyone else.
+const WISDOM := {
+	&"wind": ["The Wind's Wisdom", "What is held too tightly cannot fly.", "Hold Space in the air to glide", "Hold A in the air to glide"],
+	&"root": ["The Root's Wisdom", "Stand still in yourself, and nothing can push you aside.", "J, or left mouse, to strike with the staff.  Three in a row strike hardest", "B to strike with the staff.  Three in a row strike hardest"],
+	&"river": ["The River's Wisdom", "Water does not fight the stone. It goes on.", "K, or right mouse, to rush straight through danger", "RB to rush straight through danger"],
+	&"light": ["The Flower's Wisdom", "Open, and the dark steps back.", "Hold J until you shine, then let go", "Hold B until you shine, then let go"],
+}
 @onready var page: Page = $Page
 var key := ""                            # its name in the save
 var version := 1                         # saves from another version start over
@@ -16,6 +24,8 @@ var _start: Vector2
 var _saves := false
 var _crooks: Array[Dictionary] = []
 var _title_up := false
+var _glow: Sprite2D
+var _full := false
 var _run_of := 0
 var _last_chime := -10000
 
@@ -40,11 +50,18 @@ func read_land(pieces: String) -> void: land = (load(pieces) as JSON).data.land
 func begin(title: String, small: String) -> void:
 	_start = traveller.position
 	open_world()
+	_glow = spot(Vector2.ZERO, Vector2(10, 10), Color(1.0, 0.72, 0.30, 0.7))
 	for c: Node2D in $Lights.get_children(): _crooks.append({node = c, lamp = add_lamp(c.position + Vector2(39 * 0.8, -168 * 0.8), c.position.y, 0.0)})
 	for v: Area2D in $Vines.get_children():
 		v.body_entered.connect(func(b: Node2D) -> void: if b == traveller: traveller.climbable = v)
 		v.body_exited.connect(func(b: Node2D) -> void: if b == traveller and traveller.climbable == v: traveller.climbable = null)
 	traveller.reached.connect(func() -> void: if not busy: _touch(_touchable()))
+	traveller.struck.connect(_struck)
+	traveller.bloomed.connect(_bloomed)
+	traveller.dashed.connect(func() -> void: Sound.play(&"rush", 0.6, randf_range(0.95, 1.08)); _trail())
+	traveller.hurt_by.connect(func(_from: Vector2) -> void: Sound.play(&"hurt", 0.7); shake(9.0, 0.35); page.wince())
+	traveller.no_petals.connect(_fallen.bind(true))
+	for f in get_tree().get_nodes_in_group(&"foe"): f.set(&"world", self)
 	page.begin_again.connect(_begin_again)
 	page.return_to_light.connect(_fallen)
 	_saves = get_tree().current_scene == self and OS.get_cmdline_user_args().is_empty()
@@ -98,6 +115,7 @@ func every_frame(delta: float) -> void:
 		var c := _crooks[i]
 		if not busy and i > light_index and traveller.is_on_floor() and absf(traveller.position.x - c.node.position.x) < 80.0 and absf(traveller.position.y - c.node.position.y) < 80.0:
 			light_index = i
+			traveller.petals = Traveller.PETALS
 			Sound.play(&"lamp", 0.6)
 			_woke(i)
 			_save()
@@ -105,6 +123,13 @@ func every_frame(delta: float) -> void:
 		c.lamp.power = move_toward(c.lamp.power, goal * (0.94 + 0.06 * sin(Time.get_ticks_msec() * 0.003 + i)), delta * 1.4)
 		(c.node.get_node(^"Awake") as Sprite2D).modulate.a = c.lamp.power
 	if not busy and _lost(): _fallen()
+	page.petals(traveller.petals, Traveller.PETALS, traveller.wisdom.has(&"root"))
+	_glow.visible = traveller.charge > 0.05
+	if _glow.visible:
+		_glow.position = traveller.position + Vector2(0, -98)
+		_glow.scale = Vector2.ONE * (3.0 + 8.0 * traveller.charge + (0.7 * sin(Time.get_ticks_msec() * 0.03) if traveller.charge >= 1.0 else 0.0))
+		if traveller.charge >= 1.0 and not _full: Sound.play(&"flower", 0.4, 1.5)
+	_full = traveller.charge >= 1.0
 
 
 func finish_frame(delta: float) -> void:
@@ -132,7 +157,7 @@ func _gather() -> void:
 			var middle_of := f.position + Vector2(0, 37)
 			if absf(middle_of.x - heart.x) > (90.0 if traveller.swimming else 62.0) or absf(middle_of.y - heart.y) > 125.0: continue
 			gathered[name_of] = true
-			if kind == $Flowers: _chime()
+			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
 			else: Sound.play(&"feather", 0.7)
 			var t := f.create_tween().set_parallel()
 			t.tween_property(f, ^"position", heart + Vector2(-20, -40), 0.35).set_ease(Tween.EASE_IN)
@@ -164,6 +189,120 @@ func _hints() -> void:
 	for h: Marker2D in $Hints.get_children():
 		if h.get_meta(&"text") == &"glide" and not traveller.scarf_awake: continue
 		if absf(h.position.x - traveller.position.x) < float(h.get_meta(&"reach")) and absf(h.position.y - traveller.position.y) < 170.0 and not traveller.climbing: page.hint = h.get_meta(&"text")
+
+
+# ------------------------------------------------------------------ blows
+
+func _struck(at: Vector2, radius: float, power: int) -> void:
+	var round_her := radius > 200.0
+	if not round_her: _arc()
+	Sound.play(&"swing", 0.45, randf_range(0.9, 1.15) - 0.12 * power)
+	for f in get_tree().get_nodes_in_group(&"foe"):
+		if (f.call(&"heart") as Vector2).distance_to(at) > radius + (60.0 if f is Choked else 34.0): continue
+		if f.call(&"take", traveller.position, power, round_her):
+			shake(4.0 + 2.0 * power, 0.2)
+			if not traveller.is_on_floor() and not traveller.swimming: traveller.velocity.y = minf(traveller.velocity.y, -260.0)      # a blow in the air holds her up
+
+
+func _arc() -> void:
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/environment/foes/slash.webp")
+	s.material = _add
+	var turn: int = traveller._combo
+	s.position = traveller.position + Vector2(traveller.facing * 26.0, -104.0)
+	s.scale = Vector2(traveller.facing, 1.0 if turn != 1 else -1.0) * (0.86 if turn != 2 else 1.06)
+	s.rotation = traveller.facing * (-0.5 if turn == 0 else 0.5) + (traveller.velocity.angle() if traveller.swimming and traveller.velocity.length() > 60.0 and traveller.facing > 0.0 else 0.0)
+	s.modulate = Color(2.0, 1.6, 1.0, 1.0)
+	add_child(s)
+	move_child(s, traveller.get_index() + 1)
+	var t := s.create_tween().set_parallel()
+	t.tween_property(s, ^"rotation", s.rotation + traveller.facing * (0.9 if turn != 1 else -0.9) * (2.4 if turn == 2 else 1.0), 0.20)
+	t.tween_property(s, ^"modulate:a", 0.0, 0.16).set_delay(0.08)
+	t.chain().tween_callback(s.queue_free)
+
+
+func _bloomed() -> void:
+	Sound.play(&"bloom", 0.85)
+	shake(7.0, 0.5)
+	var at := traveller.position + Vector2(0, -98)
+	for k in 3:
+		var s := spot(at, Vector2(80, 80), [Color(1.0, 0.86, 0.5, 0.9), Color(1.0, 0.55, 0.2, 0.7), Color(0.5, 1.0, 0.9, 0.4)][k])
+		var t := s.create_tween().set_parallel()
+		t.tween_property(s, ^"scale", Vector2.ONE * (17.0 + 5.0 * k), 0.38).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.tween_property(s, ^"modulate:a", 0.0, 0.5)
+		t.chain().tween_callback(s.queue_free)
+	let_go(at, 0)
+
+
+## Afterimages of light behind a rush.
+func _trail() -> void:
+	for i in 6:
+		var s := spot(traveller.position + Vector2(0, -98), Vector2(90, 150), Color(0.45, 0.95, 0.90, 0.55))
+		var t := s.create_tween()
+		t.tween_property(s, ^"modulate:a", 0.0, 0.34)
+		t.tween_callback(s.queue_free)
+		await get_tree().create_timer(0.034, false, true).timeout
+
+
+## A place on the ground where something is about to happen.
+func warn(at: Vector2, seconds: float) -> void:
+	var s := spot(at + Vector2(0, 6), Vector2(40, 16), Color(1.0, 0.34, 0.16, 0.95))
+	var t := s.create_tween()
+	t.tween_property(s, ^"scale", Vector2(120, 26) / 32.0, seconds)
+	t.tween_property(s, ^"modulate:a", 0.0, 0.12)
+	t.tween_callback(s.queue_free)
+
+
+## What a foe was holding: petals, sparks and butterflies.
+func let_go(at: Vector2, butterflies: int) -> void:
+	var p := CPUParticles2D.new()
+	p.texture = dot
+	p.material = _add
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = 34
+	p.lifetime = 0.9
+	p.spread = 180.0
+	p.gravity = Vector2(0, -60)
+	p.initial_velocity_min = 90.0
+	p.initial_velocity_max = 430.0
+	p.damping_min = 260.0
+	p.damping_max = 420.0
+	p.scale_amount_min = 0.06
+	p.scale_amount_max = 0.26
+	p.color = Color(1.6, 1.0, 0.45, 0.9)
+	p.position = at
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.emitting = true
+	for i in butterflies:
+		var b := Sprite2D.new()
+		b.texture = load("res://assets/environment/foes/butterfly.webp")
+		b.hframes = 3
+		b.scale = Vector2.ONE * randf_range(0.6, 0.95)
+		b.position = at
+		b.modulate = [Color.WHITE, Color(1.2, 1.1, 0.7), Color(0.8, 1.1, 1.3)][i % 3]
+		add_child(b)
+		var way := Vector2(randf_range(-260, 260), randf_range(-520, -330))
+		var t := b.create_tween()
+		t.tween_method(func(v: float) -> void:
+			b.position = at + way * v + Vector2(sin(v * 17.0 + i * 2.0) * 34.0, sin(v * 23.0 + i) * 16.0)
+			b.frame = [0, 1, 2, 1][int(v * 44.0) % 4], 0.0, 1.0, randf_range(2.4, 3.4))
+		t.parallel().tween_property(b, ^"modulate:a", 0.0, 0.6).set_delay(2.2)
+		t.tween_callback(b.queue_free)
+
+
+## The forest teaches her something: a pause, a light, one line, and how to use it.
+func learn(what: StringName) -> void:
+	if traveller.wisdom.has(what): return
+	traveller.wisdom.append(what)
+	if what == &"wind": traveller.scarf_awake = true
+	traveller.petals = Traveller.PETALS
+	if page.may_pause == false: return
+	Sound.play(&"wake", 0.7, 1.12)
+	_bloomed()
+	page.wisdom(WISDOM[what])
+	await wait(3.4)
 
 
 # ------------------------------------------------------------------ story moments
@@ -209,6 +348,8 @@ func _fallen(taken := false) -> void:
 	traveller.held = true
 	if taken: Sound.play(&"caught", 0.9)
 	await page.fade(1.0, 0.5 if taken else 0.28)
+	traveller.petals = Traveller.PETALS
+	for f in get_tree().get_nodes_in_group(&"foe"): f.call(&"reset")
 	_calm_down()
 	traveller.place(_start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8))
 	settle_camera()
@@ -220,9 +361,12 @@ func _fallen(taken := false) -> void:
 
 func _save() -> void:
 	if not _saves: return
-	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished}
+	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes()}
 	all.merge(_state())
 	Journey.write(key, all)
+
+
+func _gone_foes() -> Array: return get_tree().get_nodes_in_group(&"foe").filter(func(f: Node) -> bool: return f.get(&"gone")).map(func(f: Node) -> String: return String(f.name))
 
 
 func _load() -> void:
@@ -233,6 +377,8 @@ func _load() -> void:
 		var n := get_node_or_null(NodePath(k)) as Sprite2D
 		if n != null: gathered[k] = true; n.hide()
 	finished = from.get("finished", false)
+	for w: String in from.get("wisdom", []): if not traveller.wisdom.has(StringName(w)): traveller.wisdom.append(StringName(w))
+	for f: Node2D in get_tree().get_nodes_in_group(&"foe"): if String(f.name) in from.get("foes", []): f.set(&"gone", true); f.hide()
 	_restore(from)
 	if light_index >= 0: traveller.place((_crooks[light_index].node as Node2D).position + Vector2(-10, -8))
 

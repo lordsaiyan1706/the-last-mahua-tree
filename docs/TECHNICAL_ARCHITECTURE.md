@@ -64,6 +64,8 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `game/scenes/chapter1.tscn`, `chapter2.tscn` and their scripts | what happens in each chapter |
 | `game/src/{journey,menu,title,opening}.gd` | chapter order and saves, menus, title screen, opening |
 | `game/src/{water,current,drifter,fish}.gd`, `game/shaders/{water,falls,stream}` | water that rises, clears and flows; turtles, logs, fish |
+| `game/src/{foe,choked}.gd`, `art/studio/foes.py` | what the Fade has made, and the Choked Root |
+| `game/src/village.gd`, `game/shaders/village`, `art/studio/{village,scene_village}.py` | the painted village of the opening, and how its colour drains |
 | `art/studio/chapter2.py`, `scene_chapter2.py` | the river's ground, animals and props; writes its scene |
 | `game/src/{fade,crumble,spring,updraft}.gd`, `game/shaders/{fade,warm_air}` | the chase and its falling boughs, mushrooms, warm air |
 | `game/src/sound.gd`, `art/studio/sound.py` | plays every sound; synthesises every sound |

@@ -170,6 +170,53 @@ def opening():
     return room(out, 3, .6)
 
 
+def battle():
+    """The Choked Root: slow heavy drums, a low figure that turns on itself, breath between."""
+    s = 16; out = np.zeros(int((s + 2) * SR)); b = 60 / 96 / 2
+    n = int(s / b)
+    b = s / n
+    for i in range(n):
+        q = i % 12
+        if q in (0, 3, 5, 8, 10): add(out, sweep(96, 38, .4) * env(int(.4 * SR), .002, .13) * (1 if q in (0, 8) else .6), i * b); add(out, band(N(.06, i), 600, 2400) * env(int(.06 * SR), .001, .02) * .3, i * b)
+        if q in (2, 6, 9, 11): add(out, band(N(.09, 90 + i), 2200, 7000) * env(int(.09 * SR), .001, .022) * .16, i * b)
+        add(out, pluck(NOTE((-12, -5, -9, -5, -2, -5)[i % 6] + (0, 0, 1, -4)[(i // 12) % 4]), .7, .7) * .24, i * b)
+    t = T(4)
+    for k, ch in enumerate(((-12, -5, 3), (-11, -4, 1), (-14, -5, 2), (-12, -6, 3))): add(out, sum(np.sin(2 * np.pi * NOTE(n_) * t) + .3 * np.sin(4 * np.pi * NOTE(n_) * t) for n_ in ch) * np.sin(np.pi * t / 4) ** .7 * .07, k * 4)
+    return ring(room(out, 1.4, .3), s)
+
+
+def prologue():
+    """Music for the long opening. Its tune is written for this game and quotes no tradition.
+    0 village at dawn, 38 the great tree, 49 the fading, 56 the empty village, 82 the petal's flight, 98 home."""
+    out = np.zeros(int(112 * SR)); r = np.random.default_rng(28)
+    def pad(ch, at, s, g=.05): t = T(s); e = np.sin(np.pi * np.clip(t / s, 0, 1)) ** .8; [add(out, g * e * (np.sin(2 * np.pi * NOTE(n) * 2 ** (d / 1200) * t) + .28 * np.sin(4 * np.pi * NOTE(n) * t) * e), at) for n in ch for d in (-6, 5)]
+    def flute(n, at, s, g=.10): t = T(s); v = NOTE(n) * (1 + .005 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t / .5)); e = np.minimum(1, t / .09) * np.minimum(1, (s - t) / .25); add(out, g * e * (np.sin(2 * np.pi * np.cumsum(v) / SR) + .16 * np.sin(4 * np.pi * np.cumsum(v) / SR)) + g * .10 * e * band(N(s, int(at * 7)), 900, 3800), at)
+    tune = ((0, 12, 1.4), (1.5, 14, .7), (2.2, 16, 1.6), (4, 19, 1.2), (5.2, 16, .8), (6, 14, 1.9), (8, 12, 1.0), (9, 9, .9), (10, 12, 2.2), (12.4, 14, .8), (13.2, 16, 2.4))
+    for k, ch in enumerate(((-12, 0, 7, 16), (-15, -3, 4, 12), (-8, -1, 7, 11), (-7, 0, 9, 16)) * 2 + ((-12, 0, 7, 14, 16),)): pad(ch, .6 + k * 4.2, 6.2, .046 + .001 * k)
+    for a, n, s in tune: flute(n, 7 + a, s); flute(n + (0 if a < 8 else 0), 22.5 + a, s, .12)
+    for i in range(112): 
+        if i > 8: add(out, pluck(NOTE((12, 19, 16, 24, 14, 19, 16, 21)[i % 8] - (0, 3, 4, 5)[(i // 14) % 4] % 5), 1.3, 1.2) * (.05 + .035 * min(1, i / 50)), 4 + i * .3)
+    for i in range(28): add(out, sweep(110, 60, .3) * env(int(.3 * SR), .003, .10) * (.18 if i % 4 else .30), 10.6 + i * 1.0 + (.15 if i % 4 == 3 else 0))
+    for at, ch in ((37.6, (-12, 0, 7, 16, 19)), (42.4, (-7, 0, 9, 17, 21))): pad(ch, at, 6.8, .06)
+    for i, n in enumerate((16, 19, 24, 21, 19, 16, 14, 12)): add(out, bell(NOTE(n + 12), 2.6) * .12, 39 + i * 1.1)
+    pad((-12, -9, -2, 3), 48.4, 8, .055); add(out, sweep(70, 44, 6) * np.sin(np.pi * T(6) / 6) * .34, 49); [add(out, bell(NOTE(n), 3) * .13, 50 + i * 1.5) for i, n in enumerate((15, 10, 3))]
+    for k, ch in enumerate(((-12, -5, 0, 3), (-14, -5, -2, 3), (-16, -4, 0, 3), (-17, -5, -1, 2))): pad(ch, 55 + k * 6.4, 8.6, .040)                    # the same tune, minor and alone
+    for a, n, s in ((0, 12, 2.2), (2.6, 14, 1.0), (3.6, 15, 2.6), (7, 14, 1.4), (8.6, 10, 3.0), (13, 12, 1.6), (14.8, 7, 3.6), (20, 3, 1.6), (21.8, 7, 3.4)): flute(n, 56 + a, s, .085)
+    for k, ch in enumerate(((-12, 0, 7, 12, 16), (-5, 2, 11, 14, 19), (-3, 4, 9, 12, 16), (-7, 5, 9, 12, 21))):
+        pad(ch, 82 + k * 4, 5.6, .06 + .008 * k); [add(out, pluck(NOTE(ch[1 + i % 4] + (12 if i % 8 > 3 else 0)), 1.3, 1.1) * (.10 + .012 * k), 82 + k * 4 + i * .25) for i in range(16)]; [add(out, sweep(96, 48, .4) * env(int(.4 * SR), .004, .13) * (.22 + .08 * k), 82 + k * 4 + i) for i in (0, 1.5, 2.5)]
+    for a, n, s in tune[:8]: flute(n, 84 + a * 1.4, s * 1.4, .10 + .003 * a)
+    pad((-12, 0, 7, 12, 16, 24), 98, 13, .065); [add(out, bell(NOTE(n), 3.4) * .20, 98 + i * .32) for i, n in enumerate((12, 16, 19, 24, 28))]
+    return room(out, 3, .55)
+
+
+def swing(): n = N(.24, 41); return band(n, 420, 2600) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 3
+def hit(): t = T(.34); return sweep(230, 62, .34) * np.exp(-t * 15) + band(N(.34, 42), 300, 3000) * env(len(t), .001, .03) * .9 + .3 * pluck(196, .34, .4)
+def knock(): return pluck(150, .4, .35) + band(N(.4, 43), 800, 3600) * env(int(.4 * SR), .001, .016) * .8
+def hurt(): t = T(.5); return sweep(190, 70, .5) * np.exp(-t * 8) + band(N(.5, 44), 100, 700) * np.exp(-t * 12) * 1.2
+def creak(): out = np.zeros(int(.7 * SR)); r = np.random.default_rng(45); [add(out, sweep(f, f * r.uniform(.8, 1.3), .05) * env(int(.05 * SR), .002, .015) * r.uniform(.2, .7), .55 * j / 16) for j, f in enumerate(r.uniform(140, 380, 16))]; return room(out, .5, .3)
+def rush(): n = N(.42, 46); t = T(.42); return band(n, 300, 5200) * np.sin(np.pi * (t / .42) ** .45) ** 2 * .8 + sweep(520, 180, .42) * np.exp(-t * 9) * .2
+def bloom(): out = np.zeros(int(2.8 * SR)); t = T(1.2); add(out, sweep(70, 36, 1.2) * np.exp(-t * 3.4) * .9 + band(N(1.2, 47), 300, 6000) * np.exp(-t * 6) * .4, 0); [add(out, bell(NOTE(n + 12), 2.2) * .26, i * .05) for i, n in enumerate((0, 7, 12, 16, 19, 24))]; return room(out, 1.8, .5)
+def free(): out = np.zeros(int(1.8 * SR)); [add(out, pluck(NOTE(n + 12), .9, .9) * .3 + bell(NOTE(n + 24), .9) * .12, i * .065) for i, n in enumerate((0, 4, 7, 12, 16, 19))]; return room(out, 1.3, .45)
 def breath(): s = 8; return loop(np.stack([band(N(s, 70 + c), 260, 1500) * (.35 + .25 * slow(s, 1.2, c)) for c in (0, 1)], 1), 1.5)
 def cloth(): s = 4; n = band(N(s, 80), 240, 2100); return loop(n * (.22 + .5 * np.abs(np.sin(2 * np.pi * 5.5 * T(s) + 2 * slow(s, 2, 1))) ** 3), .5)
 def rolling(): s = 5; n = N(s, 90); return loop(band(n, 50, 210) * 1.6 * (.4 + .6 * slow(s, 7, 1)) + band(n, 700, 2600) * .16 * slow(s, 14, 2) ** 3, .8)
@@ -203,8 +250,8 @@ def hooves(): out = np.zeros(int(1.7 * SR)); [add(out, (sweep(170, 70, .08) * en
 def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 2 * .32
 
 
-LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, cloth=cloth, rolling=rolling)
-ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening)}}
+LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, battle=battle, cloth=cloth, rolling=rolling)
+ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free)}}
 
 
 def run(name):

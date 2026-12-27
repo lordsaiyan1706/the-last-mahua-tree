@@ -1,21 +1,28 @@
 # Opening and menus
 
-## The opening (about 37 seconds)
-One unbroken shot inside the real first chapter, not a film file (`game/src/opening.gd`):
-1. The Mahua in full bloom. *"The great Mahua had bloomed for longer than anyone could remember."*
-2. Colour, leaves and flowers leave it. A deer runs. *"Then, one morning, it stopped."*
-3. *"Its last petal went looking for someone."* It flies back over everything the player is about to cross.
-4. It comes down to the girl's hand. The title appears and the player has control, with no cut.
+## The opening (1 minute 44 seconds)
+Played by the game itself, not a film file (`game/src/opening.gd`), and timed to music written for it.
 
-Space, E or Esc skips it. It plays for a new journey and from **Chapters, Watch the opening**. The three lines are mine, from the story
-outline in the design document: **[REVIEW]**.
+| Seconds | Picture | Words |
+|---|---|---|
+| 0 | a village wall is painted before our eyes; its birds leave the wall | *In the villages at the forest's edge, every wall told a story.* |
+| 11 | the painted village at dawn: gathering, carrying, painting, children running | *Before the sun was up, the women went out for the Mahua's flowers.* / *The flowers were food, and sweetness, and seed for the next year.* |
+| 32 | up into the crowns | *And deep in the forest stood the oldest Mahua of them all.* |
+| 38 | the great tree in bloom | |
+| 49 | it fades | *Then, one morning, it stopped.* |
+| 56 | the colour runs out of the village, house by house; empty baskets under the tree | *The colour went out of the walls.* / *No flowers fell. The baskets stayed empty.* |
+| 69 | night; families walk away; the lamps go out one by one | *One by one, the families left.* |
+| 75 | she touches the grey wall, and goes toward the forest | *One girl walked the other way.* |
+| 82 | the last petal flies over the whole first chapter, to her hand; the title; play begins | *The tree's last petal went looking for her.* |
+
+Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVIEW]**. What the village is based on: [VILLAGE_RESEARCH.md](VILLAGE_RESEARCH.md).
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.
 Both chapters are open to everyone while the game is in development.
 
 ## Pause (Esc, or Start on a gamepad)
-Continue, Return to the last light, Restart chapter (asks first), Settings (sound, full screen, controls), Main menu.
+Continue, Return to the last light, What the forest taught (everything she has learned), Restart chapter (asks first), Settings (sound, full screen, controls), Main menu.
 The game also pauses by itself when another window comes in front.
 
 ## Saving
