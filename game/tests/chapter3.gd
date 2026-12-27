@@ -245,6 +245,39 @@ var deaths := 0
 
 func _play() -> void:
 	await frames(50)
+	if "--gorge" in OS.get_cmdline_user_args():             # reach the gorge in every way a person might
+		game._learn_quietly()
+		game.light_index = 4
+		var bad := 0
+		for way: Array in [["does nothing", &"", 0.0], ["jumps far too early", &"jump", 19050.0], ["jumps early", &"jump", 19250.0], ["jumps", &"jump", 19400.0], ["jumps at the edge", &"jump", 19560.0], ["taps wildly", &"tap", 19000.0], ["rushes", &"dash", 19380.0], ["rushes at the edge", &"dash", 19540.0], ["is hurt there", &"hurt", 19430.0], ["is hurt in the air", &"hurt", 19700.0], ["keeps striking", &"strike", 19200.0]]:
+			while game.busy or she.mounted: await frames(1)
+			game.ridden = false
+			game._leaping = false
+			game.fade.reset()
+			game.get_node(^"Steed").show()
+			game.get_node(^"Steed").modulate = Color.WHITE
+			game._mount()
+			game.fade.reset()
+			she.position = Vector2(18800, game.on_land(18800) - 2.0)
+			she.velocity.x = 760.0
+			var end := time + 12.0
+			var done := false
+			while she.mounted and time < end:
+				if way[1] != &"" and she.position.x > float(way[2]) and (not done or way[1] in [&"tap", &"strike"]):
+					done = true
+					if way[1] == &"hurt": she.safe = 0.0; she.petals = 4.0; she.hurt(she.position)
+					elif way[1] == &"tap": await tap(&"jump", 4)
+					else: Input.action_press(way[1]); await frames(20 if way[1] == &"jump" else 2); Input.action_release(way[1])
+				await frames(1)
+			still()
+			while game.busy and time < end + 6.0: await frames(1)
+			var over: bool = game.ridden and she.position.x > 21000.0
+			if not over: bad += 1
+			print("ok   " if over else "FAIL ", "over the gorge when she ", way[0], "   (%d, %d)" % [she.position.x, she.position.y])
+			await frames(200)
+		print("gorge ok" if bad == 0 else "GORGE FAILED %d" % bad)
+		get_tree().quit(bad)
+		return
 	if "--swing" in OS.get_cmdline_user_args():
 		game._learn_quietly()
 		game.light_index = 1

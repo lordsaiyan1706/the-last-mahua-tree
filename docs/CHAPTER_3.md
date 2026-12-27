@@ -15,7 +15,7 @@ First version, 27 Dec 2026. `game/scenes/chapter3.tscn`. Follows Chapter 2, or c
 | 7600 to 9000 | The tower | lifts, a high deck, a throw to the top, into the night and the storm |
 | 10060 | The deer | the deer she startled on her first morning. It lets her climb on |
 | 10060 to 19600 | **The ride** | full gallop through thunder, the Fade behind: leap gaps and felled bamboo, strike what stands in the way |
-| 19600 to 21000 | The gorge | one great leap, slowed down |
+| 19600 to 21000 | The gorge | one great leap, slowed down. The deer takes it by itself, whatever she is doing |
 | 22400 to 23900 | **The Pale Moth** | it ate the realm's patterns. It dives and sheds ash; when it tires it hangs glowing, too high for one jump |
 | | Dawn | its own colours come back, then the bamboo's patterns, then the sky |
 
@@ -41,4 +41,4 @@ The moth's wing patterns and the bands on the bamboo are decoration and carry no
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/chapter3.tscn
 ```
-Add `-- --gallop` or `-- --hunt` to play only the ride or the moth.
+Add `-- --gallop` or `-- --hunt` to play only the ride or the moth, or `-- --gorge` to reach the gorge in eleven different ways.

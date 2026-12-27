@@ -14,6 +14,7 @@ const WORDS := {   # keyboard, gamepad
 	&"swim": ["A  D  W  S   to swim          Space   to kick, or leap out", "Stick   to swim          A   to kick, or leap out"], &"air": ["You need air", "You need air"], &"ride": ["Jump the branches!", "Jump the branches!"], &"log": ["Jump to the next log!", "Jump to the next log!"],
 	&"strike": ["J   or left mouse   to strike", "B   to strike"], &"behind": ["Its bark is in front: rush through it with K, then strike", "Its bark is in front: rush through it with RB, then strike"], &"heart": ["Its heart is open!", "Its heart is open!"],
 	&"bend": ["Hold W at the bamboo. Let it bow, then Space", "Hold up at the bamboo. Let it bow, then A"], &"swing": ["Jump to the vine. Lean to swing, Space to let go", "Jump to the vine. Lean to swing, A to let go"], &"double": ["Space, and Space again in the air", "A, and A again in the air"], &"mount": ["E   to climb on", "X   to climb on"], &"gallop": ["Space to leap     J to strike     K to rush", "A to leap     B to strike     RB to rush"], &"tired": ["It is tired! Let the bamboo throw you", "It is tired! Let the bamboo throw you"],
+	&"hold": ["Hold on! The deer will leap", "Hold on! The deer will leap"],
 	&"skip": ["Space   to skip", "A   to skip"],
 	&"touch": ["E   to touch", "X   to touch"],
 }

@@ -133,7 +133,8 @@ func _steed(delta: float) -> void:
 	deer.rotation = lerpf(deer.rotation, clampf(up * 0.00034, -0.34, 0.30) if not traveller.is_on_floor() else atan2(ground_height(traveller.position.x + 60.0) - ground_height(traveller.position.x - 60.0), 120.0) * 0.8, 0.2)
 	deer.modulate = traveller.puppet.modulate
 	if fade.running: shake(clampf(1.0 - (traveller.position.x - fade.x) / 1300.0, 0.0, 1.0) * 5.0 + 1.0, 0.3)
-	if traveller.position.x > 19500.0 and traveller.position.x < 20000.0 and traveller.is_on_floor() and not _leaping: _the_leap()
+	# the deer takes the gorge by itself, whether its hooves are down or she has already jumped, rushed or stumbled at the edge
+	if traveller.position.x > 19470.0 and traveller.position.x < 20600.0 and not _leaping: _the_leap()
 	if traveller.position.x > 21450.0 and traveller.is_on_floor(): _arrive()
 
 
@@ -223,7 +224,7 @@ func _touch(what: StringName) -> void:
 
 
 func _own_hint() -> StringName:
-	if traveller.mounted: return &"gallop" if traveller.position.x < 11400.0 else &""
+	if traveller.mounted: return &"gallop" if traveller.position.x < 11400.0 else (&"hold" if traveller.position.x > 18750.0 and traveller.position.x < 20900.0 else &"")
 	if moth.awake and not moth.gone and moth.open > 0.0: return &"tired"
 	for f in get_tree().get_nodes_in_group(&"foe"): if f is Foe and f.guard and not f.gone and absf(f.position.x - traveller.position.x) < 420.0 and absf(f.position.y - traveller.position.y) < 200.0: return &"behind"
 	return &""

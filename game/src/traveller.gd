@@ -156,7 +156,7 @@ func _fight(delta: float, wish: float, up: float) -> void:
 		bloomed.emit()
 		struck.emit(position + Vector2(0, -98), 290.0, 3)
 	else: charge = 0.0
-	if wisdom.has(&"river") and Input.is_action_just_pressed(&"dash") and _dash_rest <= 0.0:
+	if wisdom.has(&"river") and Input.is_action_just_pressed(&"dash") and _dash_rest <= 0.0 and not _great:
 		_dash_way = Vector2(wish if wish != 0.0 or (swimming and up != 0.0) else facing, -up if swimming else 0.0).normalized()
 		if _dash_way == Vector2.ZERO: _dash_way = Vector2(facing, 0)
 		_dash = 0.20
@@ -187,7 +187,7 @@ func hurt(from: Vector2, much := 1.0) -> bool:
 	gliding = false
 	climbing = false
 	if mounted:
-		velocity.x *= 0.62
+		if not _great: velocity.x *= 0.62
 		_stun = 0.0
 		hurt_by.emit(from)
 		if petals <= 0.0: no_petals.emit()
@@ -410,6 +410,12 @@ func _ride(delta: float) -> void:
 		_early = 0.0
 		_late = 0.0
 		jumped.emit()
+	elif _early > 0.0 and not grounded and _air_jump and not _great and not held:         # the deer, too, can leap once more in the air
+		velocity.y = -2.0 * 285.0 / 0.45 * 0.9
+		_early = 0.0
+		_air_jump = false
+		leapt.emit()
+	if grounded: _air_jump = true
 	var falling := velocity.y
 	move_and_slide()
 	if is_on_floor() and not grounded and falling > 60.0:
@@ -420,6 +426,8 @@ func _ride(delta: float) -> void:
 
 func great_leap() -> void:
 	_great = true
+	_dash = 0.0
+	_stun = 0.0
 	velocity = Vector2(1030.0, -1120.0)
 	position.y -= 6.0
 
