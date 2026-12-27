@@ -23,7 +23,7 @@ func _ready() -> void:
 	_play()
 
 
-func frames(n: int) -> void: for i in n: await get_tree().physics_frame
+func frames(n: int) -> void: for i in roundi(n / Engine.time_scale): await get_tree().physics_frame
 
 
 func check(ok: bool, what: String) -> void:

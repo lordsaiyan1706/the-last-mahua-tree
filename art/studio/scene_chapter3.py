@@ -103,4 +103,5 @@ S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\ng
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 700)", zoom="Vector2(1.25, 1.25)")
 S.sub.append('[sub_resource type="CanvasItemMaterial" id="mul"]\nblend_mode = 3\n'); node("Storm", "CanvasLayer", layer=3); S.full("Gloom", "Storm", 'SubResource("mul")'); S.full("Rain", "Storm", mat("rain", True, power=0.0)); node("Flash", "ColorRect", "Storm", anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, mouse_filter=2, color="Color(0.78, 0.86, 1, 0)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+S.compose(W, MID, way, clear=lambda c: 22200 < c < 24100, trees=.0, keep=("clump", "crown"), lens=lambda c: not (8200 < c < 21500))
 print(S.write("chapter3", "Chapter3", "chapter3"), "nodes")

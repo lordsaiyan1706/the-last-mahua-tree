@@ -179,4 +179,5 @@ S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\ng
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 1100)", zoom="Vector2(1.25, 1.25)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette"))
 node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+S.compose(W, MID, backdrop, clear=lambda c: abs(c - MAHUA_X) < 1500 or vault(c), low=lambda c: .8 if abs(c - MAHUA_X) < 2300 else 0, lens=lambda c: not (9240 < c < 15300 or 17700 < c < 19500 or abs(c - MAHUA_X) < 1300))
 print(S.write("chapter1", "Chapter1", "chapter1"), "nodes")

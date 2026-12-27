@@ -7,6 +7,7 @@ var _dark := ColorRect.new()
 
 
 func _ready() -> void:
+	Engine.time_scale = 1.0
 	var glade: Node = (load("res://scenes/golden.tscn") as PackedScene).instantiate()
 	glade.set(&"showcase", true)
 	add_child(glade)

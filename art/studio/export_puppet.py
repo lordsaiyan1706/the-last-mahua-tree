@@ -12,11 +12,11 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import traveller as T
+import wanderer as T
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{ROOT}/game/assets/characters/traveller"
-SCALE, PAD, EDGE = 1 / 3, 60, 5.5
+SCALE, PAD, EDGE = 1 / 3, 60, 3.0
 NAMES = [["arm_far", "forearm_far"], ["thigh_far", "shin_far", "foot_far"], ["basket"], ["scarf"], ["thigh_near", "shin_near", "foot_near"], ["torso"], ["skirt"], ["neck"], ["wrap"], ["bun"], ["head"], ["staff"], ["forearm_near", "arm_near"]]
 
 
@@ -86,16 +86,6 @@ def main():
     order = [n for g in NAMES for n in g]
     json.dump(dict(scale=SCALE, groups=NAMES, parts=parts, joints={k: [v[0], *map(float, v[1])] for k, v in T.JOINTS.items()}), open(f"{OUT}/traveller_parts.json", "w"), indent=1)
     print(atlas.size, len(parts), "parts", os.path.getsize(f"{OUT}/traveller_parts.webp") // 1024, "KB")
-    # the walkable line of the forest, for collision and foot placement
-    import forest as F
-    S = resample(F.profile(), 24)
-    json.dump([[round(float(a), 1), round(float(b), 1)] for a, b in S], open(f"{ROOT}/game/assets/environment/forest/ground_line.json", "w"))
-    # a vine to climb: tiles are unnecessary, one length fits the test
-    v = Art(150, 900)
-    tube(v, spline([(75, 0), (86, 150), (64, 320), (88, 500), (66, 690), (78, 850)], False), [24, 26, 26, 24, 20, 8], [(1, MOSS, "dots", CREAM), (1, OCHRE, "blocks", RUST), (1, LEAF, "leafs", CREAM)], seed=4, ink=4, rim=.4)
-    for i, yy in enumerate(range(60, 860, 95)):
-        leaf(v, 76, yy, 62, 25 if i % 2 else 155, LEAF if i % 3 else OCHRE, MUSTARD, seed=i, ink=3)
-    v.save(f"{ROOT}/game/assets/environment/forest/vine.webp", quality=92)
 
 
 main()

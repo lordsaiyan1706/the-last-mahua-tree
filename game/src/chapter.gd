@@ -4,6 +4,7 @@ extends ForestWorld
 ## A chapter extends this, fills in [member key] and [member pieces], calls [method begin], and overrides what it needs.
 
 const TOUCH := 125.0
+const TEMPO := 0.92                       # the whole forest a little slower: every leap keeps its shape and gains weight
 ## What the forest teaches, in the order it is learned: name, its one line, and how to use it (keyboard, gamepad).
 ## The lines are written for this game. They are not proverbs of the Gond or of anyone else.
 const WISDOM := {
@@ -103,6 +104,7 @@ func begin(title: String, small: String) -> void:
 		add_child(director)
 		director.play(self)
 	else: page.fade(0.0, 1.6)
+	Engine.time_scale = TEMPO if director == null else 1.0
 
 
 ## The scene this chapter begins with.
@@ -165,6 +167,7 @@ func every_frame(delta: float) -> void:
 	if not busy and _lost(): _fallen()
 	_joy = maxf(0.0, _joy - delta)
 	traveller.puppet.feeling = _feels()
+	_notice(delta)
 	page.petals(traveller.petals, Traveller.PETALS, traveller.wisdom.has(&"root"))
 	_glow.visible = traveller.charge > 0.05
 	if _glow.visible:
@@ -183,6 +186,26 @@ func finish_frame(delta: float) -> void:
 func _follow_air() -> void:
 	$Pollen.position = camera.position
 	$FallingLeaves.position = camera.position + Vector2(200, -420)
+
+
+var _notice_in := 0.0
+
+## Her eyes go to what is near: danger first, then what shines, then whatever lives.
+func _notice(delta: float) -> void:
+	_notice_in -= delta
+	if _notice_in > 0.0: return
+	_notice_in = 0.25
+	var her := traveller.position
+	var best := Vector2.INF
+	var near := 560.0
+	for f in get_tree().get_nodes_in_group(&"foe"):
+		if f.get(&"gone") != true and (f as Node2D).visible and her.distance_to(f.position) < near: near = her.distance_to(f.position); best = f.position + Vector2(0, -60)
+	if best == Vector2.INF:
+		for kind: Node in [$Feathers, $Lights, get_node_or_null(^"Deer"), get_node_or_null(^"Birds")]:
+			if kind == null: continue
+			for n in kind.get_children():
+				if n is Node2D and n.visible and not gathered.has("Feathers/" + n.name) and her.distance_to(n.position) < near: near = her.distance_to(n.position); best = n.position + (Vector2(0, -120) if kind == $Lights else Vector2.ZERO)
+	traveller.puppet.interest = focus if focus != Vector2.INF else best
 
 
 ## What she feels right now. A chapter may answer first with its own.

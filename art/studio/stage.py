@@ -1,5 +1,5 @@
 """Writes Godot scenes out of painted pieces: textures, materials and nodes, one node per piece."""
-import json, os, random
+import json, os, random, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
@@ -7,7 +7,7 @@ class Stage:
     def __init__(self, folders, ground, seed=1):
         """folders: asset folders searched for pieces, later ones first. ground(x): height to stand things on."""
         self.book, self.where = {}, {}
-        for f in folders:
+        for f in ["wild"] + folders:
             for k, v in json.load(open(f"{ROOT}/game/assets/environment/{f}/pieces.json")).items(): self.book[k] = v; self.where[k] = f
         self.ground, self.R = ground, random.Random(seed)
         self.ext, self.sub, self.nodes, self.seen, self.mats = [], [], [], {}, {}
@@ -69,7 +69,68 @@ class Stage:
     def solid(self, name, parent, points, one_way=False):
         self.node(name, "CollisionPolygon2D", parent, polygon="PackedVector2Array(" + ", ".join(f"{a:.1f}, {b:.1f}" for a, b in points) + ")", **(dict(one_way_collision="true", one_way_collision_margin=6.0) if one_way else {}))
 
+    def compose(self, W, mid, line, clear=lambda c: False, trees=1.0, keep=(), seed=5, low=lambda c: 0.0, lens=lambda c: True):
+        """The forest behind and before the way, composed: close dark stretches that open on wide misty country, and close again.
+        Replaces the evenly spread planes of forest(). trees: how many. clear: no big stems here. low: 0..1, how much is cut down.
+        keep: pieces of the old planes that stay (bamboo). It has its own dice, so nothing on the way itself moves."""
+        import math
+        R, mat = random.Random(seed), self.mat; flip = lambda: R.random() < .5; planes = ("Distance", "Far", "Near", "Front")
+        old = re.compile(r'\[node name="[^"]*" type="Sprite2D" parent="(Distance|Far|Near|Front)"\].*?ExtResource\("([a-z]+)', re.S)
+        def stays(n): m = old.match(n); return not m or m[2] in keep
+        self.nodes[:] = [n for n in self.nodes if stays(n)]
+        phase = R.uniform(0, 6); airy = lambda c: min(1, max(0, .60 + .62 * math.sin(c / 1230 + phase) + .28 * math.sin(c / 517 + 2 * phase)))      # 0 close, 1 open
+        def plane(name, d):
+            if not any(f'name="{name}" type="Node2D"' in n for n in self.nodes): self.node(name, "Node2D", metadata__depth=d)
+            return (lambda c: c * (1 - d) + mid * d), (lambda c: line(c) - (line(c) - 230 - 1080) * d * .55)
+        # the hills
+        first = next(i for i, n in enumerate(self.nodes) if 'name="Distance"' in n); count = len(self.nodes); self.node("Hills", "Node2D", metadata__depth=.92); at, up = plane("Hills", .92)
+        for row, (haze, y, s) in enumerate(((.90, -150, 1.5), (.80, -20, 1.25))):
+            x = at(-1500) - row * 700
+            while x < at(W + 1500) + 1200: c = (x - mid * .92) / .08; self.put(f"ridge_{R.randrange(3)}", "Hills", x, up(min(max(c, 0), W)) + 330 + y, s, flip(), mat("depth", haze=haze, edge=.5)); x += 2350 * s * .93
+        moved = self.nodes[count:]; del self.nodes[count:]; self.nodes[first:first] = moved
+        # far stands of sal
+        at, up = plane("Distance", .80); c = -400
+        while c < W + 500:
+            o = airy(c + 300); q = c + R.uniform(-160, 160); c += 640 + 700 * o
+            if o < .80 and R.random() < trees and low(q) < .9: self.put(f"grove_{R.randrange(4)}", "Distance", at(q), up(q) + 60, R.uniform(.80, 1.0), flip(), mat("depth", haze=.74, sink=1.0))
+            self.put(f"thicket_{R.randrange(2)}", "Distance", at(q + 200), up(q) + 90, R.uniform(.7, .95), flip(), mat("depth", haze=.70, sink=1.0))
+        at, up = plane("Far", .56); c = -400
+        while c < W + 500:
+            o = airy(c); q = c + R.uniform(-200, 200); c += 430 + 900 * o
+            if clear(q): continue
+            if o < .72 and R.random() < trees and low(q) < .6: self.put(R.choice(["trunk_a_mid", "trunk_b_mid", "trunk_b_mid", "trunk_c_mid", "grove_2"]), "Far", at(q), up(q) + 70, R.uniform(.92, 1.15), flip(), mat("depth", haze=.52, sink=1.0))
+            if o < .5 and low(q) < .4: self.put(f"canopy_{R.choice('ab')}_mid", "Far", at(q), up(q) - 1230 + R.uniform(-60, 90), R.uniform(1.0, 1.25), flip(), mat("depth", haze=.46, wind=3.0, anchor=0.0))
+            self.put(f"thicket_{R.randrange(2)}", "Far", at(q + 120), up(q) + 110, R.uniform(.95, 1.25), flip(), mat("depth", haze=.48, sink=1.0, wind=2.0))
+        at, up = plane("Near", .26); c = -300
+        while c < W + 500:
+            o = airy(c); q = c + R.uniform(-120, 120); c += 520 + 1500 * o
+            if clear(q): continue
+            if o < .55 and R.random() < trees and low(q) < .3:
+                self.put(R.choice(["trunk_a", "trunk_c", "trunk_b"]), "Near", at(q), up(q) + 90, R.uniform(1.12, 1.36), flip(), mat("depth", haze=.17, sink=1.0))
+                if o < .3: self.put(R.choice(["trunk_b", "trunk_a"]), "Near", at(q + R.uniform(210, 330)), up(q) + 80, R.uniform(.95, 1.1), flip(), mat("depth", haze=.21, sink=1.0)); self.put(f"canopy_{R.choice('ab')}", "Near", at(q + 100), up(q) - 1420 + R.uniform(-40, 60), 1.15, flip(), mat("depth", haze=.14, wind=5.0, anchor=0.0))
+            for j in range(2): self.put(R.choice(["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]), "Near", at(q + R.uniform(-330, 330)), up(q) + R.uniform(36, 70), R.uniform(.95, 1.35), flip(), mat("depth", haze=.24, wind=5.0))
+        # against the lens: a stem that passes, fronds and long grass from below, creepers from above. Never where she must see her feet
+        at, up = plane("Front", -.32); black = lambda w=0.0, a=1.0: mat("depth", wind=w, anchor=a, edge=0.0, tint="Color(0.05, 0.07, 0.06, 1)"); c = 2300; k = 0
+        while c < W:
+            o = airy(c); q = c + R.uniform(-150, 150); c += 1500 + 1100 * o; k += 1
+            if not lens(q): continue
+            b = up(q) + 690
+            if k % 5 == 2 and not clear(q): self.put("lens_2", "Front", at(q), b + 300, .62, flip(), black())
+            elif k % 5 == 4: self.put("lens_0", "Front", at(q), b, R.uniform(.9, 1.15), flip(), black(5.0))
+            else: self.put("lens_3", "Front", at(q), b - 60, R.uniform(1.0, 1.3), flip(), black(7.0))
+            if o < .62 and not clear(q): self.put(R.choice(["lens_1", "bough_soft", "bough_soft"]), "Front", at(q + 500), up(q) - 1000 + R.uniform(-50, 10), R.uniform(.9, 1.1), flip(), black(7.0, 0.0))
+
+    def look(self):
+        """One look for every place: soft glow, no added colour, the sky with its clouds. The grade itself is in vignette.gdshader."""
+        self.sub[:] = [re.sub(r"glow_intensity = [\d.]+", "glow_intensity = 0.42", re.sub(r"glow_hdr_threshold = [\d.]+", "glow_hdr_threshold = 1.0", re.sub(r"glow_bloom = [\d.]+", "glow_bloom = 0.0", re.sub(r"adjustment_enabled = true\n.*", "", s, flags=re.S)))) if 'type="Environment"' in s else s for s in self.sub]
+        self.nodes[:] = [re.sub(r"\ncolor = Color\([^)]*\)", "\ncolor = Color(0.100, 0.119, 0.110, 1)", n) if n.startswith('[node name="Deep') else n for n in self.nodes]
+        mass = self.mat("depth", mass=1.0); plain = self.mats.get(("depth", (), 0))
+        self.nodes[:] = [n.replace(f'SubResource("{plain}")', mass) if n.startswith('[node name="Ground') and plain else n for n in self.nodes]
+        i = self.mats.get(("air", (), 0))
+        if i: self.sub[:] = [s + "shader_parameter/cloud = SubResource(\"cloud\")\n" if f'type="ShaderMaterial" id="{i}"' in s and "cloud" not in s else s for s in self.sub]
+
     def write(self, name, root, script):
+        self.look()
         s = self.script(script)
         open(f"{ROOT}/game/scenes/{name}.tscn", "w").write("[gd_scene format=3]\n\n" + "\n".join(self.ext) + "\n\n" + "\n".join(self.sub) + f'\n[node name="{root}" type="Node2D"]\nscript = {s}\n\n' + "\n".join(self.nodes))
         return len(self.nodes)

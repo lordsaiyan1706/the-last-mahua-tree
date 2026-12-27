@@ -2,12 +2,12 @@ extends Chapter
 ## Chapter 2: The River's Memory. The same fading has reached the river. She learns to swim, wakes its stones,
 ## rides the flood they set free, and finds water that still remembers the Mahua in bloom.
 
-const MORNING := {near = Color("ffe0a0"), away = Color("4d6f62"), shade = Color(0.76, 0.80, 0.76), sun = Vector2(0.64, 0.28), zoom = 0.90, lift = 0.0}
-const GORGE := {near = Color("d9dca6"), away = Color("2f5a56"), shade = Color(0.70, 0.80, 0.78), sun = Vector2(0.56, 0.16), zoom = 0.86, lift = 0.0}
+const MORNING := {near = Color("e6cf9c"), away = Color("3c5650"), shade = Color(0.76, 0.80, 0.76), sun = Vector2(0.64, 0.28), zoom = 0.90, lift = 0.0}
+const GORGE := {near = Color("c3c69c"), away = Color("24443f"), shade = Color(0.70, 0.80, 0.78), sun = Vector2(0.56, 0.16), zoom = 0.86, lift = 0.0}
 const WELL := {near = Color("86b8a0"), away = Color("0f2c30"), shade = Color(0.66, 0.78, 0.78), sun = Vector2(0.50, 0.04), zoom = 0.90, lift = -40.0}
 const ASHEN := {near = Color("c9c2ac"), away = Color("4c5658"), shade = Color(0.76, 0.78, 0.80), sun = Vector2(0.60, 0.30), zoom = 0.78, lift = 0.0}
-const FLOOD := {near = Color("ffe6ae"), away = Color("3f7a70"), shade = Color(0.82, 0.88, 0.82), sun = Vector2(0.74, 0.28), zoom = 0.74, lift = -30.0}
-const EVENING := {near = Color("ffc47e"), away = Color("3b5a68"), shade = Color(0.80, 0.78, 0.78), sun = Vector2(0.66, 0.40), zoom = 0.80, lift = 0.0}
+const FLOOD := {near = Color("ead2a0"), away = Color("35605a"), shade = Color(0.82, 0.88, 0.82), sun = Vector2(0.74, 0.28), zoom = 0.74, lift = -30.0}
+const EVENING := {near = Color("e8ae74"), away = Color("30464e"), shade = Color(0.80, 0.78, 0.78), sun = Vector2(0.66, 0.40), zoom = 0.80, lift = 0.0}
 const WAY: Array = [[2900, MORNING], [3700, GORGE], [5500, GORGE], [6100, MORNING], [6800, MORNING], [7100, WELL], [7750, WELL], [8200, ASHEN], [11600, ASHEN], [12300, FLOOD], [18800, FLOOD], [20200, EVENING], [23100, EVENING]]
 const POOLS := [[420, 220, 1.0], [980, 180, 0.8], [2900, 200, 0.9], [5900, 220, 0.9], [6480, 170, 0.7], [8240, 200, 0.5], [11180, 200, 0.5], [23200, 260, 0.9]]
 const LOW_WELL := 1930.0
@@ -197,7 +197,7 @@ func _the_root() -> void:
 	page.bars(true, 0.01)
 	var wood := ($Elsewhere/Wood as Sprite2D).material as ShaderMaterial
 	create_tween().tween_property(camera, ^"position", Vector2(40722, -14), 7.4).set_trans(Tween.TRANS_SINE)
-	create_tween().tween_property(self, ^"player_zoom", 1.75, 7.0).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(self, ^"player_zoom", 1.55, 7.0).set_trans(Tween.TRANS_SINE)
 	page.fade(0.0, 0.9)
 	await wait(0.8)
 	create_tween().tween_method(func(v: float) -> void: wood.set_shader_parameter(&"life", v), 0.0, 0.62, 2.8).set_trans(Tween.TRANS_SINE)
@@ -214,7 +214,7 @@ func _the_root() -> void:
 	$Elsewhere.hide()
 	air = {}
 	still = false
-	player_zoom = 1.25
+	player_zoom = 1.08
 	camera.position = home
 	_look_slow = 1.5
 	_moment_over()

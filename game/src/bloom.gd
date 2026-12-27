@@ -203,7 +203,7 @@ func _rise(p: Dictionary, at_once := false) -> void:
 		s.position = Vector2(p.x, p.y + 5.0)
 		s.flip_h = randf() < 0.5
 		s.material = _wind
-		s.set_meta(&"size", randf_range(0.36, 0.72))
+		s.set_meta(&"size", randf_range(0.26, 0.54))
 		add_child(s)
 		p.node = s
 	var n := p.node as Sprite2D

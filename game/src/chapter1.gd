@@ -3,11 +3,11 @@ extends Chapter
 ## under the old roots, and up to the tree that has stopped flowering.
 ## Placement lives in the scene; this script only says what happens.
 
-const GOLD := {near = Color("ffd27a"), away = Color("6b6230"), shade = Color(0.76, 0.76, 0.68), sun = Vector2(0.64, 0.30), zoom = 0.92, lift = 0.0}
-const HIGH := {near = Color("ffdf94"), away = Color("6f7a3c"), shade = Color(0.80, 0.82, 0.72), sun = Vector2(0.60, 0.26), zoom = 0.80, lift = -60.0}
-const PALE := {near = Color("cfc3a2"), away = Color("5d6660"), shade = Color(0.74, 0.76, 0.76), sun = Vector2(0.62, 0.28), zoom = 0.86, lift = 0.0}
-const DREAD := {near = Color("b9a78c"), away = Color("3a4448"), shade = Color(0.76, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.80, lift = 20.0}
-const OLD := {near = Color("ea8436"), away = Color("173a37"), shade = Color(0.68, 0.72, 0.70), sun = Vector2(0.52, 0.50), zoom = 0.78, lift = 0.0}
+const GOLD := {near = Color("e8c07a"), away = Color("4e4a30"), shade = Color(0.76, 0.76, 0.68), sun = Vector2(0.64, 0.30), zoom = 0.92, lift = 0.0}
+const HIGH := {near = Color("e6cc92"), away = Color("55583c"), shade = Color(0.80, 0.82, 0.72), sun = Vector2(0.60, 0.26), zoom = 0.80, lift = -60.0}
+const PALE := {near = Color("c9c0a4"), away = Color("4c5450"), shade = Color(0.74, 0.76, 0.76), sun = Vector2(0.62, 0.28), zoom = 0.86, lift = 0.0}
+const DREAD := {near = Color("a59a86"), away = Color("2a3234"), shade = Color(0.76, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.80, lift = 20.0}
+const OLD := {near = Color("c8763a"), away = Color("16292a"), shade = Color(0.68, 0.72, 0.70), sun = Vector2(0.52, 0.50), zoom = 0.78, lift = 0.0}
 const WAY: Array = [[2900, GOLD], [3300, HIGH], [3800, HIGH], [4300, GOLD], [5300, HIGH], [6900, HIGH], [7900, PALE], [9250, PALE], [9700, DREAD], [14900, DREAD], [16000, OLD], [17500, OLD], [18200, PALE], [20300, PALE]]
 const POOLS := [[520, 210, 1.0], [1450, 260, 1.0], [2660, 190, 0.9], [4300, 240, 1.0], [5240, 190, 1.0], [6060, 200, 0.8], [6900, 160, 0.6], [7560, 170, 0.6], [8330, 130, 0.4], [9500, 170, 0.5], [15560, 160, 0.4], [19620, 180, 0.6], [20600, 210, 0.6], [21640, 340, 0.8]]
 const CHASE_FROM := 9600.0               # the Fade comes when she passes here

@@ -89,4 +89,5 @@ S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\ng
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 500)", zoom="Vector2(1.25, 1.25)")
 node("Dark", "CanvasLayer", layer=3); S.full("Night", "Dark", mat("dark", True))
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+S.compose(W, MID, way, clear=lambda c: 9900 < c < 12900 or sky(c), low=lambda c: 1.0 if sky(c) else 0, lens=lambda c: not (9700 < c < 13300 or 14800 < c < 21300 or 23000 < c < 27700))
 print(S.write("chapter4", "Chapter4", "chapter4"), "nodes")

@@ -681,7 +681,7 @@ func frame(delta: float) -> void:
 		if _petal_free: _petal_at(VILLAGE + village.girl.position + Vector2(78.0, -150.0 + 10.0 * sin(_time * 2.0)))
 	if _follow: _look = _look.lerp(_petal.position + Vector2(-170, 40), 1.0 - exp(-4.0 * delta))
 	var camera: Camera2D = world.camera
-	camera.zoom = Vector2.ONE * world.player_zoom * _zoom
+	camera.zoom = Vector2.ONE * 1.25 * _zoom
 	world.focus = _look
 	if _away:
 		camera.position = set_at + _look

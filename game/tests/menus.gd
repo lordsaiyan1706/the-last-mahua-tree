@@ -15,7 +15,7 @@ func check(ok: bool, what: String) -> void:
 	if not ok: _bad += 1
 
 
-func frames(n: int) -> void: for i in n: await process_frame
+func frames(n: int) -> void: for i in roundi(n / Engine.time_scale): await process_frame
 
 
 func press(action: StringName) -> void:

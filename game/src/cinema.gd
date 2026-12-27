@@ -86,6 +86,7 @@ func _hand_over() -> void:
 	Sound.music_away(2.6)
 	_flash.queue_free()
 	world.focus = Vector2.INF
+	Engine.time_scale = Chapter.TEMPO
 	world.busy = false
 	world.traveller.held = false
 	world.page.may_pause = true

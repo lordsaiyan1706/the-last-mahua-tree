@@ -12,7 +12,7 @@ var ceiling := -200.0                   # highest the camera's top edge may go
 var floor_line := 1790.0                # lowest its bottom edge may go
 var follow := 5.0
 var look_ahead := 130.0
-var player_zoom := 1.25
+var player_zoom := 1.08
 var sunlight := 1.0                     # 0..1, dims shafts of light on her
 
 const SUNLIT := Color(1.20, 1.06, 0.80)
@@ -133,7 +133,11 @@ func add_lamp(at: Vector2, ground: float, power := 1.0) -> Dictionary:
 	return lamp
 
 
+var _halo: Sprite2D                      # a breath of mist behind her, so that she always reads against the forest
+
+
 func _make_shadows() -> void:
+	_halo = spot(Vector2.ZERO, Vector2(330, 420), Color(1, 1, 1, 0.1))
 	_shadow = spot(Vector2.ZERO, Vector2(74, 15), Color(0.03, 0.04, 0.02, 0.7), false)
 	for i in 2: _feet.append(spot(Vector2.ZERO, Vector2(24, 7), Color(0.02, 0.02, 0.01, 0.8), false))
 	_dust = CPUParticles2D.new()
@@ -305,7 +309,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 	var sun := sun_at(x) * sunlight
 	var c: Color = (here.shade as Color).lerp(SUNLIT, sun)
 	var edge := (here.near as Color).lerp(Color.WHITE, 0.12)
-	edge.a = 0.62 + 0.38 * sun
+	edge.a = 0.80 + 0.20 * sun
 	var way := Vector2(0.55, -0.83)
 	for lamp in lamps:
 		for s: Sprite2D in lamp.sprites: s.modulate.a = float(s.get_meta(&"full")) * lamp.power
@@ -314,9 +318,11 @@ func _light_the_traveller(here: Dictionary) -> void:
 		c += Color(0.62, 0.30, 0.08) * near
 		edge.a = maxf(edge.a, near)
 		way = way.lerp(d.normalized(), clampf(near * 1.4, 0.0, 1.0))
-	var pale := Color("e9d9b8").lerp(here.away, 0.52)
-	pale.a = 0.62
-	traveller.puppet.light(c, edge, pale, way)
+	var pale: Color = here.away                      # no outline away from the light: she sinks into the air she stands in
+	pale.a = 0.10
+	traveller.puppet.light(c * 1.28, edge, pale, way)
+	_halo.position = traveller.position + Vector2(0, -110)
+	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.13)
 	# contact: one soft shadow for the body, a darker one under each foot
 	var ground := ground_height(x)
 	var up := clampf((ground - traveller.position.y) / 300.0, 0.0, 1.0)
