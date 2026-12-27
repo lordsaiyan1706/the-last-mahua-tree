@@ -54,6 +54,7 @@ var swimming := false
 var head_under := false
 var breath := 1.0                       # 1 full, 0 none left
 var currents: Array[Area2D] = []
+var wake := Vector2.ZERO                # pulled along behind something great
 var carry := 0.0                        # speed of whatever she stands on
 var keep_carry := false                 # on the rapids: the log's speed stays with her through a jump
 const PETALS := 4
@@ -80,6 +81,9 @@ var _great := false                     # the leap over the gorge
 var _bend_time := 0.0
 const RIDE := 760.0
 const SADDLE := 104.0                   # how high she sits, px
+const GATHER := 0.05                    # she sinks into her knees this long before she leaves the ground
+var _gather := 0.0
+var _settle := 0.0                      # after a hard landing her legs need a moment
 var climbable: Area2D
 var climbing := false
 var interacting := 0.0
@@ -224,6 +228,7 @@ func _swim(delta: float, wish: float, up: float) -> void:
 	var deep := position.y - water.surface()
 	var drift := Vector2(water.flow, 0.0)
 	for c in currents: drift.x += float(c.get_meta(&"push"))
+	drift += wake
 	var goal := Vector2(wish, -up).limit_length(1.0) * swim_speed
 	if up == 0.0: goal.y = -46.0 if deep > 130.0 else 0.0                    # she rises slowly by herself
 	velocity = velocity.lerp(goal + drift, 1.0 - exp(-4.6 * delta))
@@ -273,6 +278,8 @@ func _move(delta: float, wish: float, up: float) -> void:
 	var rate := braking if absf(goal) < absf(velocity.x) or wish == 0.0 else acceleration
 	if goal * velocity.x < 0.0: rate = turning
 	if _flung > 0.0 and wish * velocity.x >= 0.0: rate = 0.0
+	_settle = maxf(0.0, _settle - delta)
+	if _settle > 0.0: rate *= 0.45
 	velocity.x = move_toward(velocity.x, goal, rate * (1.0 if grounded else air_control) * delta)
 
 	if velocity.y >= 0.0: _sprung = false
@@ -283,20 +290,28 @@ func _move(delta: float, wish: float, up: float) -> void:
 	if gliding and not drafts.is_empty(): velocity.y = move_toward(velocity.y, -warm_air, 2400.0 * delta)
 	elif gliding and velocity.y > 0.0: velocity.y = move_toward(velocity.y, glide_fall, (gravity if velocity.y < glide_fall else 4200.0) * delta)
 	else: velocity.y = minf(velocity.y + gravity * delta, max_fall)
-	if _early > 0.0 and _late > 0.0 and interacting <= 0.0:
-		velocity.y = -2.0 * jump_height / time_to_top
+	if _gather > 0.0:                                                                     # knees bent: now she goes, wherever the ground is
+		_gather -= delta
+		if _gather <= 0.0:
+			velocity.y = -2.0 * jump_height / time_to_top
+			_late = 0.0
+			grounded = false
+			puppet.leave_ground()
+			jumped.emit()
+	elif _early > 0.0 and _late > 0.0 and interacting <= 0.0:
 		_early = 0.0
 		_late = 0.0
-		grounded = false
-		jumped.emit()
+		_gather = GATHER
+		puppet.gather()
 
-	elif _early > 0.0 and not grounded and _air_jump and wisdom.has(&"bamboo") and _hop <= 0.0:
+	elif _early > 0.0 and not grounded and _air_jump and _gather <= 0.0 and wisdom.has(&"bamboo") and _hop <= 0.0:
 		velocity.y = -2.0 * jump_height / time_to_top * 0.94
 		_early = 0.0
 		_air_jump = false
 		_sprung = false
 		_flung = 0.0
 		gliding = false
+		puppet.leave_ground()
 		leapt.emit()
 	if grounded: _air_jump = true
 
@@ -308,6 +323,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 	move_and_slide()
 	if is_on_floor() and not grounded and falling > 60.0:
 		puppet.land(falling)
+		if falling > 900.0: _settle = 0.16
 		landed.emit(falling)
 	if is_on_floor() and wish != 0.0:
 		for i in get_slide_collision_count():
@@ -437,8 +453,10 @@ func bounce(height: float) -> void:
 	velocity.y = -sqrt(4.0 * jump_height * height) / time_to_top
 	_sprung = true
 	gliding = false
+	_gather = 0.0
 	_early = 0.0
 	_late = 0.0
+	puppet.leave_ground()
 
 
 func reach() -> void:
@@ -458,6 +476,7 @@ func place(at: Vector2) -> void:
 	carry = 0.0
 	_dash = 0.0
 	_stun = 0.0
+	_gather = 0.0
 	charge = 0.0
 	safe = 0.8
 	if rope != null: rope.leave(); rope = null

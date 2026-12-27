@@ -84,6 +84,11 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 
 ## 5. How the Traveller is animated
 
+**Weight and feeling.** A jump starts with 0.05 s in the knees (`GATHER`). `puppet.gd` stretches her in the air and presses her flat on landing with a spring
+anchored at her feet (`_squash`), more the harder she falls. `world.gd` answers a landing (`_touchdown`): dust to both sides, a ring through the grass
+(global shader value `thump`), boughs that give, a dip of the camera. `chapter.gd` picks a feeling (`_feels`: afraid, tired, joyful, wonder, cold), and the puppet shows
+it in her back, head, arms and face. To look at one: `-- --feel=afraid`.
+
 `traveller.gd` decides where she goes and tells `puppet.gd` her speed, ground contact and action. The puppet never moves her.
 
 | Part | How |

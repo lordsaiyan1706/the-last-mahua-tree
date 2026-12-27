@@ -15,6 +15,7 @@ const WORDS := {   # keyboard, gamepad
 	&"strike": ["J   or left mouse   to strike", "B   to strike"], &"behind": ["Its bark is in front: rush through it with K, then strike", "Its bark is in front: rush through it with RB, then strike"], &"heart": ["Its heart is open!", "Its heart is open!"],
 	&"bend": ["Hold W at the bamboo. Let it bow, then Space", "Hold up at the bamboo. Let it bow, then A"], &"swing": ["Jump to the vine. Lean to swing, Space to let go", "Jump to the vine. Lean to swing, A to let go"], &"double": ["Space, and Space again in the air", "A, and A again in the air"], &"mount": ["E   to climb on", "X   to climb on"], &"gallop": ["Space to leap     J to strike     K to rush", "A to leap     B to strike     RB to rush"], &"tired": ["It is down! Strike!", "It is down! Strike!"], &"dive": ["Leap over it, or strike as it comes", "Leap over it, or strike as it comes"],
 	&"hold": ["Hold on! The deer will leap", "Hold on! The deer will leap"],
+	&"follow": ["Follow the old fish. Its wake will carry you", "Follow the old fish. Its wake will carry you"], &"beam": ["The lotus is asleep. What does a flower wake to?", "The lotus is asleep. What does a flower wake to?"], &"stream": ["E   to turn the water", "X   to turn the water"], &"aboard": ["Step onto the flower", "Step onto the flower"], &"lean": ["Lean left and right to steer", "Lean left and right to steer"],
 	&"skip": ["Space   to skip", "A   to skip"],
 	&"touch": ["E   to touch", "X   to touch"],
 }
@@ -225,6 +226,7 @@ func petals(left: float, of: int, show_them: bool) -> void:
 			p.pivot_offset = Vector2(31, 34)
 			_petals.add_child(p)
 		add_child(_petals)
+	if not _bars.is_empty() and _bars[0].offset_bottom > 20.0: show_them = false; _petals.modulate.a = 0.0
 	_petals.modulate.a = move_toward(_petals.modulate.a, 1.0 if show_them else 0.0, 0.05)
 	for i in of:
 		var p := _petals.get_child(i) as TextureRect

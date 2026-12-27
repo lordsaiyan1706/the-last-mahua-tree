@@ -1,6 +1,6 @@
 # Chapter 2: The River's Memory
 
-Second version, 27 Dec 2026, with combat and wisdom, at your request. `game/scenes/chapter2.tscn`. Follows Chapter 1, or choose it under **Chapters** on the title screen.
+Third version, 27 Dec 2026: the stretch from the gorge to the grey lake rebuilt as the game's showpiece, after outside feedback. `game/scenes/chapter2.tscn`. Follows Chapter 1, or choose it under **Chapters** on the title screen.
 
 ![The river](../art/concepts/chapter2/river.webp)
 
@@ -9,15 +9,26 @@ Second version, 27 Dec 2026, with combat and wisdom, at your request. `game/scen
 | x | Place | What she does |
 |---|---|---|
 | 0 to 3300 | Morning bank | learns to swim in a calm pool; a feather lies at the bottom |
-| 3300 to 5600 | The gorge pool | dives under two hanging rocks; a deep current pushes back, so she keeps close under the second |
-| 6880 to 7900 | The well | wakes two river stones; each makes the water rise, and she rises with it |
-| 8760 to 10900 | The grey lake | nothing can swim in it: she crosses on three river turtles |
+| 3300 to 5600 | The gorge | follows a great old fish through the dark; its wake carries her |
+| 6880 to 7900 | The well | brings a sleeping lotus into the sun, touches the Mahua's root, rides the flower up the shaft |
+| 8760 to 10900 | The grey lake | a hard crossing: turtles that dive, flowers that throw her, a vine |
 | 11360 | The river stone | frees it from the Choked Root, wakes it, and the whole river comes back |
 | 11700 to 19400 | **The flood** | rides a log, jumps dead branches, changes logs twice as they break up |
 | 19400 to 22700 | The falls | glides down from them into the lake; last feather in the deep |
 | 23600 to 25200 | The still water | touches it, and it shows her the Mahua in bloom, upside down, for a few breaths |
 
-44 flowers, 3 feathers, 7 lights.
+50 flowers, 3 feathers, 7 lights.
+
+![The rise](../art/concepts/chapter2/the_rise.webp)
+
+## The showpiece, in five parts
+1. **Under water.** The old fish goes ahead, waits for her and lights the way. Close behind it, she is pulled along. She can also get through without it, more slowly.
+2. **Puzzle.** The first stone raises the water and a closed grey lotus with it. The stone on the ledge starts, stops and reverses the water; swimming pushes the bud too. About 2.6 seconds in the sunbeam open it.
+3. **The Mahua.** The flower's light finds a root on the wall, drawn with the great tree's own ribbons. She touches it (E), its pattern wakes, and far away one flower opens on the bare tree. Nothing is explained. The line "Far away, the Mahua remembered one flower." is mine **[REVIEW]**.
+4. **The rise.** She steps on the flower and the river lifts it up the shaft. Where she leans, it goes. Four dead roots stand in the way; each breaks after one hit, and falling in the water is no failure.
+5. **The crossing.** Turtles tremble, then dive, 1.5 to 1.7 seconds after she lands.
+
+If she falls during the rise, the well waits ready, with the flower open. Saves of this chapter from before this version start over.
 
 ## Wisdom: what the forest teaches her
 She keeps what she learns. It is listed in the pause menu under **What the forest taught**.
@@ -26,7 +37,7 @@ She keeps what she learns. It is listed in the pause menu under **What the fores
 |---|---|---|---|
 | Wind | Chapter 1, the scarf stone | glide | hold Space |
 | Root | 560, first stone of Chapter 2 | strike with the staff; three in a row strike hardest | J or left mouse, B |
-| River | the well's second stone | River's Way: rush straight through danger, on land or in water | K or right mouse, RB |
+| River | bursting out of the well | River's Way: rush straight through danger, on land or in water | K or right mouse, RB |
 | Flower | 8440, the high bank | Bloom: a ring of light that reaches through bark | hold J, let go |
 
 The one-line teachings were written for this game. They are not Gond proverbs **[REVIEW]**.
@@ -63,3 +74,4 @@ The riverbed is `C.LAND` and `C.ROCKS` in `art/studio/chapter2.py`; run that and
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/chapter2.tscn
 ```
+Add `-- --section` for the showpiece alone, or `-- --odd=nofish|noroot|still|fall|die|between` for the ways it can go wrong.

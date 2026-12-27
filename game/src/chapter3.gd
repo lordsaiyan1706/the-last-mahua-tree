@@ -223,6 +223,12 @@ func _touch(what: StringName) -> void:
 			_mount()
 
 
+func _own_feeling() -> StringName:
+	if fade.running: return &"afraid"
+	if focus != Vector2.INF or dawn > 0.3: return &"wonder"
+	return &"cold" if storm > 0.5 and absf(traveller.velocity.x) < 30.0 else &""
+
+
 func _own_hint() -> StringName:
 	if traveller.mounted: return &"gallop" if traveller.position.x < 11400.0 else (&"hold" if traveller.position.x > 18750.0 and traveller.position.x < 20900.0 else &"")
 	if moth.awake and not moth.gone:

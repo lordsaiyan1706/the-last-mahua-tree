@@ -211,6 +211,16 @@ def prologue():
 
 def thunder(): s = 4.6; t = T(s); n = N(s, 62); return room(np.tanh((band(n, 26, 130) * 5 * (np.exp(-t * .9) * (1 + .6 * slow(s, 5, 63))) + band(n, 700, 5200) * np.exp(-t * 9) * 1.1)), 2, .4)
 def twang(): s = .9; t = T(s); return sweep(150, 420, s, .25) * np.exp(-t * 5) * .5 * (1 + .6 * np.sin(2 * np.pi * 27 * t)) + pluck(262, s, .5) * .5 + band(N(s, 64), 900, 4000) * np.exp(-t * 20) * .5
+def memory():
+    """The root wakes: one low breath, a slow climb of bells, and the Mahua's own few notes from the opening."""
+    out = np.zeros(int(16 * SR))
+    def pad(ch, at, s, g): t = T(s); e = np.sin(np.pi * np.clip(t / s, 0, 1)) ** .9; [add(out, g * e * (np.sin(2 * np.pi * NOTE(n) * 2 ** (d / 1200) * t) + .3 * np.sin(4 * np.pi * NOTE(n) * t) * e), at) for n in ch for d in (-6, 5)]
+    pad((-24, -12, -5), 0, 6, .07); pad((-12, 0, 7, 12), 3.2, 6.5, .06); pad((-7, 5, 9, 16, 21), 8, 7.5, .06)
+    [add(out, bell(NOTE(n), 2.8) * .15, .5 + i * .42) for i, n in enumerate((-5, 0, 2, 7, 12, 14, 19, 24))]
+    for i, (n, a) in enumerate(((12, 0), (14, 1.1), (16, 1.7), (19, 3.2), (16, 4.3), (14, 5.1))): s = 1.7; t = T(s); add(out, .13 * np.minimum(1, t / .09) * np.minimum(1, (s - t) / .3) * (np.sin(2 * np.pi * NOTE(n) * t + .9 * np.sin(2 * np.pi * 5 * t)) + .16 * np.sin(4 * np.pi * NOTE(n) * t)), 6.6 + a)
+    return room(out, 3, .6)
+
+
 def swing(): n = N(.24, 41); return band(n, 420, 2600) * np.sin(np.pi * np.linspace(0, 1, len(n)) ** .7) ** 3
 def hit(): t = T(.34); return sweep(230, 62, .34) * np.exp(-t * 15) + band(N(.34, 42), 300, 3000) * env(len(t), .001, .03) * .9 + .3 * pluck(196, .34, .4)
 def knock(): return pluck(150, .4, .35) + band(N(.4, 43), 800, 3600) * env(int(.4 * SR), .001, .016) * .8
@@ -271,7 +281,7 @@ def rustle(k): n = N(.24, 200 + k); return band(n, 1100, 5200) * np.sin(np.pi * 
 
 
 LOOPS = dict(forest=forest, lonely=lonely, deep=deep, calm=calm, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, ride=ride, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling)
-ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang)}}
+ONCE = {**{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory)}}
 
 
 def run(name):

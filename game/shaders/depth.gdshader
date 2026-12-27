@@ -5,6 +5,7 @@ global uniform vec4 haze_near_sun : source_color;
 global uniform vec4 haze_away : source_color;
 global uniform vec2 sun_on_screen;
 global uniform vec3 walker;                 // world x, y, and how fast she is moving (0..1)
+global uniform vec4 thump;                 // where she last landed: world x, y, seconds ago, how hard
 uniform float haze : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float wind = 0.0;                   // px at the free end
@@ -23,6 +24,10 @@ void fragment() {
 	vec2 push = world - walker.xy;
 	float near = exp(-dot(push * vec2(0.022, 0.012), push * vec2(0.022, 0.012)));
 	float give = near * (0.4 + walker.z) * sign(push.x + 0.01);
+	// a landing runs outward through the grass as a ring
+	float far = length((world - thump.xy) * vec2(1.0, 1.6));
+	float ring = exp(-pow((far - 20.0 - thump.z * 620.0) / 75.0, 2.0)) * exp(-thump.z * 3.4) * thump.w;
+	give += ring * 1.5 * sign(push.x + 0.01);
 	vec2 d = vec2((sway * wind - give * bend * 1.0) * reach, sway * wind * 0.2 * reach);
 	vec2 at = UV - d * vec2(-1.0, 1.0) * TEXTURE_PIXEL_SIZE;
 	vec4 c = texture(TEXTURE, at);

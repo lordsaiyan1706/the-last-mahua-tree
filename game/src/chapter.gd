@@ -27,6 +27,8 @@ var _crooks: Array[Dictionary] = []
 var _title_up := false
 var _glow: Sprite2D
 var _full := false
+var _forced := &""                       # for stills
+var _joy := 0.0                          # seconds of gladness left
 var _run_of := 0
 var _last_chime := -10000
 
@@ -93,6 +95,7 @@ func _arguments() -> void:
 			"--x": traveller.place(Vector2(value.to_float(), on_land(value.to_float()) - 2.0))
 			"--y": traveller.place(Vector2(traveller.position.x, value.to_float()))
 			"--zoom": player_zoom = value.to_float()
+			"--feel": traveller.puppet.feeling = StringName(value); _forced = StringName(value)
 			"--light": light_index = value.to_int()
 			"--camera": camera.position = Vector2(value.get_slice(",", 0).to_float(), value.get_slice(",", 1).to_float()); still = true
 			"--demo":
@@ -120,12 +123,15 @@ func every_frame(delta: float) -> void:
 			light_index = i
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"lamp", 0.6)
+			_joy = 2.6
 			_woke(i)
 			_save()
 		var goal := 1.0 if i <= light_index else 0.0
 		c.lamp.power = move_toward(c.lamp.power, goal * (0.94 + 0.06 * sin(Time.get_ticks_msec() * 0.003 + i)), delta * 1.4)
 		(c.node.get_node(^"Awake") as Sprite2D).modulate.a = c.lamp.power
 	if not busy and _lost(): _fallen()
+	_joy = maxf(0.0, _joy - delta)
+	traveller.puppet.feeling = _feels()
 	page.petals(traveller.petals, Traveller.PETALS, traveller.wisdom.has(&"root"))
 	_glow.visible = traveller.charge > 0.05
 	if _glow.visible:
@@ -146,6 +152,21 @@ func _follow_air() -> void:
 	$FallingLeaves.position = camera.position + Vector2(200, -420)
 
 
+## What she feels right now. A chapter may answer first with its own.
+func _feels() -> StringName:
+	if _forced != &"": return _forced
+	var own := _own_feeling()
+	if own != &"": return own
+	for f in get_tree().get_nodes_in_group(&"foe"):
+		if f is Foe and not f.gone and f._state in [&"draw", &"leap"] and f.position.distance_to(traveller.position) < 420.0: return &"afraid"
+	if _joy > 0.0: return &"joyful"
+	if traveller.petals <= 1.4: return &"tired"
+	return &""
+
+
+func _own_feeling() -> StringName: return &""
+
+
 # ------------------------------------------------------------------ gathering and hints
 
 func _gather() -> void:
@@ -161,7 +182,7 @@ func _gather() -> void:
 			if absf(middle_of.x - heart.x) > (90.0 if traveller.swimming else 62.0) or absf(middle_of.y - heart.y) > 125.0: continue
 			gathered[name_of] = true
 			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
-			else: Sound.play(&"feather", 0.7)
+			else: Sound.play(&"feather", 0.7); _joy = 3.0
 			var t := f.create_tween().set_parallel()
 			t.tween_property(f, ^"position", heart + Vector2(-20, -40), 0.35).set_ease(Tween.EASE_IN)
 			t.tween_property(f, ^"scale", f.scale * 0.35, 0.35)

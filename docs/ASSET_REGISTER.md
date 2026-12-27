@@ -43,7 +43,7 @@ All made by `chapter1.py`, in `environment/chapter1/`, in engine.
 | `birds` | animal | 4 frames: perch and wing beats |
 
 ## Chapter 2
-All made by `chapter2.py`, in `environment/chapter2/`, in engine: `ground_00` to `ground_25`, `fish` (2 kinds, 3 frames), `turtle` (3 frames),
+All made by `chapter2.py`, in `environment/chapter2/`, in engine: `lotus` (5 stages), `mahua_root`, `wellwall`, `wellroot`, `elder` (the old fish, 3 frames), `ground_00` to `ground_25`, `fish` (2 kinds, 3 frames), `turtle` (3 frames),
 `raft`, `snag`, `lily_0 1`, `reed_0 1`, `river_asleep`, `river_awake`. Fish and turtle are ornamented; the rest is natural.
 
 ## The village

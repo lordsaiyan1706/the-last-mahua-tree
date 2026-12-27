@@ -71,6 +71,14 @@ var _climb_phase := 0.0
 var _interact_time := 0.0
 var _blink := 2.0
 var _face := &"neutral"
+## What she feels. It shows in her face, her back, her head and how she stands. &"" is calm.
+var feeling := &""
+var _feel := {&"afraid": 0.0, &"tired": 0.0, &"joyful": 0.0, &"wonder": 0.0, &"cold": 0.0}
+var _squash := Vector2.ZERO                   # spring: above 0 drawn out tall, below 0 pressed flat
+var _press := 0.0                             # gathering for a jump
+var _landing := 0.0                           # how hard she last came down, 0..1: arms go out for balance
+var _since_landing := 9.0
+var _still := 0.0                             # seconds she has stood about
 var _roll := 0.0
 var _strike_time := 9.0
 var _strike_kind := 0
@@ -255,6 +263,16 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
 
+	_show_feeling(delta, speed, grounded and action == &"")
+	_since_landing += delta
+	if _landing > 0.0 and _since_landing < 0.52:
+		var out := _landing * smoothstep(0.0, 0.11, _since_landing) * (1.0 - smoothstep(0.15, 0.52, _since_landing))
+		_pose[ARM_F] -= 0.95 * out
+		_pose[FORE_F] -= 0.35 * out
+		_pose[ARM_N] += 0.30 * out
+		_pose[SPINE] += 0.20 * out
+		_pose[HEAD] += 0.13 * out
+
 	# a strike lies over whatever her legs are doing
 	_strike_time += delta
 	var blow := smoothstep(0.0, 0.04, _strike_time) * (1.0 - smoothstep(0.24, 0.40, _strike_time))
@@ -264,6 +282,14 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		_pose[SPINE] += q[SPINE] * blow
 		_pose[HEAD] += q[HEAD] * blow
 	_striking = blow > 0.2
+
+	# weight: she is drawn out by speed through the air, hangs a little round at the top, and is pressed flat by the ground
+	_press = maxf(0.0, _press - delta)
+	var form := 0.0
+	if _press > 0.0: form = -0.17
+	elif not grounded and action == &"": form = clampf(absf(velocity.y) / 1150.0, 0.0, 1.0) * 0.105 - 0.028
+	_squash = _spring(_squash, form, 520.0 if _press <= 0.0 else 3200.0, 21.0 if _press <= 0.0 else 90.0, delta)
+	if action in [&"climb", &"swim", &"ride", &"glide"]: _squash = _spring(_squash, 0.0, 300.0, 30.0, delta)
 
 	# springs: heavy things settle, light things whip
 	_knees = _spring(_knees, 0.0, 260.0, 24.0, delta)
@@ -295,10 +321,86 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 
 ## Called by the character on touchdown. impact: downward speed in world px/s.
 func land(impact: float) -> void:
+	_squash.y -= clampf(impact, 0.0, 1150.0) * 0.0052
+	_landing = clampf((impact - 380.0) / 700.0, 0.0, 1.0)
+	_since_landing = 0.0
 	_knees.y += impact * 2.7
 	phase = 0.52                                                   # come down on the leading (far) foot, then run on
 	_bun.y -= impact * 0.006
 	_basket.y += impact * 0.003
+
+
+## Called as she decides to jump: a quick sink into the knees.
+func gather() -> void:
+	_press = 0.05
+	_knees.y += 900.0
+
+
+## Called as her feet leave the ground: she shoots up long.
+func leave_ground() -> void:
+	_press = 0.0
+	_squash.y += 3.6
+	_knees.y -= 700.0
+	_bun.y += 3.0
+
+
+## Feelings lie over every pose, stronger when she stands still.
+func _show_feeling(delta: float, speed: float, on_foot: bool) -> void:
+	for k: StringName in _feel: _feel[k] = move_toward(_feel[k], 1.0 if k == feeling else 0.0, delta * 3.0)
+	var calm := 1.0 - smoothstep(20.0, 200.0, speed)
+	_still = _still + delta if on_foot and speed < 6.0 and feeling == &"" else 0.0
+	if not on_foot: return
+	var f: float = _feel[&"afraid"]
+	if f > 0.0:                                                     # shoulders up, back rounded, glancing over her shoulder
+		_pose[DROP] += (30.0 + 3.0 * sin(_time * 17.0)) * f
+		_pose[SPINE] += (0.21 - 0.09 * (1.0 - calm)) * f
+		_pose[HEAD] += (-0.10 - 0.26 * smoothstep(0.55, 0.9, sin(_time * 2.1))) * f
+		_pose[ARM_F] = lerpf(_pose[ARM_F], 0.62, 0.7 * f * calm)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -1.35, 0.7 * f * calm)
+	f = _feel[&"tired"]
+	if f > 0.0:                                                     # heavy breath, hanging head
+		var breath := sin(_time * 4.4)
+		_pose[DROP] += (15.0 + 6.0 * breath) * f
+		_pose[SPINE] += (0.29 + 0.055 * breath) * f
+		_pose[HEAD] += (0.24 - 0.05 * breath) * f * (0.4 + 0.6 * calm)
+		_pose[ARM_F] += 0.12 * f
+	f = _feel[&"joyful"]
+	if f > 0.0:                                                     # up on her toes, chin high
+		var hop := absf(sin(_time * 6.2))
+		_pose[DROP] -= 17.0 * hop * f * calm
+		_pose[SPINE] -= 0.09 * f
+		_pose[HEAD] -= (0.13 + 0.05 * sin(_time * 6.2)) * f
+		_pose[ARM_F] -= (0.35 + 0.35 * hop) * f * calm
+	f = _feel[&"wonder"]
+	if f > 0.0:                                                     # leaning back to look up
+		_pose[SPINE] -= 0.10 * f * calm
+		_pose[HEAD] -= (0.27 + 0.03 * sin(_time * 0.9)) * f
+		_pose[ARM_F] += 0.10 * f
+	f = _feel[&"cold"]
+	if f > 0.0:                                                     # hugging herself, shivering
+		_pose[SPINE] += (0.20 + 0.010 * sin(_time * 46.0)) * f
+		_pose[ARM_F] = lerpf(_pose[ARM_F], 0.75, f * calm)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -1.75 + 0.03 * sin(_time * 46.0), f * calm)
+		_pose[HEAD] += 0.07 * f
+	# left alone, she finds something to do
+	if _still < 5.0: return
+	var t := fmod(_still - 5.0, 15.0)
+	if t < 3.2:                                                     # a long look around
+		var w := smoothstep(0.0, 0.5, t) * (1.0 - smoothstep(2.6, 3.2, t))
+		_pose[HEAD] += sin(t * 2.4) * 0.24 * w
+		_pose[NECK] -= 0.05 * w
+	elif t > 6.0 and t < 8.8:                                       # a stretch, both arms, up on her toes
+		var w := smoothstep(6.0, 6.7, t) * (1.0 - smoothstep(8.0, 8.8, t))
+		_pose[SPINE] -= 0.15 * w
+		_pose[HEAD] -= 0.20 * w
+		_pose[DROP] -= 9.0 * w
+		_pose[ARM_F] = lerpf(_pose[ARM_F], -2.75, w)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -0.35, w)
+	elif t > 11.0 and t < 12.4:                                     # the staff goes once round in her hand
+		var w := smoothstep(11.0, 11.2, t) * (1.0 - smoothstep(12.2, 12.4, t))
+		_pose[CARRY] = maxf(_pose[CARRY], w)
+		_pose[STAFF_A] = lerpf(_pose[STAFF_A], smoothstep(11.1, 12.3, t) * TAU, w)
+		_pose[ARM_N] = lerpf(_pose[ARM_N], -0.55, w)
 
 
 func _spring(s: Vector2, target: float, stiffness: float, damping: float, delta: float) -> Vector2:
@@ -684,7 +786,8 @@ func _bend(root: Vector2, mid: Vector2, end: Vector2, target: Vector2, side: flo
 
 func _apply(delta: float) -> void:
 	var q := _pose
-	scale = Vector2(UNIT * (_turn if absf(_turn) > 0.12 else 0.12 * _facing), UNIT)
+	var form := clampf(_squash.x, -0.27, 0.22)
+	scale = Vector2(UNIT * (_turn if absf(_turn) > 0.12 else 0.12 * _facing) * (1.0 - form * 0.72), UNIT * (1.0 + form))
 	var air := q[AIR]
 	# slopes: each foot finds its own ground, and the hips come down to the lower one
 	var gn := _ground_offset(q[FOOT_NX]) * (1.0 - air)
@@ -836,8 +939,13 @@ func _expression(delta: float, velocity: Vector2, grounded: bool, action: String
 	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
 	elif action == &"push": want = &"effort"
 	elif action == &"interact": want = &"curious"
-	elif not grounded: want = &"worried" if velocity.y > 520.0 else &"curious"
+	elif not grounded: want = &"worried" if velocity.y > 620.0 or feeling == &"afraid" else (&"joyful" if velocity.y < -500.0 or feeling == &"joyful" else &"curious")
 	elif _knees.x > 60.0: want = &"effort"
+	elif feeling == &"afraid": want = &"worried"
+	elif feeling == &"joyful": want = &"joyful"
+	elif feeling == &"tired": want = &"sad" if speed < 60.0 else &"effort"
+	elif feeling == &"cold": want = &"worried"
+	elif feeling == &"wonder": want = &"curious"
 	elif speed > run_speed * 0.7: want = &"determined"
 	_blink -= delta
 	if _blink < 0.0:

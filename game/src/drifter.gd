@@ -11,6 +11,8 @@ var _home := Vector2.ZERO
 var _time := 0.0
 var _dip := Vector2.ZERO
 var _was_on := false
+var _under := 0.0                        # a shy turtle: how far it has sunk
+var _tired := 0.0
 
 
 func _ready() -> void:
@@ -23,7 +25,23 @@ func carries(who: Traveller) -> bool:
 	return who.is_on_floor() and absf(who.position.x - position.x) < float(get_meta(&"half")) + 16.0 and absf(who.position.y - position.y) < 26.0
 
 
+## A shy turtle bears her for a moment, trembles, and goes under; then it comes up again. metadata/dive: seconds it bears her.
+func _breathe(delta: float, on: bool) -> void:
+	var patience: float = get_meta(&"dive")
+	if _tired <= 0.0:
+		if on or _dip.y > 40.0: _tired = 0.001
+		return
+	_tired += delta
+	var art := $Picture as Sprite2D
+	art.position.x = sin(_time * 55.0) * 2.4 if _tired > patience * 0.45 and _tired < patience else 0.0
+	if _tired > patience and _tired - delta <= patience: Sound.play(&"bubble", 0.6, 0.8)
+	_under = 150.0 * smoothstep(patience, patience + 0.55, _tired) * (1.0 - smoothstep(patience + 2.0, patience + 2.9, _tired))
+	if _tired > patience + 2.9: _tired = 0.0
+
+
 func home() -> void:
+	_under = 0.0
+	_tired = 0.0
 	position = _home
 	top = _home.y
 	velocity = Vector2.ZERO
@@ -53,4 +71,5 @@ func _physics_process(delta: float) -> void:
 		if absf(velocity.x) > 12.0: art.scale.x = absf(art.scale.x) * signf(velocity.x)
 		art.frame = [0, 1, 2, 1][int(_time * 3.2) % 4]
 	else: position.x += velocity.x * delta
-	position.y = top + _dip.x + sin(_time * 1.7 + _home.x) * 3.0
+	if has_meta(&"dive"): _breathe(delta, on)
+	position.y = top + _under + _dip.x + sin(_time * 1.7 + _home.x) * 3.0

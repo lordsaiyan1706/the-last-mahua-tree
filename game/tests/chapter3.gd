@@ -288,6 +288,7 @@ func _play() -> void:
 		game.settle_camera()
 		await swing(2585.0, 4480.0)
 		await frames(30)
+		await check(she.position.x > 4300.0 and not game.busy, "swung across on the vines")
 		get_tree().quit()
 		return
 	if "--hunt" in OS.get_cmdline_user_args() or "--gallop" in OS.get_cmdline_user_args():           # one part only, for filming and tuning

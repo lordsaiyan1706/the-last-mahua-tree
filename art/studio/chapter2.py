@@ -12,18 +12,19 @@ OUT = f"{ROOT}/game/assets/environment/chapter2"
 
 C.WORLD, C.MAHUA_X = 26600, -1e6
 C.LAND = [[(-300, 900), (500, 896), (1000, 905), (1400, 950), (1560, 1120), (1800, 1400), (2200, 1440), (2480, 1320), (2640, 1120, 1), (2660, 930, 1), (3000, 918), (3300, 922, 1),   # bank, first pool
-           (3320, 1480, 1), (3700, 1740), (4400, 1780), (5200, 1780), (5560, 1690, 1), (5580, 930, 1), (5900, 915), (6500, 900), (6880, 905, 1),                                      # the gorge pool, bank
-           (6895, 1500, 1), (7100, 1520), (7880, 1520, 1), (7895, 335, 1), (8300, 330), (8760, 340, 1),                                                                              # the well, high bank
+           (3320, 1480, 1), (3700, 1740), (4400, 1780), (5200, 1780), (5560, 1690, 1), (5580, 930, 1), (5900, 915), (6120, 905, 1), (6134, 768, 1), (6290, 762, 1), (6304, 620, 1), (6470, 614, 1), (6484, 474, 1), (6640, 466, 1), (6652, 338, 1), (6872, 335, 1),                                      # the gorge pool, bank
+           (6895, 2090, 1), (7300, 2110), (7880, 2090, 1), (7895, 335, 1), (8300, 330), (8760, 340, 1),                                                                              # the well, high bank
            (8780, 1000, 1), (9800, 1060), (10880, 1000, 1), (10900, 360, 1), (11300, 352), (11700, 360, 1),                                                                          # the grey lake, high bank
            (11720, 900, 1), (14000, 960), (17000, 960), (18900, 820), (19400, 510, 1),                                                                                               # the river she rides
            (19430, 2050, 1), (20500, 2120), (21600, 2040), (22100, 1780), (22700, 1450), (23000, 1425), (23600, 1440, 1),                                                             # under the falls, the shore
            (23620, 2330, 1), (24400, 2400), (25180, 2330, 1), (25200, 1440, 1), (25700, 1420), (26900, 1410)]]                                                                         # the still pool
 C.ROCKS = [([(3950, 430), (4150, 380), (4380, 440)], [(4400, 1370), (4180, 1480), (3965, 1390)]),
            ([(4750, 500), (4960, 460), (5180, 490)], [(5200, 1230), (4960, 1330), (4740, 1250)]),
-           ([(7650, 962), (7780, 950), (7930, 950)], [(7930, 1200), (7760, 1160)])]
+           ([(7640, 1574), (7780, 1560), (7935, 1560)], [(7935, 1820), (7760, 1780)]),
+           ([(6850, 1912), (7000, 1905), (7135, 1922)], [(7150, 2180), (6850, 2180)])]
 C.BOTTOM, C.DEEPEST = 2900, 2760
 C.SOIL = [(24, 28, 30), (64, 76, 70), (128, 134, 108), (208, 196, 146)]
-C.VAULT = (6700, 7000, 7700, 8000)
+C.VAULT = (6860, 6960, 7760, 7900)
 C.life_at = lambda x: float(np.interp(x, [0, 5000, 8000, 11000, 12500, 19000, 26000], [.62, .55, .5, .42, .8, 1, .95]))
 RIVER = (38, 120, 124)
 
@@ -118,11 +119,81 @@ def river_stone():
     return {"river_asleep": asleep, "river_awake": awake}, dict(foot=312)
 
 
-JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "fish": (fish,), "turtle": (turtle,), "raft": (raft,), "snag": (snag,), "lily_0": (lily, 0), "lily_1": (lily, 1), "reed_0": (reed, 0), "reed_1": (reed, 1), "river": (river_stone,)}
+def lotus(k):
+    """The sleeping lotus: 0 a grey bud, 4 wide open in its own light. Broad enough to carry her."""
+    a = Art(460, 330); cx, y = 230, 232; o = k / 4; grey = lambda c: tuple(np.array(c) * (.30 + .70 * o) + np.array((74, 80, 84)) * .55 * (1 - o))
+    pad = spline([(cx - 170, y + 22), (cx - 90, y + 2), (cx + 90, y + 2), (cx + 170, y + 22), (cx + 90, y + 46), (cx - 90, y + 46)]); a.fill(pad + (0, 9), grey((16, 44, 32))); kit.shape(a, pad, grey((74, 118, 58)), lambda l, f: [l.line(np.array([[cx, y + 22], [cx + 190 * math.cos(t), y + 22 + 34 * math.sin(t)]]), grey((150, 178, 92)), 2.4) for t in np.linspace(0, 6.283, 15)[:-1]], volume=10, light=.5, ink=4, seed=1)
+    if k: kit.halo_glow(a, cx, y - 40, 60 + 100 * o, (255, 214, 150), .75 * o)
+    for ring, (n, L, c) in enumerate(((7, 1.0, (226, 120, 132)), (6, .84, (242, 164, 160)), (5, .64, (252, 214, 196)))):
+        for j in sorted(range(n), key=lambda j: -abs(j - (n - 1) / 2)):
+            u = (j - (n - 1) / 2) / ((n - 1) / 2); t = u * (.16 + 1.22 * o) * (1 - .14 * ring); H = 168 * L; w = 27 + 13 * o; tip = np.array([cx + math.sin(t) * H, y + 10 - math.cos(t) * H * (1 - .16 * o)]); b = np.array([cx + u * 16, y + 12]); d = (tip - b) / np.linalg.norm(tip - b); m = np.array([-d[1], d[0]]); M = b + (tip - b) * .55
+            def pat(l, f, b=b, tip=tip, M=M, m=m, w=w, ring=ring): l.line(np.array([b, tip]), grey(kit.CREAM), 2.2, .8); [kit.dots_on(l, spline([b + m * q * w * .3, M + m * q * w * .62, tip], False), 13, 2.6, grey((kit.CREAM, (255, 236, 190), kit.RUST)[ring]), np.random.default_rng(3)) for q in (-1, 1)]
+            kit.shape(a, spline([tuple(b - m * 9), tuple(M - m * w), (*tip, 1), tuple(M + m * w), tuple(b + m * 9)]), grey(c), pat, volume=18, light=.6, ink=3.6, seed=j, rim=.4)
+    if o > .4: [a.dot(cx + 27 * math.cos(t) * o, y - 20 + 11 * math.sin(t), 5, (255, 206, 92)) for t in np.linspace(0, 6.283, 14)[:-1]]; a.dot(cx, y - 20, 13 * o, (255, 236, 170))
+    return a
+
+
+def mahua_root():
+    """A root of the great Mahua, come all this way down to the water. The tree's own ribbons."""
+    import mahua as MH
+    a = Art(960, 1560); P = lambda q: spline(q, False)
+    kit.tube(a, P([(250, -40), (300, 220), (190, 520), (330, 840), (560, 1080)]), [150, 134, 110, 70, 3], MH.C, seed=2, ink=5, light=.8)
+    kit.tube(a, P([(420, -40), (360, 240), (500, 560), (420, 900), (250, 1200), (160, 1420)]), [160, 150, 122, 88, 50, 3], MH.D, seed=3, ink=5, light=.8)
+    kit.tube(a, P([(330, -40), (430, 300), (330, 640), (480, 960), (690, 1230), (842, 1352), (900, 1452)]), [170, 160, 146, 122, 88, 48, 3], MH.A, seed=4, ink=5, light=.85, rim=.4)
+    for q, w, l in (([(640, 1190), (700, 1330), (680, 1470)], [34, 22, 6], MH.TWIG[0]), ([(350, 1040), (400, 1200), (520, 1330)], [30, 20, 6], MH.TWIG[1]), ([(250, 700), (120, 800), (60, 960)], [40, 26, 7], MH.TWIG[0]), ([(470, 520), (640, 620), (700, 780)], [40, 24, 7], MH.TWIG[1])): kit.tube(a, P(q), w, l, seed=5, ink=3.4, light=.7)
+    return a, {}
+
+
+def wellwall():
+    """The far wall of the well: old wet rock in ledges, roots grown through it, daylight only from above."""
+    W, H = 680, 1180; L = Layer(W, H); g = np.random.default_rng(31)
+    for y in range(H + 60, 10, -62): L.tube([(-60, y + g.normal(0, 14)), (W * .3, y + g.normal(0, 24)), (W * .7, y + g.normal(0, 24)), (W + 60, y + g.normal(0, 14))], [120, 150, 138, 126], BARK_GREY, int(y) % 97, 15, .28, plates=1.5)
+    for k, (x, lean) in enumerate(((90, 40), (300, -70), (600, -34))): L.tube([(x, 20), (x + lean, 330), (x - lean, 700), (x + lean * .6, 1010), (x, H + 40)], [46, 38, 30, 26, 16], BARK_GREY, 50 + k, 9, .5, plates=1.0)
+    a = L.brushed(length=26, width=6.5)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); y, x = yy / H, xx / W
+    beam = np.exp(-((x - (.76 - .30 * y)) / .20) ** 2)
+    lit = .20 + .50 * np.exp(-y * 2.6) + .42 * beam * np.exp(-y * .9); lit *= .45 + .55 * step(0, .16, x) * (1 - step(.84, 1, x))
+    warm = beam[..., None] * np.exp(-y * 1.2)[..., None]; tint = np.array([.74, .92, .96]) * (1 - warm) + np.array([1.12, .98, .74]) * warm
+    lip = 26 * noise(xx[0] / 46, np.full(W, 2.2), 1) + 9 * noise(xx[0] / 9, np.full(W, 5.1), 2); a.px[...] = (a.px * step(-3, 5, yy - lip[None])[..., None]).astype(np.uint8)
+    for x_ in range(6, W, 9): blades(a, x_, float(lip[x_]) + 5, g.uniform(9, 20), 4, x_, LEAF_GOLD if g.random() < .5 else LEAF_GREEN)
+    a.px[..., :3] = np.clip(a.px[..., :3].astype(np.float32) * lit[..., None] * tint * 1.25 + np.array([4, 9, 10]) * (a.px[..., 3:4] / 255.), 0, a.px[..., 3:4])
+    return a, {}
+
+
+def wellroot():
+    """An old dead root across the shaft: to be steered round."""
+    L = Layer(620, 190); L.tube([(-30, 88), (150, 78), (330, 96), (480, 88), (604, 104)], [96, 84, 66, 44, 7], BARK_GREY, 81, 12, .45, plates=1.1); L.tube([(250, 88), (330, 40), (400, 14)], [34, 20, 5], BARK_GREY, 82, 7, .3, plates=.9); L.tube([(390, 92), (470, 140), (520, 172)], [30, 18, 4], BARK_GREY, 83, 7, .3, plates=.9)
+    a = L.brushed(length=22, width=5.5); strands(a, 60, 340, 122, 60, 4); return a, {}
+
+
+def elder():
+    """The old fish of the gorge: a great mahseer, every scale ornamented, some of them glowing."""
+    W, H = 980, 430; sh = Art(W * 3, H)
+    for k, bend in enumerate((-30, 0, 30)):
+        a = Art(W, H); g = np.random.default_rng(2); B = lambda x: bend * max(0, (330 - x) / 330) ** 1.6
+        P = lambda pts: spline([(x, y + B(x)) for x, y in pts])
+        kit.shape(a, P([(196, 206), (110, 120), (24, 52), (66, 200), (20, 366), (112, 286)]), kit.RUST, lambda l, f: [l.line(np.array([[190, 206 + B(190)], [30, y + B(30)]]), kit.MUSTARD, 4) for y in range(60, 370, 30)], volume=20, light=.5, ink=6, seed=1)
+        for q in ([(420, 96), (500, 14), (586, 34), (600, 90)], [(430, 316), (400, 388), (460, 398), (520, 322)], [(640, 312), (590, 384), (650, 404), (710, 318)]): kit.shape(a, P(q), kit.RUST, lambda l, f, q=q: kit.dots_on(l, P(q), 22, 4, kit.CREAM, g), volume=12, light=.5, ink=5, seed=2)
+        def pat(l, f):
+            l.fill(P([(190, 260), (460, 316), (760, 300), (800, 380), (300, 400)]), kit.CREAM, .7, blur=10)
+            for i, x in enumerate(range(214, 730, 38)):
+                for j, y in enumerate(range(96, 340, 34)):
+                    X, Y = x + (j % 2) * 19, y + B(x); c = (kit.MUSTARD, kit.OCHRE, (206, 120, 52), kit.TEAL)[(i * 3 + j) % 4]; Q = np.array([(X + 21 * math.cos(t), Y + 19 * math.sin(t)) for t in np.linspace(-1.57, 1.57, 9)]); l.line(Q, kit.INK, 4); l.line(Q - (5, 0), c, 5); l.dot(X + 6, Y, 4.6, kit.CREAM if (i + j) % 3 else (150, 255, 236))
+            l.line(P([(200, 206), (420, 190), (740, 206), (740, 208), (420, 192), (200, 208)]), (150, 255, 236), 4, .8)
+        kit.shape(a, P([(170, 206), (320, 104), (520, 78), (720, 104), (872, 178), (930, 222), (872, 262), (720, 318), (500, 332), (310, 300)]), (150, 84, 40), pat, volume=80, light=.65, ink=7, seed=3, rim=.45)
+        kit.shape(a, P([(744, 116), (872, 178), (930, 222), (872, 262), (742, 308), (770, 212)]), (182, 104, 46), lambda l, f: kit.dots_on(l, P([(758, 128), (786, 212), (756, 298)]), 17, 4, kit.CREAM, g), volume=40, light=.6, ink=6, seed=4)
+        a.dot(832, 190, 21, kit.CREAM); a.dot(835, 190, 15, kit.INK); a.dot(840, 184, 5, (255, 255, 255)); a.brush(spline([(926, 226), (890, 234), (862, 228)], False), [4, 5, 2], kit.INK)
+        for q in ((912, 246, 900, 300), (896, 254, 868, 312)): a.brush(spline([(q[0], q[1]), (q[0] + 6, (q[1] + q[3]) / 2), (q[2], q[3])], False), [6, 5, 1], kit.RUST)
+        sh.over(a, k * W, 0)
+    return sh, dict(frames=3)
+
+
+JOBS = {"lotus": (lambda: (__import__("foes").frames(5, 460, 330, lotus), dict(frames=5, top=196)),), "mahua_root": (mahua_root,), "wellwall": (wellwall,), "wellroot": (wellroot,), "elder": (elder,), **{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "fish": (fish,), "turtle": (turtle,), "raft": (raft,), "snag": (snag,), "lily_0": (lily, 0), "lily_1": (lily, 1), "reed_0": (reed, 0), "reed_1": (reed, 1), "river": (river_stone,)}
 
 
 def run(name):
     fn, *k = JOBS[name]; art, info = fn(*k); res = {}
+    if name == "elder": S2 = Art(art.w // 2, art.h // 2); S2.c.drawImageRect(art.image(), skia.Rect.MakeWH(art.w, art.h), skia.Rect.MakeWH(S2.w, S2.h), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)); art = S2
     for n, a in (art.items() if isinstance(art, dict) else {name: art}.items()): a.save(f"{OUT}/{n}.webp", quality=88); res[n] = {**info, "size": [a.w, a.h]}
     return res
 

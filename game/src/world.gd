@@ -22,11 +22,16 @@ var lamps: Array[Dictionary] = []       # at, power (0..1)
 var focus := Vector2.INF                # when set, the camera looks here instead
 var focus_zoom := 1.0
 var still := false
+var _look_slow := 1.5                    # how quickly the camera goes to what it is shown
 var _layers: Array[Node2D] = []
 var _ahead := 0.0
 var _height := 0.0
 var _shake := 0.0
 var _shake_fade := 1.0
+var _dip := Vector2.ZERO                 # spring: the picture sinks with a heavy landing
+var _thump := Vector4(0, 0, 9, 0)
+var _puffs: Array[CPUParticles2D] = []
+var _was_wish := 0.0
 var _climbed := 0.0
 var _shadow: Sprite2D
 var _feet: Array[Sprite2D] = []
@@ -51,7 +56,7 @@ func open_world() -> void:
 	traveller.puppet.footstep.connect(_step)
 	traveller.jumped.connect(func() -> void: Sound.play(&"hop", 0.45, randf_range(0.95, 1.08)))
 	traveller.opened.connect(func() -> void: Sound.play(&"openair", 0.7))
-	traveller.landed.connect(func(impact: float) -> void: Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.8)))
+	traveller.landed.connect(_touchdown)
 	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
 	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
 	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
@@ -152,11 +157,116 @@ func _make_shadows() -> void:
 	move_child(_dust, traveller.get_index() + 1)
 
 
+## Her weight arrives: earth and leaves fly to both sides, grass bows away in a ring, wood gives, and the picture sinks a little.
+func _touchdown(impact: float) -> void:
+	var hard := clampf((impact - 250.0) / 900.0, 0.0, 1.0)
+	Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.85), lerpf(1.18, 0.86, hard))
+	if hard > 0.55: Sound.play(&"step", 0.5, 0.6, 5)
+	_dip.y += 60.0 + 330.0 * hard
+	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 0.35 + 0.65 * hard)
+	if hard > 0.8: shake(3.5, 0.18)
+	for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 12.0, -3.0), way, 0.35 + 0.65 * hard)
+	if hard > 0.35:
+		_dust.position = traveller.position
+		_dust.restart()
+	# what she lands on gives and springs back
+	for n in get_node(^"Path").get_children():
+		if not (n is Sprite2D) or not (n.name.begins_with("Bough") or n.name.begins_with("FallenLog") or n.name.begins_with("Bridge")): continue
+		var wide: float = (n as Sprite2D).texture.get_width() * absf(n.scale.x) * 0.5
+		var mid: float = n.position.x + ((n as Sprite2D).offset.x + (n as Sprite2D).texture.get_width() * 0.5) * n.scale.x
+		if absf(mid - traveller.position.x) > wide or absf(n.position.y - traveller.position.y) > 170.0: continue
+		if not n.has_meta(&"rest"): n.set_meta(&"rest", n.position.y)
+		var t := n.create_tween()
+		t.tween_property(n, ^"position:y", float(n.get_meta(&"rest")) + 3.0 + 8.0 * hard, 0.07).set_ease(Tween.EASE_OUT)
+		t.tween_property(n, ^"position:y", float(n.get_meta(&"rest")), 0.62).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## A low cloud of earth to one side.
+func _puff(at: Vector2, way: float, strength: float) -> void:
+	var p: CPUParticles2D = null
+	for q in _puffs: if not q.emitting: p = q
+	if p == null:
+		p = CPUParticles2D.new()
+		p.texture = dot
+		p.one_shot = true
+		p.explosiveness = 0.92
+		p.emitting = false
+		p.amount = 9
+		p.lifetime = 0.55
+		p.spread = 20.0
+		p.gravity = Vector2(0, -50)
+		p.damping_min = 260.0
+		p.damping_max = 460.0
+		p.scale_amount_min = 0.35
+		p.scale_amount_max = 0.95
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0.55))
+		fade.set_color(1, Color(1, 1, 1, 0.0))
+		p.color_ramp = fade
+		add_child(p)
+		move_child(p, traveller.get_index() + 1)
+		_puffs.append(p)
+	p.position = at
+	p.direction = Vector2(way, -0.34)
+	p.initial_velocity_min = 90.0 * strength
+	p.initial_velocity_max = 330.0 * strength
+	p.color = Color(0.62, 0.44, 0.25).lerp(mood(at.x).near, 0.18)
+	p.color.a = 0.5 * strength
+	p.restart()
+
+
+## Earth thrown back as she starts to run, and as she skids round.
+func _kick_up(_delta: float) -> void:
+	var wish := signf(traveller.velocity.x) if absf(traveller.velocity.x) > 90.0 else 0.0
+	if traveller.is_on_floor() and not traveller.mounted and not traveller.swimming:
+		var turned := Input.get_axis(&"move_left", &"move_right") * traveller.velocity.x < 0.0 and absf(traveller.velocity.x) > 240.0
+		if (wish != 0.0 and _was_wish == 0.0 and absf(traveller.velocity.x) < 260.0) or (turned and randf() < 0.3): _puff(traveller.position + Vector2(0, -3), -wish if not turned else signf(traveller.velocity.x), 0.5)
+	_was_wish = wish
+
+
 func _step(foot: int, strength: float) -> void:
 	Sound.play(&"step", 0.10 + 0.26 * strength, randf_range(0.9, 1.12), 5)
 	if strength < 0.7: return
 	_dust.position = traveller.puppet.foot_world[foot]
 	_dust.restart()
+
+
+var _bubbles: CPUParticles2D
+var _silt: CPUParticles2D
+
+
+## Air leaving her mouth, and silt lifting where she passes close over the bed.
+func _breath_bubbles() -> void:
+	if _bubbles == null:
+		if not traveller.swimming: return
+		for i in 2:
+			var p := CPUParticles2D.new()
+			p.texture = dot
+			p.local_coords = false
+			p.amount = 16 if i == 0 else 22
+			p.lifetime = 1.5 if i == 0 else 1.9
+			p.randomness = 0.7
+			p.spread = 30.0 if i == 0 else 70.0
+			p.direction = Vector2(0, -1)
+			p.gravity = Vector2(0, -170 if i == 0 else 14)
+			p.initial_velocity_min = 16.0
+			p.initial_velocity_max = 62.0
+			p.scale_amount_min = 0.10 if i == 0 else 0.5
+			p.scale_amount_max = 0.30 if i == 0 else 1.4
+			p.color = Color(0.85, 1.0, 0.98, 0.75) if i == 0 else Color(0.55, 0.52, 0.38, 0.22)
+			p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			p.emission_rect_extents = Vector2(5, 5) if i == 0 else Vector2(60, 8)
+			p.emitting = false
+			add_child(p)
+			move_child(p, traveller.get_index() + 1)
+			if i == 0: _bubbles = p
+			else: _silt = p
+	var turned := Vector2(18.0 * traveller.facing, -76.0).rotated(traveller.puppet.rotation)
+	_bubbles.position = traveller.position + Vector2(0, -98) + turned
+	_bubbles.emitting = traveller.head_under
+	var ground := ground_height(traveller.position.x)
+	_silt.position = Vector2(traveller.position.x, ground - 6.0)
+	_silt.emitting = traveller.swimming and ground - traveller.position.y < 130.0 and traveller.velocity.length() > 120.0
 
 
 ## Drops thrown up where she breaks the surface.
@@ -245,7 +355,13 @@ func _zoom_here() -> float:
 func move_camera(delta: float) -> void:
 	var slow := focus != Vector2.INF
 	_shake = move_toward(_shake, 0.0, _shake_fade * delta)
-	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake
+	for i in 2:
+		_dip.y += (-_dip.x * 210.0 - _dip.y * 19.0) * delta * 0.5
+		_dip.x += _dip.y * delta * 0.5
+	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake + Vector2(0.0, _dip.x)
+	_thump.z += delta
+	RenderingServer.global_shader_parameter_set(&"thump", _thump)
+	_kick_up(delta)
 	# what her body sounds like from moment to moment
 	Sound.bed(&"cloth", 0.55 if traveller.gliding else 0.0)
 	if traveller.climbing:
@@ -257,10 +373,11 @@ func move_camera(delta: float) -> void:
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
 	var y := traveller.position.y
 	Sound.under_water = traveller.head_under
+	_breath_bubbles()
 	if traveller.gliding or traveller.swimming: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
 	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
 	else: _height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
-	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(1.5 if slow else follow) * delta))
+	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(_look_slow if slow else follow) * delta))
 
 
 func _goal() -> Vector2:

@@ -93,6 +93,11 @@ func _woke(light: int) -> void:
 
 func _lost() -> bool: return traveller.position.y > (1640.0 if traveller.position.x < 8600.0 else 1400.0)
 func _calm_down() -> void: fade.reset()
+
+
+func _own_feeling() -> StringName:
+	if fade.running: return &"afraid"
+	return &"wonder" if focus != Vector2.INF or (traveller.position.x > 20800.0 and not finished) else &""
 func _own_hint() -> StringName: return &"run" if fade.running and traveller.position.x < CHASE_FROM + 700.0 else &""
 
 

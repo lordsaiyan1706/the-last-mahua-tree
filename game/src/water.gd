@@ -7,6 +7,7 @@ extends Node2D
 @export var flow := 0.0
 @export var foul := false                # the grey water: she cannot swim in it
 @export var mirror := 0.55
+@export var murk := 0.0011               # how fast it swallows light
 var _paint := ShaderMaterial.new()
 var _sheets := Node2D.new()
 var _splash := Vector3(0, 9, 0)
@@ -17,6 +18,7 @@ func _ready() -> void:
 	_paint.shader = load("res://shaders/water.gdshader")
 	_paint.set_shader_parameter(&"cloud", load("res://assets/environment/cloud.tres"))
 	_paint.set_shader_parameter(&"mirror", mirror)
+	_paint.set_shader_parameter(&"murk", murk)
 	_sheets.top_level = true                 # the shape stays with the bed; only the surface moves, in the shader
 	_sheets.z_index = 0
 	add_child(_sheets)
