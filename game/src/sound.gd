@@ -12,6 +12,10 @@ var alive := 1.0                         # how much of the forest around her has
 var stir := 0.0                          # how well she moves: the leaves answer
 var night := 0.0                         # birds sleep, crickets do not
 var _muffle: AudioEffectLowPassFilter
+var _teller: AudioStreamPlayer            # the storyteller of the opening
+var _music: AudioStreamPlayer            # what steps back while he speaks
+var _music_level := 1.0
+var _aside := 0.0
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _beds := {}
@@ -31,6 +35,8 @@ func _ready() -> void:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
 		_voices.append(v)
+	_teller = AudioStreamPlayer.new()
+	add_child(_teller)
 	for bed in BEDS:
 		var p := AudioStreamPlayer.new()
 		p.stream = _loop(bed)
@@ -70,6 +76,16 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0) -> void:
 	v.volume_db = linear_to_db(volume)
 	v.pitch_scale = pitch
 	v.play()
+	if sound == &"prologue":
+		_music = v
+		_music_level = volume
+	elif v == _music: _music = null
+
+
+## The storyteller. Music steps back for as long as he is speaking.
+func speak(line: StringName) -> void:
+	_teller.stream = _stream(line)
+	_teller.play()
 
 
 func bed(sound: StringName, volume: float) -> void: _want[sound] = volume
@@ -84,7 +100,9 @@ func silence() -> void:
 
 
 ## Stops short sounds that are still ringing (a skipped opening).
-func hush() -> void: for v in _voices: v.stop()
+func hush() -> void:
+	_teller.stop()
+	for v in _voices: v.stop()
 
 
 ## A place asks for "forest" or "lonely"; what is heard of it depends on how much has come back to life.
@@ -102,6 +120,9 @@ func _wish(b: StringName) -> float:
 
 func _process(delta: float) -> void:
 	_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, 700.0 if under_water else 20500.0, 1.0 - exp(-(9.0 if under_water else 4.0) * delta))
+	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 2.4       # the rest is echo
+	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
+	if _music != null: _music.volume_db = linear_to_db(_music_level * (1.0 - 0.72 * _aside))
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
 		var now := db_to_linear(p.volume_db) if p.playing else 0.0

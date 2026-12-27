@@ -59,6 +59,8 @@ cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of g
 
 Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds and 41 short pieces, two of them music for the opening (`prologue` is the one in use).
 
+Voice: `voice_0` to `voice_9`, the storyteller of the opening, cut by `voice.py` from `art/voice/vedant.mp3` (spare: `harish.mp3`). Made with ElevenLabs, not by our own tools; free plan, so **not cleared for release**.
+
 Font: Alegreya (SIL Open Font License, included).
 
 ## Design references (for people, not loaded by the game)

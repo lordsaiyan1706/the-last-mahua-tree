@@ -3,6 +3,7 @@
 ## Limits right now
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
+- The voice in the opening was made on a free ElevenLabs plan: settle its licence before any release. It was checked by measurement, not by ear.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
 - Chapter 3 has not been played by a person. The ride's speed, the swings and the Pale Moth are first guesses.
 - The deer has nine drawings, so at full gallop it moves less smoothly than she does.

@@ -135,6 +135,13 @@ func _wash(colour: Color, at: float) -> void:
 func _grow(piece: NodePath, seconds: float) -> void: create_tween().tween_method(func(v: float) -> void: village.wall(piece, v), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE)
 
 
+## A line of the story: written, and spoken by the storyteller a breath later.
+func _tell(i: int, words: String, seconds: float) -> void:
+	world.page.say(words, seconds)
+	await _until(_time + 0.45)
+	if not _over: Sound.speak(StringName("voice_%d" % i))
+
+
 func _script() -> void:
 	var page: Page = world.page
 	page.bars(true, 0.01)
@@ -149,7 +156,7 @@ func _script() -> void:
 	_tween(self, ^"_zoom", 0.80, 9.4)
 	await _until(1.4)
 	if _over: return
-	page.say("In the villages at the forest's edge, every wall told a story.", 4.6)
+	_tell(0, "In the villages at the forest's edge, every wall told a story.", 4.6)
 	_grow(^"Tree", 4.0)
 	await _until(3.6)
 	if _over: return
@@ -171,17 +178,17 @@ func _script() -> void:
 	_tween(self, ^"_look:x", 3380.0, 16.0)
 	await _until(13.2)
 	if _over: return
-	page.say("Before the sun was up, the women went out for the Mahua's flowers.", 4.4)
+	_tell(1, "Before the sun was up, the women went out for the Mahua's flowers.", 4.4)
 	await _until(19.6)
 	if _over: return
-	page.say("The flowers were food, and sweetness, and seed for the next year.", 4.4)
+	_tell(2, "The flowers were food, and sweetness, and seed for the next year.", 4.4)
 	await _until(27.4)
 	if _over: return
 	_tween(self, ^"_look", Vector2(5130, 850), 6.0)
 	_tween(self, ^"_zoom", 1.22, 6.0)
 	await _until(32.0)
 	if _over: return
-	page.say("And deep in the forest stood the oldest Mahua of them all.", 4.2)
+	_tell(3, "And deep in the forest stood the oldest Mahua of them all.", 4.2)
 	await _until(34.6)
 	if _over: return
 	_tween(self, ^"_look", Vector2(5700, 380), 3.4)
@@ -206,7 +213,7 @@ func _script() -> void:
 	fading.tween_property(world, ^"bloom_air", 0.0, 4.6)
 	await _until(49.8)
 	if _over: return
-	page.say("Then, one morning, it stopped.", 3.2)
+	_tell(4, "Then, one morning, it stopped.", 3.2)
 	Sound.play(&"hooves", 0.6)
 	_running = true
 	_tween(_deer, ^"position:x", 19700.0, 2.6)
@@ -224,10 +231,10 @@ func _script() -> void:
 	_tween(self, ^"_look:x", 2060.0, 11.0)
 	await _until(57.4)
 	if _over: return
-	page.say("The colour went out of the walls.", 3.4)
+	_tell(5, "The colour went out of the walls.", 3.4)
 	await _until(63.4)
 	if _over: return
-	page.say("No flowers fell. The baskets stayed empty.", 3.8)
+	_tell(6, "No flowers fell. The baskets stayed empty.", 3.8)
 	_tween(self, ^"_zoom", 1.06, 4.0)
 	await _until(68.4)
 	if _over: return
@@ -239,7 +246,7 @@ func _script() -> void:
 	village.nobody_waits()
 	_air_to(NIGHT, 7.0)
 	create_tween().tween_method(village.night, 0.0, 1.0, 6.4)
-	page.say("One by one, the families left.", 3.6)
+	_tell(7, "One by one, the families left.", 3.6)
 	await _until(73.4)
 	if _over: return
 	village.dim(4.0)
@@ -251,7 +258,7 @@ func _script() -> void:
 	await _until(76.4)
 	if _over: return
 	village.reach()
-	page.say("One girl walked the other way.", 3.4)
+	_tell(8, "One girl walked the other way.", 3.4)
 	await _until(77.9)
 	if _over: return
 	village.walk(118.0)
@@ -265,7 +272,7 @@ func _script() -> void:
 	await _until(FLIGHT_AT)
 	if _over: return
 	# the flight
-	page.say("The tree's last petal went looking for her.", 4.0)
+	_tell(9, "The tree's last petal went looking for her.", 4.0)
 	_trail.emitting = true
 	_follow = true
 	_tween(self, ^"_zoom", 0.72, 3.0)
