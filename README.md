@@ -3,7 +3,7 @@
 A story-driven 2D adventure platformer. An ancient Mahua tree stops blooming, the painted
 patterns of the forest begin to fade, and a young traveller sets out to learn why.
 
-![The Mahua in bloom, rendered in the engine](art/concepts/forest_in_engine_bloom.webp)
+![The Mahua in its glade, rendered in the engine](art/concepts/evolution/mahua_glade.webp)
 
 **Status (27 Dec 2026):** fresh start in Godot. Art direction and character designs are
 done, and the Traveller is animated and can be walked around the forest. This is a movement test, not a
@@ -22,9 +22,10 @@ level: there are **no puzzles, goals or sound yet** (see the [roadmap](docs/DEVE
 |---|---|
 | A / D or arrows | run (hold Shift to walk) |
 | Space | jump; hold for higher |
-| W / S at the hanging vine | climb; Space to let go |
+| W / S at the hanging vine | climb; Space to let go (first version only: press V) |
 | E, standing still | reach out |
 | B | the Mahua fades, or blooms again |
+| V | compare the evolved forest with the first version |
 | - and = | zoom |
 
 A gamepad works too: stick, A to jump, X to reach, Y for the tree.
@@ -61,6 +62,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
+[Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·
 [Architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Known issues](docs/KNOWN_ISSUES.md)

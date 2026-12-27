@@ -1,5 +1,8 @@
 # Art Bible
 
+> **Since 27 Dec 2026 the environment follows [VISUAL_EVOLUTION.md](VISUAL_EVOLUTION.md).** Nature is painted without line or
+> pattern; ornament is kept for the Mahua, characters, animals and landmarks. Rules below about pattern apply to those.
+
 ## 1. Reading the references
 
 `concept_sheet_v2.webp` is the current reference; `concept_sheet_v1_baghdev.webp` is the only one showing Baghdev.
@@ -65,11 +68,11 @@ Full specification: [characters/BAGHDEV.md](characters/BAGHDEV.md)
 - Its hanging flower is the emblem for logo, collectibles and interface.
 
 ## 7. Environments
-Layers back to front: sky, far (two misty depths), mid (patterned trees, 40% haze), props, ground, front leaves (dark, soft, only at frame edges).
+Layers and light are described in [VISUAL_EVOLUTION.md](VISUAL_EVOLUTION.md).
 
 | Chapter | Key |
 |---|---|
-| 1 Fading Bloom | teal haze, gold dawn |
+| 1 Fading Bloom | gold air, olive shade; old places in ember and teal |
 | 2 River's Memory | deep teal, silver-green water |
 | 3 Bamboo Realm | yellow-green, long verticals |
 | 4 Spirit Woods | indigo night, gold line drawings |

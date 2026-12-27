@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="The Last Mahua Tree"
-run/main_scene="res://scenes/forest.tscn"
+run/main_scene="res://scenes/golden.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
@@ -24,3 +24,22 @@ environment/defaults/default_clear_color=Color(0.055, 0.14, 0.137, 1)
 
 2d/default_gravity=980.0
 common/physics_interpolation=false
+
+[shader_globals]
+
+haze_near_sun={
+"type": "color",
+"value": Color(1, 0.87, 0.61, 1)
+}
+haze_away={
+"type": "color",
+"value": Color(0.3, 0.35, 0.23, 1)
+}
+sun_on_screen={
+"type": "vec2",
+"value": Vector2(0.64, 0.3)
+}
+walker={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

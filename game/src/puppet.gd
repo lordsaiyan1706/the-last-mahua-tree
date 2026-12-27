@@ -14,6 +14,7 @@ const FOOT := Vector2(668.0, 1492.0)          # point of the drawing that sits o
 const DATA := "res://assets/characters/traveller/traveller_parts.json"
 const ATLAS := preload("res://assets/characters/traveller/traveller_parts.webp")
 const CLOTH := preload("res://shaders/skirt.gdshader")
+const RIM := preload("res://shaders/rim.gdshader")
 
 ## One pose. Legs are stored as ankle targets, not angles: the knees are solved afterwards,
 ## so a planted foot stays planted whatever the body does.
@@ -54,6 +55,8 @@ var _sprites: Array[Dictionary] = []
 var _faces := {}
 var _stowed: Array[Sprite2D] = []
 var _held: Array[Sprite2D] = []
+var _edges: Array[Sprite2D] = []
+var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
 var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
@@ -146,6 +149,12 @@ func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 		s.material = _skirt_material
 		p = p.duplicate()
 		p.at = [p.at[0] - 36.0 * scale_up, p.at[1] - 36.0 * scale_up]
+	elif p.layer == "outline":
+		if _rim == null:
+			_rim = ShaderMaterial.new()
+			_rim.shader = RIM
+		s.material = _rim
+		_edges.append(s)
 	_sprites.append({node = s, name = StringName(p.name), at = Vector2(p.at[0], p.at[1]), scale = scale_up, face = p.has("face"), stowed = stowed})
 	if p.name == "staff": (_stowed if stowed else _held).append(s)
 
@@ -163,6 +172,20 @@ func _padded(region: Rect2, margin: int) -> Texture2D:
 	image.blit_rect(source, Rect2i(region), Vector2i(margin, margin))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
+
+# ------------------------------------------------------------------ light
+
+## How the place she stands in falls on her. colour: overall light. sun, shade: the outline toward and away from the light.
+## way: direction to the light. Without a call she keeps her plain ivory outline.
+func light(colour: Color, sun: Color, shade: Color, way: Vector2) -> void:
+	modulate = Color(colour, 1.0)
+	for s in _edges:
+		var local := way.rotated(-s.rotation) if _turn > 0.0 else (way * Vector2(-1, 1)).rotated(-s.rotation)
+		s.set_instance_shader_parameter(&"sun_edge", sun)
+		s.set_instance_shader_parameter(&"shade_edge", shade)
+		s.set_instance_shader_parameter(&"sun_way", local)
+	if not _scarf_lines.is_empty(): _scarf_lines[0].default_color = Color(shade.lerp(sun, 0.4), lerpf(shade.a, sun.a, 0.5)) / Color(0.91, 0.85, 0.72)
 
 
 # ------------------------------------------------------------------ the frame

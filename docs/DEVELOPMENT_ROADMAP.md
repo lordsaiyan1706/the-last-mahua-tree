@@ -18,7 +18,8 @@ Audit, reset in place, Godot chosen and run, documents written.
 - ⬜ **Next:** your feedback on how she moves, then fine tuning
 - ⬜ Baghdev: export parts, breathing, tail, eyes, walk (no scene placement until his rules are written)
 
-## 3. Environment ⬜
+## 3. Environment 🔶
+- ✅ Visual evolution: painted golden forest, the glade, the old root vault; light on the Traveller ([details](VISUAL_EVOLUTION.md))
 - Reusable ground pieces, slopes, ledges, root bridges, branches, vines
 - Wildlife: deer, birds. Settlement huts 🔒 (how they should look)
 - Interactive objects, collectibles, first interface art

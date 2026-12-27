@@ -12,16 +12,25 @@ var _left := 0.0
 var _held: Array = []
 
 
+## Short walks for the golden forest: --demo=log, tree or vault.
+const GOLDEN := {
+	&"log": [[0.5, []], [1.3, ["move_right", "walk"]], [2.0, ["move_right"]], [0.35, ["move_right", "jump"]], [0.9, ["move_right"]]],
+	&"tree": [[0.3, []], [2.6, ["move_right", "walk"]], [1.9, []]],
+	&"vault": [[0.3, []], [3.6, ["move_right", "walk"]], [0.6, []]],
+}
+var plan: Array = SCRIPT
+
+
 func _physics_process(delta: float) -> void:
 	_left -= delta
-	var step: Array = SCRIPT[_at - 1] if _at > 0 else []
+	var step: Array = plan[_at - 1] if _at > 0 else []
 	if step.size() > 2:
 		var x: float = (get_parent().get_node(^"Traveller") as Node2D).position.x
 		if (x - float(step[2])) * (-1.0 if step[1].has("move_left") else 1.0) > 0.0: _left = 0.0
 	if _left > 0.0: return
 	for a: String in _held: Input.action_release(a)
-	if _at >= SCRIPT.size(): get_tree().quit(); return
-	_left = SCRIPT[_at][0]
-	_held = SCRIPT[_at][1]
+	if _at >= plan.size(): get_tree().quit(); return
+	_left = plan[_at][0]
+	_held = plan[_at][1]
 	for a: String in _held: Input.action_press(a)
 	_at += 1

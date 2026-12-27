@@ -8,10 +8,13 @@
 - Baghdev is designed but not in the scene until his role and rules are written.
 
 ## Art to improve
-- Mid-distance crowns still show some flat patches between leaves.
-- Ferns look scratchy at small sizes.
-- The centre of the ground, deep below the path, is plain red where the bands run out.
-- **She blends into the Mahua's trunk** when passing in front of it: both are warm and densely patterned. Needs a fix in level art (soften the tree behind the path) before the vertical slice.
+- The Mahua's painted leaves keep an ink outline while the foliage around has none: deliberate, but worth your eye.
+- Leaves on shrubs are large and simple close up.
+- In the first version she blends into the Mahua's trunk. In the evolved forest the tree stands in haze behind her; still worth watching at the red ribbon.
+- **Speed on a real Mac is unmeasured.** The evolved forest draws many large see-through pictures. If it is not smooth, the shafts and mist layers are the first to thin out.
+- The evolved forest has no vine yet, so climbing can only be tried in the first version (V).
+- She cannot drop into the hollow under the log.
+- Some vault moss hangs in straight-topped curtains, and one root end is visibly cut.
 - When climbing, her hands hold a point in front of the vine rather than wrapping round it.
 - The vine has no way onto the branch at its top yet.
 - Turning round mirrors her, so the staff changes hands.

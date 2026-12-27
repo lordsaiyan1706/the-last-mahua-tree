@@ -26,6 +26,8 @@ Sources are in `art/studio/`, files in `game/assets/`.
 
 All files are WebP; all have transparency except the sky.
 
+The current forest's pieces are listed in [VISUAL_EVOLUTION.md](VISUAL_EVOLUTION.md#8-the-pieces). Entries above marked forest belong to the first version, kept for comparison.
+
 ## Design references (for people, not loaded by the game)
 
 Seven boards per character in `art/concepts/traveller/` and `art/concepts/baghdev/`, made by `art/studio/boards.py`.

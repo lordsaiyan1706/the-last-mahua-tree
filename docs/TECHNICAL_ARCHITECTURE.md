@@ -57,7 +57,11 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `art/studio/{traveller,baghdev,mahua,forest}.py` | the drawings, split into parts or layers |
 | `art/studio/build.py` | renders and exports everything in parallel |
 | `art/studio/export_puppet.py` | cuts the Traveller into game parts, plus the ground line and vine |
-| `game/scenes/forest.tscn`, `game/src/forest.gd` | the forest with parallax, camera and the tree's fade |
+| `art/studio/painterly.py`, `golden.py`, `scene_golden.py` | natural painting, the forest pieces, and their placement |
+| `game/scenes/golden.tscn`, `game/src/golden.gd` | the current forest: light, air, camera, shadows, fade |
+| `game/scenes/forest.tscn`, `game/src/forest.gd` | the first version, kept for comparison (V) |
+| `game/shaders/depth, air, rays, mist, mahua_light, rim, vignette` | the atmosphere |
+| `game/tests/walkthrough.tscn`, `compare.gd` | walks the whole forest; switches versions |
 | `game/src/traveller.gd` | movement: input, speed, jumping, climbing |
 | `game/src/puppet.gd` | the body: poses, gait, limb solving, springs, scarf, face |
 | `game/tests/motion.tscn` | measures movement and lays it out frame by frame |
@@ -90,11 +94,17 @@ godot --headless --path game --import
 ```bash
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --resolution 1920x1080 -- --bloom=1 --zoom=0.62 --camera=2048,890 --shot=/tmp/shot.png
 ```
-Options after `--`: `--bloom=0..1`, `--x=` (Traveller), `--camera=x,y` (fixed view), `--zoom=`, `--demo`, `--shot=file.png`.
+Options after `--`: `--bloom=0..1`, `--x=` (Traveller), `--camera=x,y` (fixed view), `--zoom=`, `--demo` (or `--demo=log`, `tree`, `vault`), `--shot=file.png`.
 
-Movement tests (numbers only, a few seconds):
+Tests (numbers only, a few seconds each):
 ```bash
 godot --headless --path game res://tests/motion.tscn
+```
+```bash
+godot --headless --fixed-fps 60 --path game res://tests/walkthrough.tscn
+```
+```bash
+godot --headless --path game -s res://tests/compare.gd
 ```
 A film of a fixed demonstration:
 ```bash

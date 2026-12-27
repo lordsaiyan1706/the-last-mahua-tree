@@ -3,10 +3,20 @@ extends Node
 
 const KEYS := {
 	&"move_left": [KEY_A, KEY_LEFT], &"move_right": [KEY_D, KEY_RIGHT], &"move_up": [KEY_W, KEY_UP], &"move_down": [KEY_S, KEY_DOWN],
-	&"jump": [KEY_SPACE], &"walk": [KEY_SHIFT], &"interact": [KEY_E], &"bloom": [KEY_B], &"zoom_in": [KEY_EQUAL], &"zoom_out": [KEY_MINUS],
+	&"jump": [KEY_SPACE], &"walk": [KEY_SHIFT], &"interact": [KEY_E], &"bloom": [KEY_B], &"compare": [KEY_V], &"zoom_in": [KEY_EQUAL], &"zoom_out": [KEY_MINUS],
 }
 const BUTTONS := {&"jump": JOY_BUTTON_A, &"interact": JOY_BUTTON_X, &"bloom": JOY_BUTTON_Y}
 const STICK := {&"move_left": [JOY_AXIS_LEFT_X, -1.0], &"move_right": [JOY_AXIS_LEFT_X, 1.0], &"move_up": [JOY_AXIS_LEFT_Y, -1.0], &"move_down": [JOY_AXIS_LEFT_Y, 1.0]}
+
+
+var carry_x := -1.0                    # her place, as a share of the world's width, when switching versions
+
+
+## Swaps between the evolved forest and the first version, keeping her in the same part of it.
+func compare(from: Node, share: float) -> void:
+	carry_x = share
+	var old := from.scene_file_path.ends_with("golden.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://scenes/forest.tscn" if old else "res://scenes/golden.tscn")
 
 
 func _enter_tree() -> void:
