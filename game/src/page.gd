@@ -17,6 +17,7 @@ const WORDS := {   # keyboard, gamepad
 	&"hold": ["Hold on! The deer will leap", "Hold on! The deer will leap"],
 	&"follow": ["Follow the old fish. Its wake will carry you", "Follow the old fish. Its wake will carry you"], &"beam": ["The lotus is asleep. What does a flower wake to?", "The lotus is asleep. What does a flower wake to?"], &"stream": ["E   to turn the water", "X   to turn the water"], &"aboard": ["Step onto the flower", "Step onto the flower"], &"lean": ["Lean left and right to steer", "Lean left and right to steer"],
 	&"still": ["Be still", "Be still"], &"fireflies": ["Fireflies will stay with you, for a while", "Fireflies will stay with you, for a while"], &"lit": ["Some things are only there while light touches them", "Some things are only there while light touches them"], &"moon": ["The wind takes your fireflies. Go with the moonlight", "The wind takes your fireflies. Go with the moonlight"], &"send": ["B   to send your light ahead", "Y   to send your light ahead"], &"follow_deer": ["Run. The light will hold you", "Run. The light will hold you"],
+	&"lung": ["The roots breathe. Open your scarf when they do", "The roots breathe. Open your scarf when they do"], &"weigh": ["One goes down, the other goes up", "One goes down, the other goes up"], &"asleep": ["It sleeps. Something is still missing", "It sleeps. Something is still missing"], &"climb_out": ["Climb!", "Climb!"],
 	&"remember": ["B   to remember", "Y   to remember"], &"dry": ["This was full of water once", "This was full of water once"], &"sapling": ["A tree could have grown here", "A tree could have grown here"], &"stuck": ["Roots hold it now. They did not always", "Roots hold it now. They did not always"], &"hide": ["Stand behind something when its light comes", "Stand behind something when its light comes"],
 	&"skip": ["Space   to skip", "A   to skip"],
 	&"touch": ["E   to touch", "X   to touch"],
@@ -68,6 +69,11 @@ func _ready() -> void:
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dark)
 	move_child(dark, 0)
+	if Controls.touch:
+		_pad = true                                    # the buttons on the glass carry a gamepad's letters
+		var glass: Control = (load("res://src/touch.gd") as GDScript).new()
+		glass.set(&"page", self)
+		add_child(glass)
 	_make_menu()
 
 
@@ -128,7 +134,7 @@ func resume() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey: _pad = false
+	if event is InputEventKey and not Controls.touch: _pad = false
 	elif event is InputEventJoypadButton: _pad = true
 	if not event.is_action_pressed(&"pause") and not (event.is_action_pressed(&"ui_cancel") and _shade.visible): return
 	get_viewport().set_input_as_handled()

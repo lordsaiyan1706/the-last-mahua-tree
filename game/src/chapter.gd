@@ -108,6 +108,7 @@ func begin(title: String, small: String) -> void:
 		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty()
 		if _title_up: page.title(title, small)
 		page.fade(0.0, 2.4)
+	if Controls.touch: ($Environment as WorldEnvironment).environment.glow_enabled = false      # phones: the grade does the work
 	Engine.time_scale = TEMPO if director == null else 1.0
 
 

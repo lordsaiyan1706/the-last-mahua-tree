@@ -9,12 +9,14 @@ global uniform vec3 walker;                 // world x, y, and how fast she is m
 global uniform vec4 thump;                 // where she last landed: world x, y, seconds ago, how hard
 global uniform sampler2D life_map : filter_linear, repeat_disable;
 global uniform vec3 life_span;             // where the map begins, how wide it is, how far it counts (see bloom.gd)
+global uniform float fine;                 // 1: every touch of light; 0: fewer looks at the picture, for phones
 uniform float haze : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float wind = 0.0;                   // px at the free end
 uniform float anchor = 1.0;                 // UV.y that stays still (0 for hanging things)
 uniform float bend = 0.0;                   // px of give when she passes
 uniform float sink = 0.0;                   // fade the foot into mist
+uniform float crest = 0.0;                  // fade the top away
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 uniform float edge = 1.0;                   // how much sun its rim catches
 uniform float mass = 0.0;                   // 1: earth and rock. Lit along its top, and dark within
@@ -68,12 +70,13 @@ void fragment() {
 	// the sun behind it: where this pixel is solid and the next one toward the light is not
 	vec2 way = normalize(to_sun + vec2(0.0, -0.55));
 	vec2 step_ = vec2(dot(way, side), dot(way, down)) * TEXTURE_PIXEL_SIZE;
-	float open = 1.0 - texture(TEXTURE, at + step_ * 5.0).a;
-	open = open * 0.65 + 0.35 * (1.0 - texture(TEXTURE, at + step_ * 13.0).a);
+	float open = haze < 0.6 || fine > 0.5 ? 1.0 - texture(TEXTURE, at + step_ * 5.0).a : 0.0;
+	if (fine > 0.5) open = open * 0.65 + 0.35 * (1.0 - texture(TEXTURE, at + step_ * 13.0).a);
 	if (mass > 0.0) {
 		float top = 1.0 - texture(TEXTURE, at - down * TEXTURE_PIXEL_SIZE * 40.0).a;
 		float under = 1.0 - texture(TEXTURE, at - down * TEXTURE_PIXEL_SIZE * 130.0).a;
-		float flank = 1.0 - texture(TEXTURE, at + side * sign(to_sun.x) * TEXTURE_PIXEL_SIZE * 34.0).a;
+		float flank = 0.0;
+		if (fine > 0.5) flank = 1.0 - texture(TEXTURE, at + side * sign(to_sun.x) * TEXTURE_PIXEL_SIZE * 34.0).a;
 		float g3 = dot(body, vec3(0.3, 0.55, 0.15));
 		body = mix(vec3(0.0085, 0.0118, 0.0102) + body * 0.10, mix(vec3(g3), body, 0.8), clamp(0.30 * under + 0.62 * top + 0.40 * flank, 0.0, 1.0));
 		grey *= 0.25 + 0.75 * max(top, flank * 0.7);
@@ -83,6 +86,6 @@ void fragment() {
 	vec3 air = mix(haze_away.rgb, haze_near_sun.rgb, glow);
 	float thickness = clamp(haze + glow * 0.34 * smoothstep(0.02, 0.4, haze), 0.0, 1.0);
 	c.rgb = mix(body, air, thickness);
-	c.a *= opacity * tint.a * (1.0 - sink * smoothstep(0.72, 1.0, UV.y));
+	c.a *= opacity * tint.a * (1.0 - sink * smoothstep(0.72, 1.0, UV.y)) * (1.0 - crest * (1.0 - smoothstep(0.02, 0.30, UV.y + 0.04 * sin(UV.x * 23.0))));
 	COLOR = c * tone;
 }

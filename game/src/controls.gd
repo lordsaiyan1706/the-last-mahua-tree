@@ -9,6 +9,7 @@ const BUTTONS := {&"jump": JOY_BUTTON_A, &"interact": JOY_BUTTON_X, &"strike": J
 const STICK := {&"move_left": [JOY_AXIS_LEFT_X, -1.0], &"move_right": [JOY_AXIS_LEFT_X, 1.0], &"move_up": [JOY_AXIS_LEFT_Y, -1.0], &"move_down": [JOY_AXIS_LEFT_Y, 1.0]}
 
 
+var touch := OS.has_feature("mobile") or OS.get_environment("MAHUA_TOUCH") == "1"      # played with thumbs
 var carry_x := -1.0                    # her place, as a share of the world's width, when switching versions
 
 
@@ -20,13 +21,15 @@ func compare(from: Node, share: float) -> void:
 
 
 func _enter_tree() -> void:
+	RenderingServer.global_shader_parameter_set(&"fine", 0.0 if touch else 1.0)
 	for action: StringName in KEYS:
 		InputMap.add_action(action, 0.2)
 		for key: Key in KEYS[action]:
 			var e := InputEventKey.new()
 			e.physical_keycode = key
 			InputMap.action_add_event(action, e)
-	for click: Array in [[&"strike", MOUSE_BUTTON_LEFT], [&"dash", MOUSE_BUTTON_RIGHT]]:
+	if touch: Input.emulate_mouse_from_touch = true
+	for click: Array in [] if touch else [[&"strike", MOUSE_BUTTON_LEFT], [&"dash", MOUSE_BUTTON_RIGHT]]:
 		var e := InputEventMouseButton.new()
 		e.button_index = click[1]
 		InputMap.action_add_event(click[0], e)

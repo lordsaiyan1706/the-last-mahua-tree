@@ -1,4 +1,4 @@
-extends Chapter
+extends "res://src/remembers.gd"
 ## Chapter 5: The Lost Patterns. An old settlement the forest has taken. She learns to remember: for a few breaths the place is what it was.
 ## Bridges are whole, the tank is full, a sapling can be tended. What she changes then is different now. And the Watcher walks only now.
 
@@ -7,10 +7,7 @@ const TANK := {near = Color("98a49c"), away = Color("26343a"), shade = Color(0.7
 const HIGH := {near = Color("bcb8a4"), away = Color("3e484a"), shade = Color(0.82, 0.86, 0.88), sun = Vector2(0.66, 0.30), zoom = 0.68, lift = 0.0}
 const WATCHED := {near = Color("8f9a92"), away = Color("20292d"), shade = Color(0.70, 0.78, 0.84), sun = Vector2(0.44, 0.20), zoom = 0.70, lift = 40.0}
 const DREAD := {near = Color("a08c78"), away = Color("241f22"), shade = Color(0.80, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.72, lift = 20.0}
-const THEN := {near = Color("f0c987"), away = Color("5a5a3a"), shade = Color(1.0, 0.92, 0.78)}
 const WAY: Array = [[4300, COLD], [5200, TANK], [6000, TANK], [6500, COLD], [7300, HIGH], [10700, HIGH], [11600, WATCHED], [14900, WATCHED], [15700, COLD], [17300, COLD], [18000, DREAD], [21700, DREAD], [22600, COLD], [24800, COLD]]
-const BREATH := 6.5                      # seconds she can remember
-const REST := 2.4                        # seconds until she can do it again in full
 const WET := 730.0
 const DRY := 1245.0
 const CHASE_FROM := 17650.0
@@ -18,20 +15,11 @@ const CHASE_LIGHT := 7
 const SAFE_LIGHT := 8
 const Watcher := preload("res://src/watcher.gd")
 
-var past := 0.0                          # 0 now, 1 then
-var remembering := false
-var held_breath := 1.0
 var tended := false
 var door_open := false
 var watcher: Watcher
 var fade: Fade
-var _ring := 0.0
-var _kept := 0.0                         # how far the colours have come back for good
-var _motes: Array[Sprite2D] = []
 var _stone: Dictionary
-var _slow := 0.0
-var _time := 0.0
-var _was_pressed := false
 
 
 func _ready() -> void:
@@ -46,7 +34,6 @@ func _ready() -> void:
 		moods.append(m)
 	read_land("res://assets/environment/chapter5/pieces.json")
 	_stone = add_lamp($Memory.position + Vector2(0, -90), $Memory.position.y, 0.0)
-	for t in $Times.get_children(): t.set(&"world", self)
 	($Waters/Tank as Water).cut(land[1], [], WET)
 	watcher = Watcher.new()
 	watcher.world = self
@@ -63,10 +50,9 @@ func _ready() -> void:
 	traveller.scarf_awake = true
 	traveller.glide_fall = 520.0                          # the air in the ruins hardly holds her
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night"]
-	for i in 6: _motes.append(spot(Vector2.ZERO, Vector2(17, 17), Color(1.5, 1.1, 0.55, 0.0)))
 	begin("The Lost Patterns", "Chapter Five")
-	bloom.hand = true
-	bloom._shown = 1.0
+	_kept_from = 23800.0
+	start_remembering()
 	_settle()
 
 
@@ -99,16 +85,6 @@ func _cinematic() -> Node: return null                      # its story is still
 func done(what: StringName) -> bool: return tended if what == &"tended" else true
 
 
-func mood(x: float) -> Dictionary:
-	var m := super(x)
-	if director != null: return m
-	var p := smoothstep(0.0, 1.0, maxf(past, _kept))
-	if p <= 0.0: return m
-	m = m.duplicate()
-	for k: String in ["near", "away", "shade"]: m[k] = lerp(m[k], THEN[k], p * 0.88)
-	return m
-
-
 func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	_time += delta
@@ -122,74 +98,10 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if director != null: return
 	_remember(delta)
+	($Waters/Tank as Water).set_level(lerpf(DRY, WET, smoothstep(0.0, 1.0, past)))
+	$Waters/Tank.visible = past > 0.01
 	_stone_and_door(delta)
 	_chase()
-
-
-# ------------------------------------------------------------------ remembering
-
-func _remember(delta: float) -> void:
-	var pressed := Input.is_action_pressed(&"bloom")
-	var now := pressed and not _was_pressed
-	_was_pressed = pressed
-	if now and not busy and traveller.wisdom.has(&"memory"):
-		if remembering: _let_go()
-		elif held_breath > 0.16: _go_back()
-	if busy and remembering and not finished: remembering = false
-	if remembering:
-		held_breath -= delta / BREATH
-		if held_breath <= 0.0 and not _inside(false): held_breath = 0.0; _let_go()
-	else: held_breath = minf(1.0, held_breath + delta / REST)
-	past = move_toward(past, 1.0 if remembering else 0.0, delta * 3.6)
-	var tank := $Waters/Tank as Water
-	tank.set_level(lerpf(DRY, WET, smoothstep(0.0, 1.0, past)))
-	tank.visible = past > 0.01
-	_slow = maxf(0.0, _slow - delta)
-	Engine.time_scale = lerpf(TEMPO, 0.40, smoothstep(0.0, 0.10, _slow))
-
-
-func _go_back() -> void:
-	if _inside(true): Sound.play(&"knock", 0.4); return          # something stood here then
-	remembering = true
-	_ring = 60.0
-	Sound.play(&"wake", 0.34, 1.25)
-	Sound.answer(0.34)
-	if not traveller.is_on_floor(): _slow = 0.22
-	shake(3.0, 0.3)
-
-
-func _let_go() -> void:
-	if _inside(false): return
-	remembering = false
-	Sound.play(&"openair", 0.45, 0.6)
-	if not traveller.is_on_floor(): _slow = 0.22
-
-
-## Would she be caught inside something, once it is there again?
-func _inside(then: bool) -> bool:
-	for t in $Times.get_children(): if bool(t.get_meta(&"then")) == then and not (t.has_meta(&"after") and not done(StringName(t.get_meta(&"after")))) and t.call(&"holds", traveller.position - Vector2(0, 6)): return true
-	return false
-
-
-## Colour runs outward from her, and drains when she lets go.
-func _colour(delta: float) -> void:
-	_ring = _ring + 2700.0 * delta if remembering else maxf(0.0, _ring - 5200.0 * delta)
-	var x := bloom._from
-	for c in bloom.life.size():
-		var goal := 1.0 if remembering and absf(x - traveller.position.x) < _ring else 0.0
-		if _kept > 0.0 and absf(x - 23800.0) < _kept * 26000.0: goal = 1.0
-		bloom.life[c] = move_toward(bloom.life[c], goal, delta * (4.5 if goal > 0.0 else 2.4))
-		x += bloom._cell
-
-
-## Her breath, as six small lights that go out one after another.
-func _motes_round_her(delta: float) -> void:
-	for i in 6:
-		var s := _motes[i]
-		var t := _time * 1.1 + i * TAU / 6.0
-		s.position = s.position.lerp(traveller.position + Vector2(cos(t) * 78.0, -112.0 + sin(t) * 30.0 + 8.0 * sin(_time * 2.0 + i)), 1.0 - exp(-9.0 * delta))
-		var on := (remembering or held_breath < 0.99) and held_breath * 6.0 > float(i) + 0.05 and traveller.wisdom.has(&"memory") and not busy
-		s.modulate.a = move_toward(s.modulate.a, 0.85 if on else 0.0, delta * 3.0)
 
 
 # ------------------------------------------------------------------ the stone and its door
@@ -236,9 +148,7 @@ func _lost() -> bool: return traveller.position.y > (1500.0 if traveller.positio
 func _calm_down() -> void:
 	fade.reset()
 	watcher.reset()
-	remembering = false
-	past = 0.0
-	held_breath = 1.0
+	forget()
 
 
 func _own_feeling() -> StringName:

@@ -242,6 +242,7 @@ func _swim(delta: float, wish: float, up: float) -> void:
 		if deep < 165.0:                                                      # out of the water in one leap
 			velocity.y = -1120.0
 			_sprung = true
+			_air_jump = true
 			position.y -= 34.0
 			swimming = false
 			jumped.emit()

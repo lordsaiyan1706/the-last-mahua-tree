@@ -27,6 +27,7 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [rendering]
 
@@ -68,6 +69,10 @@ thump={
 life_map={
 "type": "sampler2D",
 "value": ""
+}
+fine={
+"type": "float",
+"value": 1.0
 }
 life_span={
 "type": "vec3",
