@@ -164,6 +164,7 @@ func _beds() -> void:
 	Sound.bed(&"chase", 0.8 * hunted)
 	Sound.bed(&"fade", (0.75 * hunted * clampf(1.4 - (traveller.position.x - fade.x) / 900.0, 0.2, 1.0)) + 0.5 * watcher.alarm)
 	Sound.bed(&"breath", 0.4 if remembering else 0.0)
+	Sound.bed(&"dance", 0.55 if remembering and hunted < 0.05 else 0.0)          # the village as it was, from far away
 
 
 # ------------------------------------------------------------------ touching

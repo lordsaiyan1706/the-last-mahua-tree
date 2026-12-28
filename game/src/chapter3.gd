@@ -114,6 +114,7 @@ func _beds() -> void:
 	Sound.bed(&"forest", maxf(0.55 * (1.0 - smoothstep(5600.0, 7600.0, x)), 0.7 * dawn))
 	Sound.bed(&"storm", 0.85 * storm)
 	Sound.bed(&"gallop", 0.95 * riding)
+	Sound.bed(&"ride", 1.0 * riding)
 	Sound.bed(&"battle", 0.95 * battle)
 	Sound.bed(&"fade", clampf(1.25 - (x - fade.x) / 1400.0, 0.25, 0.9) * fade.power)
 	Sound.bed(&"breath", 0.0 if traveller.gusts.is_empty() else 0.8 * (traveller.gusts[0] as Gust).strength())

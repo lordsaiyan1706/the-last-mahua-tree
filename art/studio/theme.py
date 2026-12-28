@@ -1,3 +1,4 @@
+# No longer used in the game since 28 Dec 2026 (songs.py). Running it would overwrite the songs in game/assets/sound.
 """
 The title song, "By the Fire". Written for this game: guitar at night, and two groups of people humming to one another across a fire.
 

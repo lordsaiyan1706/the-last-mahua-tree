@@ -12,9 +12,8 @@
 - The Water Stairs has been played in part by one person, who got stuck at the third pool; that was changed and has not been played again by a person.
 - The Night Garden too has been played only by an automated player.
 - The Stepped Well has been played only by an automated player: whether its puzzles are clear, and how long they take a person, is unknown.
-- The spirit music and the sounds of X were measured in a recording of the running game, not listened to by anyone yet.
-- The new cinematics were checked in stills and by measurement; nobody has listened to their music.
-- The voice in the opening was made on a free ElevenLabs plan: settle its licence before any release. It was checked by measurement, not by ear.
+- The songs and the storyteller in the game were measured, not listened to, by their maker. The lead has heard the four songs; the voice and the balance in play are still to be heard.
+- ElevenLabs songs and voice: confirm their licence before a commercial release.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
 - Chapter 3 has not been played by a person. The ride's speed, the swings and the Pale Moth are first guesses.
 - The deer has nine drawings, so at full gallop it moves less smoothly than she does.

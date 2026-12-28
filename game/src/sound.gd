@@ -2,8 +2,9 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit"]
-const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4"]      # heard in the cinematics only. In play the forest does the talking, except near a being of light: the bed "spirit"
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride"]
+const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
+const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
 const LINGER := 13.0                     # seconds
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
@@ -24,8 +25,9 @@ var night := 0.0                         # birds sleep, crickets do not
 var _muffle: AudioEffectLowPassFilter
 var _teller: AudioStreamPlayer            # the storyteller of the opening
 var _music: AudioStreamPlayer            # what steps back while he speaks
-var _music_level := 1.0
 var _aside := 0.0
+var _world := 0
+var _soon := 0.0                         # seconds in which he is about to begin
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _beds := {}
@@ -41,8 +43,13 @@ func _ready() -> void:
 	var limit := AudioEffectHardLimiter.new()        # many things at once must never crackle
 	limit.ceiling_db = -1.5
 	AudioServer.add_bus_effect(0, limit)
+	AudioServer.add_bus()                            # everything but the storyteller, so that all of it can step back for him
+	_world = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(_world, &"World")
+	AudioServer.set_bus_send(_world, &"Master")
 	for i in 24:
 		var v := AudioStreamPlayer.new()
+		v.bus = &"World"
 		add_child(v)
 		_voices.append(v)
 	_teller = AudioStreamPlayer.new()
@@ -51,6 +58,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		p.stream = _loop(bed)
 		p.volume_db = -80.0
+		p.bus = &"World"
 		add_child(p)
 		_beds[bed] = p
 		_want[bed] = 0.0
@@ -88,7 +96,6 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0) -> void:
 	v.play()
 	if sound in MUSIC:
 		_music = v
-		_music_level = volume
 	elif v == _music: _music = null
 
 
@@ -102,7 +109,10 @@ func music_away(seconds: float) -> void:
 	t.tween_callback(v.stop)
 
 
-## The storyteller. Music steps back for as long as he is speaking.
+## The storyteller. All else steps back for as long as he is speaking.
+func make_way(seconds: float) -> void: _soon = seconds
+
+
 func speak(line: StringName) -> void:
 	if not ResourceLoader.exists(FOLDER + line + ".ogg"): return          # not recorded yet: the words are on the screen
 	_teller.stream = _stream(line)
@@ -126,6 +136,7 @@ func silence() -> void:
 ## Stops short sounds that are still ringing (a skipped opening).
 func hush() -> void:
 	_teller.stop()
+	_soon = 0.0
 	for v in _voices: v.stop()
 
 
@@ -141,15 +152,17 @@ func _wish(b: StringName) -> float:
 		&"insects": return place * maxf(alive, night) * (0.15 + 0.30 * night) * held
 		&"dark": return place * night * 0.75 * held
 		&"leaves": return place * (0.08 + 0.14 * alive + 0.36 * stir) * held
-		&"spirit": return 1.6 * _with
+		&"spirit": return 1.15 * _with
 	return _want[b]
 
 
 func _process(delta: float) -> void:
 	_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, 700.0 if under_water else 20500.0, 1.0 - exp(-(9.0 if under_water else 4.0) * delta))
-	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 2.4       # the rest is echo
+	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 0.7       # the rest is echo
+	_soon = maxf(0.0, _soon - delta)
+	speaking = speaking or _soon > 0.0
 	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
-	if _music != null: _music.volume_db = linear_to_db(_music_level * (1.0 - 0.80 * _aside))
+	AudioServer.set_bus_volume_db(_world, -14.0 * _aside)
 	_company(delta)
 	_small_hours(delta)
 	for b in BEDS:
@@ -169,8 +182,11 @@ func _process(delta: float) -> void:
 func _company(delta: float) -> void:
 	if company > 0.05: _stays = LINGER
 	elif not get_tree().paused: _stays = maxf(0.0, _stays - delta)
-	if company < 0.0 or _music != null or _teller.playing or _want[&"battle"] + _want[&"chase"] + _want[&"gallop"] > 0.05: _stays = 0.0
+	if company < 0.0 or _music != null or _teller.playing or _want[&"battle"] + _want[&"chase"] + _want[&"gallop"] + _singing() > 0.05: _stays = 0.0
 	_with = maxf(company, 0.75) if _stays > 0.0 else 0.0
+
+
+func _singing() -> float: return _want[&"theme"] + _want[&"dance"] + _want[&"ride"]
 
 
 ## The small things: a ting in the fog now and then, something far away, and the moments when everything holds its breath.
@@ -179,7 +195,7 @@ func _small_hours(delta: float) -> void:
 	hush_in -= delta
 	_quiet = move_toward(_quiet, 1.0 if hush_in < 0.0 and hush_in > -7.0 else 0.0, delta * 0.45)
 	if hush_in < -11.0: hush_in = randf_range(38.0, 75.0)
-	if place < 0.05 or _want[&"battle"] + _want[&"chase"] + _want[&"theme"] + _want[&"gallop"] > 0.05 or (_teller.playing or _music != null) or get_tree().paused: return
+	if place < 0.05 or _want[&"battle"] + _want[&"chase"] + _want[&"gallop"] + _singing() > 0.05 or (_teller.playing or _music != null) or get_tree().paused: return
 	_ting_in -= delta * (1.0 + 0.8 * alive)
 	if _ting_in < 0.0:
 		_ting_in = randf_range(5.0, 13.0)

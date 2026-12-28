@@ -1,3 +1,4 @@
+# No longer used in the game since 28 Dec 2026 (songs.py). Running it would overwrite the songs in game/assets/sound.
 """
 Music for the scenes between the chapters. It is the title song (theme.py), broken up: in none of them does the tune reach its last note,
 as the grandmother stopped before the end. The last chapter is meant to be the first to finish it.

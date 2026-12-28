@@ -18,12 +18,12 @@ Played by the game itself, not a film file (`game/src/opening.gd`), and timed to
 Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVIEW]**. What the village is based on: [VILLAGE_RESEARCH.md](VILLAGE_RESEARCH.md).
 
 ### The storyteller
-A deep, slow voice speaks the lines above; the words stay on screen as subtitles. The two about the old woman are not recorded yet. Who he is, and the whole story: [STORY.md](STORY.md).
-- Recorded with ElevenLabs (model `eleven_v4`, library voice "Vedant - Deep, Warm, Expressive"). A second reading, "Harish - Cinematic Narrator", is kept as a spare. Raw recordings: `art/voice/`.
-- `python3 art/studio/voice.py vedant` (or `harish`) cuts the lines, slows them by 6 %, lowers them a semitone and adds a dark echo: `game/assets/sound/voice_0..9.ogg`.
-- The music steps back by 14 dB while he speaks and comes back after. Skipping stops him at once.
+Second voice, 28 Dec 2026: the lead could not make out the first one (too deep, and my treatment lowered it and gave it a dark echo). All 34 lines of the opening and the three story scenes are now spoken by one storyteller, and the words stay on screen. The whole story: [STORY.md](STORY.md).
+- ElevenLabs, model `eleven_v4`, library voice "Moksh - Storyteller", one sitting for each scene. Recordings: `art/voice/`.
+- `python3 art/studio/voice.py` cuts the lines, slows them by 5 % without lowering them, takes out the rumble and brings the consonants forward. 1 to 6 kHz, where words are told apart, now carries about 24 % of his sound; before, under 2 %.
+- Everything else (music, forest, effects) steps back by 14 dB from just before he speaks. Measured in a recording of the running game, he stands 9 to 22 dB above the rest in every line. Skipping stops him at once.
 - He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
-- **Licence: not cleared for sale.** Made on ElevenLabs' free plan, which allows no commercial use and asks for a credit to elevenlabs.io on anything published ([their help page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform), read 27 Dec 2026). Before the game, a demo or a trailer earns money, make the lines again on a paid plan (about 650 credits a reading) or use a real actor. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
+- **Licence:** made on the paid Starter plan. Read the [music terms](https://elevenlabs.io/music-terms) and confirm with ElevenLabs before a commercial release. The truest version would still be a paid, credited Gond storyteller, perhaps also in Gondi.
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.
@@ -41,7 +41,21 @@ Each light saves. `user://journey.cfg` holds each chapter separately and which c
 godot --headless --fixed-fps 60 --path game -s res://tests/menus.gd
 ```
 
-## The title song: "By the Fire"
+## The songs
+Chosen by the lead on 28 Dec 2026 in place of all earlier music. Made with ElevenLabs Music v2.5 (`art/music`), prepared by `art/studio/songs.py`: loops without a seam, quiet, their rumble held back. Asked for without guitar: two-headed hand drums, clay pot and log drums, iron scraper, ankle bells, jew's harp, buffalo horn, and humming voices that answer each other, over low strings. No words, no real melody, no flute of the Anga, no kingri or bana.
+
+| Song | Where |
+|---|---|
+| Main theme | title screen; the opening from the day everything stops; story scenes; the last morning (Chapter 6) |
+| Village dance | the good days in the opening; softly, when she sees the village as it was (Chapter 5, the Stepped Well) |
+| The flood | the river ride (Chapter 2) and the deer's run (Chapter 3), under the water and the hooves |
+| Night spirits | near a being of light; story scenes |
+
+Walking through the forest has no music. Baghdev's scene is silent.
+
+**Licence:** Starter plan: as read on 28 Dec 2026, [the terms](https://elevenlabs.io/music-terms) exclude "Studio Games" but not indie games under $500,000 revenue, and forbid Spotify and the like. Confirm before release. **[REVIEW]** The songs are AI music inspired by Gondi song, not Gondi music; a Gond musician, paid and credited, would be the real thing.
+
+## An earlier title song: "By the Fire" (no longer used)
 Second song, 27 Dec 2026. The first ("The Last Flower") had Gondi instruments on an invented tune; the lead said it did not feel right. This one is built from how the songs are made. `art/studio/theme.py`, 2 min 17 s, loops. Every instrument and voice is synthesised (`art/studio/strings.py`).
 
 Studied: Roderic Knight's notes to *The Muria and Maria Gonds of Madhya Pradesh* ([Folkways FW 4028](https://folkways-media.si.edu/docs/folkways/artwork/FW04028.pdf), 1983).

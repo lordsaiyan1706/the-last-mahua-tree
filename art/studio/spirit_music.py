@@ -1,3 +1,4 @@
+# No longer used in the game since 28 Dec 2026 (songs.py). Running it would overwrite the songs in game/assets/sound.
 """
 "Company": what is heard while a being of light is near. Asked for by the lead, 28 Dec 2026: slow, and in play only then.
 Sixteen slow bars, made to go round without a seam. Written for this game, in the notes of the title song (D F G A C and now and then E or B): held air, single guitar notes left to ring,

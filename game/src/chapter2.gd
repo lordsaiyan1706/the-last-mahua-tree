@@ -465,6 +465,7 @@ func _beds() -> void:
 	Sound.bed(&"falls", clear * clampf(1.25 - absf(p.x - 19500.0) / 1900.0, 0.0, 1.0) * 0.95 + (0.4 * clampf(1.0 - absf(p.x - 7600.0) / 900.0, 0.0, 1.0) if awake[&"First"] else 0.0))
 	var battle := 1.0 if guardian.awake and not guardian.gone else 0.0
 	Sound.bed(&"battle", 0.95 * battle)
+	Sound.bed(&"ride", 1.0 * flood)
 	Sound.bed(&"under", 0.9 if traveller.head_under else 0.0)
 	var air := 0.0
 	for d: Node2D in $WarmAir.get_children(): air = maxf(air, 1.0 - p.distance_to(Vector2(d.position.x, p.y)) / 420.0)

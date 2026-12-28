@@ -132,6 +132,7 @@ func _process(delta: float) -> void:
 	Sound.bed(&"forest", 0.62)
 	Sound.bed(&"deep", 0.35 if traveller.position.y > 1200.0 and not traveller.swimming else 0.0)
 	Sound.bed(&"breath", 0.4 if remembering else 0.0)
+	Sound.bed(&"dance", 0.5 if remembering else 0.0)
 	Sound.bed(&"under", 0.8 if traveller.head_under else 0.0)
 	_patience(delta)
 	finish_frame(delta)

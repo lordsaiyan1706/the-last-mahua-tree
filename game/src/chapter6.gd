@@ -237,6 +237,7 @@ func _beds() -> void:
 	var inside := smoothstep(3400.0, 4200.0, traveller.position.x) * (1.0 - smoothstep(-2600.0, -3300.0, traveller.position.y))
 	Sound.night = (1.0 - inside) * (1.0 - dawn)
 	Sound.bed(&"forest", 0.55 * (1.0 - 0.7 * inside) + 0.25 * dawn)
+	Sound.bed(&"theme", 1.1 * dawn)
 	Sound.bed(&"deep", 0.62 * inside * (0.4 if climbing_out else 1.0))
 	Sound.bed(&"breath", 0.5 * draught(clampi(roundi((traveller.position.x - 4150.0) / 570.0), 0, 2)) if traveller.position.x > 3700.0 and traveller.position.x < 5750.0 else (0.35 if remembering else 0.0))
 	Sound.bed(&"fade", 0.8 * clampf(1.5 - (grey - traveller.position.y) / 900.0, 0.25, 1.0) if climbing_out else 0.0)

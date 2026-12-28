@@ -67,13 +67,15 @@ The Stepped Well: `environment/well/` by `well.py` (28 Dec 2026).
 
 Gond colour: `environment/gond/` (20 pieces) by `gond.py`; bands on bark, earth and ruins by the same (28 Dec 2026). The lead's two reference sheets are in `art/concepts/direction`: origin to confirm.
 
-Spirit music and touch: `spirit.ogg` by `spirit_music.py`; `reach_0..2`, `touched`, `pat` by `sound.py` (28 Dec 2026).
+Touch: `reach_0..2`, `touched`, `pat` by `sound.py` (28 Dec 2026).
 
 Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds and 41 short pieces, two of them music for the opening (`prologue` is the one in use).
 
-Story between the chapters: `environment/story/` by `story.py` (the unfinished wall, its chalk drawing, river, bamboo and its patterns, moth, three small pictures, grandmother, little girl, boy, brush and bowl). Music `story_2` to `story_4` by `story_music.py`. Voice `voice_3_0` to `voice_3_6` from `art/voice/chapter3.mp3` (ElevenLabs, same licence note as below).
+Story between the chapters: `environment/story/` by `story.py` (the unfinished wall, its chalk drawing, river, bamboo and its patterns, moth, three small pictures, grandmother, little girl, boy, brush and bowl).
 
-Voice: `voice_0` to `voice_9`, the storyteller of the opening, cut by `voice.py` from `art/voice/vedant.mp3` (spare: `harish.mp3`). Made with ElevenLabs, not by our own tools; free plan, so **not cleared for release**.
+Voice: 34 lines `voice_*`, the storyteller, cut by `voice.py` from `art/voice/*.mp3`. ElevenLabs, voice "Moksh - Storyteller", paid Starter plan (28 Dec 2026).
+
+Songs: `theme`, `spirit`, `dance`, `ride`, `prologue`, `story_2` to `story_4`, made by `songs.py` from `art/music/*.mp3`. ElevenLabs Music v2.5, paid Starter plan (28 Dec 2026). Confirm the terms before release.
 
 Font: Alegreya (SIL Open Font License, included).
 

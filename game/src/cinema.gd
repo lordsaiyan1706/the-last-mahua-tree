@@ -53,6 +53,7 @@ func _wash(colour: Color, at: float) -> void:
 ## A line of the story: written, and spoken by the storyteller a breath later.
 func _tell(voice: String, words: String, seconds: float) -> void:
 	world.page.say(words, seconds)
+	Sound.make_way(0.7)
 	await _until(_time + 0.45)
 	if not _over: Sound.speak(StringName("voice_" + voice))
 
