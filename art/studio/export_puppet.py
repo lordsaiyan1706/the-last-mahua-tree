@@ -25,7 +25,7 @@ def rendered(fn, pose, modes):
     for m in modes:
         a.mode = m; a.c.save(); fn(a, pose); a.c.restore()
     a.mode = None
-    return a
+    return T.varnish(a)
 
 
 def outline_of(a):
@@ -68,7 +68,7 @@ def main():
     strip = Art(620, 400); strip.c.translate(20, 0)
     for m in ("ink", "fill"):
         strip.mode = m; T.scarf_tail(strip, {"scarf": [(x, 200) for x in np.linspace(470, 0, 6)][::-1]})
-    strip.mode = None
+    strip.mode = None; T.varnish(strip)
     for layer, a in (("outline", outline_of(strip)), ("fill", strip)):
         q = Art(540, 132); q.over(a, -14, -134)
         im = Image.fromarray(q.px, "RGBa").resize((180, 44), Image.BOX).convert("RGBA")

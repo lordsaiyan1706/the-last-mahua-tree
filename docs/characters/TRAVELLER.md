@@ -1,5 +1,8 @@
 # The Traveller: design specification
 
+> **Fifth painting, 28 Dec 2026: the concept is in the game**, asked for by the lead. [The concept](HEROINE_CONCEPT.md)'s head, bun, tie and basket at half size; body, limbs, shawl and staff repainted with the same brushes (`heroine.py`, `wanderer.py`). Joints, movement and size are unchanged. All eight expressions are painted.
+
+
 > **Fourth design, 28 Dec 2026: the girl of the app icon**, asked for by the lead. Big round head, short face, tall eye, high knot with a red tie and three loose locks, gold hoop, red dress with cut-paper marks, broad red shawl with cream stripes, basket on dark straps, striped wraps on her shins, round-knobbed staff. Painted in gouache (`art/studio/wanderer.py`). Joints and movement are unchanged. Older designs below are history.
 
 

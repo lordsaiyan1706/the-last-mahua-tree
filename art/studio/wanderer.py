@@ -1,17 +1,42 @@
 """
-The Traveller, fourth design (docs/characters/TRAVELLER.md): the girl of the app icon, painted in gouache (gouache.py). Big round head with
-a short face and a tall eye, high knot with three loose locks, red dress with cut-paper marks, broad red shawl, basket on dark straps.
+The Traveller, fifth painting (docs/characters/TRAVELLER.md): the concept of heroine.py brought into the game. Head, bun, tie and basket are
+the concept's own drawing at half its size; body, limbs, shawl and staff keep the puppet's shapes and are painted with the same brushes.
 
 Same joints as before, so the same puppet moves her. Side view, facing right; the sole line is y = 1492.
     python3 art/studio/wanderer.py out.png [expression ...]      a look at her;  export_puppet.py cuts her for the game
 """
 import sys
 from gouache import *
+import heroine as Q_
 W, H, FEET = 1300, 1600, 1492
 SKIN = (226, 126, 58); HAIR = (38, 20, 13); DRESS = (204, 36, 22); SHAWL = (222, 40, 26); PINK = (246, 196, 158); STRAP = (84, 62, 32); LEATHER = (112, 70, 38); STRAW = (232, 176, 102); WOOD = (98, 46, 26); LEGS = (86, 50, 32); GOLDEN = (236, 176, 62)
 
 
-def _t(far): return (lambda c: mix(c, (58, 36, 28), .46)) if far else (lambda c: c)
+RAMP = {SKIN: Q_.SKIN, DRESS: Q_.RED, SHAWL: Q_.RED, STRAP: Q_.STRAP, LEATHER: Q_.STRAP, STRAW: Q_.STRAW, WOOD: Q_.WOOD, LEGS: [(34, 18, 11), (60, 34, 20), (92, 54, 31), (128, 78, 44), (190, 122, 66)]}
+
+
+def gouache(a, P, c, vol, pat=None, soft=False, along=None, size=1.0, rim=.8, contour=3.2, seed=0, expose=0.0, **_):
+    """One form with the brushes of the concept. c: a colour of this file, or five mixed colours. Under limbs that share a joint lies a dark shape."""
+    P = np.asarray(P, float)[:, :2]
+    if a.mode == "ink": a.fill(P, UMBER); a.line(P, UMBER, 2.6, closed=True); return
+    C = RAMP.get(tuple(c)) if not isinstance(c, list) else c
+    if C is None: k = np.array(c, float); C = [tuple(k * .34), tuple(k * .62), tuple(k), tuple(np.minimum(255, k * 1.24)), tuple(np.minimum(255, k * 1.5 + 30))]
+    s = Q_.Study.on(a, seed=seed); s.form(P, C, vol, (lambda m: pat(m, None)) if pat else None, along=along, soft=soft, size=.72 * size, expose=expose, rim=min(1, rim + .1), rimw=1.15, contour=.55 if contour else 0, patch=.12 if soft else .85, edge=.7)
+
+
+def varnish(a):
+    """The warm glaze that goes over the finished paint, as on the concept."""
+    p = a.px[..., :3].astype(np.float32); al = np.maximum(a.px[..., 3:4].astype(np.float32), 1); v = np.clip(p / al, 0, 1); v = v * 1.13; v = np.clip(v, 0, 1); v = v * v * (3 - 2 * v) * .42 + v * .58; a.px[..., :3] = np.clip(v * np.array([1.0, .99, .97]) * al, 0, a.px[..., 3:4]).astype(np.uint8); return a
+
+
+def _far(C): return [tuple(int(v) for v in np.array(c) * np.array([.60, .56, .60]) + np.array([12, 9, 9])) for c in C]
+
+
+def _t(far): return (lambda c: _far(RAMP[tuple(c)]) if tuple(c) in RAMP else mix(c, (58, 36, 28), .46)) if far else (lambda c: c)
+WRAP = (244, 200, 138); RAMP[WRAP] = [(120, 74, 50), (176, 122, 78), (224, 172, 114), (246, 204, 142), (255, 230, 174)]
+def _one(c): return c[2] if isinstance(c, list) else c
+_dabs = paint_dabs
+def paint_dabs(a, line, w, c, *k, **q): _dabs(a, line, w, _one(c), *k, **q)
 def _q(P, x): return [(p[0] + x, *p[1:]) for p in P]
 
 
@@ -23,14 +48,14 @@ def over(a, *args, **k):
 
 # ------------------------------------------------------------------ legs
 
-def thigh(a, far, x=0): gouache(a, capsule(spline([(646 + x, 850), (650 + x, 990), (654 + x, 1150)], False), [100, 90, 68]), _t(far)(LEGS), 44, seed=1, along=86, rim=.4)
+def thigh(a, far, x=0): gouache(a, capsule(spline([(646 + x, 850), (650 + x, 990), (654 + x, 1150)], False), [100, 90, 68]), _t(far)(LEGS), 44, seed=1, along=86, rim=-.1, contour=0)
 
 
 def shin(a, far, x=0):
     t = _t(far)
     gouache(a, spline(_q([(623, 1140), (614, 1196), (619, 1262), (630, 1338), (629, 1430), (658, 1434), (662, 1340), (678, 1240), (686, 1180), (680, 1138), (652, 1112)], x)), t(SKIN), 30, seed=2, soft=True)
-    gouache(a, spline(_q([(617, 1130), (611, 1190), (614, 1268, 1), (648, 1277), (684, 1266, 1), (689, 1180), (684, 1132), (652, 1104)], x)), t(LEGS), 36, seed=3, along=86, rim=.4)
-    if a.mode != "ink": paint_dabs(a, spline(_q([(616, 1254), (648, 1263), (682, 1252)], x), False), 9, t(PINK), 2); [paint_dabs(a, spline(_q([(621 + (y - 1290) * .06, y), (646, y + 7), (672 - (y - 1290) * .11, y - 1)], x), False), 13, t(c), y) for y, c in ((1290, PINK), (1306, DRESS), (1322, PINK), (1338, DRESS), (1354, PINK))]
+    gouache(a, spline(_q([(617, 1130), (611, 1190), (614, 1268, 1), (648, 1277), (684, 1266, 1), (689, 1180), (684, 1132), (652, 1104)], x)), t(LEGS), 36, seed=3, along=86, rim=-.1, contour=0)
+    if a.mode != "ink": paint_dabs(a, spline(_q([(616, 1254), (648, 1263), (682, 1252)], x), False), 9, t(PINK), 2); [gouache(a, _q([(619 + (y - 1290) * .07, y - 9), (646, y - 2), (674 - (y - 1290) * .13, y - 10), (674 - (y - 1290) * .13, y + 8), (646, y + 16), (619 + (y - 1290) * .07, y + 9)], x), t(c), 10, size=.6, rim=.5, contour=0, seed=y) for y, c in ((1290, WRAP), (1308, DRESS), (1326, WRAP), (1344, DRESS), (1362, WRAP))]
 
 
 def foot(a, far, x=0):
@@ -82,53 +107,27 @@ def scarf_tail(a, pose=None):
     def band(o0, o1, w, stop, c, seed, bright):
         k = int(L * stop); o = np.interp(T, [0, .45, 1], [o0 * .3, o0, o1])[:k, None]; C = S[:k] + N[:k] * o; ww = np.interp(np.linspace(0, 1, 6), np.linspace(0, 1, len(w)), w); P = stroke_poly(C, ww); e, tt = C[-1], C[-1] - C[-6]; tt = tt / np.linalg.norm(tt); m = np.array([-tt[1], tt[0]])
         for i in range(8):
-            q = e + m * (i - 3.5) * ww[-1] / 8.2; a.brush(np.array([q - tt * 4, q + tt * (23 + 6 * (i % 2)) + m * 2]), [9, 5] if a.mode == "ink" else [7, 4], UMBER if a.mode == "ink" else mix(c, (240, 90, 50), .35 * (i % 2)))
+            q = e + m * (i - 3.5) * ww[-1] / 8.2; a.brush(np.array([q - tt * 4, q + tt * (23 + 6 * (i % 2)) + m * 2]), [9, 5] if a.mode == "ink" else [7, 4], UMBER if a.mode == "ink" else mix(_one(c), (240, 90, 50), .35 * (i % 2)))
 
         def pat(l, f):
             n = normals(C); u = np.interp(np.linspace(0, 1, k), np.linspace(0, 1, 6), ww)[:, None]
             for v, cc, z in ((.22, (118, 14, 16), 1), (-.10, (120, 16, 16), .8), (-.30, (240, 92, 52), .8), (.05, (236, 84, 48), .8)): l.brush(C + n * u * v, [3, 12 * z, 16 * z, 9], cc, .62 * bright, blur=2)
             for d, ww_, g in ((.80, 7, .3), (.845, 9, 0), (.90, 9, 0)): i = int(k * d); paint_dabs(l, np.array([C[i] - n[i] * ww[-1] * .55, C[i] + n[i] * ww[-1] * .55]), ww_, PINK, seed + int(d * 100), g)
         gouache(a, P, c, 34, pat, seed=seed, along=math.degrees(math.atan2(*(S[L // 2 + 3] - S[L // 2 - 3])[::-1])), rim=.9)
-    band(14, 26, [34, 50, 58, 56], .84, mix(SHAWL, (90, 10, 12), .30), 12, .8); band(-8, -22, [40, 60, 72, 66], 1.0, SHAWL, 13, 1)
+    band(14, 26, [34, 50, 58, 56], .84, [tuple(int(v * .72) for v in c) for c in Q_.RED], 12, .8); band(-8, -22, [40, 60, 72, 66], 1.0, SHAWL, 13, 1)
 
 
 def basket(a, pose=None):
-    if a.mode != "ink":
-        for x, y, Ln, g, c in ((508, 640, 116, 172, (112, 124, 42)), (512, 634, 138, 146, (92, 112, 38)), (540, 630, 112, 112, (126, 134, 48)), (580, 632, 92, 72, (92, 112, 40))):
-            g = math.radians(g); u = np.array([math.cos(g), -math.sin(g)]); n = np.array([-u[1], u[0]]); o = np.array([x, y], float); gouache(a, spline([tuple(o), tuple(o + u * Ln * .45 + n * 14), tuple(o + u * Ln) + (1,), tuple(o + u * Ln * .45 - n * 14)]), c, 11, seed=x, along=-math.degrees(g), size=.8, contour=2.4); a.brush(np.array([o, o + u * Ln * .9]), [3, 1.4], (48, 58, 24), .8)
-    P = spline([(470, 634, 1), (540, 646), (618, 626, 1), (624, 700), (610, 778), (572, 808), (524, 806), (492, 772), (474, 700)])
-
-    def pat(l, f):
-        r = np.random.default_rng(4)
-        for i, y in enumerate(range(640, 820, 20)):
-            for k, x in enumerate(range(462, 640, 22)):
-                x_, y_ = x + 11 * (i % 2), y + 8 - ((x - 547) / 78) ** 2 * 9; l.fill(np.array([(x_ - 9 + r.normal(0, 1.6), y_ - 7), (x_ + 9 + r.normal(0, 1.6), y_ - 8 + r.normal(0, 1.4)), (x_ + 8, y_ + 7 + r.normal(0, 1.4)), (x_ - 8, y_ + 6)]), mix(STRAW, (120, 74, 38), max(0, r.normal(.22, .24))))
-    gouache(a, P, (106, 62, 32), 66, pat, seed=14, dabs=.5, size=.8)
-    if a.mode == "ink": return
-    paint_dabs(a, spline([(474, 672), (546, 690), (622, 664)], False), 12, STRAP, 2); a.brush(spline([(466, 634), (542, 652), (622, 626)], False), [15, 18, 15], STRAP); a.brush(spline([(468, 630), (542, 647), (620, 622)], False), [4, 6, 4], mix(STRAW, STRAP, .3), .9); a.brush(spline([(596, 640), (602, 720), (590, 800)], False), [15, 17, 12], STRAP)
+    if a.mode != "ink": Q_.basket(Q_.Study.on(a, -450, -276, .5, .8, 40))
 
 
-# ------------------------------------------------------------------ head: measured from the icon, turned upright
+# ------------------------------------------------------------------ head: the concept's, at half its size
 
-_h = lambda x, y: (500 + (x - 240) * .66, 208 + (y - 180) * .66)
-def _H(P): return [(*_h(p[0], p[1]), *p[2:]) for p in P]
-
-
-def _locks(l, lines, seed=0):
-    r = np.random.default_rng(seed)
-    for P, k in lines:
-        P = np.array(_H(P), float)
-        for i in range(k): j = r.normal(0, 5, 2); l.brush(spline(P + j * np.linspace(1, .5, len(P))[:, None], False), [1, r.uniform(2.4, 4.6), 1], mix((134, 68, 30), (84, 42, 20), r.random()), .8)
+_HEAD = (-369.0, -428.0, .5, .85)                    # where the concept's sheet lies under the puppet, and its scale
 
 
 def bun(a, pose=None):
-    for P, w in (([(256, 292), (150, 236), (62, 268)], [15, 14, 2]), ([(256, 296), (130, 274), (56, 344)], [15, 15, 2]), ([(258, 298), (170, 312), (132, 386)], [15, 15, 2])):
-        q = spline(_H(P), False)
-        if a.mode == "ink": a.brush(q, [v + 5 for v in w], UMBER)
-        else: a.brush(q, w, HAIR); a.brush(q - [1, 3], [2, 4, 2], (122, 66, 32), .8)
-    P = spline(_H([(262, 298), (180, 296), (134, 236), (134, 150), (176, 84), (250, 64), (322, 86), (350, 140), (330, 226)]))
-    gouache(a, P, HAIR, 60, lambda l, f: _locks(l, [([(326 - k * 5, 200 - k * 12), (246 - k * 15, 116 + k * 6), (180 - k * 5, 186 + k * 12), (250 - k * 2, 276 - k * 3)], 3) for k in range(5)], 3), seed=15, dabs=.35, rim=1, glow=.07)
-    over(a, spline(_H([(340, 122), (366, 104), (402, 122), (412, 168), (380, 212), (320, 252), (280, 262), (292, 222), (330, 176)])), SHAWL, 24, lambda l, f: [l.brush(spline(_H([(300 + k * 26, 240 - k * 44), (350 + k * 18, 222 - k * 42)]), False), [5, 9, 5], (120, 14, 16), .7) for k in range(3)], seed=16, along=-50, size=.9)
+    if a.mode != "ink": Q_.head_bun(Q_.Study.on(a, *_HEAD, 50))
 
 
 EXPRESSIONS = {"neutral": dict(eye=1.0, look=(0, 0), brow=(0, 0), mouth="soft"), "curious": dict(eye=1.14, look=(2, -2), brow=(6, 1), mouth="open"), "determined": dict(eye=.78, look=(1, 0), brow=(-4, -5), mouth="firm"),
@@ -137,26 +136,8 @@ EXPRESSIONS = {"neutral": dict(eye=1.0, look=(0, 0), brow=(0, 0), mouth="soft"),
 
 
 def head(a, pose=None):
-    e = EXPRESSIONS[(pose or {}).get("face", "neutral")]
-    F = spline(_H([(604, 226), (640, 252), (660, 300), (671, 346), (690, 384), (707, 408), (707, 428), (692, 438), (695, 456), (699, 468), (693, 476), (692, 494), (682, 518), (654, 536), (606, 540), (560, 540), (500, 520), (470, 440), (500, 320)]))
-    gouache(a, F, SKIN, 62, lambda l, f: (l.dot(*_h(628, 470), 24, (222, 84, 44), .5, blur=11), l.brush(spline(_H([(540, 520), (600, 530), (664, 522)]), False), [6, 15, 6], (126, 52, 28), .55, blur=5)), seed=17, soft=True, rim=1, contour=2.4)
-    C = spline(_H([(618, 236, 1), (584, 292), (556, 344), (550, 392), (547, 446, 1), (524, 404), (498, 398), (480, 440), (486, 500, 1), (440, 536), (360, 520), (284, 462), (242, 370), (252, 280), (312, 216), (404, 180), (500, 182), (574, 202)]))
-    gouache(a, C, HAIR, 84, lambda l, f: _locks(l, [([(606 - k * 9, 240 + k * 26), (470 - k * 8, 250 + k * 28), (282, 316 + k * 7)], 3) for k in range(9)], 5), seed=18, dabs=.35, rim=1, glow=.07)
     if a.mode == "ink": return
-    a.brush(spline(_H([(610, 244), (566, 312), (505, 356)]), False), [4, 9, 3], (118, 62, 30), .75); a.brush(spline(_H([(552, 366), (550, 420), (540, 452)]), False), [9, 8, 2], HAIR)
-    over(a, spline(_H([(476, 414), (500, 386), (532, 398), (542, 430), (528, 458), (500, 462), (482, 442)])), SKIN, 14, lambda l, f: l.brush(spline(_H([(496, 412), (520, 408), (522, 440)]), False), [3, 7, 3], (134, 58, 30), .8), seed=19, soft=True, rim=.4, contour=2.4)
-    x, y = _h(505, 482); a.c.drawCircle(x, y, 15.5, paint(UMBER, stroke=13)); a.c.drawCircle(x, y, 15.5, paint(GOLDEN, stroke=9)); a.c.drawArc(skia.Rect.MakeLTRB(x - 17, y - 17, x + 17, y + 17), -110, 130, False, paint((255, 226, 140), stroke=4)); a.dot(x, y, 5, UMBER)
-    lift, tilt = e["brow"]; by = lambda v, k: v - lift * 1.5 + tilt * k; a.brush(spline(_H([(604, by(304, 1.6)), (626, by(289, .3)), (650, by(292, -1.3))]), False), [3, 7.6, 3.4], HAIR)
-    o = e["eye"]; cy = 366
-    if o > .05:
-        r = lambda P: _H([(p[0], cy + (p[1] - cy) * min(o, 1.1), *p[2:]) for p in P]); O = spline(r([(605, 374, 1), (622, 346), (646, 330), (660, 346), (665, 378), (656, 400), (634, 394)])); dx, dy = e["look"]; a.fill(O, (252, 240, 218)); a.c.save(); a.c.clipPath(to_path(O), True)
-        ix, iy = _h(649, 360); q = skia.Rect.MakeLTRB(ix - 11 + dx, iy - 19 + dy * 1.5, ix + 13 + dx, iy + 19 + dy * 1.5); a.c.drawOval(q, paint((58, 28, 16))); a.dot(ix + 3 + dx, iy - 8 + dy * 1.5, 4.6, (255, 250, 236)); a.dot(ix - 3 + dx, iy + 9 + dy * 1.5, 3, (150, 84, 36)); a.brush(spline(r([(600, 352), (640, 330), (668, 340)]), False), [6, 9, 6], (120, 74, 48), .35, blur=2); a.c.restore()
-        a.brush(spline(r([(600, 378), (616, 344), (644, 325), (664, 340)]), False), [2.4, 7, 8, 4], UMBER); a.brush(spline(r([(606, 376), (632, 398), (656, 402), (666, 380)]), False), [2, 3.4, 3.4, 2], UMBER)
-    elif e.get("glad"): a.brush(spline(_H([(602, 380), (624, 350), (648, 348), (666, 372)]), False), [3, 8, 8, 3], UMBER)
-    else: a.brush(spline(_H([(602, 366), (628, 386), (652, 386), (666, 372)]), False), [3, 7, 7, 3], UMBER)
-    a.brush(spline(_H([(697, 432), (688, 430), (684, 422)]), False), [1.4, 2.8, 1.2], (120, 48, 26))
-    M = {"soft": [(694, 471), (680, 473), (668, 466)], "firm": [(694, 471), (680, 472), (666, 472)], "down": [(694, 471), (680, 473), (667, 482)], "smile": [(696, 468), (674, 477), (654, 456)], "open": [(695, 467), (682, 466), (670, 462)]}[e["mouth"]]; a.brush(spline(_H(M), False), [3.4, 4.2, 1.6], (116, 34, 24))
-    if e["mouth"] == "open": a.fill(spline(_H([(696, 467), (680, 465), (672, 474), (681, 490), (694, 486)])), (98, 28, 22))
+    e = EXPRESSIONS[(pose or {}).get("face", "neutral")]; s = Q_.Study.on(a, *_HEAD, 60); Q_.head_face(s, "ahead", e["mouth"], e); Q_.head_tie(s)
 
 
 # ------------------------------------------------------------------ arms, stick
@@ -170,7 +151,7 @@ def arm(a, sh, el, hand, far, seg):
         gouache(a, capsule(spline([sh, ((sh[0] + el[0]) / 2 - 2, (sh[1] + el[1]) / 2), el], False), [50, 47, 43]), t(SKIN), 23, seed=20, soft=True)
         m = np.add(sh, v * .56); P = spline([tuple(np.add(sh, n * 36)), tuple(np.subtract(sh, v * .19)), tuple(np.subtract(sh, n * 36)), (*(m - n * 41), 1), (*(m + n * 39), 1)]); at = lambda k, w=44: spline([tuple(sh + v * k + n * w), tuple(sh + v * (k + .03)), tuple(sh + v * k - n * w)], False)
 
-        def pat(l, f): lozenges(l, at(.335), 15, 15, t(PINK), 21, 1); l.line(at(.475), t(STRAP), 25); [l.dot(x, y, 4.4, t(PINK)) for x, y in resample(at(.475), 14)]
+        def pat(l, f): lozenges(l, at(.335), 15, 15, t(PINK), 21, 1); l.line(at(.475), _one(t(STRAP)), 25); [l.dot(x, y, 4.4, t(PINK)) for x, y in resample(at(.475), 14)]
         gouache(a, P, t(DRESS), 34, pat, seed=21, along=80); return
     v = np.subtract(hand, el); u = v / np.linalg.norm(v); n = np.array([-u[1], u[0]]); h = np.asarray(hand, float)
     gouache(a, capsule(spline([el, np.add(el, v * .5) - n * 2, hand], False), [43, 40, 30]), t(SKIN), 20, seed=22, soft=True)
@@ -188,13 +169,13 @@ def staff(a, pose=None):
     S = spline([(852, 396), (846, 600), (838, 860), (816, 1488)], False)
     gouache(a, stroke_poly(S, [23, 26, 27, 22]), WOOD, 14, seed=26, along=92, dabs=1.6, size=.9, rim=1)
     gouache(a, stroke_poly(np.array([(836, 414), (868, 416)]), [20, 20]), LEATHER, 9, seed=27, rim=.8)
-    gouache(a, np.array([(853 + 37 * math.cos(q), 372 + 36 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]), (150, 58, 30), 36, seed=28, dabs=1.7, size=1.05, rim=1)
+    gouache(a, np.array([(853 + 37 * math.cos(q), 372 + 36 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]), (128, 66, 36), 36, seed=28, dabs=1.7, size=1.05, rim=1)
 
 
 JOINTS = {
     "root": (None, (668, 850)), "thigh_near": ("root", (646, 856)), "shin_near": ("thigh_near", (654, 1146)), "foot_near": ("shin_near", (642, 1424)),
     "thigh_far": ("root", (692, 856)), "shin_far": ("thigh_far", (700, 1146)), "foot_far": ("shin_far", (688, 1424)),
-    "spine": ("root", (668, 806)), "skirt": ("root", (668, 806)), "basket": ("spine", (604, 630)), "scarf": ("spine", (620, 560)), "neck": ("spine", (662, 552)), "head": ("neck", (672, 506)), "bun": ("head", (548, 268)),
+    "spine": ("root", (668, 806)), "skirt": ("root", (668, 806)), "basket": ("spine", (604, 630)), "scarf": ("spine", (620, 560)), "neck": ("spine", (662, 552)), "head": ("neck", (672, 506)), "bun": ("head", (512, 378)),
     "arm_near": ("spine", SH), "forearm_near": ("arm_near", EL), "staff": ("forearm_near", GRIP), "arm_far": ("spine", FSH), "forearm_far": ("arm_far", FEL)}
 _f = lambda fn, *k: (lambda a, p: fn(a, *k))
 _low = lambda fn, y=48: (lambda a, p: (a.c.save(), a.c.translate(0, y), fn(a, p), a.c.restore()))
@@ -203,7 +184,7 @@ GROUPS = [
     [("thigh_far", _f(thigh, True, X_FAR)), ("shin_far", _f(shin, True, X_FAR)), ("foot_far", _f(foot, True, X_FAR))],
     [("basket", basket)], [("scarf", lambda a, p: scarf_tail(a, p))],
     [("thigh_near", _f(thigh, False)), ("shin_near", _f(shin, False)), ("foot_near", _f(foot, False))],
-    [("spine", torso)], [("skirt", skirt)], [("neck", neck)], [("spine", wrap)], [("bun", _low(bun))], [("head", _low(head))], [("staff", staff)],
+    [("spine", torso)], [("skirt", skirt)], [("neck", neck)], [("spine", wrap)], [("bun", bun)], [("head", head)], [("staff", staff)],
     [("forearm_near", _f(arm, SH, EL, HAND, False, "fore")), ("arm_near", _f(arm, SH, EL, HAND, False, "upper"))]]
 
 
@@ -212,7 +193,7 @@ def draw(face="neutral"):
     for g in GROUPS:
         for m in ("ink", "fill"):
             for _, fn in g: a.mode = m; a.c.save(); fn(a, {"face": face}); a.c.restore()
-    a.mode = None; return a
+    a.mode = None; return varnish(a)
 
 
 if __name__ == "__main__":
