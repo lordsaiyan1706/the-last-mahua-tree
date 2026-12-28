@@ -2,8 +2,9 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme"]
-const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4"]      # heard in the cinematics only: in play the forest does the talking
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit"]
+const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4"]      # heard in the cinematics only. In play the forest does the talking, except near a being of light: the bed "spirit"
+const LINGER := 13.0                     # seconds
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
@@ -16,6 +17,9 @@ var level := 0
 var under_water := false                 # everything sounds far away with her head under
 var alive := 1.0                         # how much of the forest around her has its colour back: grey is wind, colour is birds
 var stir := 0.0                          # how well she moves: the leaves answer
+var company := 0.0                       # a being of light is near: 0..1. Below 0: not even an echo of music
+var _stays := 0.0                        # it lingers when they have gone
+var _with := 0.0
 var night := 0.0                         # birds sleep, crickets do not
 var _muffle: AudioEffectLowPassFilter
 var _teller: AudioStreamPlayer            # the storyteller of the opening
@@ -113,6 +117,9 @@ func silence() -> void:
 	alive = 1.0
 	stir = 0.0
 	night = 0.0
+	company = 0.0
+	_stays = 0.0
+	_with = 0.0
 	for b in BEDS: _want[b] = 0.0
 
 
@@ -125,15 +132,16 @@ func hush() -> void:
 ## A place asks for "forest" or "lonely"; what is heard of it depends on how much has come back to life.
 func _wish(b: StringName) -> float:
 	var place: float = _want[&"forest"] + 0.5 * alive * _want[&"lonely"]
-	var held := 1.0 - 0.80 * _quiet
+	var held := (1.0 - 0.80 * _quiet) * (1.0 - 0.70 * _with)          # the birds listen too
 	match b:
-		&"mist": return minf(1.0, place * 1.5) * (0.62 + 0.25 * _quiet)
+		&"mist": return minf(1.0, place * 1.5) * (0.62 + 0.25 * _quiet) * (1.0 - 0.5 * _with)
 		&"forest": return _want[b] * (0.07 + 0.16 * alive) * held
 		&"lonely": return (_want[b] * (1.0 - 0.6 * alive) + _want[&"forest"] * (1.0 - alive) * 0.85) * 0.55 * held
 		&"morning": return place * alive * (0.30 + 0.26 * stir) * (1.0 - night) * held
 		&"insects": return place * maxf(alive, night) * (0.15 + 0.30 * night) * held
 		&"dark": return place * night * 0.75 * held
 		&"leaves": return place * (0.08 + 0.14 * alive + 0.36 * stir) * held
+		&"spirit": return 1.6 * _with
 	return _want[b]
 
 
@@ -142,6 +150,7 @@ func _process(delta: float) -> void:
 	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 2.4       # the rest is echo
 	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
 	if _music != null: _music.volume_db = linear_to_db(_music_level * (1.0 - 0.80 * _aside))
+	_company(delta)
 	_small_hours(delta)
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
@@ -154,6 +163,14 @@ func _process(delta: float) -> void:
 			if not p.playing: p.play(0.0)
 			p.volume_db = linear_to_db(now)
 		elif p.playing: p.stop()
+
+
+## The only music in play. It comes with a being of light and stays for a phrase after it; danger, a scene and silence send it away.
+func _company(delta: float) -> void:
+	if company > 0.05: _stays = LINGER
+	elif not get_tree().paused: _stays = maxf(0.0, _stays - delta)
+	if company < 0.0 or _music != null or _teller.playing or _want[&"battle"] + _want[&"chase"] + _want[&"gallop"] > 0.05: _stays = 0.0
+	_with = maxf(company, 0.75) if _stays > 0.0 else 0.0
 
 
 ## The small things: a ting in the fog now and then, something far away, and the moments when everything holds its breath.

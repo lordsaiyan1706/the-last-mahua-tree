@@ -452,6 +452,10 @@ func _beds() -> void:
 
 # ------------------------------------------------------------------ stones
 
+## The old glowing fish of the gorge.
+func _company() -> float: return maxf(super(), 1.0 - smoothstep(700.0, 1100.0, ($Elder as Node2D).position.distance_to(traveller.position)) if traveller.position.x > 3000.0 and traveller.position.x < 6200.0 else 0.0)
+
+
 func _touchable() -> StringName:
 	if not traveller.is_on_floor(): return &""
 	if not traveller.wisdom.has(&"root") and near($RootStone.position): return &"root"

@@ -33,7 +33,7 @@ The families come back, the tune reaches its last note, and the old man's voice 
 - Baghdev is in none of the cinematics and is not explained by them. His one approved scene stays wordless and silent.
 - The death is shown by an empty place, a brush in its bowl and a lamp going out. No rite is shown.
 - The village is not to blame. The families left because there was nothing to eat.
-- Music in the cinematics only. When play begins it goes, and the forest does the talking.
+- Music in the cinematics. When play begins it goes, and the forest does the talking, except while a being of light is near ([LIVING_FOREST.md](LIVING_FOREST.md)).
 
 ## How it is made
 | | |

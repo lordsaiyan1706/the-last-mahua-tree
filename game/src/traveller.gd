@@ -465,6 +465,7 @@ func bounce(height: float) -> void:
 
 
 func reach() -> void:
+	if interacting <= 0.0 and not peaceful: Sound.play(&"reach", 1.2, randf_range(0.99, 1.01), 3)
 	interacting = 1.15
 
 

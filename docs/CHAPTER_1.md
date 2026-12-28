@@ -20,7 +20,7 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 | 17990 to 19320 | The great chasm | the longest leaps, with warm air at the end |
 | 19320 to 22500 | The bare Mahua | colour returns for a breath, one petal falls |
 
-35 Mahua flowers, 3 feathers, 7 lights that remember her place. No music plays.
+35 Mahua flowers, 3 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
 
 ## The Fade
 - A front of grey smoke that drains colour and light. Trees and boughs die as it arrives.

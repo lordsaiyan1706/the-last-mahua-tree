@@ -38,6 +38,7 @@ const Story := preload("res://src/story.gd")
 var bloom: Bloom
 var songs: Array[Song] = []
 var _songs_done: Array = []
+var _visitor: Sprite2D                   # the being of light a song has called
 var _forced := &""                       # for stills
 var _joy := 0.0                          # seconds of gladness left
 var _run_of := 0
@@ -69,7 +70,7 @@ func begin(title: String, small: String) -> void:
 	for v: Area2D in $Vines.get_children():
 		v.body_entered.connect(func(b: Node2D) -> void: if b == traveller: traveller.climbable = v)
 		v.body_exited.connect(func(b: Node2D) -> void: if b == traveller and traveller.climbable == v: traveller.climbable = null)
-	traveller.reached.connect(func() -> void: if not busy: _touch(_touchable()))
+	traveller.reached.connect(_reached)
 	traveller.struck.connect(_struck)
 	traveller.bloomed.connect(_bloomed)
 	traveller.dashed.connect(func() -> void: Sound.play(&"rush", 0.6, randf_range(0.95, 1.08)); _trail())
@@ -173,6 +174,7 @@ func every_frame(delta: float) -> void:
 	if _title_up and absf(traveller.position.x - _start.x) > 170.0:
 		_title_up = false
 		page.clear_title()
+	Sound.company = _company()
 	_gather()
 	_hints()
 	for i in _crooks.size():
@@ -255,6 +257,18 @@ func _songs() -> Array: return []                    ## key, at, seeds, seconds,
 func _tone(m: Dictionary) -> Dictionary: return m if bloom == null else bloom.tone(m)
 
 
+## Her hand has arrived: on something that answers, or only on moss.
+func _reached() -> void:
+	if busy: return
+	var what := _touchable()
+	if not traveller.peaceful: Sound.play(&"touched" if what != &"" else &"pat", 0.80 if what != &"" else 0.70)
+	_touch(what)
+
+
+## Is a being of light near? 0..1; below 0 forbids all music. It brings the only music there is in play (sound.gd).
+func _company() -> float: return 1.0 if is_instance_valid(_visitor) else 0.0
+
+
 ## All the seeds of a song: it opens, and a creature of light crosses the forest.
 func song_done(s: Song) -> void:
 	_songs_done.append(s.key)
@@ -271,6 +285,7 @@ func song_done(s: Song) -> void:
 
 func _creature(which: String) -> void:
 	var c := Sprite2D.new()
+	_visitor = c
 	c.texture = load("res://assets/environment/bloom/%s.webp" % which)
 	c.material = _add
 	var way := traveller.facing

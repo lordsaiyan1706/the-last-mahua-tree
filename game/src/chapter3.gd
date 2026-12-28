@@ -201,6 +201,10 @@ func _arrive() -> void:
 
 # ------------------------------------------------------------------ touching
 
+## The deer that waits for her. Once she rides, there are only hooves and wind.
+func _company() -> float: return maxf(super(), 0.0 if ridden or traveller.mounted else 1.0 - smoothstep(620.0, 1000.0, absf(traveller.position.x - DEER)))
+
+
 func _touchable() -> StringName:
 	if not traveller.is_on_floor() or traveller.mounted: return &""
 	if not traveller.wisdom.has(&"bamboo") and near($BambooStone.position): return &"bamboo"

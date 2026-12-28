@@ -573,6 +573,10 @@ var _morning := 0.0
 
 # ------------------------------------------------------------------ touching
 
+## The deer of light on the road across the sky. When Baghdev is near there is no music at all: that is his scene's rule.
+func _company() -> float: return -1.0 if silent else maxf(super(), _guide.modulate.a)
+
+
 func _touchable() -> StringName:
 	if not traveller.is_on_floor(): return &""
 	if not traveller.wisdom.has(&"night") and near($NightStone.position): return &"night"

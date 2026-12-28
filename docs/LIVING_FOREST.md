@@ -22,6 +22,10 @@ There is no meter on the screen. She sees and hears it.
 
 **No tune follows her.** The first version played notes under her steps; the lead found it annoying and preferred the forest's own sounds, 27 Dec 2026. **There is no music anywhere in play**, not in chases, fights or the run across the sky (the lead's decision, 27 Dec 2026): "let the environment do the talking". Music is only on the title screen and in the opening. Every bell, chord and drum became something of the forest: a flame taking, a gust, wood groaning, hooves, wings, owls. The mix is in `_wish()` in `game/src/sound.gd`.
 
+**One exception, asked for by the lead on 28 Dec 2026: a being of light brings slow music.** "Company" (`art/studio/spirit_music.py`, 67 seconds, goes round without a seam) fades in when one is near, the birds quieten, and it stays about 13 seconds after. Heard with: the creatures the songs call, the glowing fish of Chapter 2, the waiting deer of Chapter 3 until she rides, the deer of light in Chapter 4. Never in a chase or a fight. **Not with Baghdev**: his approved scene is silent **[REVIEW]**.
+
+**Pressing X** is heard: her sleeve and a small warm wooden note (three, in turn at random), then a low answering tone if her hand finds something, or a soft pat on moss if not. Not in Baghdev's scene. Test: `game/tests/spirits.gd`.
+
 In Chapter 3 colour does not follow her, because there it returns when the Pale Moth is free. Plants and birds do.
 
 ## The songs: for those who want a challenge
