@@ -158,11 +158,11 @@ func _wish(b: StringName) -> float:
 
 func _process(delta: float) -> void:
 	_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, 700.0 if under_water else 20500.0, 1.0 - exp(-(9.0 if under_water else 4.0) * delta))
-	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 0.7       # the rest is echo
+	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 0.1
 	_soon = maxf(0.0, _soon - delta)
 	speaking = speaking or _soon > 0.0
 	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
-	AudioServer.set_bus_volume_db(_world, -14.0 * _aside)
+	AudioServer.set_bus_volume_db(_world, -21.0 * _aside)
 	_company(delta)
 	_small_hours(delta)
 	for b in BEDS:

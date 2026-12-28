@@ -13,6 +13,8 @@
 - The Night Garden too has been played only by an automated player.
 - The Stepped Well has been played only by an automated player: whether its puzzles are clear, and how long they take a person, is unknown.
 - The songs and the storyteller in the game were measured, not listened to, by their maker. The lead has heard the four songs; the voice and the balance in play are still to be heard.
+- 17 of the 34 spoken lines (opening, Chapter 3) come from a free ElevenLabs plan: record them again on the paid plan before any sale.
+- One line, "She already knew it.", is a very soft whisper; it may be lost on a phone speaker. Left as it is on purpose.
 - ElevenLabs songs and voice: confirm their licence before a commercial release.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
 - Chapter 3 has not been played by a person. The ride's speed, the swings and the Pale Moth are first guesses.

@@ -98,7 +98,7 @@ func _script() -> void:
 	var page: Page = world.page
 	page.bars(true, 0.01)
 	page.move_child(_flash, 0)
-	Sound.play(&"prologue", 0.95)
+	Sound.play(&"prologue", 0.62)
 
 	# ---- a wall is being painted
 	page.fade(0.0, 1.8)

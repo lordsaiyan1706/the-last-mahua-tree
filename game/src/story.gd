@@ -280,7 +280,7 @@ func _river() -> void:
 	_put_lamp(690, 1.0)
 	var old := _someone("grandmother", 420, 3, 1.4)
 	var small := _someone("little_girl", 250, 2, 0.8)
-	Sound.play(&"story_2", 0.95)
+	Sound.play(&"story_2", 0.62)
 	_shot(WALL, _low(520, 1.42), 1.42, NIGHT)
 	world.page.fade(0.0, 2.0)
 	_move(_low(660, 1.04), 1.04, 8.0)
@@ -399,7 +399,7 @@ func _bamboo() -> void:
 	moth.hide()
 	lamp = Vector4(1100, 560, 1000, 0.62)
 	night = 0.90
-	Sound.play(&"story_3", 0.95)
+	Sound.play(&"story_3", 0.62)
 	_shot(WALL, Vector2(820, 620), 1.16, NIGHT)
 	world.page.fade(0.0, 2.0)
 	_move(Vector2(1120, 580), 0.94, 9.4)
@@ -543,7 +543,7 @@ func _night() -> void:
 	drawing.modulate.a = 0.02
 	lamp = Vector4(PANEL + 410.0, 540, 560, 0.0)
 	night = 1.0
-	Sound.play(&"story_4", 0.95)
+	Sound.play(&"story_4", 0.62)
 	_shot(WALL, Vector2(PANEL + 420.0, 540), 1.28, NIGHT)
 	world.page.fade(0.0, 1.6)
 	_tell("4_0", "The wind told her. The river told her. The bamboo told her.", 5.2)

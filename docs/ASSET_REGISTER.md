@@ -73,7 +73,7 @@ Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds an
 
 Story between the chapters: `environment/story/` by `story.py` (the unfinished wall, its chalk drawing, river, bamboo and its patterns, moth, three small pictures, grandmother, little girl, boy, brush and bowl).
 
-Voice: 34 lines `voice_*`, the storyteller, cut by `voice.py` from `art/voice/*.mp3`. ElevenLabs, voice "Moksh - Storyteller", paid Starter plan (28 Dec 2026).
+Voice: 34 lines `voice_*`, the storyteller, cut and otherwise unaltered by `voice.py` from `art/voice/*.mp3`. ElevenLabs, voice "Vedant - Deep, Warm, Expressive". `opening.mp3` and `chapter3.mp3`: free plan, **not cleared for sale**. `chapter2.mp3` and `chapter4.mp3`: paid Starter plan.
 
 Songs: `theme`, `spirit`, `dance`, `ride`, `prologue`, `story_2` to `story_4`, made by `songs.py` from `art/music/*.mp3`. ElevenLabs Music v2.5, paid Starter plan (28 Dec 2026). Confirm the terms before release.
 
