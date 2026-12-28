@@ -16,7 +16,7 @@ Source: [LONGER_GAME_RESEARCH.md](LONGER_GAME_RESEARCH.md). Goal of the lead: 3 
 
 **Next, in this order (proposal)**
 1. **Watch five people play** (section 6.9 of the research). Read their times from the Help page.
-2. If the well holds people for 20 to 30 good minutes, give Chapter 2's water (5, 6, 7) the same treatment.
+2. Three levels are grown now (water, light, the well). Have five people play them before the next is made, and read their times and where they stop.
 3. Feathers and songs that give something in every chapter.
 4. The Mahua as a place to return to, once the story is settled.
 
