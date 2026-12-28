@@ -25,3 +25,6 @@ Finger events are tested automatically (`game/tests/touch.gd`). **It has never r
 
 ## Long screens
 Phones are often 20:9. They never see wider than a 16:9 computer does: the picture comes closer until the glass is full, and in play a phone comes 15% closer still (`closer()` and `_nearness()` in `game/src/world.gd`). Two places keep more height, because what matters there is tall: the Watcher's field in Chapter 5 and the three trials in Chapter 6. Cinematics and the title follow the same rule, with thinner bars and a soft dusk behind the words.
+
+## Two versions on one phone
+The preset *Android beside* builds the same game as a separate app, "Mahua Painted" (`game.lastmahuatree.painted`). It installs next to the normal one, with its own saves, so two versions can be compared. The normal preset, *Android*, updates the normal app.
