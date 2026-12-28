@@ -803,20 +803,20 @@ Tick each in motion, at real speed, on a phone and a computer.
 | 4 | All | usable things murmur from their side | guidance | positional audio |
 | 5 | Ch1 | the grey heard before seen: birds stop first | warning | Limbo |
 | 6 | Ch1 | the pattern bridge grows with wood creak along its length | cause and effect | positional audio |
-| 7 | Ch1 | seed lamps take with a soft catch and a warm hum | feedback | |
+| 7 | Ch1 | seed lamps take with a soft catch and a warm hum | feedback | [XAG 103](https://learn.microsoft.com/en-gb/gaming/accessibility/xbox-accessibility-guidelines/103): sound and picture together |
 | 8 | Ch1 | vault echo | space | audio buses |
 | 9 | Ch2 | river loud near, faint far, so it leads her | wayfinding | positional audio |
 | 10 | Ch2, Water Stairs | each pool's note of water rising or draining, from that pool | shows what changed | Lana's tone puzzles |
 | 11 | Ch2 | her own heartbeat and breath as air runs low, with the bubbles | danger | INSIDE breathing |
-| 12 | Ch2 | the fish felt as a deep swell before it appears | scale | |
+| 12 | Ch2 | the fish felt as a deep swell before it appears | scale | Limbo: sounds without a clear identity |
 | 13 | Ch3 | bamboo creak pitch tells how far it is bent | aiming without a meter | Lana's tone puzzles |
 | 14 | Ch3 | storm: a rising hiss before each gust | fairness | telegraphing |
-| 15 | Ch3 | hoofbeats on wood, stone, water | speed, place | |
+| 15 | Ch3 | hoofbeats on wood, stone, water | speed, place | Lana's foley on real surfaces |
 | 16 | Ch4, Night Garden | lit boughs hum faintly; dark ones are silent | readable light rule | Morkredd's clarity |
 | 17 | Ch4 | shades announced by a falling hush | warning | |
 | 18 | Ch5 | then: village life; now: wind in ruins. Switch at once | time without words | [Effect and Cause](https://en.wikipedia.org/wiki/Effect_and_Cause) |
 | 19 | Ch5, Stepped Well | jars, voices without words grow as the water returns | story | environmental storytelling |
-| 20 | Ch5 | the Watcher's three slow knocks of dead wood | tracking it unseen | |
+| 20 | Ch5 | the Watcher's three slow knocks of dead wood | tracking it unseen | Little Nightmares hide and seek |
 | 21 | Ch6 | the tree's breath as the rhythm to jump by | puzzle cue | INSIDE audio-driven play |
 | 22 | Ch6 end | the knock, then silence, then morning birds | the secret | your story's rule |
 
