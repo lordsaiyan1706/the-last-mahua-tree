@@ -9,12 +9,13 @@ Source: [LONGER_GAME_RESEARCH.md](LONGER_GAME_RESEARCH.md). Goal of the lead: 3 
 | 20, 21, 24, 25 mixed finale, a centre, ways that stay open, one tall level | there, for this level |
 | 27 feathers that give something | there; in the other chapters they still only count |
 | 31, 32, 38 walls that teach, two-time storytelling, leave and return | there |
+| 10, 11, 12 light left behind, mirror chains, shadow | [The Night Garden](THE_NIGHT_GARDEN.md), in the middle of Chapter 4 |
 | 35, 36 patient hints, assist options | Settings > Help: Gentle journey; Words of help |
 | 40 a play log | Settings > Help > How long it took. On the device only |
 
 **Next, in this order (proposal)**
 1. **Watch five people play** (section 6.9 of the research). Read their times from the Help page.
-2. If the well holds people for 20 to 30 good minutes, give Chapter 4's light (ideas 10, 11, 12) and Chapter 2's water (5, 6, 7) the same treatment.
+2. If the well holds people for 20 to 30 good minutes, give Chapter 2's water (5, 6, 7) the same treatment.
 3. Feathers and songs that give something in every chapter.
 4. The Mahua as a place to return to, once the story is settled.
 

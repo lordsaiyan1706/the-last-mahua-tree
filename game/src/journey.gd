@@ -2,7 +2,7 @@ extends Node
 ## Where the player is in the whole story: which chapter comes next, saves, settings, and moving between scenes.
 
 const SETTINGS := "user://settings.cfg"
-const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"], ["chapter4", "The Spirit Woods"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
+const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"], ["chapter4", "The Spirit Woods"], ["garden", "The Night Garden"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
 var play_opening := false
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey
@@ -72,6 +72,7 @@ func new_journey() -> void:
 func go(chapter: String, fresh := false) -> void:
 	if demo and chapter != "chapter1": return title()
 	if fresh: write(chapter, {})
+	if fresh and chapter == "chapter4": write("garden", {})          # it lies in the middle of that chapter
 	play_opening = read(chapter).is_empty()                # a chapter that has not been begun opens with its cinematic
 	write("journey", {chapter = chapter})
 	_change("res://scenes/%s.tscn" % chapter)

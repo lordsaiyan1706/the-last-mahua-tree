@@ -21,5 +21,6 @@ func _physics_process(delta: float) -> void:
 	var before := position.x
 	move_and_slide()
 	sliding = absf(position.x - before) > 0.4
+	if _drive != 0.0 and not sliding and is_on_floor() and not is_on_wall(): position += Vector2(signf(_drive) * 1.5, -2.0); sliding = true          # over a hair in the ground
 	_drive = 0.0
 	if position.y > lost_below: position = _home; velocity = Vector2.ZERO

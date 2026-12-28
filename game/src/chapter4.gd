@@ -620,6 +620,27 @@ func _own_feeling() -> StringName:
 	return &""
 
 
+const DOOR := 5                          # the light before the sky road: here her fireflies slip away between the trees, and she goes after them
+
+
+## Once, in a real journey: the Night Garden lies here (garden.gd). It brings her back to this light.
+func _woke(light: int) -> void:
+	if light == DOOR and _saves and not Journey.read("garden").get("finished", false): _after_them()
+
+
+func _after_them() -> void:
+	_moment(traveller.position + Vector2(120, -190), 0.95)
+	await wait(0.9)
+	Sound.play(&"openair", 0.5, 1.2)
+	Sound.answer(0.4)
+	_sent = {at = traveller.position + Vector2(0, -80), to = traveller.position + Vector2(420, -420), left = 9.0}
+	traveller.puppet.interest = traveller.position + Vector2(420, -420)
+	await wait(1.8)
+	_save()
+	await page.fade(1.0, 1.4)
+	Journey.go("garden")
+
+
 func _lost() -> bool: return traveller.position.y > 1050.0
 
 

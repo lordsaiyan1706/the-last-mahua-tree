@@ -1,5 +1,7 @@
 # Chapter 4: The Spirit Woods
 
+In its middle lies [The Night Garden](THE_NIGHT_GARDEN.md).
+
 First version, 27 Dec 2026. `game/scenes/chapter4.tscn`. Follows Chapter 3, or choose it under **Chapters**.
 
 ![Across the sky](../art/concepts/chapter4/across_the_sky.webp)

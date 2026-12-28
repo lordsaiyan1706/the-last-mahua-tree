@@ -1,6 +1,7 @@
 # No class_name on purpose: see bloom.gd.
 extends StaticBody2D
 ## A bough that is only there while light touches it. In the dark a few dots remember where it was. metadata/half: half its width.
+## metadata/shy: the other way round. It is there only while NO light touches it.
 ## metadata/far: too far gone for her own glow; it answers only the light she sends, or the bud that light wakes.
 
 var world: Node2D                        # answers lit(from, to): 0..1
@@ -15,7 +16,8 @@ func _physics_process(delta: float) -> void:
 	if world == null: return
 	var h: float = get_meta(&"half")
 	var l: float = world.call(&"lit", position - Vector2(h, 0), position + Vector2(h, 0), has_meta(&"far"))
-	seen = move_toward(seen, 1.0 if l > 0.15 else 0.0, delta * (7.0 if l > 0.15 else 1.5))
+	var there := (l > 0.15) != has_meta(&"shy")
+	seen = move_toward(seen, 1.0 if there else 0.0, delta * (7.0 if there else (2.6 if has_meta(&"shy") else 1.5)))
 	_show()
 
 
@@ -27,4 +29,4 @@ func _show() -> void:
 		_was = there
 		($Shape as CollisionPolygon2D).set_deferred(&"disabled", not there)
 	($Wood as Sprite2D).modulate.a = smoothstep(0.2, 0.9, seen)
-	($Dots as Sprite2D).modulate.a = 0.26 + 0.10 * sin(Time.get_ticks_msec() * 0.0016 + position.x) + 0.9 * seen * (1.0 - seen) * 2.0
+	($Dots as Sprite2D).modulate.a = (1.0 - 0.8 * seen if has_meta(&"shy") else 1.0) * 0.26 + 0.10 * sin(Time.get_ticks_msec() * 0.0016 + position.x) + 0.9 * seen * (1.0 - seen) * 2.0

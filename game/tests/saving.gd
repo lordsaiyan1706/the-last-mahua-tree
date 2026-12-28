@@ -24,6 +24,27 @@ func _go() -> void:
 	b.call(&"_begin_again")
 	for i in 20: await process_frame
 	var again: bool = current_scene.light_index == -1 and current_scene.traveller.position.x < 400.0
+	# the Night Garden lies in the middle of Chapter 4, and gives her back to the same light
+	var j := root.get_node(^"Journey")
+	j.write("chapter4", {version = 1, light = 4, gate = true, bud = true, wisdom = ["night"]})
+	j.go("chapter4")
+	await _arrive("Chapter4")
+	var four := current_scene
+	four.light_index = 4
+	four.gate_open = true
+	four.bud_open = true
+	four._settle()
+	four.traveller.place(four._crooks[5].node.position + Vector2(-10, -8))
+	var there: bool = await _arrive("Garden")
+	var g := current_scene
+	if there: g.finished = true; g._leave()
+	var home: bool = there and await _arrive("Chapter4")
+	four = current_scene
+	home = home and four.light_index == 5 and four.traveller.position.x > 14700.0
+	for i in 200: await process_frame
+	home = home and current_scene.name == "Chapter4"                     # and only once
+	print("into the garden %s, and back to the same light %s" % [there, home])
+	back = back and home
 	change_scene_to_file("res://scenes/well.tscn")
 	for i in 30: await process_frame
 	var w := current_scene
@@ -45,6 +66,14 @@ func _go() -> void:
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("saving ok" if fresh and back and again else "SAVING FAILED fresh %s back %s again %s" % [fresh, back, again])
 	quit(0 if fresh and back and again else 1)
+
+
+func _arrive(at: String) -> bool:
+	for i in 1500:
+		await process_frame
+		if current_scene != null and current_scene.name == at and i > 30: break
+	for i in 40: await process_frame
+	return current_scene.name == at
 
 
 func _open() -> Node:

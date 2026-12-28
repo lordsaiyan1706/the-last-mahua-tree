@@ -28,7 +28,7 @@ for x, k, s in ((250, "c_plain", .9), (3850, "b_plain", .8), (9150, "a", .74), (
 for q, v in BOOK.items():
     if q.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(q), centered="false", material=mat("depth"))
 B = node("Bodies", "StaticBody2D"); L_ = [tuple(p) for p in LAND[0]]
-for a in range(0, len(L_) - 1, 24): part = L_[a:a + 25]; S.solid("Land", B, part + [(part[-1][0], 2600), (part[0][0], 2600)])
+for part in pieces(L_): S.solid("Land", B, part + [(part[-1][0], 2600), (part[0][0], 2600)])
 S.sub.append('[sub_resource type="WorldBoundaryShape2D" id="wall"]\n'); E = node("Ends", "StaticBody2D")
 node("Left", "CollisionShape2D", E, position="Vector2(120, 0)", rotation=1.5707964, shape='SubResource("wall")'); node("Right", "CollisionShape2D", E, position="Vector2(13650, 0)", rotation=-1.5707964, shape='SubResource("wall")')
 soft = mat("depth", wind=9.0, bend=26.0); x = 60

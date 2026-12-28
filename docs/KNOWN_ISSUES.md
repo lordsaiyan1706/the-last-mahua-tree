@@ -9,6 +9,7 @@
 - Nobody has listened to the new forest sound (mist, tings, far things); it was checked by measurement.
 - Chapters 5 and 6 have no cinematic: the story comes first.
 - Two lines of the opening and all of the cinematics of Chapters 2 and 4 have no voice yet, only words ([STORY.md](STORY.md)). Their timing was guessed from the length of the lines.
+- The Night Garden too has been played only by an automated player.
 - The Stepped Well has been played only by an automated player: whether its puzzles are clear, and how long they take a person, is unknown.
 - The spirit music and the sounds of X were measured in a recording of the running game, not listened to by anyone yet.
 - The new cinematics were checked in stills and by measurement; nobody has listened to their music.

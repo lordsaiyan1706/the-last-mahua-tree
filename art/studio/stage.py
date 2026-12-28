@@ -3,6 +3,16 @@ import json, os, random
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
+def pieces(L):
+    """The ground, cut only where there is a wall: a seam on the flat would stop a stone."""
+    out, cur, was = [], [L[0]], False
+    for a, b in zip(L, L[1:]):
+        wall = abs(b[1] - a[1]) > 2.5 * abs(b[0] - a[0]) + 1
+        if was and not wall: out.append(cur); cur = [a]
+        cur.append(b); was = wall
+    return out + [cur]
+
+
 class Stage:
     def __init__(self, folders, ground, seed=1):
         """folders: asset folders searched for pieces, later ones first. ground(x): height to stand things on."""
