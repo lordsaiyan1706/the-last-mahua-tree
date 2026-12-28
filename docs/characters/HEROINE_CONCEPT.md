@@ -2,7 +2,7 @@
 
 ![Full figure](../../art/concepts/heroine/heroine_full.webp)
 
-Concept art only. **The game and its animation were not changed.** The design is the fourth one ([TRAVELLER.md](TRAVELLER.md)); the way of painting follows the lead's reference sheet (`art/concepts/heroine/reference_sheet.png`). Nothing is traced or cut from the sheet: `art/studio/heroine.py` draws and paints everything.
+Concept art only. **The game and its animation were not changed.** The design is the fourth one ([TRAVELLER.md](TRAVELLER.md)); the way of painting follows the lead's reference sheet (`art/concepts/heroine/reference_sheet.png`). No picture is cut from the sheet: `art/studio/heroine.py` draws and paints everything. **Her pose and proportions were measured from the large figure on the sheet and follow it closely**, so before this is used commercially the lead should confirm how the sheet was made and that it may be used.
 
 | Kept | Improved |
 |---|---|
