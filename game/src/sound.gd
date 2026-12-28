@@ -30,11 +30,7 @@ var _world := 0
 var _soon := 0.0                         # seconds in which he is about to begin
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
-var _song: AudioStreamPlayer             # the music of the scenes
-var _song_fade: Tween
 var _beds := {}
-var _loud := {}                          # how loud each bed is now, 0..1
-var _tap := {}                           # bed, or "Song" -> what turns its channel up and down
 var _want := {}
 var _cache := {}
 
@@ -58,31 +54,17 @@ func _ready() -> void:
 		_voices.append(v)
 	_teller = AudioStreamPlayer.new()
 	add_child(_teller)
-	_song = AudioStreamPlayer.new()
-	_song.bus = _new_channel(&"Song")
-	add_child(_song)
 	for bed in BEDS:
 		var p := AudioStreamPlayer.new()
 		p.stream = _loop(bed)
-		p.bus = _new_channel(bed)
-		_loud[bed] = 0.0
+		p.volume_db = -80.0
+		p.bus = &"World"
 		add_child(p)
 		_beds[bed] = p
 		_want[bed] = 0.0
 	var f := ConfigFile.new()
 	if f.load("user://settings.cfg") == OK: level = clampi(f.get_value("sound", "level", 0), 0, 2)
 	_apply()
-
-
-## NEVER change the volume of a sound that is playing (its player's volume_db). Godot's mixer runs beside the game, and if another sound begins or ends at
-## that moment it reads memory that is gone, and the whole game falls over (docs/KNOWN_ISSUES.md). Turn its tap instead: that is safe, and glides as smoothly.
-func _new_channel(what: StringName) -> StringName:
-	AudioServer.add_bus()
-	AudioServer.set_bus_name(AudioServer.bus_count - 1, what)
-	AudioServer.set_bus_send(AudioServer.bus_count - 1, &"World")
-	_tap[what] = AudioEffectAmplify.new()
-	AudioServer.add_bus_effect(AudioServer.bus_count - 1, _tap[what])
-	return what
 
 
 func _loop(bed: StringName) -> AudioStream:
@@ -106,28 +88,25 @@ func _stream(sound: StringName) -> AudioStream:
 
 ## of: how many numbered versions exist (step_0, step_1, ...); one is picked.
 func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0) -> void:
-	var v := _song
-	if sound in MUSIC:
-		if _song_fade != null: _song_fade.kill()
-		_song.stop()
-		_tap[&"Song"].volume_db = 0.0
-		_music = _song
-	else:
-		v = _voices[_next]
-		_next = (_next + 1) % _voices.size()
+	var v := _voices[_next]
+	_next = (_next + 1) % _voices.size()
 	v.stream = _stream(sound if of == 0 else StringName("%s_%d" % [sound, randi() % of]))
 	v.volume_db = linear_to_db(volume)
 	v.pitch_scale = pitch
 	v.play()
+	if sound in MUSIC:
+		_music = v
+	elif v == _music: _music = null
 
 
 ## The scene is over: its music goes, and the forest is alone again.
 func music_away(seconds: float) -> void:
 	if _music == null: return
+	var v := _music
 	_music = null
-	_song_fade = create_tween()
-	_song_fade.tween_property(_tap[&"Song"], ^"volume_db", -60.0, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	_song_fade.tween_callback(_song.stop)
+	var t := create_tween()
+	t.tween_property(v, ^"volume_db", -60.0, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(v.stop)
 
 
 ## The storyteller. All else steps back for as long as he is speaking.
@@ -159,8 +138,6 @@ func hush() -> void:
 	_teller.stop()
 	_soon = 0.0
 	for v in _voices: v.stop()
-	_song.stop()
-	_music = null
 
 
 ## A place asks for "forest" or "lonely"; what is heard of it depends on how much has come back to life.
@@ -183,7 +160,6 @@ func _process(delta: float) -> void:
 	_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, 700.0 if under_water else 20500.0, 1.0 - exp(-(9.0 if under_water else 4.0) * delta))
 	var speaking := _teller.playing and _teller.get_playback_position() < _teller.stream.get_length() - 0.1
 	_soon = maxf(0.0, _soon - delta)
-	if _music != null and not _music.playing: _music = null                  # it came to its own end
 	speaking = speaking or _soon > 0.0
 	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
 	AudioServer.set_bus_volume_db(_world, -21.0 * _aside)
@@ -191,16 +167,15 @@ func _process(delta: float) -> void:
 	_small_hours(delta)
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
-		var now: float = _loud[b] if p.playing else 0.0
+		var now := db_to_linear(p.volume_db) if p.playing else 0.0
 		var quick := 5.0 if b in [&"cloth", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"] else 0.42      # places melt into one another
 		var goal := _wish(b)
 		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))
 		if p.stream == null: continue
 		if now > 0.002:
-			_tap[b].volume_db = linear_to_db(now)
 			if not p.playing: p.play(0.0)
+			p.volume_db = linear_to_db(now)
 		elif p.playing: p.stop()
-		_loud[b] = now
 
 
 ## The only music in play. It comes with a being of light and stays for a phrase after it; danger, a scene and silence send it away.

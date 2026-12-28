@@ -78,11 +78,12 @@ func title() -> void: _change("res://scenes/title.tscn")
 
 var _loading := ""
 var _cover: CanvasLayer
-var _wall: Node                          # the picture that is painted meanwhile (wall_picture.gd)
+var _dots: Label
+var _bud: Sprite2D
 var _full: Array = [0.0]
 
 
-## Loads while a picture is painted on the screen. If a chapter cannot be opened, it says so and says what to do.
+## Loads while the golden petal grows on the screen. If a chapter cannot be opened, it says so and says what to do.
 func _change(scene: String) -> void:
 	get_tree().paused = false
 	Sound.silence()
@@ -103,7 +104,7 @@ func _process(delta: float) -> void:
 	if _loading == "": return
 	if _worker >= 0:
 		_since += delta
-		_wall.goal = 1.0 - exp(-_since / 22.0)                 # nobody can tell how long this takes
+		if _bud != null: _bud.scale = Vector2.ONE * (0.5 + 0.06 * sin(_since * 2.0)); _bud.rotation = 0.06 * sin(_since * 1.3)
 		if OS.is_process_running(_worker) and _since < 240.0: return
 		_worker = -1
 		_fresh = true
@@ -113,11 +114,8 @@ func _process(delta: float) -> void:
 		_change(scene_again)
 		return
 	var how := ResourceLoader.load_threaded_get_status(_loading, _full)
-	if how == ResourceLoader.THREAD_LOAD_IN_PROGRESS: _wall.goal = maxf(_wall.goal, 0.94 * float(_full[0])); return
-	if how == ResourceLoader.THREAD_LOAD_LOADED and not _wall.finished():          # the last strokes, quickly
-		_wall.goal = 1.0
-		_wall.pace = 1.7
-		return
+	if _bud != null: _bud.scale = Vector2.ONE * (0.35 + 0.65 * float(_full[0])); _bud.rotation = 0.06 * sin(Time.get_ticks_msec() * 0.002)
+	if how == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
 	var scene := _loading
 	_loading = ""
 	var ready := ResourceLoader.load_threaded_get(scene) as PackedScene if how == ResourceLoader.THREAD_LOAD_LOADED else null
@@ -130,12 +128,10 @@ func _process(delta: float) -> void:
 	get_tree().change_scene_to_packed(ready)
 	var old := _cover
 	_cover = null
-	_wall.leaving = true
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var t := create_tween()
-	t.tween_interval(0.15)
-	t.tween_property(old.get_child(0), ^"modulate:a", 0.0, 0.7)
+	t.tween_property(old.get_child(0), ^"modulate:a", 0.0, 0.5)
 	t.tween_callback(old.queue_free)
 
 
@@ -157,9 +153,8 @@ func _prepare() -> void:
 	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_note.offset_bottom = -126.0
-	_note.add_theme_font_override(&"font", load("res://assets/fonts/Alegreya.ttf"))
-	_note.add_theme_font_size_override(&"font_size", 40)
+	_note.offset_bottom = -150.0
+	_note.add_theme_font_size_override(&"font_size", 32)
 	_note.add_theme_color_override(&"font_color", Color(0.94, 0.86, 0.68))
 	_cover.get_child(0).add_child(_note)
 
@@ -196,20 +191,27 @@ func _curtain() -> void:
 	var all := Control.new()
 	all.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_cover.add_child(all)
-	var place := _loading.get_file().get_basename()
-	var words := ""
-	for c: Array in CHAPTERS: if c[0] == place: words = c[1]
-	_wall = (load("res://src/wall_picture.gd") as GDScript).new()
-	_wall.set_up(place, words, func(path: String) -> bool: return ResourceLoader.exists(path) and _there(path))
-	all.add_child(_wall)
+	var dark := ColorRect.new()
+	dark.color = Color(0.012, 0.018, 0.016)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	all.add_child(dark)
+	_bud = null
+	var art := load("res://assets/environment/golden/petal_gold.webp") as Texture2D
+	if art != null:
+		var middle := Control.new()                        # stays in the middle, whatever happens to the window meanwhile
+		middle.set_anchors_preset(Control.PRESET_CENTER)
+		all.add_child(middle)
+		_bud = Sprite2D.new()
+		_bud.texture = art
+		_bud.scale = Vector2.ONE * 0.35
+		middle.add_child(_bud)
 
 
 func _sorry(what: String) -> void:
 	_loading = ""
 	_tried = false
 	push_error("Could not open %s" % what)
-	_wall.material = null                                      # the bare dark: these words have to be read
-	if _wall.name_of_place != null: _wall.name_of_place.hide()
+	if _bud != null: _bud.hide()
 	var l := Label.new()
 	l.text = "This chapter has new pictures that Godot has not prepared yet.\n\nClose the game and wait in Godot until the progress bar is done.\nThen choose  Project  >  Reload Current Project,  and play again.\n\nPress any key to go back"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -133,10 +133,6 @@ func dress(place: Node) -> void:
 
 # ------------------------------------------------------------------ window and frames
 
-## Is the picture mixed in linear light? Then shaders that think in screen colours have to turn theirs.
-func linear() -> bool: return get_tree().root.use_hdr_2d and RenderingServer.get_current_rendering_method() != "gl_compatibility"
-
-
 ## Can the game do anything with its window? Not on a phone, and not inside Godot's own window.
 func has_window() -> bool: return not (OS.has_feature("mobile") or DisplayServer.get_name() == "headless" or in_godot())
 func in_godot() -> bool: return Engine.is_embedded_in_editor() or get_window().is_embedded()

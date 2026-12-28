@@ -14,7 +14,7 @@
 - The Night Garden too has been played only by an automated player.
 - The Stepped Well has been played only by an automated player: whether its puzzles are clear, and how long they take a person, is unknown.
 - The songs and the storyteller in the game were measured, not listened to, by their maker. The lead has heard the four songs; the voice and the balance in play are still to be heard.
-- **Fixed, but keep to the rule:** Godot 4.7.2 falls over (signal 11, sound thread) if the volume of a *playing* AudioStreamPlayer is changed while any sound begins or ends. Seen four times in automatic runs, reproduced in an empty project (16 crashes in 72 runs with sounds replaced, stopped and turned at once). Every bed and the scene music now have their own channel with an AudioEffectAmplify, and only that is turned (`sound.gd`): no crash in 96 stress runs and 32 full test runs, and the fades measure the same. Never tween or set `volume_db` on a playing player.
+- **Open: Godot can crash (sound thread, signal 11)** if the volume of a playing sound is changed while another sound begins or ends. Seen four times in fast automatic runs, never yet by a player. The cure is written and tested (each background sound turned through its own channel) in commit e06ea2c, `game/src/sound.gd` and `game/tests/sound.gd`; it went out with the painted loading walls when those were taken back.
 - Graphics settings: window modes were tried on Linux and Wine only, never on a Mac, a Windows PC or a phone.
 - 17 of the 34 spoken lines (opening, Chapter 3) come from a free ElevenLabs plan: record them again on the paid plan before any sale.
 - One line, "She already knew it.", is a very soft whisper; it may be lost on a phone speaker. Left as it is on purpose.

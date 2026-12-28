@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj8qg16j33yfg"
-path="res://.godot/imported/chapter4.webp-d0d280f2eaa10e2a564b0ab8488f9972.ctex"
+uid="uid://dvgjyduwmis0"
+path="res://.godot/imported/petal_gold.webp-a1c1a60713a2def256b05091e84469c7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/walls/chapter4.webp"
-dest_files=["res://.godot/imported/chapter4.webp-d0d280f2eaa10e2a564b0ab8488f9972.ctex"]
+source_file="res://assets/environment/golden/petal_gold.webp"
+dest_files=["res://.godot/imported/petal_gold.webp-a1c1a60713a2def256b05091e84469c7.ctex"]
 
 [params]
 
