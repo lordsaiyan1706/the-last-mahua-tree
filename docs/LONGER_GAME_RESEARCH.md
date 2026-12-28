@@ -232,7 +232,7 @@ Lengths are rough and come from different kinds of sources.
 - **Puzzles:** very light.
 - **Pacing:** planned as an emotional arc. Jenova Chen wants games to reach feelings others don't ([GDC recap](https://adventuregamers.com/article/designing_journey)). A two-player rock push was dropped because single player was required (same).
 - **Secrets:** glowing symbols lengthen the scarf.
-- **Story:** murals and short wordless scenes. Kept genderless and ageless, [not about power](https://www.gamedeveloper.com/audio/video-designing-a-new-emotional-experience-in-i-journey-i-).
+- **Story:** wordless play and short picture scenes. Kept genderless and ageless, [not about power](https://www.gamedeveloper.com/audio/video-designing-a-new-emotional-experience-in-i-journey-i-).
 - **Disliked:** short and slow for some; others thought the length right ([Wikipedia](https://en.wikipedia.org/wiki/Journey_(2012_video_game))).
 - **For us:** always let the player see the Mahua.
 
