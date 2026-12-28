@@ -2,7 +2,7 @@ extends Chapter
 ## A chapter in which she can remember: for a few breaths the place is what it was. Things in the node Times are only there then, or
 ## only now (then.gd). Used by Chapters 5 and 6.
 
-const THEN := {near = Color("f0c987"), away = Color("5a5a3a"), shade = Color(1.0, 0.92, 0.78)}
+const THEN := {near = Color("ffd77c"), away = Color("6d6a30"), shade = Color(1.0, 0.92, 0.78)}
 const BREATH := 6.5                      # seconds she can remember
 const REST := 2.4                        # seconds until she can do it again in full
 var past := 0.0                          # 0 now, 1 then
@@ -90,6 +90,7 @@ func _colour(delta: float) -> void:
 	var x := bloom._from
 	for c in bloom.life.size():
 		var goal := 1.0 if remembering and absf(x - traveller.position.x) < _ring else 0.0
+		if absf(x - traveller.position.x) < 260.0: goal = 1.0              # as everywhere: colour wakes where she walks
 		if _kept > 0.0 and absf(x - _kept_from) < _kept * 26000.0: goal = 1.0
 		bloom.life[c] = move_toward(bloom.life[c], goal, delta * (4.5 if goal > 0.0 else 2.4))
 		x += bloom._cell

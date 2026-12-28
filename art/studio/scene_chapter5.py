@@ -19,7 +19,7 @@ S = Stage(["golden", "chapter1", "chapter5"], ground, 23); S.where.update({k: "c
 S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "scarf_asleep", "scarf_awake", "platform_0", "platform_1", "platform_2", "vine_0", "vine_1")}); S.book.update({k: v for k, v in ONE.items() if k in S.where and S.where[k] == "chapter1"})
 for k in ("mural_wall", "mural_tree", "mural_deer", "mural_birds", "mural_people"): S.where[k] = "village"
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
-for n, d in (("Distance", .80), ("Far", .56), ("Near", .26)): node(n, "Node2D", metadata__depth=d)
+S.forest(W, MID, way, bare=lambda c: .3, dark=lambda c: 8400 < c < 11000, clear=lambda c: 5000 < c < 6100 or 8400 < c < 11000 or 23000 < c < 24700)
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
@@ -46,7 +46,7 @@ node("Stone", "Sprite2D", Z, texture=S.tex("mural_wall"), centered="false", modu
 for n in ("deer", "people", "tree", "birds"): node(n.capitalize(), "Sprite2D", Z, texture=S.tex(f"mural_{n}"), centered="false", modulate="Color(0.72, 0.68, 0.62, 1)", material=mat("grow", True, grown=0.0))
 
 # ------------------------------------------------------------------ what is only there then, or only there now
-T = node("Times", "Node2D"); D = lambda: mat("depth")
+T = node("Times", "Node2D"); D = lambda: mat("depth", toned=1.0)
 
 
 def thing(name, then, x, y, piece, at, size=None, shape_at=(0, 0), s=1.0, one_way=False, **meta):
@@ -95,5 +95,4 @@ S.dust("Pollen", 0, 0, 1300, 700, 70, 10.0, -3, 18, .03, .11, "1.0, 0.95, 0.8, 0
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.0\nglow_hdr_threshold = 1.0\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 500)", zoom="Vector2(1.08, 1.08)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
-S.compose(W, MID, way, clear=lambda c: 5000 < c < 6100 or 8400 < c < 11000 or 23000 < c < 24700, low=lambda c: .5 if 8400 < c < 11000 else 0, seed=9, lens=lambda c: not (5000 < c < 11100 or 11300 < c < 15100 or 17300 < c < 22200))
 print(S.write("chapter5", "Chapter5", "chapter5"), "nodes")

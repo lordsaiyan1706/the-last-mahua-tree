@@ -3,8 +3,9 @@
 ## Limits right now
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
-- Nobody has played the new look, the slower pace, Chapter 5 or Chapter 6. The automated player finishes all of them; difficulty for a person is a guess.
-- The Android build has never run on a phone.
+- Nobody has played the slower pace, Chapter 5 or Chapter 6. The automated player finishes all of them; difficulty for a person is a guess.
+- The first Android build (0.2) crashed at once: the title scene had been left out of it. Fixed in 0.3, checked with a desktop release build that leaves out the same files. 0.3 itself has not run on a phone yet.
+- After a `git pull` Godot could hold an older copy of her picture and sew her together wrongly. Fixed; the game now notices.
 - Nobody has listened to the new forest sound (mist, tings, far things); it was checked by measurement.
 - Chapters 5 and 6 have no cinematic: the story comes first.
 - Two lines of the opening and all of the cinematics of Chapters 2 and 4 have no voice yet, only words ([STORY.md](STORY.md)). Their timing was guessed from the length of the lines.

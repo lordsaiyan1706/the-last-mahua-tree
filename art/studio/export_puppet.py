@@ -84,7 +84,7 @@ def main():
     for im, p in zip(pics, parts): atlas.paste(im, tuple(p["rect"][:2]))
     atlas.save(f"{OUT}/traveller_parts.webp", lossless=True)
     order = [n for g in NAMES for n in g]
-    json.dump(dict(scale=SCALE, groups=NAMES, parts=parts, joints={k: [v[0], *map(float, v[1])] for k, v in T.JOINTS.items()}), open(f"{OUT}/traveller_parts.json", "w"), indent=1)
+    json.dump(dict(scale=SCALE, atlas=list(atlas.size), groups=NAMES, parts=parts, joints={k: [v[0], *map(float, v[1])] for k, v in T.JOINTS.items()}), open(f"{OUT}/traveller_parts.json", "w"), indent=1)
     print(atlas.size, len(parts), "parts", os.path.getsize(f"{OUT}/traveller_parts.webp") // 1024, "KB")
 
 

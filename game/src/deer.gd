@@ -18,7 +18,6 @@ var _height := 0.0
 
 
 func _ready() -> void:
-	modulate = Color(0.62, 0.58, 0.56)                  # hide, not paint: it stands in the same light as everything
 	_way = StringName(get_meta(&"way"))
 	_height = position.y
 

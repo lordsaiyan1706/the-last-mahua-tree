@@ -2,12 +2,12 @@ extends "res://src/remembers.gd"
 ## Chapter 6: The Heart of the Mahua. Under the great tree in the last of the night. Three trials, breath, weight and memory, each wake
 ## one vein. Then the heart opens, and she climbs the inside of the trunk with the grey rising under her, out into the crown and the day.
 
-const NIGHT := {near = Color("93a2aa"), away = Color("1a262f"), shade = Color(0.80, 0.86, 0.94), sun = Vector2(0.62, 0.20), zoom = 0.80, lift = 0.0}
-const HOLLOW := {near = Color("a88f6c"), away = Color("17201f"), shade = Color(0.84, 0.82, 0.78), sun = Vector2(0.50, 0.16), zoom = 0.70, lift = -60.0}
-const HEART := {near = Color("c8955c"), away = Color("1a1b1a"), shade = Color(0.92, 0.82, 0.70), sun = Vector2(0.50, 0.40), zoom = 0.74, lift = -40.0}
-const TRUNK := {near = Color("b88a5a"), away = Color("1d1a18"), shade = Color(0.96, 0.86, 0.74), sun = Vector2(0.50, 0.04), zoom = 0.74, lift = 0.0}
-const CROWN := {near = Color("a7b0b0"), away = Color("37434e"), shade = Color(0.86, 0.90, 0.96), sun = Vector2(0.74, 0.52), zoom = 0.70, lift = 0.0}
-const DAWN := {near = Color("f7cf92"), away = Color("6d7462"), shade = Color(1.08, 0.98, 0.82), sun = Vector2(0.74, 0.46), zoom = 0.60, lift = 0.0}
+const NIGHT := {near = Color("8fb8e0"), away = Color("16304e"), shade = Color(0.80, 0.86, 0.94), sun = Vector2(0.62, 0.20), zoom = 0.80, lift = 0.0}
+const HOLLOW := {near = Color("d8a45c"), away = Color("1c3430"), shade = Color(0.84, 0.82, 0.78), sun = Vector2(0.50, 0.16), zoom = 0.70, lift = -60.0}
+const HEART := {near = Color("f09a4c"), away = Color("2c1c24"), shade = Color(0.92, 0.82, 0.70), sun = Vector2(0.50, 0.40), zoom = 0.74, lift = -40.0}
+const TRUNK := {near = Color("eca04e"), away = Color("301f1c"), shade = Color(0.96, 0.86, 0.74), sun = Vector2(0.50, 0.04), zoom = 0.74, lift = 0.0}
+const CROWN := {near = Color("b4bce8"), away = Color("33406c"), shade = Color(0.86, 0.90, 0.96), sun = Vector2(0.74, 0.52), zoom = 0.70, lift = 0.0}
+const DAWN := {near = Color("ffce7c"), away = Color("7c7c4c"), shade = Color(1.08, 0.98, 0.82), sun = Vector2(0.74, 0.46), zoom = 0.60, lift = 0.0}
 const WAY: Array = [[2800, NIGHT], [3700, HOLLOW], [9600, HOLLOW], [10300, HEART], [11500, HEART], [12200, TRUNK]]
 const BUDS := {&"breath": Vector2(5000, -330), &"weight": Vector2(6960, 20), &"memory": Vector2(8860, -190)}
 const HEART_AT := Vector2(10800, 470)

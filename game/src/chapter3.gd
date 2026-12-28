@@ -2,13 +2,13 @@ extends Chapter
 ## Chapter 3: The Bamboo Realm. Bamboo that throws her, vines to swing on, a tower to climb as the storm comes,
 ## the deer from the first morning to ride before the Fade, and the Pale Moth that ate the realm's patterns.
 
-const GREEN := {near = Color("d8d69a"), away = Color("34503a"), shade = Color(0.78, 0.84, 0.68), sun = Vector2(0.64, 0.24), zoom = 0.88, lift = 0.0}
-const DEEP := {near = Color("b4c088"), away = Color("1f3e34"), shade = Color(0.70, 0.80, 0.68), sun = Vector2(0.58, 0.20), zoom = 0.72, lift = 40.0}
-const DUSK := {near = Color("d89a6a"), away = Color("2a3a44"), shade = Color(0.72, 0.70, 0.74), sun = Vector2(0.72, 0.42), zoom = 0.76, lift = 0.0}
+const GREEN := {near = Color("f2ee9a"), away = Color("3f6a34"), shade = Color(0.78, 0.84, 0.68), sun = Vector2(0.64, 0.24), zoom = 0.88, lift = 0.0}
+const DEEP := {near = Color("cfe08a"), away = Color("24503c"), shade = Color(0.70, 0.80, 0.68), sun = Vector2(0.58, 0.20), zoom = 0.72, lift = 40.0}
+const DUSK := {near = Color("f0a86a"), away = Color("2c4250"), shade = Color(0.72, 0.70, 0.74), sun = Vector2(0.72, 0.42), zoom = 0.76, lift = 0.0}
 const NIGHT := {near = Color("7f9cae"), away = Color("16283a"), shade = Color(0.98, 1.0, 1.08), sun = Vector2(0.70, 0.18), zoom = 0.70, lift = 30.0}
 const RIDE := {near = Color("8fa8b4"), away = Color("14222e"), shade = Color(1.42, 1.40, 1.44), sun = Vector2(0.80, 0.24), zoom = 0.80, lift = 10.0}
 const CLEARING := {near = Color("9db4b8"), away = Color("22363e"), shade = Color(0.98, 1.02, 1.08), sun = Vector2(0.5, 0.12), zoom = 0.74, lift = 60.0}
-const DAWN := {near = Color("f0cc90"), away = Color("46624a"), shade = Color(0.90, 0.88, 0.76), sun = Vector2(0.62, 0.30), zoom = 0.72, lift = 60.0}
+const DAWN := {near = Color("ffd890"), away = Color("4e7a4e"), shade = Color(0.90, 0.88, 0.76), sun = Vector2(0.62, 0.30), zoom = 0.72, lift = 60.0}
 const WAY: Array = [[1500, GREEN], [2300, GREEN], [3200, DEEP], [5600, DEEP], [6800, DUSK], [7900, DUSK], [8900, NIGHT], [9700, NIGHT], [10800, RIDE], [20400, RIDE], [21800, NIGHT], [22600, CLEARING], [24400, CLEARING]]
 const POOLS := [[420, 220, 1.0], [1080, 190, 0.8], [2180, 180, 0.9], [4800, 220, 0.8], [5600, 180, 0.6], [7800, 160, 0.5]]
 const DEER := 10060.0

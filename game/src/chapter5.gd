@@ -2,11 +2,11 @@ extends "res://src/remembers.gd"
 ## Chapter 5: The Lost Patterns. An old settlement the forest has taken. She learns to remember: for a few breaths the place is what it was.
 ## Bridges are whole, the tank is full, a sapling can be tended. What she changes then is different now. And the Watcher walks only now.
 
-const COLD := {near = Color("a9ada0"), away = Color("323c40"), shade = Color(0.78, 0.84, 0.88), sun = Vector2(0.60, 0.24), zoom = 0.84, lift = 0.0}
-const TANK := {near = Color("98a49c"), away = Color("26343a"), shade = Color(0.74, 0.82, 0.86), sun = Vector2(0.56, 0.14), zoom = 0.72, lift = -40.0}
-const HIGH := {near = Color("bcb8a4"), away = Color("3e484a"), shade = Color(0.82, 0.86, 0.88), sun = Vector2(0.66, 0.30), zoom = 0.68, lift = 0.0}
-const WATCHED := {near = Color("8f9a92"), away = Color("20292d"), shade = Color(0.70, 0.78, 0.84), sun = Vector2(0.44, 0.20), zoom = 0.70, lift = 40.0}
-const DREAD := {near = Color("a08c78"), away = Color("241f22"), shade = Color(0.80, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.72, lift = 20.0}
+const COLD := {near = Color("b9d8b4"), away = Color("2c5a58"), shade = Color(0.78, 0.84, 0.88), sun = Vector2(0.60, 0.24), zoom = 0.84, lift = 0.0}
+const TANK := {near = Color("8fd0c0"), away = Color("1c4c58"), shade = Color(0.74, 0.82, 0.86), sun = Vector2(0.56, 0.14), zoom = 0.72, lift = -40.0}
+const HIGH := {near = Color("e8d79c"), away = Color("4c6e5c"), shade = Color(0.82, 0.86, 0.88), sun = Vector2(0.66, 0.30), zoom = 0.68, lift = 0.0}
+const WATCHED := {near = Color("8cc4b4"), away = Color("173c4c"), shade = Color(0.70, 0.78, 0.84), sun = Vector2(0.44, 0.20), zoom = 0.70, lift = 40.0}
+const DREAD := {near = Color("d88a62"), away = Color("2e2438"), shade = Color(0.80, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.72, lift = 20.0}
 const WAY: Array = [[4300, COLD], [5200, TANK], [6000, TANK], [6500, COLD], [7300, HIGH], [10700, HIGH], [11600, WATCHED], [14900, WATCHED], [15700, COLD], [17300, COLD], [18000, DREAD], [21700, DREAD], [22600, COLD], [24800, COLD]]
 const WET := 730.0
 const DRY := 1245.0

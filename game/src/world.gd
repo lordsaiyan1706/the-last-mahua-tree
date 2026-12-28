@@ -315,12 +315,13 @@ func _light_the_traveller(here: Dictionary) -> void:
 		for s: Sprite2D in lamp.sprites: s.modulate.a = float(s.get_meta(&"full")) * lamp.power
 		var d: Vector2 = lamp.at - (traveller.position + Vector2(0, -110))
 		var near: float = exp(-d.length_squared() / (230.0 * 230.0)) * lamp.power
-		c += Color(0.62, 0.30, 0.08) * near
+		c += Color(0.34, 0.20, 0.08) * near
 		edge.a = maxf(edge.a, near)
 		way = way.lerp(d.normalized(), clampf(near * 1.4, 0.0, 1.0))
 	var pale: Color = here.away                      # no outline away from the light: she sinks into the air she stands in
 	pale.a = 0.10
-	traveller.puppet.light(c * 1.28, edge, pale, way)
+	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.12) / 1.25      # near a lamp she warms, and never burns out
+	traveller.puppet.light(Color(c.r / most, c.g / most, c.b / most), edge, pale, way)
 	_halo.position = traveller.position + Vector2(0, -110)
 	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.13)
 	# contact: one soft shadow for the body, a darker one under each foot

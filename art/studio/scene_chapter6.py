@@ -14,11 +14,11 @@ def ground(x, gap=None):
 
 
 way = lambda c: 900
-S = Stage(["golden", "chapter1", "chapter6"], ground, 31); S.where.update({k: "chapter6" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'; D = lambda **k: mat("depth", **k)
+S = Stage(["golden", "chapter1", "chapter6"], ground, 31); S.where.update({k: "chapter6" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'; D = lambda **k: mat("depth", toned=1.0, **k)
 S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "platform_0", "platform_1")}); S.book.update({k: v for k, v in ONE.items() if k in S.where and S.where[k] == "chapter1"})
 S.where.update({k: "chapter5" for k in ("cube", "slab_then", "slab_now")}); S.book.update({k: FIVE[k] for k in ("cube", "slab_then", "slab_now")}); S.where["sprouts"] = "bloom"
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
-for n, d in (("Distance", .80), ("Far", .56), ("Near", .26)): node(n, "Node2D", metadata__depth=d)
+S.forest(W, MID, way, bare=lambda c: .5, dark=lambda c: True, clear=lambda c: c > 3500)
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown
 for x in range(3700, 12000, 640): put(f"inner_{x // 640 % 2}", P, x, -820 + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0), name="Hall")
@@ -34,7 +34,7 @@ for k, line in enumerate(LAND):
     node("Deep", "Polygon2D", P, color="Color(0.1, 0.12, 0.11, 1)", polygon=poly(top + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
 for x, k, s in ((260, "a", 1.0), (900, "c", .9), (1700, "b", 1.0), (2500, "c", 1.15), (3300, "a", 1.1)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), D(haze=.07))
 M = node("Mahua", "Node2D", P, position=f"Vector2({13560 - 858 * 1.35:.0f}, {-3330 - GOLD['mahua_wood']['foot'] * 1.35:.0f})", scale="Vector2(1.35, 1.35)")
-for n, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0)), ("Wood", "mahua_wood", mat("mahua_light", True)), ("DryLeaves", "mahua_leaves_dry", mat("depth", True, wind=5.0)), ("Leaves", "mahua_leaves", mat("depth", True, wind=6.0, depthless=.6)), ("Flowers", "mahua_flowers", mat("depth", True, wind=9.0, depthless=.8))): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", material=m)
+for n, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0)), ("Wood", "mahua_wood", mat("mahua_light", True)), ("DryLeaves", "mahua_leaves_dry", mat("depth", True, wind=5.0)), ("Leaves", "mahua_leaves", mat("depth", True, wind=6.0)), ("Flowers", "mahua_flowers", mat("depth", True, wind=9.0))): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", material=m)
 for n, v in BOOK.items():
     if n.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth"))
 put("limb", P, 13760, -3420, 1.0, False, D(), name="Limb"); S.nodes[-1] = re.sub(r"offset = Vector2\([^)]*\)", "offset = Vector2(-1300, -62)", S.nodes[-1])
@@ -93,9 +93,4 @@ S.dust("Pollen", 0, 0, 1300, 700, 90, 10.0, -5, 18, .03, .12, "1.3, 0.95, 0.55, 
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.0\nglow_hdr_threshold = 1.0\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 500)", zoom="Vector2(1.08, 1.08)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
-S.compose(W, MID, way, clear=lambda c: c > 3500, low=lambda c: 1.0 if c > 3900 else 0, seed=12, lens=lambda c: c < 3400)
-# seen from the crown: hills and treetops in a sea of mist, far below
-for i, x in enumerate(range(5600, 9200, 1500)): put(f"ridge_{i % 3}", "Hills", x, -560 + 60 * (i % 2), 1.4, i % 2 == 0, D(haze=.82, edge=.5))
-for i, x in enumerate(range(6900, 9600, 700)): put(f"canopy_{'ab'[i % 2]}_far", "Distance", x, -1130 + 50 * (i % 3), 1.3, i % 2 == 0, D(haze=.72, wind=2.0)); put(f"thicket_{i % 2}", "Distance", x + 300, -900, 1.2, False, D(haze=.66, sink=1.0))
-S.rect("Mist", "Distance", 6000, -1200, 4600, 900, mat("mist", strength=.8, cloud=CLOUD))
 print(S.write("chapter6", "Chapter6", "chapter6"), "nodes")

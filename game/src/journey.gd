@@ -93,9 +93,10 @@ func _change(scene: String) -> void:
 	_loading = scene
 	_curtain()
 	var needs: Array = Array(ResourceLoader.get_dependencies(scene)).map(func(d: String) -> String: return d.get_slice("::", 2) if d.contains("::") else d)
-	needs.append("res://assets/environment/bloom/sprouts.webp")
+	needs.append_array(["res://assets/environment/bloom/sprouts.webp", TravellerPuppet.PICTURE])
 	for d: String in needs:
 		if _prepared(d): continue
+		if _tried and _there(d): continue                  # an older copy, but it opens: better than a closed door
 		if _tried or not OS.has_feature("editor"): return _sorry(d)
 		return _prepare()
 	if ResourceLoader.load_threaded_request(scene, "PackedScene", false, ResourceLoader.CACHE_MODE_REPLACE_DEEP if _fresh else ResourceLoader.CACHE_MODE_REUSE) != OK: _sorry("could not start")
@@ -164,12 +165,24 @@ var _note: Label
 
 
 ## Has Godot made its own copy of this picture yet? It does that when the project is opened after an update.
+## Is there any copy of it to show at all?
+func _there(path: String) -> bool:
+	var f := ConfigFile.new()
+	return f.load(path + ".import") != OK or FileAccess.file_exists(f.get_value("remap", "path", path))
+
+
 func _prepared(path: String) -> bool:
 	if not ResourceLoader.exists(path): return false
 	var f := ConfigFile.new()
 	if f.load(path + ".import") != OK: return true
 	var copy: String = f.get_value("remap", "path", "")
-	return copy == "" or FileAccess.file_exists(copy)
+	if copy == "": return true
+	if not FileAccess.file_exists(copy): return false
+	if not OS.has_feature("editor"): return true
+	# Godot notes which picture its copy was made from: an older one means the update has not reached the copy yet
+	var note := ConfigFile.new()
+	if note.load(copy.get_basename() + ".md5") != OK: return true
+	return note.get_value("", "source_md5", "") == FileAccess.get_md5(path)
 
 
 func _curtain() -> void:
@@ -257,9 +270,8 @@ func toggle_picture() -> void:
 	f.save(SETTINGS)
 
 
-## Light: never more than 1080 lines, however fine the glass; each piece is looked at less often, and there are fewer veils of mist (chapter.gd).
+## Light: never more than 1080 lines, however fine the glass; and there are fewer veils of mist (chapter.gd).
 func _picture() -> void:
-	RenderingServer.global_shader_parameter_set(&"fine", 0.0 if light_picture else 1.0)
 	var w := get_tree().root
 	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if light_picture else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	var place := get_tree().current_scene

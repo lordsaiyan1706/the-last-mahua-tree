@@ -71,10 +71,6 @@ life_map={
 "type": "sampler2D",
 "value": ""
 }
-fine={
-"type": "float",
-"value": 1.0
-}
 life_span={
 "type": "vec3",
 "value": Vector3(0, 1, 0)

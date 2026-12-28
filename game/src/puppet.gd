@@ -12,7 +12,7 @@ extends Node2D
 const UNIT := 1.0 / 6.0
 const FOOT := Vector2(668.0, 1492.0)          # point of the drawing that sits on the node's origin
 const DATA := "res://assets/characters/traveller/traveller_parts.json"
-const ATLAS := preload("res://assets/characters/traveller/traveller_parts.webp")
+const PICTURE := "res://assets/characters/traveller/traveller_parts.webp"
 const CLOTH := preload("res://shaders/skirt.gdshader")
 const RIM := preload("res://shaders/rim.gdshader")
 
@@ -51,6 +51,7 @@ var foot_world: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 
 signal footstep(foot: int, strength: float)
 
+var _atlas: Texture2D
 var _joints := {}
 var _sprites: Array[Dictionary] = []
 var _faces := {}
@@ -107,6 +108,7 @@ var _scarf_old := PackedVector2Array()
 func _ready() -> void:
 	_pose.resize(SIZE)
 	var data: Dictionary = (load(DATA) as JSON).data
+	_atlas = _matching(data)
 	for key: String in data.joints:
 		var j: Array = data.joints[key]
 		_joints[StringName(key)] = Vector2(j[1], j[2])
@@ -134,10 +136,22 @@ func _build(data: Dictionary) -> void:
 					if p.name == part_name: _add(p, scale_up)
 
 
+## Her picture, and only the one these parts were cut from. After an update Godot may still hold an older copy of it:
+## she would be sewn together from the wrong places. Then the file itself is read instead.
+static func _matching(data: Dictionary) -> Texture2D:
+	var size := Vector2i(data.atlas[0], data.atlas[1])
+	var known := ResourceLoader.load(PICTURE) as Texture2D
+	if known != null and Vector2i(known.get_size()) == size: return known
+	var image := Image.load_from_file(ProjectSettings.globalize_path(PICTURE)) if OS.has_feature("editor") else null
+	if image == null or image.is_empty(): return known
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
 func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 	var region := Rect2(p.rect[0], p.rect[1], p.rect[2], p.rect[3])
 	var texture := AtlasTexture.new()
-	texture.atlas = ATLAS
+	texture.atlas = _atlas
 	texture.region = region
 	if p.name == "scarf":
 		var line := Line2D.new()
@@ -182,7 +196,7 @@ func _strip(region: Rect2) -> Texture2D:
 
 
 func _padded(region: Rect2, margin: int) -> Texture2D:
-	var source := ATLAS.get_image()
+	var source := _atlas.get_image()
 	if source.is_compressed(): source.decompress()
 	source.convert(Image.FORMAT_RGBA8)
 	source.clear_mipmaps()

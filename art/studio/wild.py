@@ -178,28 +178,3 @@ def lens(k):
     a = Art(1100, 420)                                                               # long grass
     for q in range(210): x = r.uniform(120, 980); g = r.normal(0, .35); L = r.uniform(130, 390) * math.sin(math.pi * (x - 60) / 980); S = spline([(x, 420), (x + g * L * .3, 420 - L * .6), (x + g * L * .9 + 20, 420 - L)], False, 9); a.fill(stroke_poly(S, [7, 6, 3.4, .6]), B)
     return a, dict(foot=410)
-
-
-OLD = {**{f"trunk_{k}": (trunk, k) for k in "abc"}, **{f"canopy_{k}": (canopy, k) for k in "abc"}, "bough": (bough,), **{f"bush_{k}": (bush, k) for k in (0, 1)}, **{f"fern_{k}": (fern_, k) for k in (0, 1)}, **{f"tuft_{k}": (tuft, k) for k in range(3)}, "sapling": (sapling,)}
-NEW = {**{f"ridge_{k}": (ridge_, k) for k in range(3)}, **{f"grove_{k}": (grove, k) for k in range(4)}, **{f"thicket_{k}": (thicket, k) for k in range(2)}, **{f"lens_{k}": (lens, k) for k in range(4)}}
-BLUR = {"ridge": (1.5, 2), "grove": (2.0, 2), "thicket": (2.4, 2), "lens": (6.0, 4)}
-
-
-def run(name):
-    fn, *k = (OLD | NEW)[name]; a, info = fn(*k); a.save(f"{GOLD if name in OLD else OUT}/{name}.webp", quality=90); return name, dict(size=[a.w, a.h], **info)
-
-
-def soft(name):
-    """Small and out of focus: k times smaller, with room for the blur."""
-    from PIL import Image
-    s, k = BLUR[name.split("_")[0]]; q = np.asarray(Image.open(f"{OUT}/{name}.webp").convert("RGBA").convert("RGBa"), np.float32); m = 12 * k; q = np.pad(q, ((m, m), (m, m), (0, 0))); q = np.dstack([ndi.gaussian_filter(q[..., c], s) for c in range(4)]); H_, W_ = q.shape[0] // k * k, q.shape[1] // k * k
-    q = q[:H_, :W_].reshape(H_ // k, k, W_ // k, k, 4).mean((1, 3)); Image.fromarray(np.clip(q + .5, 0, 255).astype(np.uint8), "RGBa").convert("RGBA").save(f"{OUT}/{name}.webp", quality=88, method=4); return name, dict(k=k, margin=m)
-
-
-if __name__ == "__main__":
-    want = sys.argv[1] if len(sys.argv) > 1 else ""; os.makedirs(OUT, exist_ok=True); gp, wp = f"{GOLD}/pieces.json", f"{OUT}/pieces.json"; G = json.load(open(gp)); B_ = json.load(open(wp)) if os.path.exists(wp) else {}
-    with Pool(4) as p:
-        for n, v in p.imap_unordered(run, [n for n in OLD | NEW if want in n]): (G if n in OLD else B_)[n] = v
-        for n, v in p.imap_unordered(soft, [n for n in NEW if want in n]): B_[n].update(v)
-        for n, v in p.imap_unordered(golden.soften, [(t, s, k, n) for t, (s, k, names) in golden.SOFT.items() for n in names if want in n and n in OLD]): G[n] = v
-    json.dump(G, open(gp, "w")); json.dump(B_, open(wp, "w")); print(len(B_), "new")

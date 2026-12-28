@@ -1,33 +1,13 @@
-# Art direction, second version (28 Dec 2026)
+# Art direction
 
-Asked for by the lead: the atmosphere of *Planet of Lana* and *INSIDE*, with a central Indian forest of its own. Both are references for mood only; nothing of theirs is used.
+**Decided by the lead, 28 Dec 2026: the forest is vibrant and moody at the same time.** The painted golden forest of Chapters 1 to 4 is the style of the game. A quieter, greyer version was tried on 27 Dec and turned down; it is in the history at commit b7781fb.
 
-## In one line
-**Big quiet shapes, one sun behind them, mist for distance, a small girl with one red thing.**
-
-## Rules
 | | |
 |---|---|
-| Light | One sun, always behind the forest. A shape is dark; only the edges that face the sun are lit |
-| Detail | Pulled together. Masses read before texture. Earth is dark inside and lit along its top |
-| Distance | Four planes and hills. Each is paler, flatter and less coloured than the one before it |
-| Colour | Deep green, olive, earth, charcoal, warm ochre. Red is hers alone (shawl). Bright colour is kept for the Mahua in bloom |
-| Composition | The forest closes and opens: dense dark stretches, then wide mist with hills. Never evenly spaced |
-| Lens | A stem, fronds or long grass pass right before the camera, never where she must see her feet |
-| Camera | Further back than before: the place is large, she is small |
-| Gond influence | Kept in the made things: the Mahua, stones, cut marks, creatures of light. The forest itself is painted as a forest |
+| Light | strong sunbeams, warm gold near the sun, deep rich colour away from it |
+| Colour | each place has its own: gold, jade, bamboo green, storm blue, violet dusk, teal ruins, ember heart, dawn |
+| Colour returns | plants and earth are grey until she walks there, then the colour wakes. In Chapters 5 and 6 it stays only near her, or while she remembers |
+| Dark | black earth and black leaves before the camera give the mood; never grey air |
+| The girl | second design (`art/studio/wanderer.py`), kept. She warms near a lamp and never burns out |
 
-## The country
-Sal, saja and mahua forest of the Satpura hills: straight grey stems, buttressed old giants, climbers, seeding grass, ferns, bamboo, morning mist, low ridges.
-
-## Where it is made
-| | |
-|---|---|
-| Light on everything | `game/shaders/depth.gdshader` (rim, mass, mist, fading) |
-| Sky, shafts, film grade | `air`, `rays`, `vignette.gdshader` |
-| Trees, leaves, grass, hills, lens pieces | `art/studio/wild.py` |
-| How the forest is composed | `Stage.compose()` in `art/studio/stage.py` |
-| Colours of each place | the constants at the top of each `chapterN.gd` |
-
-## Settings, Picture
-*Fine* or *light*. Light draws at most 1080 lines, fewer veils of mist and no glow. Phones start on light.
+Made in: `game/shaders/depth.gdshader`, `air`, `rays`, `vignette`; `Stage.forest()` in `art/studio/stage.py`; colours at the top of each `chapterN.gd`.

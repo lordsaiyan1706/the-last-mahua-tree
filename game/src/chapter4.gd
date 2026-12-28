@@ -3,12 +3,12 @@ extends Chapter
 ## She carries fireflies, walks with the moonlight, turns moonflowers, sends her light ahead, and at last runs across the sky.
 ## Then she lets the light go, and Baghdev is there (baghdev.gd).
 
-const DUSK := {near = Color("c08c78"), away = Color("283044"), shade = Color(0.86, 0.84, 0.92), sun = Vector2(0.70, 0.46), zoom = 0.86, lift = 0.0}
+const DUSK := {near = Color("d08a78"), away = Color("2a3a58"), shade = Color(0.86, 0.84, 0.92), sun = Vector2(0.70, 0.46), zoom = 0.86, lift = 0.0}
 const NIGHT := {near = Color("7fa0c8"), away = Color("10203a"), shade = Color(0.94, 0.98, 1.10), sun = Vector2(0.62, 0.16), zoom = 0.78, lift = 20.0}
 const HOLLOW := {near = Color("6f9cb8"), away = Color("0c1c30"), shade = Color(0.92, 1.0, 1.10), sun = Vector2(0.46, 0.10), zoom = 0.72, lift = 90.0}
 const SKY := {near = Color("40598f"), away = Color("060c22"), shade = Color(1.10, 1.08, 1.16), sun = Vector2(0.72, 0.30), zoom = 0.66, lift = 30.0}
 const END := {near = Color("90a8c8"), away = Color("14243c"), shade = Color(0.98, 1.0, 1.08), sun = Vector2(0.56, 0.22), zoom = 0.76, lift = 30.0}
-const FIRST := {near = Color("dcbf98"), away = Color("364a58"), shade = Color(0.96, 0.94, 0.96), sun = Vector2(0.78, 0.44), zoom = 0.76, lift = 20.0}
+const FIRST := {near = Color("e8c8a4"), away = Color("3a5068"), shade = Color(0.96, 0.94, 0.96), sun = Vector2(0.78, 0.44), zoom = 0.76, lift = 20.0}
 const WAY: Array = [[700, DUSK], [2700, NIGHT], [9400, NIGHT], [10300, HOLLOW], [12700, HOLLOW], [13400, NIGHT], [15000, NIGHT], [15900, SKY], [20600, SKY], [21900, END], [25900, END], [27300, FIRST]]
 const BUSHES := [[1240, 640], [2900, 590], [4700, 417], [6120, 520], [9900, 600], [11960, 645], [13180, 640], [14960, 600]]
 const BEAMS := [[6420.0, 7540.0, 0.0], [7700.0, 8700.0, 2.0], [8860.0, 9600.0, 4.0]]       # moonlight that walks: from, to, seconds late
