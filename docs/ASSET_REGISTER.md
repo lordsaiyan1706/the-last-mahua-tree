@@ -120,3 +120,6 @@ All our own; no outside pictures or recordings.
 |---|---|
 | `icon.png`, `icon_android.png` | two pictures supplied by the project lead (`art/concepts/icon`), cut by `icon.py`. They replace the deer of light. **To confirm by the lead:** how they were made and that they may be used commercially; stores can ask |
 | `icon_android_mono.png` | outline of the Traveller, our own (`icon.py`) |
+
+## The painted walls (loading), 28 Dec 2026
+`game/assets/ui/walls`: 10 pictures with their stroke order, the bare wall and the launch picture, all made by `art/studio/wall_pictures.py` (our own code and patterns, no source image).

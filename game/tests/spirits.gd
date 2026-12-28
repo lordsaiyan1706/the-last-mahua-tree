@@ -63,7 +63,7 @@ func _go() -> void:
 
 func _music(sound: Node) -> float:
 	var p: AudioStreamPlayer = sound._beds[&"spirit"]
-	return db_to_linear(p.volume_db) if p.playing else 0.0
+	return sound._loud[&"spirit"] if p.playing else 0.0
 
 
 func _frames(n: int) -> void: for i in n: await process_frame

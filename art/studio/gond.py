@@ -43,6 +43,7 @@ def row(m, L, kind, c, r=2.6, gap=9.0, seed=0, a=.97):
 
 def inside(m, P, rows, start=4.0, gap=7.0, seed=0):
     """Rows of marks that follow the outline inward, ring after ring. rows: (kind, colour, size, spacing); None leaves a ring bare."""
+    if not rows: return
     P = np.asarray(P, float)[:, :2]; x0, y0 = P.min(0) - 3; w, h = (np.ptp(P, 0) + 7).astype(int); f = Art(int(w), int(h)); f.fill(P - (x0, y0), (255, 255, 255)); d = ndi.gaussian_filter(ndi.distance_transform_edt(f.px[..., 3] > 127), 1.6); k = 0
     while start + k * gap < d.max() - 1.2:
         q = rows[k % len(rows)]

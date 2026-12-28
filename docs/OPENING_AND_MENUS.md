@@ -27,6 +27,12 @@ Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVI
 - He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
 - **Licence: half of it is not cleared for sale.** The opening's first ten lines (`opening.mp3`) and Chapter 3's seven (`chapter3.mp3`) were made on ElevenLabs' free plan on 27 Dec 2026, which allows no commercial use. The others were made on the paid Starter plan. Before the game earns money, record those 17 again on the paid plan with the same voice and script. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
 
+## While a place is loading
+A clay wall in lamplight, and a picture is painted on it, stroke by stroke, by somebody we do not see. How far the picture is, is how far the loading is; the last strokes come quickly, then the wall melts into the place. Under it stands the name of the place. Nothing explains it.
+- Ten pictures, one for each chapter and one for the title, by `art/studio/wall_pictures.py`: each with a second picture that holds the order of its strokes. Only the shared marks of `docs/GOND_ART.md`; none has a stated meaning **[REVIEW]**.
+- `game/src/wall_picture.gd`, `game/shaders/wall_picture.gdshader`. It holds the player up by about half a second at most, on a fast computer, so that the picture is whole.
+- The same wall is the very first thing seen, in place of Godot's own mark.
+
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.
 All nine chapters are open to everyone while the game is in development.
@@ -59,6 +65,8 @@ Each light saves. `user://journey.cfg` holds each chapter separately and which c
 ```bash
 godot --headless --fixed-fps 60 --path game -s res://tests/menus.gd
 godot --headless --fixed-fps 60 --path game -s res://tests/graphics.gd
+godot --headless --fixed-fps 60 --path game -s res://tests/loading.gd
+godot --headless --fixed-fps 60 --path game -s res://tests/sound.gd
 ```
 With a real window (`xvfb-run`, without `--headless`) `graphics.gd` also checks pixels, window modes and the mouse.
 
