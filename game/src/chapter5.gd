@@ -52,6 +52,7 @@ func _ready() -> void:
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night"]
 	begin("The Lost Patterns", "Chapter Five")
 	_kept_from = 23800.0
+	_make_her()
 	start_remembering()
 	_settle()
 
@@ -79,15 +80,54 @@ func _restore(from: Dictionary) -> void:
 func _settle() -> void: if door_open: $Door.position.y -= 520.0
 
 
-func _cinematic() -> Node: return null                      # its story is still to be decided
+func _cinematic() -> Node: return (load("res://src/story.gd") as GDScript).new()
 
 
 func done(what: StringName) -> bool: return tended if what == &"tended" else true
 
 
+# A woman paints the end of the last wall. She is only there then, nobody mentions her, and only who remembers here will meet her.
+const HER_AT := 23290.0
+var _her: Sprite2D
+var _met := 0.0                          # seconds since she noticed the girl. 0: she has not
+
+
+func _make_her() -> void:
+	_her = Sprite2D.new()
+	_her.texture = load("res://assets/environment/story/grandmother.webp")
+	_her.hframes = 3
+	_her.offset = Vector2(20, -156)
+	_her.scale = Vector2.ONE * 0.74
+	_her.position = Vector2(HER_AT, on_land(HER_AT) + 6.0)
+	_her.modulate.a = 0.0
+	add_child(_her)
+	move_child(_her, traveller.get_index())
+
+
+func _paints(delta: float) -> void:
+	var here := smoothstep(0.15, 0.85, past)
+	_her.modulate.a = maxf(here, 0.09 * (1.0 - _kept)) * (1.0 - smoothstep(0.0, 0.4, _kept))
+	var close := absf(traveller.position.x - HER_AT) < 360.0
+	if _met == 0.0 and here > 0.9 and close and not finished: _met = 0.001; _knock_brush()
+	if _met > 0.0: _met += delta
+	if _met > 9.0 and past < 0.05: _met = 0.0
+	var looks := _met > 1.2 and _met < 6.0             # she stops, and turns, as if she had heard someone
+	_her.frame = 2 if _met > 0.0 and _met < 6.0 else int(_time * 1.4) % 3
+	_her.flip_h = looks and traveller.position.x < HER_AT
+	_her.offset.x = -20.0 if _her.flip_h else 20.0
+
+
+func _knock_brush() -> void:
+	Sound.play(&"hum", 0.42)
+	for s: float in [0.0, 0.17, 0.45]:
+		if s > 0.0: await wait(s)
+		Sound.play(&"tap", 0.45)
+
+
 func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	_time += delta
+	_paints(delta)
 	every_frame(delta)
 	_colour(delta)
 	_motes_round_her(delta)

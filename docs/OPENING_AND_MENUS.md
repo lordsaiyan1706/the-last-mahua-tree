@@ -1,5 +1,7 @@
 # Opening and menus
 
+> The opening was changed on 28 Dec 2026 (the old woman and her empty corner; her brush lying still). The order and lines now: [STORY.md](STORY.md) and `game/src/opening.gd`. The times in the table below are from before.
+
 ## The opening (1 minute 44 seconds)
 Played by the game itself, not a film file (`game/src/opening.gd`), and timed to music written for it.
 
@@ -18,12 +20,12 @@ Played by the game itself, not a film file (`game/src/opening.gd`), and timed to
 Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVIEW]**. What the village is based on: [VILLAGE_RESEARCH.md](VILLAGE_RESEARCH.md).
 
 ### The storyteller
-**The lead's rule, 28 Dec 2026: use the first voice as it is, and do not alter it.** Its depth, mystery and whispers are the point. (My first treatment lowered it and added a dark echo, and it could not be made out; a clearer second voice, "Moksh", lost the mood.) All 34 lines of the opening and the three story scenes are spoken, and the words stay on screen. The whole story: [STORY.md](STORY.md).
+**The lead's rule, 28 Dec 2026: use the first voice as it is, and do not alter it.** Its depth, mystery and whispers are the point. (My first treatment lowered it and added a dark echo, and it could not be made out; a clearer second voice, "Moksh", lost the mood.) Every line of the opening and the story scenes is spoken, and the words stay on screen. The whole story: [STORY.md](STORY.md).
 - ElevenLabs, model `eleven_v4`, library voice "Vedant - Deep, Warm, Expressive". Recordings: `art/voice/`.
 - `python3 art/studio/voice.py` only cuts the lines at their pauses and turns each recording up by one fixed amount. No filter, echo, speed, pitch or compressor.
 - So that he is heard, the world gives way: music, forest and effects step back by 21 dB from just before he speaks. Measured in a recording of the running game, he stands 8 to 26 dB above the rest. Skipping stops him at once.
 - He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
-- **Licence: half of it is not cleared for sale.** The opening's first ten lines (`opening.mp3`) and Chapter 3's seven (`chapter3.mp3`) were made on ElevenLabs' free plan on 27 Dec 2026, which allows no commercial use. The other 17 (`chapter2.mp3`, `chapter4.mp3`) were made on the paid Starter plan. Before the game earns money, record those 17 again on the paid plan with the same voice and script. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
+- **Licence: half of it is not cleared for sale.** The opening's first ten lines (`opening.mp3`) and Chapter 3's seven (`chapter3.mp3`) were made on ElevenLabs' free plan on 27 Dec 2026, which allows no commercial use. The others were made on the paid Starter plan. Before the game earns money, record those 17 again on the paid plan with the same voice and script. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.

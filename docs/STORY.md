@@ -1,60 +1,57 @@
 # The story
 
-> **On hold, 28 Dec 2026.** The lead did not like this version (it repeats the petal, and the unfinished wall contradicts the opening). The cinematics stay as they are for now. A new story, about a missing brother, is being talked about.
+Decided by the lead, 28 Dec 2026: the guiding leaf is her grandmother. **It is never said.** *"People remember what they work out themselves."*
 
 One story runs through every chapter. It is written for this game: **not a Gond story**, and nothing in it is presented as one **[REVIEW]**.
 
 ## In one breath
-An old woman paints the finest wall in the village. Every spring she tells the great Mahua's story, and every spring she stops before the end.
-She dies with the wall unfinished, and **a story that no one tells turns grey**. That is the Fade.
-Her granddaughter sets out, she says, to ask the tree how it ends. But she already knows. Her grandmother whispered it to her on the last night.
-She cannot say it, because when the story ends, her grandmother is really gone.
+An old woman paints every wall in the village and leaves one corner empty. The morning she is gone, the great Mahua stops. A petal finds her granddaughter and leads her through the forest. At the end the last bud needs that petal, and the girl has to let it go. The tree blooms. She paints the corner: herself, giving the petal back.
 
-## What each chapter gives
-| Chapter | Its cinematic tells | The forest teaches | So the player learns |
-|---|---|---|---|
-| 1 The Fading Bloom | the wall, the tree, the morning it stopped, one girl who walked the other way | *What is held too tightly cannot fly* | something is wrong, and it began with her |
-| 2 The River's Memory | the old woman was her grandmother; an untold story turns grey; the tree gave no answer | *Water does not fight the stone. It goes on* | what the grey is |
-| 3 The Bamboo Realm | the teller was a boy who left that night, and looked back; what lies unfinished gets eaten | *Bend, and you will rise* | who is speaking, and what the Pale Moth is |
-| 4 The Spirit Woods | all of them had told her: let go. She already knew the ending | *A light held close shows only your own feet* | why she really walks |
-| 5 (to come) | | | the ending is said |
+## The secret, and how it is told
+No line, title, hint or menu says who the petal is. There are only habits:
 
-## Things to watch for
-- **The drawing.** On the empty side of the wall is a chalk figure the old woman never painted. Chapter 2 passes it almost unseen. Chapter 4 lights it up: a girl with a staff and a basket, giving a petal back to the tree. The ending was always her.
-- **The petal** goes ahead of her into every chapter. Where it passes, the forest has its colours for a moment.
-- **The tune** is the title song, and in every cinematic it stops before its last note.
-- **The teller** is that boy, grown old. A person: not an ancestor, not a deity, and never Baghdev.
+| Habit | The old woman | The petal |
+|---|---|---|
+| **The knock**: two quick, one after a breath | her brush on the rim of the bowl, in the opening | whenever it calls the girl on, in the scenes and in play |
+| **The tune** | hums it while she paints | someone hums it in the dark (Chapter 4), and at the last bud |
 
-## The ending, planned for Chapter 5
-She paints the figure on the wall and says the last line aloud, the one her grandmother always stopped before: *"And now you tell it."*
-The families come back, the tune reaches its last note, and the old man's voice says how he knows all this: she told him.
+| Chapter | Its scene | What can be noticed |
+|---|---|---|
+| 1 | the old woman, her empty corner, the morning it stopped | on that morning a petal lies on the rim of her bowl. The teller says *"The tree's last petal went looking for her."* He is wrong, and does not know it |
+| 2 | the river still holds her from when she was young | the petal stays by the reflection when the picture wants to go on |
+| 3 | the teller was a boy that night, and looked back | *"And she was talking to someone."* |
+| 4 | all of them had told her: let go. Then humming in the dark, and chalk lines in the empty corner | *"She knew the tune."* |
+| 5 | the light is smaller; she holds it tighter | it knocks twice. The third does not come |
+| 5, in play | remembering near the last wall (x 23290), a woman is painting there. She knocks her brush, stops, and turns round to the girl | only who remembers just there meets her. Nothing points to it |
+| 6 | why the old woman always stopped before the end | *"Because when a story ends, the one who told it is gone."* |
+| 6, the last bud | the petal goes to the bud, comes back once, and she lets it go | |
+| After | the families are home; the corner is painted; the teller is old; *"And now you tell it."* | the girl knocks her brush on the bowl: two quick, one after a breath |
+
+**The petal in play** (`game/src/guide.gd`): if she has got nowhere for 48 seconds (20 with Words of help), it appears, goes a little way towards the next light, waits, knocks, and fades. Never in Baghdev's scene, in water, or near danger.
 
 ## Rules
-- Baghdev is in none of the cinematics and is not explained by them. His one approved scene stays wordless and silent.
-- The death is shown by an empty place, a brush in its bowl and a lamp going out. No rite is shown.
+- **Never explain it.** If a new line makes it plainer, leave the line out.
+- It is one girl and one grandmother, not a claim about what anyone believes happens after death. No rite is shown; the death is an empty place, a brush in its bowl, a lamp going out. It would be good to ask an elder whether it feels right **[REVIEW]**.
+- Baghdev is in none of the scenes and is not explained by them. His one approved scene stays wordless and silent.
+- The teller is that boy, grown old: a person, not an ancestor, not a deity, never Baghdev.
+- The petal flies the length of a chapter once, in the opening, and never again.
 - The village is not to blame. The families left because there was nothing to eat.
-- Music in the cinematics. When play begins it goes, and the forest does the talking, except while a being of light is near ([LIVING_FOREST.md](LIVING_FOREST.md)).
 
 ## How it is made
 | | |
 |---|---|
-| Shared machinery | `game/src/cinema.gd` |
-| Chapter 1's scene | `game/src/opening.gd`, 104 s ([OPENING_AND_MENUS.md](OPENING_AND_MENUS.md)) |
-| Chapters 2, 3, 4 | `game/src/story.gd`: 62, 68 and 73 s |
+| Shared set, the petal, the knock | `game/src/wall_set.gd`, on `cinema.gd` |
+| Opening | `game/src/opening.gd`, 113 s |
+| Chapters 2 to 6 and the last scene | `game/src/story.gd`: 45, 65, 53, 21, 27 and 46 s |
 | Paintings and people | `art/studio/story.py` |
-| Music | `art/studio/story_music.py` |
-| Voice | `art/studio/voice.py`, from `art/voice/`. A line without a recording is shown as words only |
+| Music, the humming | `art/studio/songs.py`, from `art/music/`. Where she hums there is no other music |
+| Voice | `art/studio/voice.py`, from `art/voice/`, unaltered |
 
-Each plays when a chapter begins for the first time, or is chosen under **Chapters**. Space, E or Esc skips. Watch one directly:
+Each plays when a chapter begins for the first time, or is chosen under **Chapters**. Space, E or Esc skips. Watch one directly, or the last with `--ending` in `chapter6`:
 ```bash
 godot --path game res://scenes/chapter4.tscn -- --opening
 ```
+Test: `godot --headless --fixed-fps 60 --path game -s res://tests/story.gd`
 
-## Voice: what is recorded
-| Lines | State |
-|---|---|
-| Opening, first ten | recorded |
-| Opening, `voice_10`, `voice_11` | **not yet** |
-| Chapter 2, `voice_2_0` to `voice_2_6` | **not yet** |
-| Chapter 3, `voice_3_0` to `voice_3_6` | recorded |
-| Chapter 4, `voice_4_0` to `voice_4_7` | **not yet** |
+## Not used any more
+Recorded, but no longer in a scene: `voice_2_0` to `voice_2_4`, `voice_4_3` to `voice_4_6`.

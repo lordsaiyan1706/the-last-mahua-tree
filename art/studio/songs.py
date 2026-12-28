@@ -46,8 +46,13 @@ def save(name, y, level=QUIET):
 theme, dance, flood, spirits = (load(n) for n in ("theme", "dance", "flood", "spirits")); even = lambda x: x / np.sqrt((x ** 2).mean()) * .1
 theme, dance, flood, spirits = map(even, (theme, dance, flood, spirits)); T, D, N = (len(x) / SR for x in (theme, dance, spirits)); print("lengths", T, D, len(flood) / SR, N)
 save("theme", loop(theme, 4.0)); save("spirit", loop(spirits, 5.0)); save("dance", loop(dance, 3.0)); save("ride", loop(flood, 2.5))
-# the opening: a wall is painted; the village dances through its good days; at 49 s everything stops; then one voice, and the way to her
-save("prologue", lay(115.0, (spirits, 0, 0, 15, .8, 1.5, 5), (dance, 0, 10.5, 38.4, .8, 4, .7), (theme, 0, 52.0, 63, 1.0, 1.0, 4)), -21)
-save("story_2", lay(63.5, (spirits, 0, 0, N, 1.0, 1.0, 6), (theme, 0, N - 6, 63.5 - N + 6, .75, 3, 4)), -22)
-save("story_3", lay(69.0, (theme, 0, 0, 40, .8, 1.0, 8), (spirits, 0, 33, 36, .9, 6, 4)), -22)
-save("story_4", lay(74.0, (spirits, 0, 0, 26, .8, 1.0, 8), (theme, 0, 18.5, 55.5, .9, 4, 5)), -22)
+hum = load("hum"); hum = np.concatenate([even(hum)[:int(13.4 * SR)], np.zeros((SR // 2, 2))]); f_ = int(.5 * SR); hum[-f_ - SR // 2:-SR // 2] *= np.linspace(1, 0, f_)[:, None]; save("hum", hum, -21)          # the old woman, alone
+# The scenes. Where she hums (game/src/opening.gd, story.gd) there is no other music.
+# the opening: a wall; she hums; the village dances through its good days; at 58 s everything stops; then one voice, and the way to the girl
+save("prologue", lay(126.0, (spirits, 0, 0, 13, .8, 1.5, 4), (dance, 0, 21.5, 37.2, .8, 4, .7), (theme, 0, 62.6, 62, 1.0, 1.0, 5)), -21)
+save("story_2", lay(47.0, (spirits, 0, 0, 28.5, 1.0, 1.0, 5)), -22)
+save("story_3", lay(67.0, (theme, 0, 0, 40, .8, 1.0, 8), (spirits, 0, 33, 34, .9, 6, 4)), -22)
+save("story_4", lay(55.0, (spirits, 0, 0, 23, .8, 1.0, 5), (theme, 0, 38.5, 16.5, .8, 3, 4)), -22)
+save("story_5", lay(23.0, (spirits, 12, 0, 23, 1.0, 1.0, 5)), -24)
+save("story_6", lay(28.0, (theme, 0, 0, 28, 1.0, 1.0, 6)), -23)
+save("story_7", lay(36.0, (theme, 22, 0, 33, 1.0, 2.0, 4)), -20)

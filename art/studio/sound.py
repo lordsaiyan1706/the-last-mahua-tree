@@ -321,6 +321,9 @@ def touched():
     """Her hand is on something that knows her: it answers from inside, low, and opens."""
     s = 2.6; t = T(s); e = np.minimum(1, t / .16) * np.exp(-t * 1.5); x = sum(a * np.sin(2 * np.pi * NOTE(n) * t + i) for i, (n, a) in enumerate(((-7, .9), (0, .6), (5, .5), (12, .22)))) * e * .4
     [add(x, mono(bell(NOTE(n), 1.6)) * v, a) for n, a, v in ((17, .10, .10), (24, .24, .07))]; return room(x, 2.0, .45)
+def tap():
+    """A brush knocked against the rim of a small clay bowl."""
+    s = .5; t = T(s); return room(sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((1180, .7, 34), (1890, .42, 46), (2960, .22, 70), (420, .35, 60))) + band(N(s, 540), 1800, 6500) * env(len(t), .001, .006) * .5, .4, .12)
 def pat(): n = N(.3, 530); return room(band(n, 110, 420) * env(len(n), .004, .05) * 1.5 + band(n, 1200, 4800) * env(len(n), .01, .05) * .22, .5, .2)     # nothing here but moss
 def feather():
     """A bird goes up close by, and calls once from above."""
@@ -397,7 +400,7 @@ def far(k):
 
 
 LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)
-ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f"reach_{k}": (reach, k) for k in range(3)}, "touched": (touched,), "pat": (pat,), **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
+ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f"reach_{k}": (reach, k) for k in range(3)}, "touched": (touched,), "pat": (pat,), "tap": (tap,), **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
 
 
 def run(name):

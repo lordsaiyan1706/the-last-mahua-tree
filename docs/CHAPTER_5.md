@@ -28,7 +28,7 @@ She cannot let go of a memory while she stands inside something that is solid no
 |---|---|
 | "What was, is still under what is." | mine, not a proverb |
 | The settlement | a made-up place. Nothing in it is a shrine, and its marks (strokes, steps, dots) carry no meaning |
-| Its cinematic | none yet, because the story is still to be decided |
+| Its cinematic, and the woman at the last wall | [STORY.md](STORY.md) |
 
 ## Changing and testing it
 Ground and buildings: `art/studio/chapter5.py`. Places: `scene_chapter5.py`. Remembering: `game/src/remembers.gd`.

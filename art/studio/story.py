@@ -127,7 +127,33 @@ def folk():
     return {k: v[0] for k, v in out.items()}, {k: v[1] for k, v in out.items()}
 
 
-JOBS = dict(wall=wall, river=river, canes=canes, moth=moth, three=three, folk=folk)
+def later():
+    """What she did not see painted: the other half of the tree, and the girl of the corner in colour, over the same chalk lines. And the old woman, young."""
+    t = Art(W, H); x, y = 860, G; r = RG(14)
+    for k in range(1, 6):
+        B = spline([(x + k * 16, y), (x + k * 7, y - 190), (x + k * 26, y - 400), (x + k * 92 + 30, y - 560 - (5 - k) * 44)], False); t.fill(kit.stroke_poly(B, np.linspace(30, 9, len(B))), (GERU, SOOT, (186, 84, 44))[k % 3]); kit.dots_on(t, B, 15, 3.6, WHITE if k % 2 else RAMRAJ, RG(k + 9))
+        for j in range(12 + (k * 3) % 7, len(B), 6):
+            d = B[min(j + 1, len(B) - 1)] - B[j - 1]; d = d / max(1e-6, np.linalg.norm(d)); n = np.array([-d[1], d[0]])
+            for q_ in (-1, 1):
+                q = B[j] + (n * q_ * .9 + d * .45) * r.uniform(46, 84); S_ = spline([B[j], (B[j] + q) / 2 + d * 7, q], False, 6)
+                figure(t, kit.stroke_poly(S_, [2, 11, 21, 25, 22, 16, 9, 5, 3, 2, 1, 1][:len(S_)]), (LEAFG, (104, 138, 62), RAMRAJ)[(j + q_) % 3], WHITE if (j + q_) % 3 else SOOT, "slant", j, 8, w=2)
+        for q in range(3): e = B[-1] + (q * 26 - 26, 14 + 12 * (q != 1)); kit.blossom(t, e[0], e[1] - 16, 44, 90, glow=0)
+    g = Art(W, H); X, Y, k = 1610, G, 2.0; F = lambda l: np.array([(X - a * k, Y + b * k) for a, b in l], float); RED, SK, HAIR = (176, 44, 36), (124, 76, 48), (30, 22, 20)
+    for l in ([(-10, -168), (-52, -176), (-92, -160), (-128, -170)], [(-10, -160), (-54, -164), (-94, -148), (-126, -156)]): g.brush(F(spline(l, False)), [16, 14, 10], RED); kit.dots_on(g, F(spline(l, False)), 16, 3.2, WHITE, RG(3))
+    g.fill(F(spline([(-20, -150), (-48, -146), (-46, -104), (-22, -104)])), RAMRAJ); [g.brush(F([(-47, -146 + q * 14), (-21, -148 + q * 14)]), [4, 4], (120, 72, 36)) for q in (1, 2)]
+    for l in ([(-12, -44), (-20, -4), (-2, -2)], [(10, -44), (20, -4), (38, -2)]): g.brush(F(l), [17, 15, 12], SK)
+    g.fill(F(spline([(-26, -108), (22, -108), (30, -56), (24, -44), (-32, -44), (-34, -58)])), RED); g.fill(F(spline([(-20, -108), (-18, -150), (-8, -172), (10, -172), (20, -146), (20, -108)])), RED)
+    [kit.dots_on(g, F([(-28, -92 + 15 * q), (25, -92 + 15 * q)]), 15, 3.6, WHITE if q % 2 else RAMRAJ, RG(q)) for q in range(4)]; g.brush(F([(-22, -110), (21, -110)]), [6, 6], RAMRAJ)
+    g.fill(F([(6 + 23 * math.cos(q), -198 + 25 * math.sin(q)) for q in np.linspace(0, 6.283, 40)[:-1]]), SK); g.fill(F(spline([(28, -210), (14, -226), (-8, -224), (-19, -204), (-15, -184), (-6, -200), (10, -212)])), HAIR); g.fill(F([(-16 + 13 * math.cos(q), -228 + 12 * math.sin(q)) for q in np.linspace(0, 6.283, 26)[:-1]]), HAIR); g.dot(*F([(17, -199)])[0], 5, WHITE); g.dot(*F([(18, -199)])[0], 2.6, SOOT)
+    g.brush(F([(44, -212), (50, 0)]), [9, 9], (112, 74, 42)); g.dot(*F([(44, -218)])[0], 14, GERU); g.brush(F(spline([(12, -160), (38, -146), (66, -164)], False)), [15, 13, 11], SK)
+    g.fill(F(spline([(70, -168), (82, -182), (97, -184), (92, -170), (80, -162)])), (250, 226, 150)); chalk(g, F(spline([(70, -168), (82, -182), (97, -184), (92, -170), (80, -162)])), 4, 16, True)
+    rough(t, g); w, h = 240, 340; f = h - 14
+    brush_ = lambda a, hd, ha: (a.brush(np.array([ha, ha + (26, -15)]), [5, 3], (120, 80, 44)), a.dot(*(ha + (28, -16)), 5.4, WHITE))
+    y_ = sheet(3, w, h, lambda a, k: person(a, 100, f, (150, 44, 38), (226, 214, 184), (132, 80, 52), legs=(8, -8), arm=(-1.75, -2.05, -1.45)[k], bend=0, load=brush_))
+    return {"tree_rest": t, "girl_painted": g, "young": y_}, {}
+
+
+JOBS = dict(later=later, wall=wall, river=river, canes=canes, moth=moth, three=three, folk=folk)
 
 
 def run(name):

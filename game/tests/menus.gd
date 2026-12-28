@@ -69,7 +69,7 @@ func _go() -> void:
 	check(current_scene.name == "Chapter1" and current_scene.director != null, "New journey plays the opening")
 	var she: Node2D = current_scene.get_node(^"Traveller")
 	var from := she.position.x
-	await frames(60 * 105)
+	await frames(60 * 116)
 	check(current_scene.director == null and not current_scene.busy, "the opening ends by itself and hands over")
 	Input.action_press(&"move_right")
 	await frames(60)

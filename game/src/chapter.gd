@@ -99,6 +99,10 @@ func begin(title: String, small: String) -> void:
 		move_child(s, traveller.get_index())
 		s.setup(self, about)
 		songs.append(s)
+	var guide := Node2D.new()                             # the petal, when she is lost
+	guide.set_script(load("res://src/guide.gd"))
+	guide.set(&"world", self)
+	add_child(guide)
 	if _saves: _load()
 	for s in songs: if s.key in _songs_done: s.wake_quietly()
 	if light_index >= 0: bloom.alive_to(traveller.position.x + 300.0)

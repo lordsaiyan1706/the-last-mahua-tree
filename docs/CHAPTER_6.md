@@ -15,7 +15,7 @@ First version, 28 Dec 2026. `game/scenes/chapter6.tscn`. The last chapter, under
 35 flowers, 3 feathers, 7 lights. No fighting.
 
 ## For you to decide **[REVIEW]**
-The ending is told only in pictures: she wakes the last bud and the tree blooms. The closing words are "The Last Mahua Tree. It blooms." The story around it, and a cinematic, wait for you.
+The ending is told in pictures: she lets the petal go into the last bud, the tree blooms, and one scene follows. See [STORY.md](STORY.md).
 
 ## Changing and testing it
 ```bash

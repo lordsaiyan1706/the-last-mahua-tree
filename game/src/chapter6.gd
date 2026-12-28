@@ -79,10 +79,11 @@ func _argument(arg: String) -> void:
 		"--lit": for k: StringName in lit: lit[k] = true; _settle()
 		"--open": for k: StringName in lit: lit[k] = true; heart_open = true; _settle()
 		"--dawn": heart_open = true; _settle(); dawn = 1.0; _kept = 1.0; MahuaTree.show_life($Path/Mahua, 1.0)
+		"--ending": after_all.call_deferred()
 		"--then": past = 1.0; remembering = true; held_breath = 1e6
 
 
-func _cinematic() -> Node: return null
+func _cinematic() -> Node: return (load("res://src/story.gd") as GDScript).new()
 func _state() -> Dictionary: return {lit = lit, heart = heart_open, cube = $Cube.position}
 func _restore(from: Dictionary) -> void:
 	lit = from.get("lit", lit)
@@ -108,6 +109,7 @@ func mood(x: float) -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if director != null: return director.frame(delta)
 	_time += delta
 	every_frame(delta)
 	_colour(delta)
@@ -118,6 +120,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if director != null: return
 	_remember(delta)
 	($Waters/Pool as Water).set_level(lerpf(DRY, WET, smoothstep(0.0, 1.0, past)))
 	$Waters/Pool.visible = past > 0.01
@@ -261,12 +264,53 @@ func _touch(what: StringName) -> void:
 		_: _light_bud(what)
 
 
-## The last bud. The tree blooms, and it is morning.
+## The last bud wants the petal. It hums, it waits; it comes back to her once more; and she lets it go. Nothing is said.
+## Then the tree blooms, and it is morning.
 func _day() -> void:
 	finished = true
-	_moment(Vector2(13500, TOP - 330.0), 0.62)
+	var bud := ($Buds/Day as Node2D).position + Vector2(0, -26)
+	var hand := traveller.position + Vector2(48.0 * traveller.facing, -128)
+	var near_her := traveller.position + Vector2(40.0 * traveller.facing, -196)
+	_moment((bud + traveller.position) * 0.5 + Vector2(0, -90), 1.16)
+	_look_slow = 0.8
+	traveller.reach()
+	var glow := spot(hand, Vector2(150, 150), Color(1.0, 0.66, 0.26, 0.0))
+	var petal := Sprite2D.new()
+	petal.texture = load("res://assets/environment/golden/petal.webp")
+	petal.modulate = Color(1.7, 1.35, 0.9, 0.0)
+	petal.position = hand
+	petal.z_index = 3
+	add_child(petal)
+	var fly := func(to: Vector2, seconds: float) -> void:
+		var t := create_tween().set_parallel()
+		t.tween_property(petal, ^"position", to, seconds).set_trans(Tween.TRANS_SINE)
+		t.tween_property(glow, ^"position", to, seconds).set_trans(Tween.TRANS_SINE)
+		t.tween_property(petal, ^"rotation", petal.rotation + 1.6, seconds)
+	create_tween().tween_property(petal, ^"modulate:a", 1.0, 1.2)
+	create_tween().tween_property(glow, ^"modulate:a", 0.75, 1.2)
+	await wait(1.4)
+	Sound.play(&"hum", 0.62)
+	fly.call(hand.lerp(bud, 0.55) + Vector2(0, -40), 3.2)
+	await wait(4.4)
+	fly.call(near_her, 2.6)                       # not yet
+	await wait(3.2)
+	await _knock(petal)
+	await wait(2.0)
+	traveller.reach()
+	await wait(0.5)
+	fly.call(bud, 2.4)
+	await wait(2.3)
+	var gone := create_tween().set_parallel()
+	gone.tween_property(petal, ^"modulate:a", 0.0, 0.8)
+	gone.tween_property(petal, ^"scale", Vector2.ONE * 0.2, 0.8)
+	gone.tween_property(glow, ^"scale", glow.scale * 3.0, 1.4)
+	gone.tween_property(glow, ^"modulate:a", 0.0, 1.8)
+	await wait(1.8)
+	petal.queue_free()
+	focus = Vector2(13500, TOP - 330.0)
+	focus_zoom = 0.62
 	_look_slow = 0.45
-	await wait(1.6)
+	await wait(1.2)
 	Sound.play(&"wake", 0.8)
 	Sound.answer(0.5)
 	create_tween().tween_property($Buds/Day, ^"modulate", Color(1.3, 1.2, 1.0), 1.6)
@@ -282,7 +326,32 @@ func _day() -> void:
 	let_go(traveller.position + Vector2(0, -140), 9)
 	await wait(7.0)
 	_look_slow = 1.5
-	_the_end("The Last Mahua Tree", "It blooms.", "")
+	if not _saves:
+		await _the_end("The Last Mahua Tree", "It blooms.", "")
+		return
+	_save()
+	await page.fade(1.0, 1.8)
+	after_all()
+
+
+## The scene after the last chapter (story.gd), then the title screen.
+func after_all() -> void:
+	Engine.time_scale = 1.0
+	Sound.silence()
+	director = (load("res://src/story.gd") as GDScript).new()
+	director.set(&"ending", true)
+	add_child(director)
+	director.play(self)
+
+
+## Two quick, one after a breath.
+func _knock(petal: Sprite2D) -> void:
+	for s: float in [0.0, 0.17, 0.45]:
+		if s > 0.0: await wait(s)
+		Sound.play(&"tap", 0.36, 1.32)
+		var t := create_tween()
+		t.tween_property(petal, ^"offset:y", 16.0, 0.06)
+		t.tween_property(petal, ^"offset:y", 0.0, 0.13)
 
 
 func _own_hint() -> StringName:
