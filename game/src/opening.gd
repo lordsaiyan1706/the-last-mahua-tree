@@ -304,7 +304,7 @@ func frame(delta: float) -> void:
 	if _follow: _look = _look.lerp(_petal.position + Vector2(-190, 30), 1.0 - exp(-4.0 * delta)); goal = _look
 	world.focus = goal
 	var camera: Camera2D = world.camera
-	camera.zoom = Vector2.ONE * 1.25 * _zoom
+	camera.zoom = Vector2.ONE * 1.25 * _zoom * world.closer()
 	if _away:
 		camera.position = HERE + goal
 		village.look(goal)

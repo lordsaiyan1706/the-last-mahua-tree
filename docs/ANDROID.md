@@ -22,3 +22,6 @@ The APK is not kept in the repository (about 170 MB). It is signed with a throwa
 Finger events are tested automatically (`game/tests/touch.gd`). **It has never run on a real phone.** Speed, heat, sound and how the buttons feel are unknown until you try it. If it is slow, tell me the phone's name.
 
 **Before sending a build:** make a release build for the desktop with the same `exclude_filter` and start it. The editor finds files that a build has left out, so only a build shows what is missing.
+
+## Long screens
+Phones are often 20:9. They never see wider than a 16:9 computer does: the picture comes closer until the glass is full, and in play a phone comes 15% closer still (`closer()` and `_nearness()` in `game/src/world.gd`). Two places keep more height, because what matters there is tall: the Watcher's field in Chapter 5 and the three trials in Chapter 6. Cinematics and the title follow the same rule, with thinner bars and a soft dusk behind the words.

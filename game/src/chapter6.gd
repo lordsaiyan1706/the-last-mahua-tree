@@ -291,3 +291,8 @@ func _own_hint() -> StringName:
 	if x > 8260.0 and x < 9440.0 and traveller.position.y > 1200.0 and past < 0.3: return &"dry"
 	if x > 10500.0 and x < 11100.0 and not heart_open and lit.values().has(false): return &"asleep"
 	return &"climb_out" if climbing_out and traveller.position.y > -300.0 else &""
+
+
+## The three trials are read from below: what she must reach stays in the picture.
+func _nearness() -> float:
+	return minf(super(), sqrt(closer())) if traveller.position.x > 3700.0 and traveller.position.x < 9500.0 else super()

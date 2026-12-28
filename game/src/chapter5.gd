@@ -228,3 +228,8 @@ func _own_hint() -> StringName:
 		if x > 15400.0 and x < 15600.0 and past < 0.3 and not door_open: return &"stuck"
 	if watcher.awake and x > 11180.0 and x < 11600.0: return &"hide"
 	return &"run" if fade.running and x < CHASE_FROM + 600.0 else &""
+
+
+## Where the Watcher walks its whole height must be seen, light and all.
+func _nearness() -> float:
+	return minf(super(), sqrt(closer())) if traveller.position.x > 11000.0 and traveller.position.x < 15200.0 else super()

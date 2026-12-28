@@ -23,7 +23,7 @@ S.forest(W, MID, way, bare=lambda c: .3, dark=lambda c: 8400 < c < 11000, clear=
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
-    node("Deep", "Polygon2D", P, color="Color(0.1, 0.12, 0.11, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
+    node("Deep", "Polygon2D", P, color="Color(0.010, 0.014, 0.024, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
 # what is left of the place, standing behind the way
 for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (12050, 0, .95, .16, 1), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
 for x, k, s in ((180, "a", .9), (1240, "b", .85), (4950, "c", .72), (7050, "a", .78), (7700, "b", .76), (11420, "b", .8), (15480, "a", .84), (17050, "c", .8), (19980, "b", .7), (22200, "a", .9), (25000, "c", 1.0)):
@@ -44,6 +44,11 @@ while x < W:
 Z = node("Patterns", "Node2D", position=f"Vector2(22980, {ground(23800) - 700:.0f})", scale="Vector2(0.76, 0.76)")
 node("Stone", "Sprite2D", Z, texture=S.tex("mural_wall"), centered="false", modulate="Color(0.30, 0.30, 0.31, 1)")
 for n in ("deer", "people", "tree", "birds"): node(n.capitalize(), "Sprite2D", Z, texture=S.tex(f"mural_{n}"), centered="false", modulate="Color(0.72, 0.68, 0.62, 1)", material=mat("grow", True, grown=0.0))
+
+# it stands between two old pillars, and the forest has grown over its top
+for x, k, f in ((22980, 0, False), (24652, 2, True)): put(f"pillar_{k}", ".", x, ground(x) + 16, 1.24, f, mat("depth"), name="Post")
+for i, x in enumerate(range(23060, 24652, 330)): put(("bough", "canopy_b", "canopy_a")[i % 3], ".", x, ground(23800) - 700 + 90 + 30 * (i % 2), .34, i % 2 == 0, mat("depth", haze=.05, wind=3.0), name="Overgrown")
+for x in (23010, 23190, 24652 - 190, 24652 + 40): put(("bush_0", "bush_1")[x % 2], ".", x, None, .5, flip(), mat("depth", haze=.04, wind=3.0, bend=14.0), name="Overgrown")
 
 # ------------------------------------------------------------------ what is only there then, or only there now
 T = node("Times", "Node2D"); D = lambda: mat("depth", toned=1.0)

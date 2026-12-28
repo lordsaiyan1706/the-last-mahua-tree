@@ -63,9 +63,22 @@ func open_world() -> void:
 	settle_camera()
 
 
+## How much nearer the picture comes on a screen longer than 16:9, as phones have. Nobody sees further to the sides than on a computer,
+## where every place was composed: the long screen is filled by coming closer, not by showing what lies outside.
+func closer() -> float:
+	var view := get_viewport_rect().size
+	return clampf(view.x / view.y / (16.0 / 9.0), 1.0, 1.4)
+
+
+## In play a phone comes nearer still: it is a small picture in the hand. A look at something particular keeps more of its height.
+func _nearness() -> float:
+	if still: return closer()
+	return sqrt(closer()) if focus != Vector2.INF else closer() * (1.15 if Controls.touch else 1.0)
+
+
 func settle_camera() -> void:
 	_height = traveller.position.y
-	camera.zoom = Vector2.ONE * player_zoom * _zoom_here()
+	camera.zoom = Vector2.ONE * player_zoom * _zoom_here() * _nearness()
 	if not still: camera.position = _goal()
 	update_air()
 
@@ -377,7 +390,7 @@ func move_camera(delta: float) -> void:
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
-	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here(), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness(), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
 	if still: return
 	_ahead = lerpf(_ahead, traveller.facing * look_ahead * clampf(absf(traveller.velocity.x) / 300.0, 0.25, 1.0), 1.0 - exp(-1.8 * delta))
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame

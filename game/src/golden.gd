@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 		for f in _feet: f.hide()
 		traveller.held = true
 		traveller.position.x = 3000.0
-		camera.zoom = Vector2.ONE * (0.66 + 0.02 * sin(_wander * 0.13))
+		camera.zoom = Vector2.ONE * (0.66 + 0.02 * sin(_wander * 0.13)) * closer()
 		camera.position = Vector2(2860.0 + 150.0 * sin(_wander * 0.07), 830.0 + 24.0 * sin(_wander * 0.11))
 		_tree()
 		return update_air()

@@ -148,6 +148,8 @@ func _notification(what: int) -> void:
 
 ## Dark bars above and below, for scenes that play by themselves.
 func bars(on: bool, seconds := 1.2) -> void:
+	var view := get_viewport().get_visible_rect().size
+	var thick := clampf((view.y - view.x * 844.0 / 1920.0) * 0.5, 21.0, 118.0)      # the same picture on every screen: a long one hardly needs them
 	if _bars.is_empty():
 		for i in 2:
 			var b := ColorRect.new()
@@ -158,8 +160,8 @@ func bars(on: bool, seconds := 1.2) -> void:
 			move_child(b, 0)
 			_bars.append(b)
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	t.tween_property(_bars[0], ^"offset_bottom", 118.0 if on else 0.0, seconds)
-	t.tween_property(_bars[1], ^"offset_top", -118.0 if on else 0.0, seconds)
+	t.tween_property(_bars[0], ^"offset_bottom", thick if on else 0.0, seconds)
+	t.tween_property(_bars[1], ^"offset_top", -thick if on else 0.0, seconds)
 
 
 ## A small word at the top while the opening plays.
@@ -189,10 +191,36 @@ func say(text: String, seconds := 4.0) -> void:
 	if _saying != null: _saying.kill()
 	_line.text = text
 	_line.modulate.a = 0.0
+	_behind_words()
 	_saying = create_tween()
 	_saying.tween_property(_line, ^"modulate:a", 1.0, 0.9)
 	_saying.tween_interval(seconds)
 	_saying.tween_property(_line, ^"modulate:a", 0.0, 0.9)
+
+
+## Where the dark bars are thin the words stand on the picture itself: a soft dusk behind them keeps them readable.
+var _dusk: TextureRect
+
+func _behind_words() -> void:
+	var on_picture := not _bars.is_empty() and _bars[1].offset_top < -5.0 and _bars[1].offset_top > -80.0
+	if _dusk == null:
+		if not on_picture: return
+		var ramp := GradientTexture2D.new()
+		ramp.gradient = Gradient.new()
+		ramp.gradient.set_color(0, Color(0.03, 0.03, 0.02, 0.0))
+		ramp.gradient.set_color(1, Color(0.03, 0.03, 0.02, 0.88))
+		ramp.gradient.add_point(0.5, Color(0.03, 0.03, 0.02, 0.62))
+		ramp.fill_from = Vector2(0, 0)
+		ramp.fill_to = Vector2(0, 1)
+		_dusk = TextureRect.new()
+		_dusk.texture = ramp
+		_dusk.stretch_mode = TextureRect.STRETCH_SCALE
+		_dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dusk.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_dusk.offset_top = -230.0
+		add_child(_dusk)
+		move_child(_dusk, 0)
+	_dusk.visible = on_picture
 
 
 ## Her air, as a row of bubbles over the hint line. below 0: hidden.
@@ -275,6 +303,7 @@ func quiet() -> void:
 
 
 func _process(delta: float) -> void:
+	if _dusk != null: _dusk.modulate.a = _line.modulate.a
 	if hint != &"": _hint.text = WORDS[hint][1 if _pad else 0]
 	_hint.modulate.a = move_toward(_hint.modulate.a, 0.92 if hint != &"" else 0.0, delta * 2.2)
 	_count_left -= delta

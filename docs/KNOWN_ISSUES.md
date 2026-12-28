@@ -4,7 +4,7 @@
 - Sound was made and measured without anyone hearing it. Balance and character need your ears.
 - All ground sounds the same underfoot. No key changing in the settings.
 - Nobody has played the slower pace, Chapter 5 or Chapter 6. The automated player finishes all of them; difficulty for a person is a guess.
-- The first Android build (0.2) crashed at once: the title scene had been left out of it. Fixed in 0.3, checked with a desktop release build that leaves out the same files. 0.3 itself has not run on a phone yet.
+- The first Android build (0.2) crashed at once: the title scene had been left out of it. Fixed in 0.3, checked with a desktop release build that leaves out the same files. 0.3 opens on the lead's phone. There she looked small and the edges of the map showed; 0.4 comes closer and closes those edges.
 - After a `git pull` Godot could hold an older copy of her picture and sew her together wrongly. Fixed; the game now notices.
 - Nobody has listened to the new forest sound (mist, tings, far things); it was checked by measurement.
 - Chapters 5 and 6 have no cinematic: the story comes first.
