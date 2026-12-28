@@ -24,6 +24,23 @@ func _go() -> void:
 	b.call(&"_begin_again")
 	for i in 20: await process_frame
 	var again: bool = current_scene.light_index == -1 and current_scene.traveller.position.x < 400.0
+	change_scene_to_file("res://scenes/well.tscn")
+	for i in 30: await process_frame
+	var w := current_scene
+	w.light_index = 5
+	w.tended = &"b"
+	w.high = true
+	w.gate_open = true
+	w.lit[&"west"] = true
+	w.get_node(^"KeptEast").position = Vector2(10320, 900)            # in a doorway that is rubble now
+	w.get_node(^"KeptHigh").position.x = 6900.0
+	w.call(&"_save")
+	change_scene_to_file("res://scenes/well.tscn")
+	for i in 40: await process_frame
+	w = current_scene
+	var well: bool = w.light_index == 5 and w.tended == &"b" and w.high and w.gate_open and w.lit[&"west"] and not w.lit[&"east"] and absf(w.get_node(^"KeptEast").position.x - 9750.0) < 6.0 and absf(w.get_node(^"KeptHigh").position.x - 6900.0) < 6.0
+	print("the well comes back as it was left: ", well)
+	back = back and well
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("saving ok" if fresh and back and again else "SAVING FAILED fresh %s back %s again %s" % [fresh, back, again])

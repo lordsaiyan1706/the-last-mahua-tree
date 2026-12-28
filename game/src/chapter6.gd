@@ -204,7 +204,7 @@ func _from_below(delta: float) -> void:
 	if climbing_out:
 		var gap := grey - she.y
 		_rise = move_toward(_rise, clampf(95.0 + maxf(0.0, gap - 420.0) * 0.34, 95.0, 420.0), 160.0 * delta)
-		grey -= _rise * delta
+		grey -= _rise * (0.82 if Journey.easy else 1.0) * delta
 		shake(clampf(1.0 - gap / 900.0, 0.0, 1.0) * 4.0 + 0.6, 0.4)
 		if light_index >= TOP_LIGHT:
 			climbing_out = false

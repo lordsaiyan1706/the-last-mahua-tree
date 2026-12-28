@@ -170,6 +170,7 @@ func _argument(_arg: String) -> void: pass
 
 ## Call every frame, before the chapter's own work.
 func every_frame(delta: float) -> void:
+	if _saves: Journey.count(key, "seconds", delta / Engine.time_scale)
 	player_zoom = clampf(player_zoom + Input.get_axis(&"zoom_out", &"zoom_in") * delta, 0.8, 2.0)
 	if _title_up and absf(traveller.position.x - _start.x) > 170.0:
 		_title_up = false
@@ -512,6 +513,7 @@ func _fallen(taken := false) -> void:
 	if busy: return
 	busy = true
 	traveller.held = true
+	if _saves: Journey.count(key, "falls")
 	if taken: Sound.play(&"caught", 0.9)
 	await page.fade(1.0, 0.5 if taken else 0.28)
 	traveller.petals = Traveller.PETALS
@@ -531,6 +533,7 @@ func _save() -> void:
 	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes(), songs = _songs_done}
 	all.merge(_state())
 	Journey.write(key, all)
+	Journey.keep_times()
 
 
 func _gone_foes() -> Array: return get_tree().get_nodes_in_group(&"foe").filter(func(f: Node) -> bool: return f.get(&"gone")).map(func(f: Node) -> String: return String(f.name))

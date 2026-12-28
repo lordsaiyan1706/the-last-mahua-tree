@@ -224,7 +224,7 @@ func _feel_water(delta: float) -> void:
 	var under := swimming and deep > 196.0
 	if head_under and not under: surfaced.emit(); if water != null: water.splash(position.x, 0.4)
 	head_under = under
-	breath = clampf(breath - delta / air_supply if under else breath + delta * 1.6, 0.0, 1.0)
+	breath = clampf(breath - delta / (air_supply * (1.5 if Journey.easy else 1.0)) if under else breath + delta * 1.6, 0.0, 1.0)
 	if breath <= 0.0 and not held: out_of_air.emit()
 
 

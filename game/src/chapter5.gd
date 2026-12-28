@@ -216,7 +216,7 @@ func _patterns() -> void:
 	create_tween().tween_property(self, ^"_kept", 1.0, 6.0)
 	await wait(6.0)
 	_look_slow = 1.5
-	_the_end("The Lost Patterns", "End of Chapter Five", "chapter6")
+	_the_end("The Lost Patterns", "End of Chapter Five", "well")
 
 
 func _own_hint() -> StringName:

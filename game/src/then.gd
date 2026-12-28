@@ -35,6 +35,7 @@ func _process(_delta: float) -> void:
 
 ## Would she be inside it if it were solid?
 func holds(at: Vector2) -> bool:
+	if collision_layer == 2: return false                      # only stones mind it
 	for c in get_children():
 		if c is CollisionShape2D and c.shape is RectangleShape2D:
 			var r := Rect2(global_position + c.position - c.shape.size * 0.5, c.shape.size).grow_individual(20, 0, 20, 0)

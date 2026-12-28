@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	var gap := world.traveller.position.x - x
 	# far behind it hurries, close behind it hesitates a little: always felt, seldom unfair. Standing still is always fatal.
 	_speed = move_toward(_speed, 300.0 + maxf(0.0, gap - 100.0) * 130.0 / (NEAR - 100.0), 420.0 * delta)
-	x += _speed * swift * delta
+	x += _speed * swift * (0.82 if Journey.easy else 1.0) * delta
 	for c: Crumble in get_tree().get_nodes_in_group(&"crumble"): if c.position.x < x - 60.0: c.drop()
 	for t: Node2D in get_tree().get_nodes_in_group(&"topple"):
 		if t.position.x > x + 130.0 or _fallen.has(t): continue

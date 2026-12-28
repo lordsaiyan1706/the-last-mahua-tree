@@ -83,7 +83,26 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 func settings() -> Array:
 	var page: Array = [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true]]
 	if not Controls.touch: page.append(["Full screen:  " + ("on" if Journey.fullscreen() else "off"), Journey.toggle_fullscreen, true])
-	return page + [["Picture:  " + ("light, for phones" if Journey.light_picture else "fine"), Journey.toggle_picture, true], ["Lightning flashes:  " + ("off" if Journey.soft_light else "on"), Journey.toggle_flashes, true], ["Controls", open.bind(controls)], ["Back", back]]
+	return page + [["Picture:  " + ("light, for phones" if Journey.light_picture else "fine"), Journey.toggle_picture, true], ["Lightning flashes:  " + ("off" if Journey.soft_light else "on"), Journey.toggle_flashes, true], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+
+
+## For who wants it easier, and for whoever is trying the game on people.
+func help() -> Array:
+	return [["Help"], ["Gentle journey:  " + ("on" if Journey.easy else "off"), Journey.toggle_easy, true], ["the grey is slower; memory and breath last longer"], ["Words of help:  " + ("soon" if Journey.early_help else "only when I am stuck"), Journey.toggle_help, true], ["How long it took", open.bind(times)], ["Back", back]]
+
+
+## Minutes and falls in each chapter, kept on this device only.
+func times() -> Array:
+	var page: Array = [["Kept on this device only"]]
+	var t: Dictionary = Journey.times()
+	var all := 0.0
+	for c: Array in Journey.CHAPTERS:
+		if not t.has(c[0]): continue
+		var s: float = t[c[0]].get("seconds", 0.0)
+		all += s
+		page.append(["%s     %d min %02d s     falls %d" % [c[1], int(s / 60.0), int(s) % 60, int(t[c[0]].get("falls", 0))]])
+	page.append(["All     %d min" % int(all / 60.0)])
+	return page + [["Start counting again", Journey.forget_times, true], ["Back", back]]
 
 
 func controls() -> Array:

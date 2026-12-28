@@ -25,6 +25,8 @@ func start_remembering() -> void:
 	bloom._shown = 1.0
 
 
+## How long a memory lasts, in seconds. Assist: half as long again.
+func breath_time() -> float: return BREATH * (1.5 if Journey.easy else 1.0)
 func done(_what: StringName) -> bool: return true          ## has this been done yet? For things that wait for something
 func forget() -> void:
 	remembering = false
@@ -53,7 +55,7 @@ func _remember(delta: float) -> void:
 		elif held_breath > 0.16: _go_back()
 	if busy and remembering and not finished: remembering = false
 	if remembering:
-		held_breath -= delta / BREATH
+		held_breath -= delta / breath_time()
 		if held_breath <= 0.0 and not _inside(false): held_breath = 0.0; _let_go()
 	else: held_breath = minf(1.0, held_breath + delta / REST)
 	past = move_toward(past, 1.0 if remembering else 0.0, delta * 3.6)

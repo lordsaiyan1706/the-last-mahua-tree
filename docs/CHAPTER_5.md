@@ -1,5 +1,7 @@
 # Chapter 5: The Lost Patterns
 
+It is followed by [The Stepped Well](THE_STEPPED_WELL.md).
+
 First version, 28 Dec 2026. `game/scenes/chapter5.tscn`. An old settlement of sandstone and mud that the forest has taken.
 
 **One idea: Remember.** Press B (Y on a gamepad or phone) and for 6.5 seconds the place is what it was. Press again to let go. Six small lights round her are her breath. What she changes then is different now.

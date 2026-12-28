@@ -2,19 +2,21 @@ extends Node
 ## Where the player is in the whole story: which chapter comes next, saves, settings, and moving between scenes.
 
 const SETTINGS := "user://settings.cfg"
-const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"], ["chapter4", "The Spirit Woods"], ["chapter5", "The Lost Patterns"], ["chapter6", "The Heart of the Mahua"]]
+const CHAPTERS := [["chapter1", "The Fading Bloom"], ["chapter2", "The River's Memory"], ["chapter3", "The Bamboo Realm"], ["chapter4", "The Spirit Woods"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
 var play_opening := false
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey
 var thanks := {}                         # what she found, when the demo has just ended: the title screen says goodbye
 var light_picture := false               # settings: fewer pixels and less light, for phones and old computers
+var early_help := false                  # settings: words of help come soon instead of late
+var easy := false                        # settings: the grey is slower, memories and breath are longer
 var soft_light := false                  # settings: no lightning flashes
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var f := ConfigFile.new()
-	if f.load(SETTINGS) == OK: soft_light = f.get_value("picture", "soft_light", false)
+	if f.load(SETTINGS) == OK: soft_light = f.get_value("picture", "soft_light", false); easy = f.get_value("help", "easy", false); early_help = f.get_value("help", "early", false)
 	light_picture = f.get_value("picture", "light", Controls.touch) if f.has_section("picture") else Controls.touch
 	_picture()
 	if f.get_value("picture", "fullscreen", OS.has_feature("windows")) and OS.get_cmdline_user_args().is_empty(): _screen(true)
@@ -254,6 +256,51 @@ func _notification(what: int) -> void:
 
 
 func fullscreen() -> bool: return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+
+
+func toggle_easy() -> void: easy = not easy; _keep("help", "easy", easy)
+func toggle_help() -> void: early_help = not early_help; _keep("help", "early", early_help)
+
+
+func _keep(section: String, what: String, value: Variant) -> void:
+	var f := ConfigFile.new()
+	f.load(SETTINGS)
+	f.set_value(section, what, value)
+	f.save(SETTINGS)
+
+
+# ------------------------------------------------------------------ how long it takes: for trying the game on people. Kept on this device only
+
+const TIMES := "user://times.cfg"
+var _times := {}
+
+
+## Called every frame of play. what: seconds, falls or restarts.
+func count(chapter: String, what: String, much := 1.0) -> void:
+	if _times.is_empty(): _times = _read_times()
+	var c: Dictionary = _times.get_or_add(chapter, {})
+	c[what] = float(c.get(what, 0.0)) + much
+
+
+func keep_times() -> void:
+	var f := ConfigFile.new()
+	for c: String in _times: for k: String in _times[c]: f.set_value(c, k, _times[c][k])
+	f.save(TIMES)
+
+
+func _read_times() -> Dictionary:
+	var f := ConfigFile.new()
+	var out := {"-": {}}
+	if f.load(TIMES) == OK: for c in f.get_sections(): out[c] = {}; for k in f.get_section_keys(c): out[c][k] = f.get_value(c, k)
+	return out
+
+
+func times() -> Dictionary:
+	if _times.is_empty(): _times = _read_times()
+	return _times
+
+
+func forget_times() -> void: _times = {"-": {}}; keep_times()
 
 
 func toggle_flashes() -> void:
