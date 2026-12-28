@@ -13,8 +13,8 @@ import golden
 from painterly import *
 ROOT = golden.ROOT; GOLD = golden.OUT; OUT = f"{ROOT}/game/assets/environment/wild"
 RG = np.random.default_rng
-SAL = [(20, 17, 15), (44, 38, 32), (74, 64, 52), (112, 98, 76)]                  # grey-brown, furrowed
-LEAF_ = [(12, 18, 12), (28, 40, 22), (52, 68, 32), (92, 102, 48), (150, 146, 78)]   # deep green to olive
+SAL = [(36, 21, 14), (78, 47, 30), (128, 82, 50), (198, 142, 84)]                  # brown, furrowed
+LEAF_ = LEAF_GREEN
 DRY = [(20, 16, 10), (48, 38, 20), (88, 70, 34), (138, 112, 56), (196, 166, 92)]    # straw and ochre
 OLIVE = [(14, 18, 11), (36, 42, 20), (70, 74, 32), (116, 112, 50), (172, 156, 84)]
 
@@ -57,7 +57,7 @@ def leaves(a, x, y, rx, ry, n, size, pal, seed, light=.0, droop=.5):
     k = noise(X / 60 + seed, Y / 48, 1) - .5
     for j in o:
         v = np.clip(.10 + .40 * d[j] - .22 * (Y[j] - y) / ry + k[j] * .5 + light, 0, 1); g = math.degrees(math.atan2(Y[j] - y, X[j] - x)) * (1 - droop) + 90 * droop + r.normal(0, 32); s = size * r.uniform(.6, 1.25)
-        a.c.save(); a.c.translate(float(X[j]), float(Y[j])); a.c.rotate(float(g)); a.c.scale(float(s), float(s * r.uniform(.6, 1.1))); p.setColor(col(ramp(np.array(v), *pal))); a.c.drawPath(_LEAF, p); a.c.restore()
+        one_leaf(a, float(X[j]), float(Y[j]), float(s) * 1.35, float(g), ramp(np.array(v), *pal), r.uniform(.40, .58), r.normal(0, .1), vein=v > .3)
 
 
 from painterly import _LEAF
@@ -70,7 +70,7 @@ def spray(a, P, w, size, pal, seed, light=0.0, n=9, droop=.6):
     for i in range(3, len(S)):
         for _ in range(max(1, n // 6)):
             d = S[i] - S[i - 1]; g = math.degrees(math.atan2(d[1], d[0])) * (1 - droop) + 90 * droop + r.choice([-1, 1]) * r.uniform(15, 70); s = size * r.uniform(.6, 1.2) * (1 - .35 * i / len(S)); v = np.clip(.22 + .5 * r.random() + light, 0, 1)
-            a.c.save(); a.c.translate(float(S[i, 0]), float(S[i, 1])); a.c.rotate(float(g)); a.c.scale(float(s), float(s * r.uniform(.5, .85))); p.setColor(col(ramp(np.array(v), *pal))); a.c.drawPath(_LEAF, p); a.c.restore()
+            one_leaf(a, float(S[i, 0]), float(S[i, 1]), float(s) * 1.35, float(g), ramp(np.array(v), *pal), r.uniform(.36, .52), r.normal(0, .1), vein=v > .3)
 
 
 def canopy(kind):
