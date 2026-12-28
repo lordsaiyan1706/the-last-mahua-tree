@@ -35,6 +35,7 @@ LAND = [
 ROCKS = []                                       # free-standing rock: (top edge left to right, underside right to left)
 BOTTOM, DEEPEST = 2300, 2140
 SOIL = BARK_RED
+DEEP_EARTH = (30, 17, 12)                        # what the ground sinks into; the scenes' Deep polygons carry the same colour
 VAULT = (15500, 16200, 17700, 18300)              # where the ground is dark and damp: fades in, in, out, out
 LOG_AT = 110                                     # the golden forest's log, moved along
 
@@ -101,13 +102,13 @@ class Earth:
         tone = np.clip(g * .85 + (noise(xx / 70 + o, yy / 50, 4) - .5) * .6, 0, 1)
         base = ramp(tone, *SOIL)
         up = -np.cos(ang) * 0 + np.abs(np.cos(ang))                                   # 1 on level ground, 0 on walls
-        moss = step(.50, .80, .30 + .34 * up * np.exp(-v / 150) + (noise(xx / 84 + o, yy / 60 + o, 1) - .5) * .95 + (c - .5) * .22)
+        moss = step(.50, .72, .26 + .62 * up * np.exp(-v / 62) + (noise(xx / 84 + o, yy / 60 + o, 1) - .5) * .95 + (c - .5) * .22)
         fuzz = noise(xx / 5, yy / 5, 0) * .55 + noise(xx / 13, yy / 13, 2) * .45
         base = base * (1 - moss[..., None]) + ramp(fuzz * .9 + .05, *MOSS) * moss[..., None]
         occ = step(.12, .55, g) * (1 - moss) + (.5 + .5 * fuzz) * moss
-        light = (COOL * (.55 + .45 * nz)[..., None] + WARM * (lit ** 1.25)[..., None] * 1.05) * (.30 + .70 * occ)[..., None]
-        sink = 1 - .95 * step(60, 430, v)
-        self.L.put(0, 0, (base * light * sink[..., None]).astype(np.float32), inside.astype(np.float32), ang.astype(np.float32))
+        light = (COOL * (.55 + .45 * nz)[..., None] + WARM * (lit ** 1.25)[..., None] * 1.05) * (.36 + .64 * occ)[..., None]
+        sink = 1 - .66 * step(80, 560, v)
+        self.L.put(0, 0, (blocks(base * light) * sink[..., None]).astype(np.float32), inside.astype(np.float32), ang.astype(np.float32))
         self.v = v
 
     def root(self, pts, widths, seed, palette=BARK):
@@ -118,7 +119,7 @@ class Earth:
         out = Art(self.w, self.h); rgb = np.clip(L.rgb, 0, 255); A = np.clip(L.a, 0, 1)
         out.px[..., :3] = (rgb * A[..., None]).astype(np.uint8); out.px[..., 3] = (A * 255).astype(np.uint8)
         detail = ndi.gaussian_gradient_magnitude(rgb.mean(-1), 2.0)
-        for q, (Ln, Wd, al, kk, blur) in enumerate(((length * 1.5, width * 1.7, .55, .45, 3.0), (length, width, .75, 1.0, 1.6), (length * .5, width * .46, .85, 1.5, .7))):
+        for q, (Ln, Wd, al, kk, blur) in enumerate(((length * 1.6, width * 2.6, .72, .85, 4.0), (length * 1.05, width * 1.7, .76, 1.0, 2.4), (length * .6, width * .85, .82, .9, 1.1))):
             soft = np.dstack([ndi.gaussian_filter(rgb[..., c] * A, blur) for c in range(3)]) / np.maximum(ndi.gaussian_filter(A, blur), .05)[..., None]
             s = math.sqrt(Ln * Wd / (1.5 * kk))
             ix, iy = np.meshgrid(np.arange(math.floor(self.x0 / s) - 1, math.ceil((self.x0 + self.w) / s) + 1), np.arange(math.floor(self.y0 / s) - 1, math.ceil((self.y0 + self.h) / s) + 1))
@@ -134,7 +135,7 @@ class Earth:
             th = L.dir[jy, jx] + (r[3] - .5) * .55
             ll = Ln * (.5 + .8 * r[4]) / (1 + detail[jy, jx] * .02); ww = Wd * (.5 + .8 * r[5])
             dx, dy = np.cos(th) * ll / 2, np.sin(th) * ll / 2
-            p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kRound_Cap)
+            p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kButt_Cap)
             for j in np.argsort(r[6]):
                 if not dim[j]: continue
                 p.setColor(col(C[j], al)); p.setStrokeWidth(float(ww[j])); out.c.drawLine(float(px[j] - dx[j]), float(py[j] - dy[j]), float(px[j] + dx[j]), float(py[j] + dy[j]), p)
@@ -173,7 +174,7 @@ def ground(i, y0, y1):
     X = np.arange(w) + x0
     life = np.array([life_at(x) for x in X[::16]]).repeat(16)[:w]
     px = a.px[..., :3].astype(np.float32); grey = px @ np.array([.3, .55, .15]); dry = np.dstack([grey * 1.10, grey * .98, grey * .74])
-    k = (.30 + .70 * life)[None, :, None]; px = px * k + dry * (1 - k)
+    k = (.62 + .38 * life)[None, :, None]; px = px * k + dry * (1 - k)
     old = (step(VAULT[0], VAULT[1], X.astype(float)) * (1 - step(VAULT[2], VAULT[3], X.astype(float))))[None, :, None]
     a.px[..., :3] = np.clip(px * (1 - old * np.array([.36, .26, .18])), 0, 255)
     # everything sinks into the dark the engine continues below the picture
@@ -181,7 +182,7 @@ def ground(i, y0, y1):
     for k_ in range(len(LAND)):
         S_ = top_line(k_); near = np.interp(X, S_[:, 0], S_[:, 1]); near[(X < S_[0, 0] - 120) | (X > S_[-1, 0] + 120)] = 1e9; level = np.minimum(level, near)
     dark = step(330, 600, (np.arange(h) + y0)[:, None] - level[None])[..., None]
-    a.px[..., :3] = (a.px[..., :3] * (1 - dark) + np.array([3, 5, 4]) * (a.px[..., 3:4] / 255.0) * dark).astype(np.uint8)
+    a.px[..., :3] = (a.px[..., :3] * (1 - dark) + np.array(DEEP_EARTH) * (a.px[..., 3:4] / 255.0) * dark).astype(np.uint8)
     for kk, line in enumerate(edges()):                                             # the living edge
         S = resample(line, 13)
         T = np.gradient(S, axis=0)
@@ -197,11 +198,14 @@ def ground(i, y0, y1):
                     n = rng.uniform(50, 190); q = rng.normal(0, 8)
                     a.brush(spline([(X_ + q, Y_), (X_ + q + rng.normal(0, 9), Y_ + n * .5), (X_ + q + rng.normal(0, 14), Y_ + n)], False), [rng.uniform(4, 9), 5, .8], ramp(np.array(np.clip(t * .7, 0, 1)), *MOSS), .9)
                 continue
-            for _ in range(9):
-                xx_, q = X_ + rng.normal(0, 10), rng.uniform(.4, 1.2)
-                a.brush(np.array([[xx_, Y_ - 7 * q], [xx_ + rng.normal(0, 3), Y_ + 4 * q], [xx_ + rng.normal(0, 7), Y_ + rng.uniform(5, 26) * q]]), [2, rng.uniform(4, 8), .6], ramp(np.array(np.clip(t + rng.normal(0, .15), 0, 1)), *MOSS), .9)
-            if rng.random() < .5: blades(a, X_, Y_ - 2, rng.uniform(16, 36), 5, j, G if rng.random() < .6 else Gg)
-            if rng.random() < .30: foliage(a, [(X_ + rng.normal(0, 10), Y_ + rng.uniform(-3, 12), 8, 4)], rng.uniform(13, 21), LEAF_RUST if rng.random() < .7 else LEAF_GOLD, j, 3, droop=0, heart=0)
+            for _ in range(11):
+                xx_, q = X_ + rng.normal(0, 11), rng.uniform(.5, 1.35); hang = rng.uniform(8, 34) * q * (1.7 if rng.random() < .12 else 1)
+                a.brush(np.array([[xx_, Y_ - 9 * q], [xx_ + rng.normal(0, 3), Y_ + 5 * q], [xx_ + rng.normal(0, 7), Y_ + hang]]), [4, rng.uniform(5, 10), 1.2], ramp(np.array(np.clip(t + .10 + rng.normal(0, .15) - .010 * hang, 0, 1)), *MOSS), .94)
+            for _ in range(3): q = rng.uniform(.6, 1.2); xx_ = X_ + rng.normal(0, 9); a.brush(np.array([[xx_ - 6 * q, Y_ - 5], [xx_ + 7 * q, Y_ - 7 + rng.normal(0, 2)]]), [5 * q, 3 * q], ramp(np.array(np.clip(t + .42 + rng.normal(0, .1), 0, 1)), *MOSS), .9)
+            if rng.random() < .62: blades(a, X_, Y_ - 2, rng.uniform(15, 34), 6, j, G if rng.random() < .5 else Gg, w=.085)
+            if rng.random() < .10: plant(a, X_, Y_, rng.uniform(26, 44), 7, j, Gg if rng.random() < .7 else LEAF_GOLD)
+            if rng.random() < .045 * (.4 + life_at(x)): posy(a, X_, Y_, rng.uniform(26, 40), int(rng.integers(2, 5)), ((250, 240, 214), (250, 240, 214), (240, 196, 84), (206, 74, 44))[rng.integers(4)], seed=j)
+            if rng.random() < .16: foliage(a, [(X_ + rng.normal(0, 10), Y_ + rng.uniform(-3, 10), 8, 4)], rng.uniform(13, 19), LEAF_RUST if rng.random() < .6 else LEAF_GOLD, j, 2, droop=0, heart=0)
     t = Art(TILE, h); t.px[:] = a.px[:, M:M + TILE]
     return t, dict(at=[i * TILE, y0])
 

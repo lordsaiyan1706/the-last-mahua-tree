@@ -42,14 +42,14 @@ void fragment() {
 		float x = world.x + 46.0 * sin(world.y * 0.011 + world.x * 0.004) + 20.0 * sin(world.y * 0.037 + world.x * 0.021);
 		float alive = mix(1.0, texture(life_map, vec2((x - life_span.x) / life_span.y, 0.5)).r, life_span.z);
 		float grey = dot(c.rgb, vec3(0.3, 0.55, 0.15));
-		vec3 faded = mix(vec3(grey) * vec3(0.88, 0.93, 0.98), c.rgb, 0.16) * 0.88;
+		vec3 faded = mix(vec3(grey) * vec3(0.92, 0.96, 0.80), c.rgb, 0.80) * 0.80;          // dusk over the paint, not the absence of it
 		c.rgb = mix(faded, c.rgb * 1.06, smoothstep(0.15, 0.85, alive)) + vec3(1.0, 0.62, 0.20) * pow(max(0.0, 4.0 * alive * (1.0 - alive)), 3.0) * 0.26 * (0.35 + grey) * smoothstep(0.012, 0.09, grey);          // black rock stays black
 	}
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 1.9);
 	vec3 air = mix(haze_away.rgb, haze_near_sun.rgb, glow);
 	// light wraps round dark shapes standing before the sun
-	float thickness = clamp(haze + glow * 0.30 * smoothstep(0.02, 0.4, haze), 0.0, 1.0);
+	float thickness = clamp(haze + glow * 0.22 * smoothstep(0.02, 0.4, haze), 0.0, 1.0);
 	c.rgb = mix(c.rgb, air, thickness);
 	c.a *= opacity * tint.a * (1.0 - sink * smoothstep(0.80, 1.0, UV.y)) * (1.0 - crest * (1.0 - smoothstep(0.02, 0.30, UV.y + 0.04 * sin(UV.x * 23.0))));
 	c *= mix(vec4(1.0), tone, toned);

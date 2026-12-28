@@ -219,51 +219,48 @@ class Field:
         return (-gx * 0.55 + gy * 0.62 + 0.56) / n                    # light from upper right
 
 
-def shape(art, pts, base, pattern=None, volume=40, light=0.55, wash=0.07, ink=4.0, ink_color=INK, seed=0,
+UMBER = (48, 23, 15)
+GOLD = (255, 200, 104)
+
+
+def dabs(lay, f, seed, size=1.0, strength=.62, density=1.0, spread=.085, along=None):
+    """Opaque flat touches of paint: each takes the colour that lies under it, a little off, and follows the form."""
+    r = np.random.default_rng(seed + 11); src = lay.px.copy(); gy, gx = np.gradient(ndi.gaussian_filter(f.d, 3)); ys, xs = np.nonzero(f.d > 1)
+    k = int(len(xs) / (150 * size ** 2) * density)
+    for i in r.integers(0, len(xs), k) if len(xs) else ():
+        y, x = ys[i], xs[i]; q = src[y, x]
+        if q[3] < 200: continue
+        g = math.radians((math.degrees(math.atan2(gx[y, x], -gy[y, x])) if along is None else along) + r.normal(0, 16)); ln, w = r.uniform(8, 19) * size, r.uniform(4, 8.5) * size; off = r.normal(0, spread)
+        c = np.clip(q[:3] * (1 + off) + np.array([9, 4, 0]) * off * 8, 0, 255); d = np.array([math.cos(g), math.sin(g)]) * ln / 2; o = np.array([x + f.x, y + f.y], float)
+        lay.fill(stroke_poly(np.array([o - d, o + d]), [w, w * r.uniform(.6, 1)]), tuple(int(v) for v in c), strength)
+
+
+def shape(art, pts, base, pattern=None, volume=40, light=0.55, wash=0.07, ink=4.0, ink_color=UMBER, seed=0,
           rim=0.0, tone=None, melt=()):
-    """melt: ((x0, y0), (x1, y1)) ramps along which the form dissolves into whatever lies under it (muscle joints).
-    Paint one form: base wash, pattern (clipped, follows the field), light, grain, ink line."""
-    pts = np.asarray(pts, float)
+    """One form in gouache: base, pattern (clipped, follows the field), light in clear steps, dabs, gold on the lit edge, a thin brown contour.
+    melt: ((x0, y0), (x1, y1)) ramps along which the form dissolves into whatever lies under it (muscle joints)."""
+    pts = np.asarray(pts, float); ink = ink * .62
     if art.mode == "ink":
-        if ink:
-            art.fill(pts, ink_color); art.line(pts, ink_color, ink * 1.5, closed=True)
+        if ink: art.fill(pts, ink_color); art.line(pts, ink_color, ink * 1.4, closed=True)
         return None
     f = Field(pts)
-    if f.w < 3 or f.h < 3:
-        return f
-    lay = Art(f.w, f.h)
-    lay.c.translate(-f.x, -f.y)
-    lay.c.clipPath(to_path(pts), skia.ClipOp.kIntersect, True)
-    lay.c.drawPaint(paint(base))
-    if tone:
-        tone(lay, f)
-    if pattern:
-        pattern(lay, f)
-    rgb = lay.px[..., :3].astype(np.float32)
-    al = lay.px[..., 3:4].astype(np.float32) / 255
-    ox, oy = f.x + seed * 131, f.y + seed * 57
-    L = f.light(volume)[..., None]
-    k = 1 + light * (L - 0.62) * 1.25
-    k += wash * tex(_soft, f.h, f.w, ox, oy)[..., None] + wash * 0.45 * tex(_dry, f.h, f.w, ox, oy)[..., None]
-    k += 0.018 * tex(_grain, f.h, f.w, ox, oy)[..., None]
-    k = np.clip(k, 0.18, 1.75)
-    # shadows drift to teal, lights to gold: keeps darks alive instead of grey
-    warm = np.clip(k - 1, 0, 1) * np.array([70, 46, 4.])
-    cool = np.clip(1 - k, 0, 1) * np.array([4, 20, 24.])
-    rgb = rgb * k + (warm + cool) * al
-    if rim:
-        edge = np.clip(1 - f.d / max(3, volume * 0.16), 0, 1)[..., None] * np.clip(L - 0.72, 0, 1) * 3.2
-        rgb += np.array(GLOW) * edge * rim * al
-    lay.px[..., :3] = np.clip(rgb, 0, 255 * al)
+    if f.w < 3 or f.h < 3: return f
+    lay = Art(f.w, f.h); lay.c.translate(-f.x, -f.y); lay.c.clipPath(to_path(pts), skia.ClipOp.kIntersect, True); lay.c.drawPaint(paint(base))
+    if tone: tone(lay, f)
+    if pattern: pattern(lay, f)
+    rgb = lay.px[..., :3].astype(np.float32); al = lay.px[..., 3:4].astype(np.float32) / 255; ox, oy = f.x + seed * 131, f.y + seed * 57
+    L = f.light(volume); q = np.clip((L - .08) / .88, 0, 1) + .075 * tex(_soft, f.h, f.w, ox, oy); n = 5; q = q * n; q = (np.floor(q) + np.clip((q - np.floor(q) - .5) * 2.6 + .5, 0, 1)) / n
+    q = np.clip(.55 + (q - .55) * (.55 + light * .8), 0, 1)[..., None]; dark, lit = rgb * np.array([.46, .37, .38]), rgb * 1.03 + np.array(GOLD) * al * .13
+    out = np.where(q < .55, dark + (rgb - dark) * (q / .55), rgb + (lit - rgb) * ((q - .55) / .45)); out *= 1 + .03 * tex(_dry, f.h, f.w, ox, oy)[..., None] + .02 * tex(_grain, f.h, f.w, ox, oy)[..., None]
+    lay.px[..., :3] = np.clip(out, 0, 255 * al); size = float(np.clip(min(f.w, f.h) / 95, .30, 1.25)); dabs(lay, f, seed, size, .30 if pattern else .55, spread=.06 if pattern else .08)
+    e = np.clip(1.5 - f.d / max(2.5, min(6.5, volume * .16)), 0, 1) * np.clip((L - .55) * 3.6, 0, 1); e = (e * (.42 + .6 * rim))[..., None]; al = lay.px[..., 3:4] / 255.0
+    lay.px[..., :3] = np.clip(lay.px[..., :3] * (1 - e) + np.array(GOLD) * al * e, 0, 255 * al)
     if melt and art.mode == "fill":
         yy, xx = np.mgrid[f.y:f.y + f.h, f.x:f.x + f.w]
         for (x0, y0), (x1, y1) in melt:
-            dx, dy = x1 - x0, y1 - y0
-            u = np.clip(((xx - x0) * dx + (yy - y0) * dy) / (dx * dx + dy * dy), 0, 1)
-            lay.px[:] = (lay.px * (1 - u * u * (3 - 2 * u))[..., None]).astype(np.uint8)
+            dx, dy = x1 - x0, y1 - y0; u = np.clip(((xx - x0) * dx + (yy - y0) * dy) / (dx * dx + dy * dy), 0, 1); lay.px[:] = (lay.px * (1 - u * u * (3 - 2 * u))[..., None]).astype(np.uint8)
     art.c.drawImage(lay.surface.makeImageSnapshot(), f.x, f.y, skia.SamplingOptions(skia.FilterMode.kLinear))
-    if ink and art.mode is None:
-        art.line(pts, ink_color, ink, closed=True)
+    if ink and art.mode is None: art.line(pts, ink_color, ink, .86, closed=True)
     return f
 
 
@@ -392,52 +389,30 @@ def tube(art, spine, widths, lanes, seed=0, ink=4.0, light=0.75, rim=0.3, scale=
 # ------------------------------------------------------------------ plants
 
 def leaf(art, x, y, length, angle, c1, c2, width=0.42, seed=0, vein=IVORY, ink=2.6, bend=0.12, dots=True, light=0.35):
-    """Two-tone leaf with pale veins, as in the reference. (x, y) is the stem end; angle in degrees, 0 = right."""
-    rng = np.random.default_rng(seed)
-    t = np.linspace(0, 1, 26)
-    prof = np.sin(np.pi * t**0.82) ** 0.9 * length * width / 2 * (1 - 0.12 * t)
-    mid = np.c_[t * length, np.sin(t * np.pi) * length * bend]
-    a = math.radians(angle)
-    R = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
-    n = normals(mid)
-    tr = lambda p: p @ R + (x, y)
-    up, dn, m = tr(mid - n * prof[:, None]), tr(mid + n * prof[:, None]), tr(mid)
-    pts = np.r_[up, dn[::-1]]
-
-    def pat(lay, f):
-        lay.fill(np.r_[m, dn[::-1]], c2)
-        lay.brush(m, [length * .035, length * .012], vein, .95)
-        k = max(3, int(length / 16)) if length < 90 else 6
-        for i in range(1, k + 1):
-            j = int(2 + (i / (k + 1.2)) * 20)
-            for side in (up, dn):
-                e = side[min(25, j + 4)] * .9 + m[min(25, j + 4)] * .1
-                lay.brush(np.array([m[j], (m[j] + e) / 2 + (m[min(25, j + 3)] - m[j]) * .12, e]), [length * .018, length * .006], vein, .85)
-                if dots and length > 60:
-                    p = m[min(25, j + 3)] * .52 + side[min(25, j + 3)] * .48
-                    lay.dot(*p, length * .013 * _jit(rng, .5), vein, .8)
-    shape(art, pts, c1, pat, volume=length * width * .3, light=light, ink=ink, seed=seed, rim=.12)
+    """Two-tone leaf in gouache: lit half, shaded half, a pale rib. (x, y) is the stem end; angle in degrees, 0 = right."""
+    r = np.random.default_rng(seed); t = np.linspace(0, 1, 20); prof = np.sin(np.pi * t ** .80) ** .9 * length * width / 2; mid = np.c_[t * length, np.sin(t * np.pi) * length * bend]; a = math.radians(angle); R = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]]); n = normals(mid)
+    up, dn, m = [(q @ R) + (x, y) for q in (mid - n * prof[:, None], mid + n * prof[:, None], mid)]
+    if up[9, 1] > dn[9, 1]: up, dn = dn, up
+    if ink: art.fill(np.r_[up, dn[::-1]] + (0, 1.2), UMBER, .55)
+    art.fill(np.r_[up, m[::-1]], mix(c1, GOLD, .10)); art.fill(np.r_[m, dn[::-1]], mix(c2, UMBER, .34))
+    for k in range(int(length / 5)):
+        i = r.integers(2, 17); s = r.choice([0, 1]); e = (up if s else dn)[min(19, i + 3)]; q = r.uniform(.2, .75); o = m[i] * (1 - q) + e * q; d = (e - m[i]); d = d / (np.linalg.norm(d) + 1e-6) * length * .07
+        art.brush(np.array([o - d, o + d]), [length * .035, length * .022], mix(c1 if s else mix(c2, UMBER, .34), GOLD if r.random() < .5 else UMBER, r.uniform(.05, .22)), .75)
+    art.brush(m[1:-1], [length * .032, length * .010], mix(vein, c1, .35), .9); art.brush(up[3:15], [length * .008, length * .028, length * .008], mix(c1, GOLD, .6), .8)
     return m[-1]
 
 
 def blossom(art, x, y, s, angle=90, glow=0.5, faded=False, seed=0):
-    """A Mahua flower: a fleshy cream corolla hanging mouth-down from a rust calyx. s = length."""
-    if glow:
-        art.dot(x, y + s * .5, s * .95, GLOW, .20 * glow, blur=s * .42)
-    a = math.radians(angle - 90)
-    R = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
-    T = lambda p: np.asarray(p, float) * s @ R + (x, y)
-    body = mix(CREAM, OCHRE, .55) if faded else CREAM
-    petals = [(-.27, -.26), (.27, .26), (-.09, -.12), (.10, .13)]
-    for i, (ex, tx) in enumerate(petals):
-        P = T(spline([(tx * .5 - .12, .3), (ex - .13, .62), (ex * 1.15, .90, 1), (ex + .15, .64), (tx * .5 + .14, .3)], n=8))
-        shape(art, P, mix(body, MUSTARD, .30 if i < 2 else .05), lambda l, f, ex=ex, tx=tx: l.brush(T([(tx * .5, .25), (ex * .9, .6), (ex, .84)]), [s * .05, s * .02], OCHRE, .8),
-              volume=s * .16, light=.28, ink=max(1.4, s * .035), seed=seed + i)
-    P = T(spline([(-.1, .06), (-.29, .26), (-.31, .54), (-.16, .70), (0, .66), (.16, .70), (.31, .54), (.29, .26), (.1, .06)], n=8))
-    shape(art, P, body, lambda l, f: [l.brush(T([(k * .4, .14), (k, .52)]), [s * .012, s * .035], OCHRE, .75) for k in (-.15, 0, .15)],
-          volume=s * .22, light=.25, ink=max(1.4, s * .035), seed=seed)
-    P = T(spline([(-.05, -.06), (-.17, .08), (-.13, .22, 1), (0, .15), (.13, .22, 1), (.17, .08), (.05, -.06)], n=6))
-    shape(art, P, RED, volume=s * .1, light=.5, ink=max(1.2, s * .03), seed=seed)
+    """A Mahua flower as in the key picture: an orange cap, and a skirt of cream petals that opens downward."""
+    r = np.random.default_rng(seed + 5); a = math.radians(angle); u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)]); o = np.array([x, y], float); at = lambda p, q: o + u * p * s + v * q * s
+    if glow: halo_glow(art, *at(.55, 0), s * .8, (255, 206, 110), .30 * glow)
+    C, D, B, E = ((255, 240, 178), (246, 200, 104), (226, 142, 50), (255, 252, 226)) if not faded else ((150, 120, 84), (112, 82, 54), (88, 56, 34), (176, 148, 106))
+    for k in (0, 4, 1, 3, 2):
+        g = (k - 2) * .38 + r.normal(0, .04); L = s * (.80 if k in (0, 4) else .92 if k in (1, 3) else .98) * r.uniform(.95, 1.05); d = u * math.cos(g) + v * math.sin(g); n = np.array([-d[1], d[0]]); b = at(.20, (k - 2) * .07); w = s * .165
+        P = spline([tuple(b - n * w * .35), tuple(b + d * L * .42 - n * w), tuple(b + d * L * .82 - n * w * .62), tuple(b + d * L) + (1,), tuple(b + d * L * .82 + n * w * .62), tuple(b + d * L * .42 + n * w), tuple(b + n * w * .35)]); back = k in (0, 4)
+        art.fill(P, mix(C, D, .42 if back else .10)); art.fill(np.r_[P[len(P) // 2:], P[:1]], D, .50); art.brush(np.array([b, b + d * L * .8]), [s * .05, s * .012], B, .55); art.brush(spline([tuple(b + d * L * .4 - n * w * .7), tuple(b + d * L * .7 - n * w * .6), tuple(b + d * L * .92 - n * w * .15)], False), [s * .012, s * .05, s * .01], E, .9)
+        art.line(P, B, max(1.0, s * .016), .55, closed=True)
+    K = spline([tuple(at(-.04, 0)), tuple(at(.04, -.17)), tuple(at(.24, -.20)), tuple(at(.31, 0)), tuple(at(.24, .20)), tuple(at(.04, .17))]); art.fill(K, B); art.fill(spline([tuple(at(.02, -.12)), tuple(at(.20, -.17)), tuple(at(.22, -.04)), tuple(at(.06, -.02))]), mix(B, E, .45), .8); art.line(K, (120, 60, 24), max(1.0, s * .02), .7, closed=True)
 
 
 def fog(w, h, top, bottom, c, a0, a1):

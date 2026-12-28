@@ -36,7 +36,7 @@ for x0, x1, y0, c in ((3300, 5600, 1010, "0.030, 0.052, 0.052"), (6860, 7920, 33
     node("BackRock", "Polygon2D", P, color=f"Color({c}, 1)", polygon=poly(top + bed))
 B = node("Bodies", "StaticBody2D")
 lo, hi = LINE[0][0], LINE[-1][0]; xs = [lo + (hi - lo) * i / 1400 for i in range(1401)]
-node("Deep", "Polygon2D", P, color="Color(0.012, 0.02, 0.016, 1)", polygon=poly([(q, ground(q) + 500) for q in xs] + [(hi, 3600), (lo, 3600)]))
+node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly([(q, ground(q) + 500) for q in xs] + [(hi, 3600), (lo, 3600)]))
 node("WellWall", "Sprite2D", P, position="Vector2(6850, 336)", texture=S.tex("wellwall"), centered="false", scale="Vector2(1.588, 1.61)")
 for x, y, w, h, n in ((19400, 470, 330, 1080, "Falls"), (6930, 330, 120, 1600, "WellFall")): S.rect(n, P, x - 20, y, w, h, mat("falls", True, cloud=CLOUD))
 # the Mahua's root, come through the rock; and the light that falls into the well at this hour

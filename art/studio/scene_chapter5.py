@@ -23,7 +23,7 @@ S.forest(W, MID, way, bare=lambda c: .3, dark=lambda c: 8400 < c < 11000, clear=
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
-    node("Deep", "Polygon2D", P, color="Color(0.010, 0.014, 0.024, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
+    node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
 # what is left of the place, standing behind the way
 for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (12050, 0, .95, .16, 1), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
 for x, k, s in ((180, "a", .9), (1240, "b", .85), (4950, "c", .72), (7050, "a", .78), (7700, "b", .76), (11420, "b", .8), (15480, "a", .84), (17050, "c", .8), (19980, "b", .7), (22200, "a", .9), (25000, "c", 1.0)):

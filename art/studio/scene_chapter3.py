@@ -41,7 +41,7 @@ poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, 
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; n = max(6, int((hi - lo) / 20)); lean = lambda y, top: 90 * (y - top) / (2300 - top); l = lambda y: lean(y, line[0][1]) if k else 0; r = lambda y: lean(y, line[-1][1]) if k < len(LAND) - 1 else 0
     top = [(lo + (hi - lo) * i / n, ground(lo + (hi - lo) * i / n) + 470) for i in range(n + 1)]; top = [(lo + l(top[0][1]), top[0][1])] + [p for p in top if lo + l(p[1]) < p[0] < hi - r(p[1])] + [(hi - r(top[-1][1]), top[-1][1])]
-    node("Deep", "Polygon2D", P, color="Color(0.012, 0.02, 0.016, 1)", polygon=poly(top + [(hi - r(3200), 3200), (lo + l(3200), 3200)]))
+    node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly(top + [(hi - r(3200), 3200), (lo + l(3200), 3200)]))
 # bamboo standing on the path itself; the storm fells some of it behind the rider
 for x, s in ((150, .8), (1010, .72), (2330, .7), (5300, .74), (7850, .7), (9080, .72), (22120, .8), (24250, .82), (25100, .85)): put(f"clump_{R.randrange(3)}", P, x, ground(x) + 60, s, flip(), mat("depth", haze=.08, wind=4.0))
 for x in (10500, 11050, 11650, 12250, 13200, 13720, 14450, 15650, 16250, 16950, 18050, 18500, 19150):

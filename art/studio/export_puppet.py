@@ -16,7 +16,7 @@ import wanderer as T
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{ROOT}/game/assets/characters/traveller"
-SCALE, PAD, EDGE = 1 / 3, 60, 4.0
+SCALE, PAD, EDGE = 1 / 3, 60, 3.0
 NAMES = [["arm_far", "forearm_far"], ["thigh_far", "shin_far", "foot_far"], ["basket"], ["scarf"], ["thigh_near", "shin_near", "foot_near"], ["torso"], ["skirt"], ["neck"], ["wrap"], ["bun"], ["head"], ["staff"], ["forearm_near", "arm_near"]]
 
 

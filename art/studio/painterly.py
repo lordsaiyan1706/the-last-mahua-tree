@@ -15,7 +15,7 @@ from scipy.spatial import cKDTree
 from kit import Art, col, mix, normals, paint, resample, spline, stroke_poly
 
 SUN = np.array([.60, -.62, .50]); SUN = SUN / np.linalg.norm(SUN)
-WARM, COOL = np.array([1.42, 1.06, .60]), np.array([.40, .42, .36])
+WARM, COOL = np.array([1.36, 1.10, .76]), np.array([.40, .38, .38])
 
 _r = np.random.default_rng(11)
 _N = []
@@ -48,10 +48,15 @@ def ramp(t, *cols):
     return C[i] * (1 - f) + C[i + 1] * f
 
 
-BARK = [(24, 12, 8), (62, 32, 19), (112, 64, 34), (168, 108, 58)]
-BARK_RED = [(30, 12, 8), (84, 34, 18), (148, 66, 30), (204, 120, 58)]
-BARK_GREY = [(22, 18, 15), (58, 48, 36), (102, 88, 62), (160, 142, 98)]
-MOSS = [(26, 32, 10), (62, 74, 20), (118, 124, 34), (186, 178, 62)]
+BARK = [(36, 20, 14), (78, 46, 29), (126, 80, 47), (194, 138, 80)]
+BARK_RED = [(42, 20, 14), (92, 47, 31), (144, 80, 48), (208, 142, 84)]
+BARK_GREY = [(36, 26, 20), (82, 60, 42), (134, 104, 70), (196, 164, 110)]
+MOSS = [(38, 42, 14), (88, 96, 26), (150, 150, 40), (222, 206, 82)]
+
+
+def blocks(rgb, n=6, k=.75):
+    """Pull smooth light together into a few clear values, as opaque paint is mixed."""
+    v = np.maximum(rgb.max(-1), 1.0); q = v / 255 * n; s = (np.floor(q) + np.clip((q - np.floor(q) - .5) * 2.4 + .5, 0, 1)) / n * 255; return rgb * ((1 - k) + k * s / v)[..., None]
 
 
 class Layer:
@@ -110,7 +115,7 @@ class Layer:
         edge = W - dist + (g - .45) * relief * .5
         alpha = np.clip(edge + .5, 0, 1)
         x = np.clip(dist / np.maximum(W, 1), 0, 1)
-        H = np.sqrt(np.maximum(0, 1 - x ** 2)) * W * .85 + g * relief
+        H = np.sqrt(np.maximum(0, 1 - x ** 2)) * W * .95 + g * relief * .8
         gy, gx = np.gradient(H)
         inv = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
         nx, ny, nz = -gx * inv, -gy * inv, inv
@@ -126,8 +131,8 @@ class Layer:
         base = base * (1 - m[..., None]) + ramp(fuzz * .9 + .05, *MOSS) * m[..., None]
         deep = deep * (1 - m) + (.5 + .5 * fuzz) * m
         light = (COOL * (.55 + .45 * nz)[..., None] + WARM * (lit ** 1.25)[..., None] * 1.05) * (.30 + .70 * deep)[..., None]
-        sunside = np.clip(nx * .74 - ny * .67, 0, 1) * step(.72, .98, x)            # gold catching the edge
-        rgb = base * light * shade + np.array([255, 176, 74]) * (sunside * .55 * (.4 + .6 * deep))[..., None]
+        sunside = np.clip(nx * .74 - ny * .67, 0, 1) * step(.60, .94, x)            # gold catching the edge
+        rgb = blocks(base * light * shade) + np.array([255, 178, 78]) * (sunside * .62 * (.45 + .55 * deep))[..., None]
         self.put(y0, x0, rgb.astype(np.float32), alpha.astype(np.float32), ang.astype(np.float32))
         return S, w
 
@@ -142,21 +147,18 @@ class Layer:
         out.px[..., :3] = (rgb8 * A[..., None]).astype(np.uint8); out.px[..., 3] = (A * 255).astype(np.uint8)
         ys, xs = np.nonzero(A > .6)
         if not len(ys): return out
-        detail = ndi.gaussian_gradient_magnitude(rgb8.mean(-1), 2.0)
-        for L, Wd, al, k, blur in ((length * 1.5, width * 1.7, .55, .45, 3.0), (length, width, .75, 1.0, 1.6), (length * .5, width * .46, .85, 1.5, .7)):
+        # flat dabs, large to small, then a few long fibres: dark in the hollows, gold where the light runs
+        for L, Wd, al, k, blur, cap in ((length * 1.7, width * 2.5, .70, .9, 4.0, 0), (length * 1.1, width * 1.7, .74, 1.0, 2.4, 0), (length * .62, width * .9, .80, .9, 1.2, 0), (length * 1.9, width * .30, .62, .22, .8, 1)):
             soft = np.dstack([ndi.gaussian_filter(rgb8[..., c] * A, blur) for c in range(3)]) / np.maximum(ndi.gaussian_filter(A, blur), .05)[..., None]
-            n = int(len(ys) / (L * Wd) * 1.5 * k * density)
-            pick = rng.integers(0, len(ys), n)
-            px, py = xs[pick], ys[pick]
-            C = soft[py, px] * rng.uniform(.86, 1.16, n)[:, None] + rng.normal(0, 4, (n, 3))
-            th = self.dir[py, px] + rng.normal(0, .16, n)
-            ll = L * rng.uniform(.5, 1.3, n) / (1 + detail[py, px] * .02)
-            ww = Wd * rng.uniform(.5, 1.3, n)
-            dx, dy = np.cos(th) * ll / 2, np.sin(th) * ll / 2
-            p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kRound_Cap)
+            n = int(len(ys) / (L * Wd) * 1.5 * k * density); pick = rng.integers(0, len(ys), n); px, py = xs[pick], ys[pick]
+            tone_ = rng.choice([.62, 1.42], n, p=[.6, .4]) if cap else rng.uniform(.84, 1.17, n)
+            C = soft[py, px] * tone_[:, None] + rng.normal(0, 1, n)[:, None] * np.array([7, 4, 1]); th = self.dir[py, px] + rng.normal(0, .08 if cap else .20, n)
+            ll, ww = L * rng.uniform(.5, 1.25, n), Wd * rng.uniform(.5, 1.25, n); dx, dy = np.cos(th) * ll / 2, np.sin(th) * ll / 2
+            inside = A[np.clip((py + dy).astype(int), 0, self.h - 1), np.clip((px + dx).astype(int), 0, self.w - 1)] * A[np.clip((py - dy).astype(int), 0, self.h - 1), np.clip((px - dx).astype(int), 0, self.w - 1)]
+            p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kRound_Cap if cap else skia.Paint.kButt_Cap)
             for j in range(n):
-                p.setColor(col(C[j], al)); p.setStrokeWidth(float(ww[j]))
-                out.c.drawLine(float(px[j] - dx[j]), float(py[j] - dy[j]), float(px[j] + dx[j]), float(py[j] + dy[j]), p)
+                if inside[j] < .3 and rng.random() < .8: continue
+                p.setColor(col(C[j], al)); p.setStrokeWidth(float(ww[j])); out.c.drawLine(float(px[j] - dx[j]), float(py[j] - dy[j]), float(px[j] + dx[j]), float(py[j] + dy[j]), p)
         return out
 
 
@@ -164,40 +166,68 @@ class Layer:
 
 _LEAF = skia.Path(); _LEAF.moveTo(0, 0); _LEAF.cubicTo(.18, -.36, .74, -.36, 1, 0); _LEAF.cubicTo(.74, .36, .18, .36, 0, 0)
 _VEIN = skia.Path(); _VEIN.moveTo(.06, 0); _VEIN.lineTo(.90, 0)
-LEAF_GOLD = [(22, 24, 8), (58, 62, 16), (124, 118, 26), (206, 174, 50), (255, 226, 120)]
-LEAF_GREEN = [(12, 20, 10), (34, 50, 18), (74, 92, 30), (140, 148, 50), (214, 204, 104)]
-LEAF_RUST = [(26, 12, 8), (78, 32, 14), (150, 72, 24), (212, 130, 44), (255, 206, 110)]
+LEAF_GOLD = [(52, 42, 12), (112, 92, 22), (182, 150, 38), (236, 202, 78), (255, 238, 156)]
+LEAF_GREEN = [(24, 34, 16), (52, 68, 24), (98, 112, 34), (164, 164, 54), (232, 214, 104)]
+LEAF_RUST = [(58, 22, 14), (124, 44, 22), (190, 78, 34), (232, 134, 60), (255, 208, 124)]
+
+
+def touch(a, x0, y0, x1, y1, size=1.0, n=1.0, seed=0, alpha=.38):
+    """The hand in it: small flat touches over what is there, each a little warmer, cooler, lighter or darker than the paint it sits on."""
+    M = a.c.getTotalMatrix(); tx, ty = M.getTranslateX(), M.getTranslateY(); X0, Y0, X1, Y1 = max(0, int(x0 + tx)), max(0, int(y0 + ty)), min(a.w, int(x1 + tx)), min(a.h, int(y1 + ty))
+    if X1 - X0 < 4 or Y1 - Y0 < 4: return
+    src = a.px[Y0:Y1, X0:X1].astype(np.float32); ys, xs = np.nonzero(src[..., 3] > 225)
+    if not len(ys): return
+    r = np.random.default_rng(seed + 77); g = ndi.gaussian_filter(src[..., :3].mean(-1), 2.0); gy, gx = np.gradient(g); k = int(len(ys) / (95 * size ** 2) * n); i = r.integers(0, len(ys), k); px, py = xs[i], ys[i]
+    th = np.arctan2(gx[py, px], -gy[py, px]) + r.normal(0, .30, k); C = src[py, px, :3] * r.normal(1, .13, k)[:, None] + r.normal(0, 1, k)[:, None] * np.array([7, 2, -5]); L, w = r.uniform(5, 15, k) * size, r.uniform(2.2, 5.5, k) * size
+    p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kButt_Cap); p.setBlendMode(skia.BlendMode.kSrcATop); a.c.save(); a.c.resetMatrix()
+    for j in range(k):
+        dx, dy = math.cos(th[j]) * L[j] / 2, math.sin(th[j]) * L[j] / 2; p.setColor(col(np.clip(C[j], 0, 255), alpha)); p.setStrokeWidth(float(w[j])); a.c.drawLine(float(X0 + px[j] - dx), float(Y0 + py[j] - dy), float(X0 + px[j] + dx), float(Y0 + py[j] + dy), p)
+    a.c.restore()
+
+
+def one_leaf(a, x, y, L, ang, c, wide=.30, bend=0.0, lit=1.0, vein=True):
+    """One leaf laid down in three touches: the whole, its shaded half, a light along the rib."""
+    t = np.linspace(0, 1, 9); w = np.sin(np.pi * t ** .80) ** .9 * L * wide / 2; mid = np.c_[t * L, np.sin(np.pi * t * .5) ** 2 * L * bend]; g = math.radians(ang); R = np.array([[math.cos(g), math.sin(g)], [-math.sin(g), math.cos(g)]]); n = normals(mid)
+    up, lo, m = [(q @ R) + (x, y) for q in (mid + n * w[:, None], mid - n * w[:, None], mid)]
+    if up[4, 1] > lo[4, 1]: up, lo = lo, up                                               # the upper half faces the sun
+    c = np.asarray(c, float); a.fill(np.r_[up, lo[::-1]], c); a.fill(np.r_[m, lo[::-1]], c * np.array([.68, .72, .74]))
+    if vein: a.brush(m[1:-1], [L * .035, L * .012], np.minimum(255, c * 1.25 + 14) * lit, .75); a.brush(up[2:7], [L * .01, L * .035, L * .01], np.minimum(255, c * 1.32 + 24), .75)
 
 
 def foliage(a, blobs, size=26, palette=LEAF_GREEN, seed=0, density=1.0, droop=.35, bright=1.0, contrast=1.0, heart=1.0):
-    """Masses of leaves. blobs: (x, y, rx, ry). Dark inside and below, gold where the sun comes through."""
-    rng = np.random.default_rng(seed)
-    P = []
+    """Masses of leaves, large enough to be read one by one. blobs: (x, y, rx, ry). Dark and quiet inside and below, gold on top."""
+    rng = np.random.default_rng(seed); size = size * (1.45 if size >= 18 else 1.2); P = []
     for x, y, rx, ry in blobs:
-        t = np.linspace(0, 2 * math.pi, 25)[:-1]
-        k = (.74 + .20 * noise(t * 1.3, np.full(24, x * .01), seed)) * heart
-        if heart: a.fill(spline(np.c_[x + np.cos(t) * rx * k, y + np.sin(t) * ry * k]), ramp(np.array(.12), *palette))
+        t = np.linspace(0, 2 * math.pi, 25)[:-1]; k = (.60 + .20 * noise(t * 1.3, np.full(24, x * .01), seed)) * heart
+        if heart: a.fill(spline(np.c_[x + np.cos(t) * rx * k, y + np.sin(t) * ry * k]), ramp(np.array(.06), *palette), .92, blur=7); a.fill(spline(np.c_[x + rx * .10 + np.cos(t) * rx * k * .74, y - ry * .14 + np.sin(t) * ry * k * .70]), ramp(np.array(.24), *palette))
     for x, y, rx, ry in blobs:
-        n = int(rx * ry * 3.1 / (size * size * .22) * density)
-        t, q = rng.uniform(0, 2 * math.pi, n), np.sqrt(rng.random(n))
-        lump = .80 + .30 * np.sin(t * 5 + x) * .5 + .18 * np.sin(t * 11 + y)
-        ux, uy = q * np.cos(t) * lump, q * np.sin(t) * lump
-        depth = rng.random(n)
-        P.append(np.c_[x + ux * rx, y + uy * ry, ux, uy, depth])
-    P = np.concatenate(P); P = P[np.argsort(P[:, 4])]
-    clump = noise(P[:, 0] / 70, P[:, 1] / 58, seed) - .5
-    tone = .16 + .42 * P[:, 4] + (P[:, 2] * .20 - P[:, 3] * .30) * contrast + clump * .55
-    tone = np.clip(tone * bright, 0, 1)
-    C = ramp(tone, *palette) * rng.uniform(.88, 1.12, len(P))[:, None]
-    ang = 90 * droop + (1 - droop) * np.degrees(np.arctan2(P[:, 3], P[:, 2])) + rng.normal(0, 34, len(P))
-    s = size * rng.uniform(.65, 1.25, len(P)) * (.8 + .35 * P[:, 4])
-    sq = rng.uniform(.55, 1.15, len(P))
-    p = skia.Paint(AntiAlias=True); e = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=.05)
+        n = max(1, int(rx * ry * 3.1 / (size * size * .22) * density * .92)); t, q = rng.uniform(0, 2 * math.pi, n), np.sqrt(rng.random(n)); lump = .82 + .15 * np.sin(t * 5 + x) + .15 * np.sin(t * 9 + y); ux, uy = q * np.cos(t) * lump, q * np.sin(t) * lump
+        P.append(np.c_[x + ux * rx, y + uy * ry, ux, uy, rng.random(n)])
+    P = np.concatenate(P); P = P[np.argsort(P[:, 4] - P[:, 3] * .25)]; clump = noise(P[:, 0] / 84, P[:, 1] / 66, seed) - .5
+    tone = np.clip((.14 + .40 * P[:, 4] + (P[:, 2] * .20 - P[:, 3] * .34) * contrast + clump * .50) * bright, 0, 1); tone = (np.round(tone * 7) / 7) * .65 + tone * .35
+    C = ramp(tone, *palette) * rng.uniform(.92, 1.08, len(P))[:, None]; ang = 90 * droop + (1 - droop) * np.degrees(np.arctan2(P[:, 3], P[:, 2])) + rng.normal(0, 30, len(P)); s = size * rng.uniform(.70, 1.25, len(P)) * (.8 + .35 * P[:, 4])
     for j in range(len(P)):
-        a.c.save(); a.c.translate(float(P[j, 0]), float(P[j, 1])); a.c.rotate(float(ang[j])); a.c.scale(float(s[j]), float(s[j] * sq[j]))
-        p.setColor(col(C[j])); a.c.drawPath(_LEAF, p)
-        if P[j, 4] > .55: e.setColor(col(C[j] * 1.28 + 8, .55)); a.c.drawPath(_VEIN, e)
-        a.c.restore()
+        L = float(s[j]); g = float(ang[j]); one_leaf(a, P[j, 0] - math.cos(math.radians(g)) * L * .4, P[j, 1] - math.sin(math.radians(g)) * L * .4, L, g, C[j], rng.uniform(.38, .56), rng.normal(0, .10), vein=P[j, 4] > .45)
+    if size > 22: touch(a, P[:, 0].min() - size, P[:, 1].min() - size, P[:, 0].max() + size, P[:, 1].max() + size, min(1.0, size / 38), 1.0, seed)
+
+
+def plant(a, x, y, h, n=11, seed=0, palette=LEAF_GREEN, spread=1.0, wide=.31, bright=1.0):
+    """A broad-leaved plant: long leaves that rise from one place and bow outward, light falling through them."""
+    r = np.random.default_rng(seed); G = np.linspace(-1, 1, n) + r.normal(0, .07, n)
+    for k in sorted(range(n), key=lambda k: (abs(G[k]) < .5, r.random())):
+        g = float(np.clip(G[k], -1.1, 1.1)); L = h * r.uniform(.78, 1.08) * (1 - .16 * abs(g)); c = ramp(np.array(np.clip((.34 + .26 * r.random() + .16 * g + (.10 if abs(g) < .5 else -.06)) * bright, 0, 1)), *palette)
+        one_leaf(a, x + g * h * .07, y - r.uniform(0, h * .10), L, -90 + g * 52 * spread, c, wide * r.uniform(.80, 1.1), g * .62 + r.normal(0, .05))
+    touch(a, x - h * 1.1, y - h * 1.15, x + h * 1.1, y + 6, float(np.clip(h / 190, .5, 1)), 1.0, seed)
+
+
+def posy(a, x, y, h, n, c, heart_=(236, 176, 62), seed=0, petals=5, s=.17):
+    """Small wild flowers on thin stems."""
+    r = np.random.default_rng(seed)
+    for k in range(n):
+        q = x + r.uniform(-.5, .5) * h * 1.1; e = y - h * r.uniform(.55, 1.05); a.brush(spline([(x + (q - x) * .3, y), (q - 3, (y + e) / 2), (q, e)], False), [h * .03, h * .02], (92, 100, 34)); one_leaf(a, x + (q - x) * .5, y - h * .25, h * .34, -90 + r.uniform(-60, 60), ramp(np.array(.5), *LEAF_GREEN), .34)
+        z = h * s * r.uniform(.8, 1.15); w = r.uniform(0, 6)
+        for i in range(petals): g = w + i * 2 * math.pi / petals; one_leaf(a, q, e, z, math.degrees(g), np.array(c) * r.uniform(.90, 1.04), .72, vein=False)
+        a.dot(q, e, z * .24, heart_)
 
 
 def strands(a, x0, x1, y, length, seed=0, palette=MOSS, n=None, sun=.5):
@@ -247,7 +277,7 @@ def fern(a, x, y, h, seed=0, palette=LEAF_GREEN, fronds=7):
         a.brush(S, [h * .018, h * .006], ramp(np.array(.35), *palette))
 
 
-def mushrooms(a, x, y, s, n, seed=0, cap=((92, 52, 30), (176, 118, 70), (244, 212, 154)), glow=None):
+def mushrooms(a, x, y, s, n, seed=0, cap=((120, 56, 30), (206, 128, 66), (255, 220, 150)), glow=None):
     rng = np.random.default_rng(seed)
     for k in range(n):
         X, h = x + rng.uniform(-1, 1) * s * n * .30, s * rng.uniform(.5, 1.15)

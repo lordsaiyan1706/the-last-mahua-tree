@@ -156,7 +156,7 @@ func _send() -> void:
 
 ## The air pales where the forest is pale.
 func tone(m: Dictionary) -> Dictionary:
-	var k := (1.0 - around) * _shown * 0.62
+	var k := (1.0 - around) * _shown * 0.22
 	if not paints or k < 0.01: return m
 	var out := m.duplicate()
 	for c: String in ["near", "away"]:

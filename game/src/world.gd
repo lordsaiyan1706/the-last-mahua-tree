@@ -332,7 +332,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 		edge.a = maxf(edge.a, near)
 		way = way.lerp(d.normalized(), clampf(near * 1.4, 0.0, 1.0))
 	var pale := Color("f2e2bd").lerp(here.near, 0.30)         # a pale edge all round, as of old: it lifts her off the dark
-	pale.a = 0.58
+	pale.a = 0.26
 	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.22) / 1.22      # near a lamp she warms, and never burns out
 	traveller.puppet.light(Color(c.r / most, c.g / most, c.b / most), edge, pale, way)
 	_halo.position = traveller.position + Vector2(0, -110)

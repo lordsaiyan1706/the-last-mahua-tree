@@ -216,9 +216,36 @@ def fern_(k):
 
 
 def bush(k):
-    a = Art(640, 420)
-    foliage(a, [(320, 250, 210, 120), (170, 310, 140, 90), (480, 300, 140, 96), (330, 170, 130, 90)], 25, [LEAF_GREEN, LEAF_GOLD][k], k + 2, 1.0)
+    """A thicket: leaves in shadow behind, broad-leaved plants in the light in front. One green, one gold."""
+    a = Art(640, 420); P = [LEAF_GREEN, LEAF_GOLD][k]
+    foliage(a, [(320, 250, 160, 104), (190, 316, 124, 76), (456, 312, 128, 80)], 27, P, k + 2, .85, bright=.70)
+    for i, (x, h, n) in enumerate(((160, 150, 9), (480, 158, 9), (320, 190, 11), (92, 112, 8), (556, 116, 8), (236, 128, 9), (402, 132, 9))): plant(a, x, 398, h, n, 20 + i + k * 9, P, bright=[.80, .84, .98, 1.0, 1.05, 1.0, 1.12][i])
     return a, dict(foot=396)
+
+
+def tree(kind):
+    """A whole tree with a round crown on a bent trunk, as it is seen from some way off."""
+    w, h = 1200, 1300; pal = {"a": LEAF_GREEN, "b": LEAF_GOLD, "c": LEAF_RUST}[kind]; r = np.random.default_rng(ord(kind)); s = {"a": 1, "b": -1, "c": 1}[kind]; c = w / 2; L = Layer(w, h)
+    for k, (dx, q) in enumerate(((-190, 66), (180, 70), (-90, 80), (100, 84))): L.tube([(c + dx * .12, h - 300), (c + dx * .34, h - 130), (c + dx * .8, h - 46), (c + dx * 1.35, h - 6)], [q * .8, q, q * .6, q * .2], BARK, 60 + k, 9, .5, plates=.7)
+    T = (c + s * 20, h - 640)
+    for k, (dx, dy, q) in enumerate(((-300, -190, 66), (310, -210, 62), (-120, -330, 58), (150, -340, 54), (-400, -40, 40), (410, -60, 40))): L.tube([(T[0] - s * 6, T[1] + 90), (T[0] + dx * .35, T[1] - 10 + dy * .3), (T[0] + dx * .8, T[1] + dy * .8), (T[0] + dx, T[1] + dy)], [q * 1.1, q, q * .6, q * .25], BARK, 70 + k, 8, .3, plates=.7)
+    L.tube([(c - s * 30, h + 10), (c - s * 60, h - 260), (c + s * 46, h - 470), T, (T[0] + s * 10, T[1] - 180)], [190, 134, 116, 104, 60], BARK, ord(kind) + 3, 14, .35)
+    a = L.brushed(length=30, width=7); back = Art(w, h)
+    B = [(c - 330, 500, 200, 130), (c + 330, 490, 206, 134), (c - 190, 330, 220, 150), (c + 190, 316, 226, 154), (c, 210, 240, 150), (c - 20, 430, 230, 120), (c - 470, 620, 110, 74), (c + 474, 610, 112, 76)]
+    foliage(back, [(x, y + 40, rx * .95, ry * .95) for x, y, rx, ry in B], 30, pal, 5, .7, bright=.52); back.over(a); foliage(back, B, 30, pal, 7, .85, heart=.55)
+    foliage(back, [(x + 34 + r.normal(0, 24), y - ry * .52, rx * .66, ry * .42) for x, y, rx, ry in B], 29, pal, 9, .9, bright=1.22, heart=0)
+    return back, dict(foot=h - 22)
+
+
+def ridge(k):
+    """Far hills with a fringe of round trees, almost one tone: air does the rest."""
+    r = np.random.default_rng(k + 40); w, h = 2400, 760; a = Art(w, h); X = np.linspace(0, w, 60); e = np.minimum(X, w - X) / 420
+    for lay, (base, amp, C) in enumerate(((330, 150, (104, 112, 74)), (440, 100, (82, 92, 52)), (540, 60, (62, 72, 36)))):
+        Y = h - (h - base) * step(-.05, 1.0, e) ** .7 * (1 if lay == 0 else .92) + amp * (noise(X / 430 + k * 3 + lay * 7, np.full(60, k + lay * 2.2), 1) - .5); S = np.c_[X, Y]; a.fill(np.r_[S, [(w, h), (0, h)]], C)
+        for i in range(150 - lay * 20):
+            q = r.uniform(120, w - 120); y = float(np.interp(q, X, Y)); s = r.uniform(16, 42) * (1 + lay * .35)
+            for j in range(7): a.fill(spline([(q + math.cos(t) * s * r.uniform(.7, 1.1) + r.normal(0, s * .5), y - s * .35 + math.sin(t) * s * r.uniform(.5, .85)) for t in np.linspace(0, 6.283, 7)[:-1]], n=5), np.array(C) * r.uniform(.86, 1.22) + np.array([10, 7, -2]) * r.random(), .85)
+    a.px[:] = (a.px * (step(0, 260, np.arange(w, dtype=float)) * (1 - step(w - 260, w - 1, np.arange(w, dtype=float))))[None, :, None]).astype(np.uint8); touch(a, 0, 0, w, h, 1.6, .7, k, .3); return a, dict(foot=h - 20)
 
 
 def sapling():
@@ -249,53 +276,41 @@ def speck(k):
 # ------------------------------------------------------------------ the Mahua, relit
 
 def mahua():
-    """Same tree, same ribbons, same ornament. Bark relief, moss, shadow and sun are laid over the painting."""
+    """The great tree. Same limbs, same place: now living wood in gouache, with the old marks painted on it in cream, broad leaves, and flowers that hang like lamps."""
     import mahua as M
-    K = .6
-    D = {s: M.draw(s) for s in ("bloom", "fading")}
-    def small(a):
-        w, h = round(a.w * K), round(a.h * K); b = Art(w, h)
-        b.c.drawImageRect(a.image(), skia.Rect.MakeWH(a.w, a.h), skia.Rect.MakeWH(w, h), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)); return b
-    wood = small(D["bloom"]["wood"])
-    T = lambda p: [((x + M.OX) * K, (y + M.OY) * K) for x, y, *_ in p]
-    L = Layer(wood.w, wood.h)
-    tw, tips = M.skeleton()
-    for k, (p, q) in enumerate(tw): L.tube(T(p), [v * K for v in q], BARK_RED, k, 5, .2, plates=.5)
-    for k, (p, q, _) in enumerate(M.RIBBONS): L.tube(T(p), [v * K * 1.04 for v in q], BARK_RED, k * 3, 15, .30, plates=.8)
-    N = L.brushed(length=22, width=5)
-    nat = N.px[..., :3].astype(np.float32); A = wood.px[..., 3:4] / 255.0
-    has = (N.px[..., 3:4] > 200)
-    shade = np.where(has, np.clip(nat / np.array([104, 62, 36.]), .10, 2.6) ** .62, .8)
-    orn = wood.px[..., :3].astype(np.float32) * shade
-    mossy = has[..., 0] * step(4, 26, nat[..., 1] - nat[..., 0] * .92)
-    yy, xx = np.mgrid[0:wood.h, 0:wood.w].astype(np.float32)
-    mossy = mossy * (.35 + .65 * step(700, 1250, yy))                                # mostly near the ground
-    mix_ = (np.clip(.16 + .84 * mossy, 0, 1))[..., None] * has
-    rgb = orn * (1 - mix_) + nat * mix_ * A
-    side = step(-.1, 1, (xx - 560) / 760 - (yy - 700) / 2600)[..., None]                # shade side to sun side of the whole tree
-    rgb *= (.60 + .62 * side) * np.array([1.03, .98, .90])
-    wood.px[..., :3] = np.clip(rgb, 0, wood.px[..., 3:4])
-    out = {"mahua_wood": wood}
-
-    def lit(a, lo, hi):
-        yy, xx = np.mgrid[0:a.h, 0:a.w].astype(np.float32)
-        s = np.clip(.50 + (xx - 860) / 1500 - (yy - 480) / 1000 + (noise(xx / 90, yy / 74, 2) - .5) * .9, 0, 1)[..., None]
-        k = np.array(lo) * (1 - s) + np.array(hi) * s
-        a.px[..., :3] = np.clip(a.px[..., :3] * k, 0, a.px[..., 3:4]); return a
-    out["mahua_leaves"] = lit(small(D["bloom"]["leaves"]), (.40, .46, .38), (1.30, 1.14, .80))
-    out["mahua_flowers"] = lit(small(D["bloom"]["flowers"]), (.78, .74, .66), (1.14, 1.08, .96))
-    out["mahua_leaves_dry"] = lit(small(D["fading"]["leaves"]), (.5, .46, .42), (1.25, 1.1, .85))
-    # a deep natural crown behind the painted leaves
-    c = Art(wood.w, wood.h); rng = np.random.default_rng(2)
-    P = np.array([t[0] for t in tips]); P = (P + (M.OX, M.OY)) * K
-    foliage(c, [(x + rng.normal(0, 30), y + rng.normal(-10, 24), rng.uniform(88, 140), rng.uniform(62, 96)) for x, y in P], 23, LEAF_GREEN, 3, .9)
-    foliage(c, [(x + 24, y - 34, 70, 44) for x, y in P if x > 700], 22, LEAF_GOLD, 4, .7, heart=0)
-    out["mahua_crown"] = c
-    return out, dict(foot=(M.GROUND) * K - 6)
+    K = .6; w, h = round(M.W * K), round(M.H * K); T = lambda p: [((x + M.OX) * K, (y + M.OY) * K) for x, y, *_ in p]; tw, tips = M.skeleton(); L = Layer(w, h)
+    for k, (p, q) in enumerate(tw): L.tube(T(p), [v * K for v in q], BARK, k, 6, .12, plates=.6)
+    for k, (p, q, _) in enumerate(M.RIBBONS): L.tube(T(p), [v * K * 1.06 for v in q], BARK_RED if k % 2 else BARK, k * 3, 17, .20, plates=.9)
+    for k, (dx, r_) in enumerate(((-620, 60), (-400, 84), (430, 84), (640, 62))): c = (1320 + M.OX) * K; L.tube([(c + dx * .3, h - 190), (c + dx * .55, h - 92), (c + dx * .85, h - 44), (c + dx * 1.12, h - 14)], [r_, r_, r_ * .6, r_ * .2], BARK, 90 + k, 10, .5, plates=.8)
+    wood = L.brushed(length=30, width=6.5); r = np.random.default_rng(6); CR = (246, 222, 180)
+    marks = Art(w, h)                                                                    # waves and dots, laid across each limb: decoration, no stated meaning
+    for k, (p, q, _) in enumerate(M.RIBBONS):
+        S = resample(spline(T(p), False), 4); n = normals(S); W_ = np.interp(np.linspace(0, 1, len(S)), np.linspace(0, 1, len(q)), q) * K * .5
+        for t0, rows in ((.33, 5), (.66, 3)):
+            i0 = int(len(S) * t0) + (k % 3) * 3
+            for j in range(rows):
+                P = []
+                for u in np.linspace(-.80, .80, 15): i = int(np.clip(i0 + j * 6.2 + 1.9 * math.sin(u * 6.5 + k), 0, len(S) - 1)); P.append(S[i] + n[i] * u * W_[i])
+                if j % 2 == 0: marks.brush(spline(P, False, 5), [4, 7, 6, 7.5, 4], CR, .95)
+                else: [marks.dot(x, y, r.uniform(3.8, 5.6), CR, .95) for x, y in P[::2]]
+    front = np.zeros((h, w), np.float32); lum = wood.px[..., :3].astype(np.float32).mean(-1); shade = np.clip(ndi.gaussian_filter(lum, 5) / 70, .50, 1.10)[..., None]; g = np.clip(.62 + .5 * noise(*np.mgrid[0:h, 0:w][::-1].astype(np.float32) / 9, 3), 0, 1)[..., None]
+    A = marks.px[..., 3:4] / 255.0 * g * (wood.px[..., 3:4] > 200); wood.px[..., :3] = np.clip(wood.px[..., :3] * (1 - A) + marks.px[..., :3] / np.maximum(marks.px[..., 3:4] / 255.0, .01) * shade * A, 0, wood.px[..., 3:4])
+    out = {"mahua_wood": wood}; P = np.array([t[0] for t in tips]); P = (P + (M.OX, M.OY)) * K
+    c = Art(w, h); foliage(c, [(x * .94 + 52 + r.normal(0, 26), y + r.normal(0, 26), r.uniform(110, 160), r.uniform(80, 116)) for x, y in P], 26, LEAF_GREEN, 3, .85, bright=.84); foliage(c, [(x + 24, y - 34, 74, 46) for x, y in P if x > 560], 24, LEAF_GOLD, 4, .8, heart=0); out["mahua_crown"] = c
+    lv, dry, fl = Art(w, h), Art(w, h), Art(w, h)
+    for i, ((x, y), (_, g_)) in enumerate(zip(P, tips)):
+        for k in range(9): one_leaf(lv, x, y, r.uniform(66, 104), g_ + (k - 4) * 36 + r.uniform(-14, 14), ramp(np.array(np.clip(.30 + .30 * r.random() + (x - 500) / 2600 - (y - 480) / 2400, 0, 1)), *(LEAF_GREEN if r.random() < .55 else LEAF_GOLD)), r.uniform(.34, .46), r.uniform(-.14, .16))
+        for k in range(3 if i % 2 else 0): one_leaf(dry, x, y, r.uniform(52, 82), 90 + r.uniform(-50, 50), ramp(np.array(r.uniform(.25, .60)), *LEAF_RUST), .40, r.uniform(-.2, .2))
+        m = [3, 0, 2, 4, 0, 2, 1][i % 7]
+        for k in range(m):
+            u = k - (m - 1) / 2; fx, fy = x + u * 34 + r.normal(0, 4), y + 34 + abs(u) * -6 + r.uniform(0, 44); fl.brush(spline([(x, y), ((x + fx) / 2 + u * 4, (y + fy) / 2 - 6), (fx, fy)], False), [4.5, 3.4], (86, 56, 26)); kit.blossom(fl, fx, fy, r.uniform(50, 68), 90 - u * 13, glow=.45, seed=i + k)
+    touch(lv, 0, 0, w, h, .8, 1.0, 2); touch(fl, 0, 0, w, h, .5, .8, 3, .25); out |= {"mahua_leaves": lv, "mahua_leaves_dry": dry, "mahua_flowers": fl}
+    return out, dict(foot=M.GROUND * K - 6)
 
 
 JOBS = {"ground": (ground,), "trunk_a": (trunk, "a"), "trunk_b": (trunk, "b"), "trunk_c": (trunk, "c"), "canopy_a": (canopy, "a"), "canopy_b": (canopy, "b"), "canopy_c": (canopy, "c"), "bough": (bough,), "fallen_log": (fallen_log,), "stump": (stump,),
         "root_arch": (root_arch,), "seed_lamp": (seed_lamp,), "mahua": (mahua,), "tuft_0": (tuft, 0), "tuft_1": (tuft, 1), "tuft_2": (tuft, 2), "fern_0": (fern_, 0), "fern_1": (fern_, 1), "bush_0": (bush, 0), "bush_1": (bush, 1), "sapling": (sapling,), "mushrooms_0": (shrooms, 0), "mushrooms_1": (shrooms, 1),
+        "tree_a": (tree, "a"), "tree_b": (tree, "b"), "tree_c": (tree, "c"), "ridge_0": (ridge, 0), "ridge_1": (ridge, 1),
         "leaf": (speck, 0), "petal": (speck, 1)}
 
 
@@ -314,8 +329,8 @@ def run(name):
     return res
 
 
-SOFT = {"far": (5.5, 3, ("trunk_a", "trunk_b", "trunk_c", "canopy_a", "canopy_b", "bush_0")),
-        "mid": (2.6, 2, ("trunk_a", "trunk_b", "trunk_c", "canopy_a", "canopy_b", "canopy_c", "bush_0", "bush_1", "fern_0")),
+SOFT = {"far": (3.4, 3, ("trunk_a", "trunk_b", "trunk_c", "canopy_a", "canopy_b", "bush_0", "tree_a", "tree_b", "ridge_0", "ridge_1")),
+        "mid": (1.5, 2, ("trunk_a", "trunk_b", "trunk_c", "canopy_a", "canopy_b", "canopy_c", "bush_0", "bush_1", "fern_0", "tree_a", "tree_b", "tree_c")),
         "soft": (6.0, 3, ("trunk_a", "trunk_b", "trunk_c", "bough", "bush_0", "fern_0", "tuft_0", "tuft_1"))}
 
 

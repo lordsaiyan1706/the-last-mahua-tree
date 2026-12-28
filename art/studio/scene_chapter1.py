@@ -82,7 +82,7 @@ P = node("Path", "Node2D", metadata__depth=0.0)
 for k, line in enumerate(LAND):                                                     # dark earth below the painted tiles
     lo, hi = line[0][0], line[-1][0]; pts = [(q, max(b for a, b in line if abs(a - q) < 170) + 520) for q in [lo + (hi - lo) * i / max(2, int((hi - lo) / 90)) for i in range(max(2, int((hi - lo) / 90)) + 1)]] ; lean = lambda y, top: 90 * (y - top) / (2300 - top); l0, l1 = (lean(pts[0][1], line[0][1]) if k else 0), (lean(pts[-1][1], line[-1][1]) if k < len(LAND) - 1 else 0)
     pts = [(lo + l0, pts[0][1])] + [p for p in pts if lo + l0 < p[0] < hi - l1] + [(hi - l1, pts[-1][1]), (hi - (lean(3200, line[-1][1]) if k < len(LAND) - 1 else 0), 3200), (lo + (lean(3200, line[0][1]) if k else 0), 3200)]
-    node("Deep", "Polygon2D", P, color="Color(0.012, 0.02, 0.016, 1)", polygon="PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")")
+    node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon="PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")")
 for x, s, f, y in ((16120, .86, False, 60), (16800, .80, True, 70)): put("root_arch", P, x, ground(x) + y, s, f, mat("depth", haze=.05), name="RootArch")
 for x, y, s in ((15560, -330, .95), (16350, -300, 1.05), (17080, -330, 1.0), (17760, -420, .95)): put("canopy_a", P, x, y, s, flip(), mat("depth", haze=.06, wind=5.0, tint="Color(0.62, 0.66, 0.6, 1)"), name="VaultCrown")
 M = node("Mahua", "Node2D", P, position=f"Vector2({MAHUA_X - 858:.0f}, {ground(MAHUA_X) + 18 - GOLD['mahua_wood']['foot']:.0f})")

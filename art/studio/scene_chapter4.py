@@ -33,7 +33,7 @@ poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, 
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; n = max(6, int((hi - lo) / 20)); lean = lambda y, top: 90 * (y - top) / (2000 - top); l = lambda y: lean(y, line[0][1]) if k else 0; r = lambda y: lean(y, line[-1][1]) if k < len(LAND) - 1 else 0
     top = [(lo + (hi - lo) * i / n, ground(lo + (hi - lo) * i / n) + 440) for i in range(n + 1)]; top = [(lo + l(top[0][1]), top[0][1])] + [p for p in top if lo + l(p[1]) < p[0] < hi - r(p[1])] + [(hi - r(top[-1][1]), top[-1][1])]
-    if hi - lo > 700: node("Deep", "Polygon2D", P, color="Color(0.010, 0.014, 0.024, 1)", polygon=poly(top + [(hi - r(3000), 3000), (lo + l(3000), 3000)]))
+    if hi - lo > 700: node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly(top + [(hi - r(3000), 3000), (lo + l(3000), 3000)]))
 for x, k, s in ((180, "a", .86), (1000, "b", .8), (2760, "c", .72), (6060, "a", .66), (9780, "b", .82), (10360, "c", .78), (11900, "a", .84), (12620, "b", .80), (15010, "c", .6), (21500, "a", .82), (22120, "b", .9), (23620, "c", 1.0), (25560, "a", 1.0)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10))
 for i, x in enumerate(range(9500, 13500, 430)): put(f"canopy_{'ab'[i % 2]}", P, x, -1240 + (i * 97) % 130, 1.0, i % 3 == 0, mat("depth", haze=.16 if i % 2 else .06, wind=4.0, anchor=0.0), name="Roof")
 put("gate", P, 12990, ground(12990) + 14, 1.12, False, mat("depth"), name="Gate")

@@ -81,12 +81,17 @@ class Stage:
     def forest(self, W, mid, line, bare=lambda c: 0.0, dark=lambda c: False, clear=lambda c: False):
         """Three planes of trees, crowns, bushes, mist and light. line(c): height of the way; bare: 0..1 how few leaves; dark: no sunbeams; clear: keep the nearest plane open."""
         R, mat, put = self.R, self.mat, self.put; flip = lambda: R.random() < .5
-        for name, d, step, kind, haze, size, foot in (("Distance", .80, 760, "_far", .84, (.36, .54), -20), ("Far", .56, 820, "_mid", .60, (.62, .78), 40), ("Near", .26, 900, "", .27, (.92, 1.06), 60)):
+        L, at = self.layer("Hills", .90, mid); c = -600                                      # far away, air more than paint
+        while c < W + 900:
+            q = c + R.uniform(-160, 160); c += 1500; put(f"ridge_{R.choice('01')}_far", L, at(q), line(q) - (line(q) - 230 - 1080) * .90 * .55 + 40, R.uniform(1.0, 1.25), flip(), mat("depth", haze=.74, sink=1.0))
+        for name, d, step, kind, haze, size, foot in (("Distance", .80, 620, "_far", .60, (.36, .54), -20), ("Far", .56, 760, "_mid", .34, (.62, .78), 40), ("Near", .26, 900, "", .11, (.92, 1.06), 60)):
             L, at = self.layer(name, d, mid); up = lambda c: line(c) - (line(c) - 230 - 1080) * d * .55; D = dict(haze=haze, sink=1.0); near = name == "Near"; c = -300
             while c < W + 400:
                 q = c + R.uniform(-.26, .26) * step; c += step
                 if near and clear(q): continue
-                put(f"trunk_{R.choice('abc')}{kind}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D))
+                if kind and R.random() < (.70 if kind == "_far" else .52) * (1 - bare(q) * .5):         # whole trees stand further back, bare stems between them
+                    k = "c" if kind == "_mid" and R.random() < .14 + bare(q) * .3 else R.choice("aab"); put(f"tree_{k}{kind}", L, at(q), up(q) + foot, R.uniform(.62, .84) if kind == "_far" else R.uniform(.82, 1.06), flip(), mat("depth", wind=1.5 if kind == "_far" else 2.5, **D))
+                else: put(f"trunk_{R.choice('abc')}{kind}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D, **(dict(crest=1.0) if kind else {})))
             c = -300
             while c < W + 400:
                 q = c + R.uniform(-220, 220); c += 940
@@ -99,5 +104,5 @@ class Stage:
                 put(R.choice({"_far": ["bush_0"], "_mid": ["bush_0", "bush_1", "fern_0"], "": ["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]}[kind]) + kind, L, at(q), up(q) + foot + R.uniform(-30, 0), R.uniform(1.0, 1.45) if kind else R.uniform(.8, 1.15), flip(), mat("depth", haze=haze, **(dict(wind=5.0) if near else dict(sink=1.0))))
             for c in range(0, W, 2400):
                 x0, x1, y = at(c - 300), at(c + 2700), up(c + 1200)
-                self.rect("Mist", L, x0 - 700, y - {"_far": 430, "_mid": 370, "": 230}[kind], x1 - x0 + 1400, {"_far": 900, "_mid": 800, "": 620}[kind], mat("mist", strength={"_far": .75, "_mid": .70, "": .42}[kind], cloud='SubResource("cloud")'))
-                if not dark(c + 1200): self.rect("Rays", L, x0, y - 1420, x1 - x0, 1560, mat("rays", strength=.7 if near else .9, count=float(5 + c // 2400 % 3), seed=float(c % 97)))
+                self.rect("Mist", L, x0 - 700, y - {"_far": 430, "_mid": 370, "": 230}[kind], x1 - x0 + 1400, {"_far": 900, "_mid": 800, "": 620}[kind], mat("mist", strength={"_far": .52, "_mid": .40, "": .24}[kind], cloud='SubResource("cloud")'))
+                if not dark(c + 1200): self.rect("Rays", L, x0, y - 1420, x1 - x0, 1560, mat("rays", strength=.50 if near else .62, count=float(5 + c // 2400 % 3), seed=float(c % 97)))
