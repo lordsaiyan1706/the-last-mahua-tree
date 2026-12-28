@@ -407,6 +407,27 @@ func _songs() -> Array: return [
 	{key = "pool", at = Vector2(1345, on_land(1345.0) + 4.0), seconds = 7.0, creature = "fish", seeds = [Vector2(1490, 900), Vector2(1632, 1068), Vector2(1840, 1150), Vector2(2028, 1330), Vector2(2200, 1322), Vector2(2378, 1182), Vector2(2540, 960), Vector2(2690, 760)]}]
 
 
+const DOOR := 4                          # the light on the high bank: water runs somewhere above her, and she goes to look
+
+
+## Once, in a real journey: the Water Stairs lie here (stairs.gd). They bring her back to this light.
+func _woke(light: int) -> void:
+	if light == DOOR and _saves and not Journey.read("stairs").get("finished", false): _toward_the_water()
+
+
+func _toward_the_water() -> void:
+	_moment(traveller.position + Vector2(60, -260), 0.95)
+	await wait(0.8)
+	Sound.play(&"rolling", 0.5, 0.8)
+	Sound.play(&"splash", 0.35, 0.8)
+	traveller.puppet.interest = traveller.position + Vector2(200, -700)
+	let_go(traveller.position + Vector2(170, -330), 3)
+	await wait(2.0)
+	_save()
+	await page.fade(1.0, 1.4)
+	Journey.go("stairs")
+
+
 func _own_feeling() -> StringName:
 	if rising: return &"joyful"
 	if traveller.position.x > 6890.0 and traveller.position.x < 7890.0 and root_awake: return &"wonder"

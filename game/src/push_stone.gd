@@ -21,6 +21,15 @@ func _physics_process(delta: float) -> void:
 	var before := position.x
 	move_and_slide()
 	sliding = absf(position.x - before) > 0.4
-	if _drive != 0.0 and not sliding and is_on_floor() and not is_on_wall(): position += Vector2(signf(_drive) * 1.5, -2.0); sliding = true          # over a hair in the ground
+	if _drive != 0.0 and not sliding and is_on_floor(): sliding = _over_a_lip(signf(_drive) * 1.5)
 	_drive = 0.0
 	if position.y > lost_below: position = _home; velocity = Vector2.ZERO
+
+
+## A hair in the ground, or the edge of a leaf: it goes over what is no higher than 9 px. A wall still stops it.
+func _over_a_lip(step: float) -> bool:
+	for up: float in [2.0, 5.0, 9.0]:
+		if test_move(global_transform.translated(Vector2(0, -up)), Vector2(step, 0)): continue
+		position += Vector2(step, -up)
+		return true
+	return false

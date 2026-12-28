@@ -9,6 +9,7 @@ Source: [LONGER_GAME_RESEARCH.md](LONGER_GAME_RESEARCH.md). Goal of the lead: 3 
 | 20, 21, 24, 25 mixed finale, a centre, ways that stay open, one tall level | there, for this level |
 | 27 feathers that give something | there; in the other chapters they still only count |
 | 31, 32, 38 walls that teach, two-time storytelling, leave and return | there |
+| 5, 6, 7 one water, things that float, pools emptied on purpose | [The Water Stairs](THE_WATER_STAIRS.md), in the middle of Chapter 2 |
 | 10, 11, 12 light left behind, mirror chains, shadow | [The Night Garden](THE_NIGHT_GARDEN.md), in the middle of Chapter 4 |
 | 35, 36 patient hints, assist options | Settings > Help: Gentle journey; Words of help |
 | 40 a play log | Settings > Help > How long it took. On the device only |

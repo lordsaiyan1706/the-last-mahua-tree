@@ -45,6 +45,37 @@ func _go() -> void:
 	home = home and current_scene.name == "Chapter4"                     # and only once
 	print("into the garden %s, and back to the same light %s" % [there, home])
 	back = back and home
+	# the Water Stairs lie in the middle of Chapter 2 in the same way
+	j.write("chapter2", {version = 3, light = 3, wisdom = ["wind", "root", "river", "light"], first = true, second = true, root = true, lotus = true})
+	j.write("stairs", {})
+	j.go("chapter2")
+	await _arrive("Chapter2")
+	var two := current_scene
+	two.traveller.place(two._crooks[4].node.position + Vector2(-10, -8))
+	var up: bool = await _arrive("Stairs")
+	var s := current_scene
+	if up:
+		s.at = 4                                                        # half-way over with the stone on its leaf: saved and opened again
+		s.light_index = 4
+		s.gate_open = true
+		s._leaf(&"Leaf5").position.x = 9000.0
+		s._settle()
+		s.get_node(^"StoneB").position = Vector2(9004, 687)
+		for i in 5: await process_frame
+		s.call(&"_save")
+		change_scene_to_file("res://scenes/stairs.tscn")
+		for i in 60: await process_frame
+		s = current_scene
+		up = s.at == 4 and absf(s._leaf(&"Leaf5").position.x - 9000.0) < 30.0 and s.get_node(^"StoneB").position.y < 700.0 and absf(s.get_node(^"StoneB").position.x - s._leaf(&"Leaf5").position.x) < 30.0
+		s.finished = true
+		s._leave()
+	var down: bool = up and await _arrive("Chapter2")
+	two = current_scene
+	down = down and two.light_index == 4 and absf(two.traveller.position.x - 8640.0) < 120.0
+	for i in 200: await process_frame
+	down = down and current_scene.name == "Chapter2"
+	print("up the water stairs, saved half-way %s, and back to the same light %s" % [up, down])
+	back = back and down
 	change_scene_to_file("res://scenes/well.tscn")
 	for i in 30: await process_frame
 	var w := current_scene

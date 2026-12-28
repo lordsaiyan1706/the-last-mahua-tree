@@ -1,5 +1,7 @@
 # Chapter 2: The River's Memory
 
+In its middle lies [The Water Stairs](THE_WATER_STAIRS.md).
+
 Third version, 27 Dec 2026: the stretch from the gorge to the grey lake rebuilt as the game's showpiece, after outside feedback. `game/scenes/chapter2.tscn`. Follows Chapter 1, or choose it under **Chapters** on the title screen.
 
 ![The river](../art/concepts/chapter2/river.webp)
