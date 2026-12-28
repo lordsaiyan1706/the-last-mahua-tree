@@ -1,5 +1,5 @@
 extends Node2D
-## The forest, with the Traveller in it. For judging look and movement; not a level.
+## The FIRST version of the forest, kept unchanged for comparison. The current one is golden.gd. Press V to switch.
 
 const MIDDLE := 2048.0               # camera x at which the layers line up as painted
 const WIDTH := 4096.0
@@ -40,6 +40,7 @@ func _ready() -> void:
 			"--camera": camera.position = Vector2(value.get_slice(",", 0).to_float(), value.get_slice(",", 1).to_float()); _still = true
 			"--shot": _screenshot(value)
 			"--demo": add_child((load("res://src/demo.gd") as GDScript).new())
+	if Controls.carry_x >= 0.0: traveller.position.x = Controls.carry_x * WIDTH; _place()
 	camera.zoom = Vector2.ONE * _zoom
 	_height = traveller.position.y
 	if not _still: camera.position = _goal()
@@ -61,6 +62,7 @@ func _place() -> void:
 
 
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed(&"compare"): return Controls.compare(self, traveller.position.x / WIDTH)
 	if Input.is_action_just_pressed(&"bloom"): _bloom_goal = 0.0 if _bloom_goal > 0.5 else 1.0
 	_zoom = clampf(_zoom + Input.get_axis(&"zoom_out", &"zoom_in") * delta, 0.62, 3.0)
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * _zoom, 1.0 - exp(-5.0 * delta))

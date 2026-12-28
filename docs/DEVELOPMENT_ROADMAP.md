@@ -16,18 +16,44 @@ Audit, reset in place, Godot chosen and run, documents written.
 - ✅ Refinement and specifications for both: turnaround, poses, expressions, silhouettes, joints, colour
 - ✅ Traveller in Godot: idle, walk, run, skid turn, jump, fall, land, climb, reach, blink; springs and scarf
 - ⬜ **Next:** your feedback on how she moves, then fine tuning
-- ⬜ Baghdev: export parts, breathing, tail, eyes, walk (no scene placement until his rules are written)
+- ✅ Baghdev: walk, breathing, tail, eyes, turning
 
-## 3. Environment ⬜
-- Reusable ground pieces, slopes, ledges, root bridges, branches, vines
-- Wildlife: deer, birds. Settlement huts 🔒 (how they should look)
-- Interactive objects, collectibles, first interface art
+## 3. Environment 🔶
+- ✅ Visual evolution: painted golden forest, the glade, the old root vault; light on the Traveller ([details](VISUAL_EVOLUTION.md))
+- ✅ Ground with slopes, ledges and chasms, boughs, vines, root bridge, gate, stone, lamps, lights, flowers, feathers
+- ✅ Deer and small birds
+- Settlement huts 🔒 (how they should look)
 
-## 4. First playable ⬜
-Movement, camera, animation and one interaction in a small test space. Tuned by hand with you playing.
+## 4. First playable 🔶
+- ✅ [Chapter 1](CHAPTER_1.md) complete from start to finish, with saving and a pause menu
+- ✅ First play by you: boring. Answered with the glide, mushrooms, warm air, the Fade chase and sound
+- ⬜ **Next:** you play it again; the chase, glide and sound are tuned to what you feel
+- ⬜ Ideas not built yet: a companion bird 🔒, swinging and breaking branches, flowers that heal the forest, light-carrying puzzles
 
 ## 5. Vertical slice ⬜
-10 to 15 minutes of Chapter 1. 🔒 Baghdev encounter, captions, cause of the fading.
+Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settlement, cause of the fading.
 
-## 6. Remaining chapters ⬜
+## 6. Remaining chapters 🔶
+- ✅ [Chapter 2, The River's Memory](CHAPTER_2.md), first version, played only by the automated player
+- ✅ [Opening, title screen, full pause menu, saves per chapter](OPENING_AND_MENUS.md)
+- ✅ [One story through all chapters](STORY.md), with a cinematic at the start of each
+- ✅ Combat, four wisdoms and the Choked Root in Chapter 2; the long opening with the painted village
+- ✅ Movement with weight, landings, feelings and idle habits, in every chapter
+- ✅ One showpiece section, gorge to grey lake in Chapter 2, played only by the automated player
+- ✅ [The living forest](LIVING_FOREST.md): colour, plants and music follow her; four optional songs
+- ✅ [Public demo and trailer](DEMO.md) built, not published; **on hold**, the lead wants the game first
+- ⬜ **Next:** five people play the demo while you watch; you play the showpiece and the living forest; then the rest of the game is raised to it
+- 🔒 Your corrections to the [village](VILLAGE_RESEARCH.md)
+- ✅ [Chapter 3, The Bamboo Realm](CHAPTER_3.md), first version, played only by the automated player
+- ✅ [Chapter 4, The Spirit Woods](CHAPTER_4.md), first version, played only by the automated player
+- ✅ Baghdev's first scene, at the end of Chapter 4
+- 🔒 The questions left open in [his rules](characters/BAGHDEV.md)
+- ✅ [Painted gouache](ART_DIRECTION.md) in every chapter, the village, the creatures and the girl; [asset library](ASSET_LIBRARY.md)
+- ✅ (before that) art direction settled: the vibrant, moody forest, now in all six chapters; the Traveller redesigned
+- ✅ [Chapter 5, The Lost Patterns](CHAPTER_5.md) and [Chapter 6, The Heart of the Mahua](CHAPTER_6.md), first versions, played only by the automated player
+- ✅ [Android](ANDROID.md): touch controls and a test build, never run on a phone
+- ✅ Sound of mist: hush, tings, far things, slow fades
+- ⬜ **Next:** you play all six and the phone build; then the story is decided and the cinematics follow it
+- 🔒 The story ([STORY.md](STORY.md) describes the version you did not like; the missing brother was your favourite of the new ideas)
+
 ## 7. Sound, cinematics, accessibility, performance, release ⬜

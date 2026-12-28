@@ -3,11 +3,9 @@
 A story-driven 2D adventure platformer. An ancient Mahua tree stops blooming, the painted
 patterns of the forest begin to fade, and a young traveller sets out to learn why.
 
-![The Mahua in bloom, rendered in the engine](art/concepts/forest_in_engine_bloom.webp)
+![Chapter 1, painted in gouache, in the engine](art/concepts/evolution/gouache.webp)
 
-**Status (27 Dec 2026):** fresh start in Godot. Art direction and character designs are
-done, and the Traveller is animated and can be walked around the forest. This is a movement test, not a
-level: there are **no puzzles, goals or sound yet** (see the [roadmap](docs/DEVELOPMENT_ROADMAP.md)).
+**Status (28 Dec 2026):** playable from the title screen to the end, six chapters with [The Water Stairs](docs/THE_WATER_STAIRS.md), [The Night Garden](docs/THE_NIGHT_GARDEN.md) and [The Stepped Well](docs/THE_STEPPED_WELL.md), on Mac, [Windows](docs/WINDOWS.md), Linux and [Android](docs/ANDROID.md). Every place, creature and character is painted in one style: see the [art direction](docs/ART_DIRECTION.md) and the [asset library](docs/ASSET_LIBRARY.md).
 
 ## See it running
 
@@ -21,13 +19,21 @@ level: there are **no puzzles, goals or sound yet** (see the [roadmap](docs/DEVE
 | Control | Action |
 |---|---|
 | A / D or arrows | run (hold Shift to walk) |
-| Space | jump; hold for higher |
-| W / S at the hanging vine | climb; Space to let go |
-| E, standing still | reach out |
-| B | the Mahua fades, or blooms again |
+| Space | jump; hold for higher; keep holding to glide once the scarf is awake |
+| W / S at a vine | climb; Space to let go |
+| A D W S in water | swim; Space to kick, or leap out at the surface |
+| Space again in the air | leap a second time (Chapter 3) |
+| W at a living bamboo | climb it and bow it down; Space to be thrown |
+| E | touch |
+| J or left mouse | strike with the staff; hold and let go to bloom (Chapter 2) |
+| B | send her light ahead (Chapter 4); remember (Chapters 5 and 6) |
+| K or right mouse | River's Way: rush through danger (Chapter 2) |
+| Esc | pause: continue, last light, restart, settings, main menu |
 | - and = | zoom |
 
-A gamepad works too: stick, A to jump, X to reach, Y for the tree.
+A gamepad works too: stick, A to jump, X to touch, Start to pause.
+
+Two test forests remain. Open `scenes/golden.tscn` and press Cmd+R (F6 on Windows and Linux): B fades the tree, V compares with the first version.
 
 ## Technology in one paragraph
 
@@ -61,6 +67,8 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
+[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Chapter 5](docs/CHAPTER_5.md) · [Chapter 6](docs/CHAPTER_6.md) · [Towards a longer game](docs/LONGER_GAME.md) · [Android](docs/ANDROID.md) · [**Art direction**](docs/ART_DIRECTION.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
+[Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·
 [Architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Known issues](docs/KNOWN_ISSUES.md)

@@ -1,8 +1,7 @@
 # Baghdev: design specification
 
 Version 2, 27 Dec 2026. Refines the approved original (`art/concepts/v1_approved/baghdev.webp`).
-Approval covers his **visual design**. His role, appearances and rules are still for the project lead to write;
-until then he is not placed in a scene. These boards guide production; they are not sprite sheets.
+His **visual design** is approved. His first scene was agreed on 27 Dec 2026; its rules are in section 11. These boards guide production; they are not sprite sheets.
 
 ![Original and refined](../../art/concepts/baghdev/0_original_and_refined.webp)
 
@@ -85,3 +84,26 @@ Halo or ring of light, ornaments, garlands, marks on the forehead, offerings, at
 ## 10. Checklist for every new drawing of him
 Four legs countable · heel raised · shoulder above the spine line only when that leg reaches · mouth closed ·
 stripes readable at half size · light from the upper right · ivory outline round the whole figure.
+
+## 11. In the game: rules of his first scene
+Proposed to the project lead and approved with "Build Baghdev's scene", 27 Dec 2026. It is a scene for this game, **not a Gond tradition**.
+
+| Rule | In the scene (`game/src/baghdev.gd`, end of `chapter4.gd`) |
+|---|---|
+| He is simply there | when she has let her light go, every sound stops, and he stands between the trees. No leap, no roar |
+| Stillness lets him stay | if she is still for about three seconds he looks at her, closes his eyes once, turns, and walks |
+| Rushing makes him gone | run at him or come too near and he is not there. Be still, and he is there again, further on |
+| Never fought | her staff stays down; no key does anything to him; he has no health and cannot hurt her |
+| He guards by being there | the loose dark keeps away while he is near |
+| He leaves without explanation | he passes behind the last trees. Beyond them is the morning |
+
+**Questions you did not answer, so I took the most restrained choice. Correct any of them:**
+
+| Question | Chosen |
+|---|---|
+| May she come near or touch him? | never nearer than about two of his own lengths; no touch |
+| Should she show respect in some way? | nothing is shown or asked: only stillness. I did not invent a gesture |
+| May he make a sound? | none, not even footsteps |
+| May he have light, ornament or offerings? | none (section 9 still holds) |
+
+His movement comes from the approved drawing: `art/studio/baghdev_moves.py` turns only the joints. Order of paws, planted feet, sliding shoulder and level head follow section 4. The mouth is always closed.

@@ -57,13 +57,37 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `art/studio/{traveller,baghdev,mahua,forest}.py` | the drawings, split into parts or layers |
 | `art/studio/build.py` | renders and exports everything in parallel |
 | `art/studio/export_puppet.py` | cuts the Traveller into game parts, plus the ground line and vine |
-| `game/scenes/forest.tscn`, `game/src/forest.gd` | the forest with parallax, camera and the tree's fade |
+| `art/studio/painterly.py`, `golden.py`, `scene_golden.py` | natural painting, the forest pieces, and their placement |
+| `art/studio/chapter1.py`, `stage.py`, `scene_chapter1.py` | Chapter 1's ground, props and animals; writes its scene. One line drives both painting and collision |
+| `game/src/world.gd` | shared by every forest scene: layers, air, light pools, lamps, shadows, camera |
+| `game/src/chapter.gd` | what every chapter shares: lights, gathering, hints, touch, story moments, falling, saving |
+| `game/scenes/chapter1.tscn`, `chapter2.tscn` and their scripts | what happens in each chapter |
+| `game/src/{journey,menu,title,opening}.gd` | chapter order and saves, menus, title screen, opening |
+| `game/src/{water,current,drifter,fish}.gd`, `game/shaders/{water,falls,stream}` | water that rises, clears and flows; turtles, logs, fish |
+| `game/src/{rope,bend,gust,shard,hurdle,moth_queen}.gd`, `game/shaders/rain` | vines, living bamboo, storm wind, splinters, felled bamboo, the Pale Moth, rain |
+| `art/studio/chapter3.py`, `scene_chapter3.py` | the Bamboo Realm's art and placement |
+| `game/src/{foe,choked}.gd`, `art/studio/foes.py` | what the Fade has made, and the Choked Root |
+| `game/src/village.gd`, `game/shaders/village`, `art/studio/{village,scene_village}.py` | the painted village of the opening, and how its colour drains |
+| `art/studio/chapter2.py`, `scene_chapter2.py` | the river's ground, animals and props; writes its scene |
+| `game/src/{fade,crumble,spring,updraft}.gd`, `game/shaders/{fade,warm_air}` | the chase and its falling boughs, mushrooms, warm air |
+| `game/src/sound.gd`, `art/studio/sound.py` | plays every sound; synthesises every sound |
+| `game/src/{page,deer,bird,push_stone,mahua_tree}.gd` | words and menu, animals, the stone, the tree's state |
+| `game/tests/{chapter1,chapter2,chapter3}.tscn`, `saving.gd`, `menus.gd` | play whole chapters; check saving, menus and the opening |
+| `game/scenes/golden.tscn`, `game/src/golden.gd` | the first piece of evolved forest, a place to try things |
+| `game/scenes/forest.tscn`, `game/src/forest.gd` | the first version, kept for comparison (V) |
+| `game/shaders/depth, air, rays, mist, mahua_light, rim, vignette` | the atmosphere |
+| `game/tests/walkthrough.tscn`, `compare.gd` | walks the whole forest; switches versions |
 | `game/src/traveller.gd` | movement: input, speed, jumping, climbing |
 | `game/src/puppet.gd` | the body: poses, gait, limb solving, springs, scarf, face |
 | `game/tests/motion.tscn` | measures movement and lays it out frame by frame |
 | `game/shaders/sway` | wind; `memory`: colour draining from patterns; `shafts`: falling light |
 
 ## 5. How the Traveller is animated
+
+**Weight and feeling.** A jump starts with 0.05 s in the knees (`GATHER`). `puppet.gd` stretches her in the air and presses her flat on landing with a spring
+anchored at her feet (`_squash`), more the harder she falls. `world.gd` answers a landing (`_touchdown`): dust to both sides, a ring through the grass
+(global shader value `thump`), boughs that give, a dip of the camera. `chapter.gd` picks a feeling (`_feels`: afraid, tired, joyful, wonder, cold), and the puppet shows
+it in her back, head, arms and face. To look at one: `-- --feel=afraid`.
 
 `traveller.gd` decides where she goes and tells `puppet.gd` her speed, ground contact and action. The puppet never moves her.
 
@@ -90,11 +114,17 @@ godot --headless --path game --import
 ```bash
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --resolution 1920x1080 -- --bloom=1 --zoom=0.62 --camera=2048,890 --shot=/tmp/shot.png
 ```
-Options after `--`: `--bloom=0..1`, `--x=` (Traveller), `--camera=x,y` (fixed view), `--zoom=`, `--demo`, `--shot=file.png`.
+Options after `--`: `--bloom=0..1`, `--x=` (Traveller), `--camera=x,y` (fixed view), `--zoom=`, `--demo` (or `--demo=log`, `tree`, `vault`), `--shot=file.png`.
 
-Movement tests (numbers only, a few seconds):
+Tests (numbers only, a few seconds each):
 ```bash
 godot --headless --path game res://tests/motion.tscn
+```
+```bash
+godot --headless --fixed-fps 60 --path game res://tests/walkthrough.tscn
+```
+```bash
+godot --headless --path game -s res://tests/compare.gd
 ```
 A film of a fixed demonstration:
 ```bash
@@ -104,3 +134,5 @@ xvfb-run -a godot --path game --write-movie /tmp/out.avi --fixed-fps 30 -- --zoo
 ## 7. Planned for gameplay (Milestone 4)
 Movement tuned by playing; camera framing zones; interaction with real objects; footstep dust and sound
 (the puppet already signals each step).
+
+**Preparing after an update.** Started from Godot, `journey.gd` compares every picture and sound with Godot's copy (`_out_of_date`). If any is new or changed it runs Godot's own `--import` in the background, then loads everything afresh. A chapter whose script or files are broken is never opened as a black screen: it says so.

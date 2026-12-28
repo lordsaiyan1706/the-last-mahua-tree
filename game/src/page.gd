@@ -1,0 +1,359 @@
+class_name Page
+extends CanvasLayer
+## Words on screen: title, gentle key hints, what she has gathered, the pause menu, and fading to dark.
+
+signal begin_again
+signal return_to_light
+signal leave
+
+const CREAM := Color(0.98, 0.90, 0.74)
+const WORDS := {   # keyboard, gamepad
+	&"move": ["A   D     to walk          Space     to jump", "Stick   to walk          A   to jump"], &"jump": ["Hold Space longer to jump higher", "Hold A longer to jump higher"],
+	&"climb": ["Hold W to climb", "Hold up to climb"], &"push": ["Walk against the stone to push it", "Walk against the stone to push it"],
+	&"glide": ["Hold Space in the air to open your scarf", "Hold A in the air to open your scarf"], &"run": ["Run!", "Run!"],
+	&"swim": ["A  D  W  S   to swim          Space   to kick, or leap out", "Stick   to swim          A   to kick, or leap out"], &"air": ["You need air", "You need air"], &"ride": ["Jump the branches!", "Jump the branches!"], &"log": ["Jump to the next log!", "Jump to the next log!"],
+	&"strike": ["J   or left mouse   to strike", "B   to strike"], &"behind": ["Its bark is in front: rush through it with K, then strike", "Its bark is in front: rush through it with RB, then strike"], &"heart": ["Its heart is open!", "Its heart is open!"],
+	&"bend": ["Hold W at the bamboo. Let it bow, then Space", "Hold up at the bamboo. Let it bow, then A"], &"swing": ["Jump to the vine. Lean to swing, Space to let go", "Jump to the vine. Lean to swing, A to let go"], &"double": ["Space, and Space again in the air", "A, and A again in the air"], &"mount": ["E   to climb on", "X   to climb on"], &"gallop": ["Space to leap     J to strike     K to rush", "A to leap     B to strike     RB to rush"], &"tired": ["It is down! Strike!", "It is down! Strike!"], &"dive": ["Leap over it, or strike as it comes", "Leap over it, or strike as it comes"],
+	&"hold": ["Hold on! The deer will leap", "Hold on! The deer will leap"],
+	&"follow": ["Follow the old fish. Its wake will carry you", "Follow the old fish. Its wake will carry you"], &"beam": ["The lotus is asleep. What does a flower wake to?", "The lotus is asleep. What does a flower wake to?"], &"stream": ["E   to turn the water", "X   to turn the water"], &"aboard": ["Step onto the flower", "Step onto the flower"], &"lean": ["Lean left and right to steer", "Lean left and right to steer"],
+	&"still": ["Be still", "Be still"], &"fireflies": ["Fireflies will stay with you, for a while", "Fireflies will stay with you, for a while"], &"lit": ["Some things are only there while light touches them", "Some things are only there while light touches them"], &"moon": ["The wind takes your fireflies. Go with the moonlight", "The wind takes your fireflies. Go with the moonlight"], &"send": ["B   to send your light ahead", "Y   to send your light ahead"], &"follow_deer": ["Run. The light will hold you", "Run. The light will hold you"],
+	&"lung": ["The roots breathe. Open your scarf when they do", "The roots breathe. Open your scarf when they do"], &"weigh": ["One goes down, the other goes up", "One goes down, the other goes up"], &"asleep": ["It sleeps. Something is still missing", "It sleeps. Something is still missing"], &"climb_out": ["Climb!", "Climb!"],
+	&"remember": ["B   to remember", "Y   to remember"], &"dry": ["This was full of water once", "This was full of water once"], &"sapling": ["A tree could have grown here", "A tree could have grown here"], &"stuck": ["Roots hold it now. They did not always", "Roots hold it now. They did not always"], &"hide": ["Stand behind something when its light comes", "Stand behind something when its light comes"],
+	&"one_water": ["There is only one water. Call it where you need it", "There is only one water. Call it where you need it"], &"dry_pool": ["The water is elsewhere. The vine leads back to the wheel", "The water is elsewhere. The vine leads back to the wheel"], &"on_leaf": ["Climb on the leaf: from there you can leap higher", "Climb on the leaf: from there you can leap higher"], &"ferry": ["Push the stone onto the leaf, step on, and push again: both will glide", "Push the stone onto the leaf, step on, and push again: both will glide"],
+	&"empty_it": ["While the pool is empty, push the stone onto the leaf. Then call the water", "While the pool is empty, push the stone onto the leaf. Then call the water"], &"taller": ["Take the stone across on the leaf, and climb on top of it", "Take the stone across on the leaf, and climb on top of it"], &"to_sun": ["Swim against the closed flower: it needs the sunlight", "Swim against the closed flower: it needs the sunlight"],
+	&"leave_light": ["B   to send your light. The flower will keep it", "Y   to send your light. The flower will keep it"], &"call_light": ["B   to call it back, from wherever it is", "Y   to call it back, from wherever it is"], &"in_dark": ["Some boughs hide from the light", "Some boughs hide from the light"], &"moon_cart": ["The flower wants the moon", "The flower wants the moon"],
+	&"hold_gate": ["Any light will hold the gate open. Even yours", "Any light will hold the gate open. Even yours"], &"turn_flower": ["Where should the moonlight go?", "Where should the moonlight go?"], &"shadow": ["What stands in the light has a shadow behind it", "What stands in the light has a shadow behind it"], &"send_up": ["Hold W and press B, to send it high", "Hold up and press Y, to send it high"],
+	&"one_jar": ["There was only water enough for one of them", "There was only water enough for one of them"], &"wood": ["This tree would not be in the way, had it never grown", "This tree would not be in the way, had it never grown"], &"again": ["The gate is open. The tree could stand here again", "The gate is open. The tree could stand here again"],
+	&"kept": ["Time does not touch this stone", "Time does not touch this stone"], &"leave": ["What you leave here was here then", "What you leave here was here then"], &"deep": ["How high did the water stand?", "How high did the water stand?"], &"wheel": ["It is broken now. It turned, then", "It is broken now. It turned, then"], &"higher": ["The water stood higher, after that", "The water stood higher, after that"], &"last_jar": ["The last of the water is yours to give", "The last of the water is yours to give"],
+	&"skip": ["Space   to skip", "A   to skip"],
+	&"touch": ["E   to touch", "X   to touch"],
+}
+var dark: ColorRect
+var hint := &""
+var _title: VBoxContainer
+var _hint: Label
+var _count: Label
+var _menu: Menu
+var _shade: ColorRect
+var _bars: Array[ColorRect] = []
+var _line: Label
+var _bubbles: HBoxContainer
+var _petals: HBoxContainer
+var _skip: Label
+var _saying: Tween
+var may_pause := true
+var _title_tween: Tween
+var _pad := false
+var _count_left := 0.0
+var _font := FontVariation.new()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if "--clean" in OS.get_cmdline_user_args(): hide()          # filming without words
+	_font.base_font = load("res://assets/fonts/Alegreya.ttf")
+	_title = VBoxContainer.new()
+	_title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_title.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_title.offset_top = 190.0
+	add_child(_title)
+	_title.modulate.a = 0.0
+	_hint = _label("", 34)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.offset_bottom = -112.0                    # well inside the picture, whatever covers its edge
+	_hint.modulate.a = 0.0
+	add_child(_hint)
+	_count = _label("", 32)
+	_count.position = Vector2(56, 40)
+	_count.modulate.a = 0.0
+	add_child(_count)
+	dark = ColorRect.new()
+	dark.color = Color(0.02, 0.03, 0.02)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dark)
+	move_child(dark, 0)
+	if Controls.touch:
+		_pad = true                                    # the buttons on the glass carry a gamepad's letters
+		var glass: Control = (load("res://src/touch.gd") as GDScript).new()
+		glass.set(&"page", self)
+		add_child(glass)
+	_make_menu()
+
+
+func _label(text: String, size: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override(&"font", _font)
+	l.add_theme_font_size_override(&"font_size", size)
+	l.add_theme_color_override(&"font_color", CREAM)
+	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.75))
+	l.add_theme_constant_override(&"shadow_outline_size", 12)
+	return l
+
+
+func _make_menu() -> void:
+	_shade = ColorRect.new()
+	_shade.color = Color(0.02, 0.04, 0.03, 0.74)
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.hide()
+	add_child(_shade)
+	_menu = Menu.new()
+	_menu.closed.connect(resume)
+	var middle := CenterContainer.new()                    # keeps every page in the middle, however long it is
+	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.add_child(middle)
+	middle.add_child(_menu)
+
+
+func _paused_page() -> Array:
+	return [["Paused"], ["Continue", _menu.back], ["Return to the last light", func() -> void: resume(); return_to_light.emit()],
+		["What the forest taught", _menu.open.bind(_learned)],
+		["Restart chapter", _menu.open.bind(_menu.sure.bind("Start this chapter over? What you found in it is lost.", "Yes, start over", func() -> void: resume(); begin_again.emit()))],
+		["Settings", _menu.open.bind(_menu.settings)], ["Main menu", func() -> void: resume(); leave.emit(); Journey.title()]]
+
+
+## Everything she has learned so far, and what is still to come.
+func _learned() -> Array:
+	var out: Array = [["What the forest taught her"]]
+	var she := get_parent().get_node_or_null(^"Traveller") as Traveller
+	for k: StringName in Chapter.WISDOM: out.append([(Chapter.WISDOM[k][0] + "      " + Chapter.WISDOM[k][3 if _pad else 2]) if she != null and she.wisdom.has(k) else "..."])
+	out.append(["Back", _menu.back])
+	return out
+
+
+func pause() -> void:
+	if _shade.visible or not may_pause: return
+	_shade.show()
+	_quiet(true)
+	get_tree().paused = true
+	_menu.clear()
+	_menu.open(_paused_page)
+
+
+func resume() -> void:
+	_menu.clear()
+	_shade.hide()
+	_quiet(false)
+	get_tree().paused = false
+
+
+## While the menu is open nothing else is written: two texts over each other cannot be read.
+func _quiet(on: bool) -> void:
+	for c: CanvasItem in [_title, _hint, _line, _skip]: if c != null: c.visible = not on
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and not Controls.touch: _pad = false
+	elif event is InputEventJoypadButton: _pad = true
+	if not event.is_action_pressed(&"pause") and not (event.is_action_pressed(&"ui_cancel") and _shade.visible): return
+	get_viewport().set_input_as_handled()
+	if _shade.visible: _menu.back()
+	else: pause()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _shade != null and OS.get_cmdline_user_args().is_empty(): pause()       # another window came in front
+
+
+## Dark bars above and below, for scenes that play by themselves.
+func bars(on: bool, seconds := 1.2) -> void:
+	var view := get_viewport().get_visible_rect().size
+	var thick := clampf((view.y - view.x * 844.0 / 1920.0) * 0.5, 21.0, 118.0)      # the same picture on every screen: a long one hardly needs them
+	if _bars.is_empty():
+		for i in 2:
+			var b := ColorRect.new()
+			b.color = Color.BLACK
+			b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
+			add_child(b)
+			move_child(b, 0)
+			_bars.append(b)
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property(_bars[0], ^"offset_bottom", thick if on else 0.0, seconds)
+	t.tween_property(_bars[1], ^"offset_top", -thick if on else 0.0, seconds)
+
+
+## A small word at the top while the opening plays.
+func may_skip(on: bool) -> void:
+	if _skip == null:
+		_skip = _label("", 26)
+		_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		_skip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_skip.offset_right = -60.0
+		_skip.offset_top = 40.0
+		_skip.modulate.a = 0.0
+		add_child(_skip)
+	_skip.text = WORDS[&"skip"][1 if _pad else 0]
+	create_tween().tween_property(_skip, ^"modulate:a", 0.6 if on else 0.0, 0.8)
+
+
+## One line of story, low in the picture.
+func say(text: String, seconds := 4.0) -> void:
+	if _line == null:
+		_line = _label("", 44)
+		_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_line.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_line.offset_bottom = -34.0                    # inside the dark bar
+		_line.modulate.a = 0.0
+		add_child(_line)
+	if _saying != null: _saying.kill()
+	_line.text = text
+	_line.modulate.a = 0.0
+	_behind_words()
+	_saying = create_tween()
+	_saying.tween_property(_line, ^"modulate:a", 1.0, 0.9)
+	_saying.tween_interval(seconds)
+	_saying.tween_property(_line, ^"modulate:a", 0.0, 0.9)
+
+
+## Where the dark bars are thin the words stand on the picture itself: a soft dusk behind them keeps them readable.
+var _dusk: TextureRect
+
+func _behind_words() -> void:
+	var on_picture := not _bars.is_empty() and _bars[1].offset_top < -5.0 and _bars[1].offset_top > -80.0
+	if _dusk == null:
+		if not on_picture: return
+		var ramp := GradientTexture2D.new()
+		ramp.gradient = Gradient.new()
+		ramp.gradient.set_color(0, Color(0.03, 0.03, 0.02, 0.0))
+		ramp.gradient.set_color(1, Color(0.03, 0.03, 0.02, 0.88))
+		ramp.gradient.add_point(0.5, Color(0.03, 0.03, 0.02, 0.62))
+		ramp.fill_from = Vector2(0, 0)
+		ramp.fill_to = Vector2(0, 1)
+		_dusk = TextureRect.new()
+		_dusk.texture = ramp
+		_dusk.stretch_mode = TextureRect.STRETCH_SCALE
+		_dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dusk.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_dusk.offset_top = -230.0
+		add_child(_dusk)
+		move_child(_dusk, 0)
+	_dusk.visible = on_picture
+
+
+## Her air, as a row of bubbles over the hint line. below 0: hidden.
+func breath(left: float) -> void:
+	if _bubbles == null:
+		_bubbles = HBoxContainer.new()
+		_bubbles.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_bubbles.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_bubbles.offset_top = 46.0
+		_bubbles.add_theme_constant_override(&"separation", 10)
+		_bubbles.modulate.a = 0.0
+		for i in 8:
+			var b := Panel.new()
+			var ball := StyleBoxFlat.new()
+			ball.bg_color = Color(0.72, 0.96, 0.92, 0.75)
+			ball.border_color = Color(0.95, 1.0, 0.96, 0.95)
+			ball.set_border_width_all(3)
+			ball.set_corner_radius_all(14)
+			b.add_theme_stylebox_override(&"panel", ball)
+			b.custom_minimum_size = Vector2(26, 26)
+			_bubbles.add_child(b)
+		add_child(_bubbles)
+	_bubbles.modulate.a = move_toward(_bubbles.modulate.a, 1.0 if left >= 0.0 else 0.0, 0.06)
+	if left < 0.0: return
+	for i in 8: (_bubbles.get_child(i) as Control).modulate.a = clampf(left * 8.0 - i, 0.12, 1.0)
+
+
+## Her strength, as Mahua petals in the corner.
+func petals(left: float, of: int, show_them: bool) -> void:
+	if _petals == null:
+		_petals = HBoxContainer.new()
+		_petals.position = Vector2(50, 92)
+		_petals.add_theme_constant_override(&"separation", -8)
+		_petals.modulate.a = 0.0
+		for i in of:
+			var p := TextureRect.new()
+			p.texture = load("res://assets/environment/chapter1/flower.webp")
+			p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			p.custom_minimum_size = Vector2(62, 68)
+			p.pivot_offset = Vector2(31, 34)
+			_petals.add_child(p)
+		add_child(_petals)
+	if not _bars.is_empty() and _bars[0].offset_bottom > 20.0: show_them = false; _petals.modulate.a = 0.0
+	_petals.modulate.a = move_toward(_petals.modulate.a, 1.0 if show_them else 0.0, 0.05)
+	for i in of:
+		var p := _petals.get_child(i) as TextureRect
+		var full := clampf(left - i, 0.0, 1.0)
+		p.modulate = p.modulate.lerp(Color(0.16, 0.16, 0.18, 0.75).lerp(Color.WHITE, full), 0.2)
+		p.scale = p.scale.lerp(Vector2.ONE * (0.78 + 0.22 * full), 0.2)
+
+
+func wince() -> void:
+	if _petals == null: return
+	var t := _petals.create_tween()
+	for i in 4: t.tween_property(_petals, ^"position:x", 50.0 + (9.0 if i % 2 == 0 else -9.0), 0.04)
+	t.tween_property(_petals, ^"position:x", 50.0, 0.05)
+
+
+## A thing learned: its name, its line, its use.
+func wisdom(of: Array) -> void:
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.offset_top = 64.0                                 # high up: she must stay in sight
+	box.add_theme_constant_override(&"separation", 0)
+	for l: Array in [[of[0], 76], [of[1], 40], [of[3] if _pad else of[2], 32]]: box.add_child(_label(l[0], l[1]))
+	(box.get_child(2) as Label).add_theme_color_override(&"font_color", Color(1.0, 0.76, 0.36))
+	box.modulate.a = 0.0
+	add_child(box)
+	var t := box.create_tween()
+	t.tween_property(box, ^"modulate:a", 1.0, 0.7)
+	t.tween_interval(5.2)
+	t.tween_property(box, ^"modulate:a", 0.0, 1.0)
+	t.tween_callback(box.queue_free)
+
+
+func quiet() -> void:
+	if _saying != null: _saying.kill()
+	if _line != null: _line.modulate.a = 0.0
+
+
+func _process(delta: float) -> void:
+	if _dusk != null: _dusk.modulate.a = _line.modulate.a
+	if hint != &"": _hint.text = WORDS[hint][1 if _pad else 0]
+	_hint.modulate.a = move_toward(_hint.modulate.a, 0.92 if hint != &"" else 0.0, delta * 2.2)
+	_count_left -= delta
+	_count.modulate.a = move_toward(_count.modulate.a, 1.0 if _count_left > 0.0 else 0.0, delta * 2.5)
+
+
+func gathered(flowers: int, of_flowers: int, feathers: int, of_feathers: int) -> void:
+	_count.text = "Mahua flowers  %d / %d" % [flowers, of_flowers] + ("        Feathers  %d / %d" % [feathers, of_feathers] if feathers > 0 else "")
+	_count_left = 3.0
+
+
+func song(done: int, of: int) -> void:
+	_count.text = "The forest's songs  %d / %d" % [done, of]
+	_count_left = 6.0
+
+
+func title(big: String, small: String) -> void:
+	for c in _title.get_children(): c.queue_free()
+	_title.add_child(_label(big, 104))
+	_title.add_child(_label(small, 42))
+	_fading_title()
+	_title_tween = create_tween()
+	_title_tween.tween_property(_title, ^"modulate:a", 1.0, 1.6)
+
+
+func _fading_title() -> void:
+	if _title_tween != null: _title_tween.kill()
+
+
+func clear_title() -> void:
+	_fading_title()
+	_title_tween = create_tween()
+	_title_tween.tween_property(_title, ^"modulate:a", 0.0, 1.4)
+
+
+func fade(to: float, seconds: float) -> void:
+	var t := create_tween()
+	t.tween_property(dark, ^"color:a", to, seconds)
+	await t.finished

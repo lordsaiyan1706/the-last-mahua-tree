@@ -1,0 +1,423 @@
+class_name ForestWorld
+extends Node2D
+## Everything a forest scene needs that is not specific to one place: layers, air, light pools, lamps, shadows,
+## how light falls on the Traveller, and the camera. Scenes extend this and say what the air is like where.
+
+## The air along the way, by x. near/away: colour toward and away from the sun. shade: light on her out of the sun.
+## sun: where it stands on screen. zoom: how far the camera steps back (1 = close). lift: raises the view (px).
+var moods: Array[Dictionary] = []
+var middle := 3000.0                    # layers line up as placed when the camera is here
+var width := 6144.0
+var ceiling := -200.0                   # highest the camera's top edge may go
+var floor_line := 1790.0                # lowest its bottom edge may go
+var follow := 5.0
+var look_ahead := 130.0
+var player_zoom := 1.08
+var sunlight := 1.0                     # 0..1, dims shafts of light on her
+
+const SUNLIT := Color(1.20, 1.06, 0.80)
+
+var pools: Array[Dictionary] = []       # x, y, half width, strength, warm (0 gold, 1 ember)
+var lamps: Array[Dictionary] = []       # at, power (0..1)
+var focus := Vector2.INF                # when set, the camera looks here instead
+var focus_zoom := 1.0
+var still := false
+var _look_slow := 1.5                    # how quickly the camera goes to what it is shown
+var _layers: Array[Node2D] = []
+var _ahead := 0.0
+var _height := 0.0
+var _shake := 0.0
+var _shake_fade := 1.0
+var _dip := Vector2.ZERO                 # spring: the picture sinks with a heavy landing
+var _thump := Vector4(0, 0, 9, 0)
+var _puffs: Array[CPUParticles2D] = []
+var _was_wish := 0.0
+var _climbed := 0.0
+var _shadow: Sprite2D
+var _feet: Array[Sprite2D] = []
+var _dust: CPUParticles2D
+var _add := CanvasItemMaterial.new()
+var _ray := PhysicsRayQueryParameters2D.new()
+
+@onready var camera: Camera2D = $Camera
+@onready var traveller: Traveller = $Traveller
+@onready var dot: Texture2D = ($Pollen as CPUParticles2D).texture
+
+
+func open_world() -> void:
+	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_ray.exclude = [traveller.get_rid()]
+	for child in get_children():
+		if child.has_meta(&"depth"): _layers.append(child)
+	for p in pools: _light_pool(p)
+	_make_shadows()
+	traveller.puppet.ground_height = ground_height
+	traveller.puppet.reset_cloth()
+	traveller.puppet.footstep.connect(_step)
+	traveller.jumped.connect(func() -> void: Sound.play(&"hop", 0.45, randf_range(0.95, 1.08)))
+	traveller.opened.connect(func() -> void: Sound.play(&"openair", 0.7))
+	traveller.landed.connect(_touchdown)
+	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
+	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
+	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
+	settle_camera()
+
+
+## How much nearer the picture comes on a screen longer than 16:9, as phones have. Nobody sees further to the sides than on a computer,
+## where every place was composed: the long screen is filled by coming closer, not by showing what lies outside.
+func closer() -> float:
+	var view := get_viewport_rect().size
+	return clampf(view.x / view.y / (16.0 / 9.0), 1.0, 1.4)
+
+
+## In play a phone comes nearer still: it is a small picture in the hand. A look at something particular keeps more of its height.
+func _nearness() -> float:
+	if still: return closer()
+	return sqrt(closer()) if focus != Vector2.INF else closer() * (1.15 if Controls.touch else 1.0)
+
+
+func settle_camera() -> void:
+	_height = traveller.position.y
+	camera.zoom = Vector2.ONE * player_zoom * _zoom_here() * _nearness()
+	if not still: camera.position = _goal()
+	update_air()
+
+
+## Height of whatever is under a point near her feet, by asking the physics world.
+func ground_height(x: float) -> float:
+	var y := traveller.position.y
+	_ray.from = Vector2(x, y - 46.0)
+	_ray.to = Vector2(x, y + 620.0)
+	var hit := get_world_2d().direct_space_state.intersect_ray(_ray)
+	var ground := y + 620.0 if hit.is_empty() else (hit.position as Vector2).y
+	# standing on a rim or against a wall, the line beside her finds nothing: her own footing is the truth
+	return y if ground > y + 60.0 and traveller.is_on_floor() and absf(x - traveller.position.x) < 70.0 else ground
+
+
+func mood(x: float) -> Dictionary:
+	if x <= moods[0].x: return moods[0]
+	for i in moods.size() - 1:
+		var a := moods[i]
+		var b := moods[i + 1]
+		if x > b.x: continue
+		var t := smoothstep(0.0, 1.0, (x - a.x) / (b.x - a.x))
+		var out := {}
+		for k: String in a: out[k] = lerp(a[k], b[k], t)
+		return out
+	return moods[-1]
+
+
+# ------------------------------------------------------------------ light
+
+func spot(at: Vector2, size: Vector2, colour: Color, glow := true) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = dot
+	s.position = at
+	s.scale = size / 32.0
+	s.modulate = colour
+	if glow: s.material = _add
+	add_child(s)
+	move_child(s, traveller.get_index())
+	return s
+
+
+func _light_pool(p: Dictionary) -> void:
+	var c := Color("ffc868").lerp(Color("ff8a3c"), p.warm)
+	c.a = 0.34 * p.power
+	spot(Vector2(p.x, p.y + 16.0), Vector2(p.half * 1.5, 62.0), c).rotation = p.get("slope", 0.0)
+	c.a = 0.10 * p.power
+	spot(Vector2(p.x + 40.0, p.y - 150.0), Vector2(p.half * 0.9, 330.0), c)
+	var beam := ColorRect.new()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/rays.gdshader")
+	for v: Array in [[&"strength", 0.34 * p.power], [&"count", 1.7], [&"slant", 0.62], [&"seed", p.x * 0.01]]: m.set_shader_parameter(v[0], v[1])
+	beam.material = m
+	beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	beam.size = Vector2(p.half * 3.4, 1250.0)
+	beam.position = Vector2(p.x - p.half * 1.25, p.y - 1180.0)
+	add_child(beam)
+	move_child(beam, traveller.get_index())
+
+
+func add_lamp(at: Vector2, ground: float, power := 1.0) -> Dictionary:
+	var lamp := {at = at, power = power, sprites = [spot(at, Vector2(230, 230), Color(1.0, 0.50, 0.16, 0.55)), spot(Vector2(at.x, ground + 12.0), Vector2(320, 50), Color(1.0, 0.50, 0.16, 0.42))]}
+	for s: Sprite2D in lamp.sprites: s.set_meta(&"full", s.modulate.a)
+	lamps.append(lamp)
+	return lamp
+
+
+var _halo: Sprite2D                      # a breath of mist behind her, so that she always reads against the forest
+
+
+func _make_shadows() -> void:
+	_halo = spot(Vector2.ZERO, Vector2(330, 420), Color(1, 1, 1, 0.1))
+	_shadow = spot(Vector2.ZERO, Vector2(74, 15), Color(0.03, 0.04, 0.02, 0.7), false)
+	for i in 2: _feet.append(spot(Vector2.ZERO, Vector2(24, 7), Color(0.02, 0.02, 0.01, 0.8), false))
+	_dust = CPUParticles2D.new()
+	_dust.texture = ($FallingLeaves as CPUParticles2D).texture
+	_dust.emitting = false
+	_dust.one_shot = true
+	_dust.explosiveness = 1.0
+	_dust.amount = 4
+	_dust.lifetime = 0.7
+	_dust.direction = Vector2(0, -1)
+	_dust.spread = 65.0
+	_dust.gravity = Vector2(0, 260)
+	_dust.initial_velocity_min = 40.0
+	_dust.initial_velocity_max = 110.0
+	_dust.angular_velocity_min = -300.0
+	_dust.angular_velocity_max = 300.0
+	_dust.scale_amount_min = 0.10
+	_dust.scale_amount_max = 0.22
+	_dust.color = Color(0.72, 0.56, 0.30)
+	add_child(_dust)
+	move_child(_dust, traveller.get_index() + 1)
+
+
+## Her weight arrives: earth and leaves fly to both sides, grass bows away in a ring, wood gives, and the picture sinks a little.
+func _touchdown(impact: float) -> void:
+	var hard := clampf((impact - 250.0) / 900.0, 0.0, 1.0)
+	Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.85), lerpf(1.18, 0.86, hard))
+	if hard > 0.55: Sound.play(&"step", 0.5, 0.6, 5)
+	_dip.y += 60.0 + 330.0 * hard
+	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 0.35 + 0.65 * hard)
+	if hard > 0.8: shake(3.5, 0.18)
+	for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 12.0, -3.0), way, 0.35 + 0.65 * hard)
+	if hard > 0.35:
+		_dust.position = traveller.position
+		_dust.restart()
+	# what she lands on gives and springs back
+	for n in get_node(^"Path").get_children():
+		if not (n is Sprite2D) or not (n.name.begins_with("Bough") or n.name.begins_with("FallenLog") or n.name.begins_with("Bridge")): continue
+		var wide: float = (n as Sprite2D).texture.get_width() * absf(n.scale.x) * 0.5
+		var mid: float = n.position.x + ((n as Sprite2D).offset.x + (n as Sprite2D).texture.get_width() * 0.5) * n.scale.x
+		if absf(mid - traveller.position.x) > wide or absf(n.position.y - traveller.position.y) > 170.0: continue
+		if not n.has_meta(&"rest"): n.set_meta(&"rest", n.position.y)
+		var t := n.create_tween()
+		t.tween_property(n, ^"position:y", float(n.get_meta(&"rest")) + 3.0 + 8.0 * hard, 0.07).set_ease(Tween.EASE_OUT)
+		t.tween_property(n, ^"position:y", float(n.get_meta(&"rest")), 0.62).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## A low cloud of earth to one side.
+func _puff(at: Vector2, way: float, strength: float) -> void:
+	var p: CPUParticles2D = null
+	for q in _puffs: if not q.emitting: p = q
+	if p == null:
+		p = CPUParticles2D.new()
+		p.texture = dot
+		p.one_shot = true
+		p.explosiveness = 0.92
+		p.emitting = false
+		p.amount = 9
+		p.lifetime = 0.55
+		p.spread = 20.0
+		p.gravity = Vector2(0, -50)
+		p.damping_min = 260.0
+		p.damping_max = 460.0
+		p.scale_amount_min = 0.35
+		p.scale_amount_max = 0.95
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0.55))
+		fade.set_color(1, Color(1, 1, 1, 0.0))
+		p.color_ramp = fade
+		add_child(p)
+		move_child(p, traveller.get_index() + 1)
+		_puffs.append(p)
+	p.position = at
+	p.direction = Vector2(way, -0.34)
+	p.initial_velocity_min = 90.0 * strength
+	p.initial_velocity_max = 330.0 * strength
+	p.color = Color(0.62, 0.44, 0.25).lerp(mood(at.x).near, 0.18)
+	p.color.a = 0.5 * strength
+	p.restart()
+
+
+## Earth thrown back as she starts to run, and as she skids round.
+func _kick_up(_delta: float) -> void:
+	var wish := signf(traveller.velocity.x) if absf(traveller.velocity.x) > 90.0 else 0.0
+	if traveller.is_on_floor() and not traveller.mounted and not traveller.swimming:
+		var turned := Input.get_axis(&"move_left", &"move_right") * traveller.velocity.x < 0.0 and absf(traveller.velocity.x) > 240.0
+		if (wish != 0.0 and _was_wish == 0.0 and absf(traveller.velocity.x) < 260.0) or (turned and randf() < 0.3): _puff(traveller.position + Vector2(0, -3), -wish if not turned else signf(traveller.velocity.x), 0.5)
+	_was_wish = wish
+
+
+func _step(foot: int, strength: float) -> void:
+	Sound.play(&"step", 0.10 + 0.26 * strength, randf_range(0.9, 1.12), 5)
+	if strength < 0.7: return
+	_dust.position = traveller.puppet.foot_world[foot]
+	_dust.restart()
+
+
+var _bubbles: CPUParticles2D
+var _silt: CPUParticles2D
+
+
+## Air leaving her mouth, and silt lifting where she passes close over the bed.
+func _breath_bubbles() -> void:
+	if _bubbles == null:
+		if not traveller.swimming: return
+		for i in 2:
+			var p := CPUParticles2D.new()
+			p.texture = dot
+			p.local_coords = false
+			p.amount = 16 if i == 0 else 22
+			p.lifetime = 1.5 if i == 0 else 1.9
+			p.randomness = 0.7
+			p.spread = 30.0 if i == 0 else 70.0
+			p.direction = Vector2(0, -1)
+			p.gravity = Vector2(0, -170 if i == 0 else 14)
+			p.initial_velocity_min = 16.0
+			p.initial_velocity_max = 62.0
+			p.scale_amount_min = 0.10 if i == 0 else 0.5
+			p.scale_amount_max = 0.30 if i == 0 else 1.4
+			p.color = Color(0.85, 1.0, 0.98, 0.75) if i == 0 else Color(0.55, 0.52, 0.38, 0.22)
+			p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			p.emission_rect_extents = Vector2(5, 5) if i == 0 else Vector2(60, 8)
+			p.emitting = false
+			add_child(p)
+			move_child(p, traveller.get_index() + 1)
+			if i == 0: _bubbles = p
+			else: _silt = p
+	var turned := Vector2(18.0 * traveller.facing, -76.0).rotated(traveller.puppet.rotation)
+	_bubbles.position = traveller.position + Vector2(0, -98) + turned
+	_bubbles.emitting = traveller.head_under
+	var ground := ground_height(traveller.position.x)
+	_silt.position = Vector2(traveller.position.x, ground - 6.0)
+	_silt.emitting = traveller.swimming and ground - traveller.position.y < 130.0 and traveller.velocity.length() > 120.0
+
+
+## Drops thrown up where she breaks the surface.
+func _spray(strength: float) -> void:
+	if traveller.water == null: return
+	var p := CPUParticles2D.new()
+	p.texture = dot
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = int(26 * strength)
+	p.lifetime = 0.8
+	p.direction = Vector2(0, -1)
+	p.spread = 48.0
+	p.gravity = Vector2(0, 1100)
+	p.initial_velocity_min = 160.0
+	p.initial_velocity_max = 520.0
+	p.scale_amount_min = 0.06
+	p.scale_amount_max = 0.2
+	p.color = Color(0.86, 1.0, 0.96, 0.85)
+	p.position = Vector2(traveller.position.x, traveller.water.surface())
+	p.z_index = 1
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.emitting = true
+
+
+## 0..1: how much sun falls at a place.
+func sun_at(x: float) -> float:
+	var s := 0.0
+	for p in pools: s = maxf(s, p.power * exp(-pow((x - p.x) / p.half, 2.0)))
+	return s
+
+
+func _light_the_traveller(here: Dictionary) -> void:
+	var x := traveller.position.x
+	var sun := sun_at(x) * sunlight
+	var c: Color = (here.shade as Color).lerp(SUNLIT, sun)
+	var edge := (here.near as Color).lerp(Color.WHITE, 0.12)
+	edge.a = 0.80 + 0.20 * sun
+	var way := Vector2(0.55, -0.83)
+	for lamp in lamps:
+		for s: Sprite2D in lamp.sprites: s.modulate.a = float(s.get_meta(&"full")) * lamp.power
+		var d: Vector2 = lamp.at - (traveller.position + Vector2(0, -110))
+		var near: float = exp(-d.length_squared() / (230.0 * 230.0)) * lamp.power
+		c += Color(0.34, 0.20, 0.08) * near
+		edge.a = maxf(edge.a, near)
+		way = way.lerp(d.normalized(), clampf(near * 1.4, 0.0, 1.0))
+	var pale := Color("f2e2bd").lerp(here.near, 0.30)         # a pale edge all round, as of old: it lifts her off the dark
+	pale.a = 0.26
+	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / 1.12      # near a lamp she warms, and never burns out
+	traveller.puppet.light(Color(c.r / most, c.g / most, c.b / most), edge, pale, way)
+	_halo.position = traveller.position + Vector2(0, -110)
+	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.13)
+	# contact: one soft shadow for the body, a darker one under each foot
+	var ground := ground_height(x)
+	var up := clampf((ground - traveller.position.y) / 300.0, 0.0, 1.0)
+	var rise := ground_height(x + 20.0) - ground_height(x - 20.0)
+	var slope := atan2(rise, 40.0) if absf(rise) < 60.0 else 0.0
+	_shadow.position = Vector2(x - 12.0 - 26.0 * up, ground + 6.0)
+	_shadow.rotation = slope
+	_shadow.modulate.a = (0.40 + 0.34 * sun) * (1.0 - up) * (0.0 if traveller.climbing or traveller.swimming else 1.0)
+	_shadow.scale = Vector2(74, 15) / 32.0 * (1.0 + up * 0.5)
+	for i in 2:
+		var f := traveller.puppet.foot_world[i]
+		var g := ground_height(f.x)
+		_feet[i].position = Vector2(f.x - 2.0, g + 4.0)
+		_feet[i].rotation = slope
+		_feet[i].modulate.a = (0.0 if traveller.swimming else 0.75) * exp(-maxf(0.0, g - f.y) / 9.0)
+
+
+func _tone(m: Dictionary) -> Dictionary: return m
+
+
+func update_air() -> void:
+	var here := _tone(mood(camera.position.x))
+	RenderingServer.global_shader_parameter_set(&"haze_near_sun", (here.near as Color).srgb_to_linear())
+	RenderingServer.global_shader_parameter_set(&"haze_away", (here.away as Color).srgb_to_linear())
+	RenderingServer.global_shader_parameter_set(&"sun_on_screen", here.sun)
+	RenderingServer.global_shader_parameter_set(&"walker", Vector3(traveller.position.x, traveller.position.y, clampf(absf(traveller.velocity.x) / 430.0, 0.0, 1.0)))
+	for l in _layers:
+		var depth: float = l.get_meta(&"depth")
+		l.position = Vector2((camera.position.x - middle) * depth, (camera.position.y - 1080.0) * depth * 0.55)
+	_light_the_traveller(mood(traveller.position.x))
+
+
+# ------------------------------------------------------------------ camera
+
+func _zoom_here() -> float:
+	return 1.0 if still else (focus_zoom if focus != Vector2.INF else float(mood(traveller.position.x).zoom))
+
+
+func move_camera(delta: float) -> void:
+	var slow := focus != Vector2.INF
+	_shake = move_toward(_shake, 0.0, _shake_fade * delta)
+	for i in 2:
+		_dip.y += (-_dip.x * 210.0 - _dip.y * 19.0) * delta * 0.5
+		_dip.x += _dip.y * delta * 0.5
+	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake + Vector2(0.0, _dip.x)
+	_thump.z += delta
+	RenderingServer.global_shader_parameter_set(&"thump", _thump)
+	_kick_up(delta)
+	# what her body sounds like from moment to moment
+	Sound.bed(&"cloth", 0.55 if traveller.gliding else 0.0)
+	if traveller.climbing:
+		_climbed += absf(traveller.velocity.y) * delta
+		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness(), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
+	if still: return
+	_ahead = lerpf(_ahead, traveller.facing * look_ahead * clampf(absf(traveller.velocity.x) / 300.0, 0.25, 1.0), 1.0 - exp(-1.8 * delta))
+	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
+	var y := traveller.position.y
+	Sound.under_water = traveller.head_under
+	_breath_bubbles()
+	if traveller.gliding or traveller.swimming: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
+	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
+	else: _height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
+	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(_look_slow if slow else follow) * delta))
+
+
+func _goal() -> Vector2:
+	var half := get_viewport_rect().size * 0.5 / camera.zoom
+	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift))
+	return Vector2(clampf(p.x, half.x, maxf(half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
+
+
+## Trembles the picture. amount: px.
+func shake(amount: float, seconds: float) -> void:
+	amount *= Graphics.now.shake
+	_shake = maxf(_shake, amount)
+	_shake_fade = amount / seconds
+
+
+func screenshot(path: String) -> void:
+	for i in 40: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	print("screenshot ", path, " ", error_string(Snapshot.save(get_viewport(), path)))
+	get_tree().quit()

@@ -1,26 +1,78 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
+
 config/name="The Last Mahua Tree"
-run/main_scene="res://scenes/forest.tscn"
+run/main_scene="res://scenes/title.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://assets/icon.png"
 
 [autoload]
 
 Controls="*res://src/controls.gd"
+Sound="*res://src/sound.gd"
+Graphics="*res://src/graphics.gd"
+Journey="*res://src/journey.gd"
 
 [display]
+
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [rendering]
+
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 viewport/hdr_2d=true
 environment/defaults/default_clear_color=Color(0.055, 0.14, 0.137, 1)
 
-[physics]
+[shader_globals]
 
-2d/default_gravity=980.0
-common/physics_interpolation=false
+haze_near_sun={
+"type": "color",
+"value": Color(1, 0.87, 0.61, 1)
+}
+haze_away={
+"type": "color",
+"value": Color(0.3, 0.35, 0.23, 1)
+}
+sun_on_screen={
+"type": "vec2",
+"value": Vector2(0.64, 0.3)
+}
+walker={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+village_wave={
+"type": "float",
+"value": 1000000.0
+}
+village_night={
+"type": "float",
+"value": 0.0
+}
+thump={
+"type": "vec4",
+"value": Vector4(0, 0, 9, 0)
+}
+life_map={
+"type": "sampler2D",
+"value": ""
+}
+life_span={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}

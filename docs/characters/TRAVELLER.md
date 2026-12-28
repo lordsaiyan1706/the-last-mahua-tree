@@ -1,5 +1,23 @@
 # The Traveller: design specification
 
+> **Fifth painting, 28 Dec 2026: the concept is in the game**, asked for by the lead. [The concept](HEROINE_CONCEPT.md)'s head, bun, tie and basket at half size; body, limbs, shawl and staff repainted with the same brushes (`heroine.py`, `wanderer.py`). Joints, movement and size are unchanged. All eight expressions are painted.
+
+
+> **Fourth design, 28 Dec 2026: the girl of the app icon**, asked for by the lead. Big round head, short face, tall eye, high knot with a red tie and three loose locks, gold hoop, red dress with cut-paper marks, broad red shawl with cream stripes, basket on dark straps, striped wraps on her shins, round-knobbed staff. Painted in gouache (`art/studio/wanderer.py`). Joints and movement are unchanged. Older designs below are history.
+
+
+> **Third design, 28 Dec 2026, asked for by the lead: a mix of the two.** Proportions, movement and the long shawl of the second; colours, patterns, ink line and the round, lit forms of the first. Painted in `art/studio/wanderer.py` with `kit.shape()`: light from the upper right, a warm edge, shadow turning to teal, the far arm and leg sunk back. The patterns are this game's own and carry no meaning **[REVIEW]**. The notes on the second design below are history.
+
+
+> **Second design, 28 Dec 2026** (`art/studio/wanderer.py`). Everything below about her look describes the first one; her movement and rig are the same.
+> - A girl of about twelve with real proportions: nearly six heads tall instead of three and a half, long legs, narrow frame.
+> - Handloom cotton in ash, ochre and charcoal, barefoot. **One red thing: her shawl**, which is also what she glides on.
+> - Silhouette: untidy knot of hair, trailing shawl, small back basket, a stick with a bend in it.
+> - No ink line and no pale outline: only sunlight along the edge that faces it.
+> - She breathes, and her head turns to what is near: danger first, then what shines, then what lives.
+> - Her clothes are plain and belong to no named community. The strokes along her hem are this game's own **[REVIEW]**.
+
+
 Version 2, 27 Dec 2026. Refines the approved original (`art/concepts/v1_approved/traveller.webp`).
 These boards guide production. They are not sprite sheets.
 

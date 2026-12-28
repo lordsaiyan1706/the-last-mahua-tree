@@ -12,8 +12,9 @@ extends Node2D
 const UNIT := 1.0 / 6.0
 const FOOT := Vector2(668.0, 1492.0)          # point of the drawing that sits on the node's origin
 const DATA := "res://assets/characters/traveller/traveller_parts.json"
-const ATLAS := preload("res://assets/characters/traveller/traveller_parts.webp")
+const PICTURE := "res://assets/characters/traveller/traveller_parts.webp"
 const CLOTH := preload("res://shaders/skirt.gdshader")
+const RIM := preload("res://shaders/rim.gdshader")
 
 ## One pose. Legs are stored as ankle targets, not angles: the knees are solved afterwards,
 ## so a planted foot stays planted whatever the body does.
@@ -22,20 +23,21 @@ enum { DROP, SHIFT, SPINE, NECK, HEAD, ARM_N, FORE_N, ARM_F, FORE_F, FOOT_NX, FO
 ## STAFF_X, STAFF_Y: where the staff's tip should stand. CARRY 1 ignores the tip and holds it at STAFF_A instead.
 ## AIR 1: feet hang from the hips; 0: feet stand on the ground.
 
-const HIP_N := Vector2(640, 1004)
-const HIP_F := Vector2(702, 1004)
-const KNEE_N := Vector2(648, 1232)
-const KNEE_F := Vector2(710, 1232)
+const HIP_N := Vector2(646, 856)
+const HIP_F := Vector2(692, 856)
+const KNEE_N := Vector2(654, 1146)
+const KNEE_F := Vector2(700, 1146)
 const ANKLE_N := Vector2(642, 1424)
-const ANKLE_F := Vector2(704, 1424)
-const GRIP := Vector2(888, 842)
-const TIP := Vector2(856, 1488)
-const NAPE := Vector2(598, 640)
+const ANKLE_F := Vector2(688, 1424)
+const GRIP := Vector2(836, 848)
+const TIP := Vector2(816, 1488)
+const NAPE := Vector2(620, 560)
 const SOLE := 68.0                            # ankle height above the sole
-const BALL := 78.0                            # ankle to ball of foot
-const HEEL := 32.0                            # ankle to heel
-const STAND_N := -26.0
-const STAND_F := 36.0
+const BALL := 60.0                            # ankle to ball of foot
+const HEEL := 26.0                            # ankle to heel
+const LONG := 34.0                            # her legs are longer than the ones the poses in the air were made for
+const STAND_N := -30.0
+const STAND_F := 34.0
 
 ## Speeds in world pixels per second that the walk and the run are drawn for.
 @export var walk_speed := 130.0
@@ -49,14 +51,17 @@ var foot_world: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 
 signal footstep(foot: int, strength: float)
 
+var _atlas: Texture2D
 var _joints := {}
 var _sprites: Array[Dictionary] = []
 var _faces := {}
 var _stowed: Array[Sprite2D] = []
 var _held: Array[Sprite2D] = []
+var _edges: Array[Sprite2D] = []
+var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -68,6 +73,23 @@ var _climb_phase := 0.0
 var _interact_time := 0.0
 var _blink := 2.0
 var _face := &"neutral"
+## What she feels. It shows in her face, her back, her head and how she stands. &"" is calm.
+var feeling := &""
+var _feel := {&"afraid": 0.0, &"tired": 0.0, &"joyful": 0.0, &"wonder": 0.0, &"cold": 0.0}
+var _squash := Vector2.ZERO                   # spring: above 0 drawn out tall, below 0 pressed flat
+var _press := 0.0                             # gathering for a jump
+var _landing := 0.0                           # how hard she last came down, 0..1: arms go out for balance
+var _since_landing := 9.0
+## Something worth looking at, in the world. Her head follows it when it is before her. Vector2.INF: nothing.
+var interest := Vector2.INF
+var _gaze := 0.0
+var _still := 0.0                             # seconds she has stood about
+var _roll := 0.0
+var _strike_time := 9.0
+var _strike_kind := 0
+var _striking := false
+var _shift := Vector2.ZERO
+var _stroke := 0.0
 # springs: value, speed
 var _knees := Vector2.ZERO
 var _bun := Vector2.ZERO
@@ -86,6 +108,7 @@ var _scarf_old := PackedVector2Array()
 func _ready() -> void:
 	_pose.resize(SIZE)
 	var data: Dictionary = (load(DATA) as JSON).data
+	_atlas = _matching(data)
 	for key: String in data.joints:
 		var j: Array = data.joints[key]
 		_joints[StringName(key)] = Vector2(j[1], j[2])
@@ -113,10 +136,22 @@ func _build(data: Dictionary) -> void:
 					if p.name == part_name: _add(p, scale_up)
 
 
+## Her picture, and only the one these parts were cut from. After an update Godot may still hold an older copy of it:
+## she would be sewn together from the wrong places. Then the file itself is read instead.
+static func _matching(data: Dictionary) -> Texture2D:
+	var size := Vector2i(data.atlas[0], data.atlas[1])
+	var known := ResourceLoader.load(PICTURE) as Texture2D
+	if known != null and Vector2i(known.get_size()) == size: return known
+	var image := Image.load_from_file(ProjectSettings.globalize_path(PICTURE)) if OS.has_feature("editor") else null
+	if image == null or image.is_empty(): return known
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
 func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 	var region := Rect2(p.rect[0], p.rect[1], p.rect[2], p.rect[3])
 	var texture := AtlasTexture.new()
-	texture.atlas = ATLAS
+	texture.atlas = _atlas
 	texture.region = region
 	if p.name == "scarf":
 		var line := Line2D.new()
@@ -146,6 +181,12 @@ func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 		s.material = _skirt_material
 		p = p.duplicate()
 		p.at = [p.at[0] - 36.0 * scale_up, p.at[1] - 36.0 * scale_up]
+	elif p.layer == "outline":
+		if _rim == null:
+			_rim = ShaderMaterial.new()
+			_rim.shader = RIM
+		s.material = _rim
+		_edges.append(s)
 	_sprites.append({node = s, name = StringName(p.name), at = Vector2(p.at[0], p.at[1]), scale = scale_up, face = p.has("face"), stowed = stowed})
 	if p.name == "staff": (_stowed if stowed else _held).append(s)
 
@@ -155,7 +196,7 @@ func _strip(region: Rect2) -> Texture2D:
 
 
 func _padded(region: Rect2, margin: int) -> Texture2D:
-	var source := ATLAS.get_image()
+	var source := _atlas.get_image()
 	if source.is_compressed(): source.decompress()
 	source.convert(Image.FORMAT_RGBA8)
 	source.clear_mipmaps()
@@ -163,6 +204,20 @@ func _padded(region: Rect2, margin: int) -> Texture2D:
 	image.blit_rect(source, Rect2i(region), Vector2i(margin, margin))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
+
+# ------------------------------------------------------------------ light
+
+## How the place she stands in falls on her. colour: overall light. sun, shade: the outline toward and away from the light.
+## way: direction to the light. Without a call she keeps her plain ivory outline.
+func light(colour: Color, sun: Color, shade: Color, way: Vector2) -> void:
+	modulate = Color(colour, 1.0)
+	for s in _edges:
+		var local := way.rotated(-s.rotation) if _turn > 0.0 else (way * Vector2(-1, 1)).rotated(-s.rotation)
+		s.set_instance_shader_parameter(&"sun_edge", sun)
+		s.set_instance_shader_parameter(&"shade_edge", shade)
+		s.set_instance_shader_parameter(&"sun_way", local)
+	if not _scarf_lines.is_empty(): _scarf_lines[0].default_color = Color(shade.lerp(sun, 0.4), lerpf(shade.a, sun.a, 0.5)) / Color(0.91, 0.85, 0.72)
 
 
 # ------------------------------------------------------------------ the frame
@@ -178,15 +233,20 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
-	elif not grounded: goal[&"air"] = 1.0
+	elif action == &"swim": goal[&"swim"] = 1.0
+	elif action == &"ride": goal[&"ride"] = 1.0
+	elif not grounded: goal[&"glide" if action == &"glide" else &"air"] = 1.0
 	elif action == &"interact": goal[&"interact"] = 1.0
+	elif action == &"push": goal[&"push"] = 1.0
 	elif skidding: goal[&"skid"] = 1.0
 	else:
 		goal[&"move"] = moving
 		goal[&"idle"] = 1.0 - moving
 	var quick := 30.0 if not grounded else (28.0 if skidding else 24.0)
+	if action == &"glide": quick = 20.0
+	if action == &"swim" or _weights[&"swim"] > 0.05: quick = 13.0
 	if action == &"climb" or _weights[&"climb"] > 0.05: quick = 15.0      # arms travel far here: give them time
 	var total := 0.0
 	for k: StringName in _weights:
@@ -214,8 +274,45 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"air": q = _air(velocity.y)
 			&"skid": q = _skid()
 			&"climb": q = _climb()
+			&"push": q = _push(speed)
+			&"glide": q = _glide(velocity)
+			&"swim": q = _swim(velocity)
+			&"ride": q = _ride(velocity)
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
+
+	var look := 0.0
+	if interest != Vector2.INF:
+		var to := (interest - global_position - Vector2(0, -170)) * Vector2(_facing, 1.0)
+		if to.x > 30.0: look = clampf(atan2(to.y, to.x), -0.42, 0.34) * (1.0 - 0.55 * _weights[&"move"]) * (1.0 - _weights[&"air"]) * (1.0 - _weights[&"climb"])
+	_gaze = lerpf(_gaze, look, 1.0 - exp(-3.2 * delta))
+	_show_feeling(delta, speed, grounded and action == &"")
+	_since_landing += delta
+	if _landing > 0.0 and _since_landing < 0.52:
+		var out := _landing * smoothstep(0.0, 0.11, _since_landing) * (1.0 - smoothstep(0.15, 0.52, _since_landing))
+		_pose[ARM_F] -= 0.95 * out
+		_pose[FORE_F] -= 0.35 * out
+		_pose[ARM_N] += 0.30 * out
+		_pose[SPINE] += 0.20 * out
+		_pose[HEAD] += 0.13 * out
+
+	# a strike lies over whatever her legs are doing
+	_strike_time += delta
+	var blow := smoothstep(0.0, 0.04, _strike_time) * (1.0 - smoothstep(0.24, 0.40, _strike_time))
+	if blow > 0.0:
+		var q := _blow()
+		for i: int in [ARM_N, FORE_N, STAFF_A, CARRY]: _pose[i] = lerpf(_pose[i], q[i], blow)
+		_pose[SPINE] += q[SPINE] * blow
+		_pose[HEAD] += q[HEAD] * blow
+	_striking = blow > 0.2
+
+	# weight: she is drawn out by speed through the air, hangs a little round at the top, and is pressed flat by the ground
+	_press = maxf(0.0, _press - delta)
+	var form := 0.0
+	if _press > 0.0: form = -0.17
+	elif not grounded and action == &"": form = clampf(absf(velocity.y) / 1150.0, 0.0, 1.0) * 0.105 - 0.028
+	_squash = _spring(_squash, form, 520.0 if _press <= 0.0 else 3200.0, 21.0 if _press <= 0.0 else 90.0, delta)
+	if action in [&"climb", &"swim", &"ride", &"glide"]: _squash = _spring(_squash, 0.0, 300.0, 30.0, delta)
 
 	# springs: heavy things settle, light things whip
 	_knees = _spring(_knees, 0.0, 260.0, 24.0, delta)
@@ -226,8 +323,19 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_sway = _spring(_sway, clampf(-forward * 0.085 - _accel * facing * 0.010, -52.0, 34.0) + sin(phase * TAU * 2.0) * 7.0 * _weights[&"move"], 130.0, 12.0, delta)
 	_lift = _spring(_lift, clampf(forward * 0.11 + maxf(0.0, velocity.y) * 0.085 - maxf(0.0, -velocity.y) * 0.03, -16.0, 74.0), 110.0, 13.0, delta)
 
+	# in water her whole body turns the way she swims, about its middle
+	var turn := 0.0
+	if action == &"swim":
+		turn = angle_difference(0.0, velocity.angle() + PI * 0.5) * smoothstep(40.0, 190.0, velocity.length()) if velocity.length() > 1.0 else 0.0
+		turn = clampf(turn, -2.5, 2.5) + 0.10 * facing
+	_roll = lerp_angle(_roll, turn, 1.0 - exp(-(6.0 if action == &"swim" else 11.0) * delta))
+	rotation = _roll
+	var shift := Vector2(0, -98) - Vector2(0, -98).rotated(_roll)
+	position += shift - _shift
+	_shift = shift
+
 	_facing = signf(facing) if facing != 0.0 else _facing
-	_turn = move_toward(_turn, _facing, delta / 0.075)           # a paper turn: narrows, flips, opens
+	_turn = move_toward(_turn, _facing, delta / 0.11)           # a paper turn: narrows, flips, opens
 	_expression(delta, velocity, grounded, action, speed)
 	_apply(delta)
 	_steps(before, grounded and _weights[&"move"] > 0.5, speed)
@@ -236,10 +344,86 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 
 ## Called by the character on touchdown. impact: downward speed in world px/s.
 func land(impact: float) -> void:
+	_squash.y -= clampf(impact, 0.0, 1150.0) * 0.0052
+	_landing = clampf((impact - 380.0) / 700.0, 0.0, 1.0)
+	_since_landing = 0.0
 	_knees.y += impact * 2.7
 	phase = 0.52                                                   # come down on the leading (far) foot, then run on
 	_bun.y -= impact * 0.006
 	_basket.y += impact * 0.003
+
+
+## Called as she decides to jump: a quick sink into the knees.
+func gather() -> void:
+	_press = 0.05
+	_knees.y += 900.0
+
+
+## Called as her feet leave the ground: she shoots up long.
+func leave_ground() -> void:
+	_press = 0.0
+	_squash.y += 3.6
+	_knees.y -= 700.0
+	_bun.y += 3.0
+
+
+## Feelings lie over every pose, stronger when she stands still.
+func _show_feeling(delta: float, speed: float, on_foot: bool) -> void:
+	for k: StringName in _feel: _feel[k] = move_toward(_feel[k], 1.0 if k == feeling else 0.0, delta * 3.0)
+	var calm := 1.0 - smoothstep(20.0, 200.0, speed)
+	_still = _still + delta if on_foot and speed < 6.0 and feeling == &"" else 0.0
+	if not on_foot: return
+	var f: float = _feel[&"afraid"]
+	if f > 0.0:                                                     # shoulders up, back rounded, glancing over her shoulder
+		_pose[DROP] += (30.0 + 3.0 * sin(_time * 17.0)) * f
+		_pose[SPINE] += (0.21 - 0.09 * (1.0 - calm)) * f
+		_pose[HEAD] += (-0.10 - 0.26 * smoothstep(0.55, 0.9, sin(_time * 2.1))) * f
+		_pose[ARM_F] = lerpf(_pose[ARM_F], 0.62, 0.7 * f * calm)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -1.35, 0.7 * f * calm)
+	f = _feel[&"tired"]
+	if f > 0.0:                                                     # heavy breath, hanging head
+		var breath := sin(_time * 4.4)
+		_pose[DROP] += (15.0 + 6.0 * breath) * f
+		_pose[SPINE] += (0.29 + 0.055 * breath) * f
+		_pose[HEAD] += (0.24 - 0.05 * breath) * f * (0.4 + 0.6 * calm)
+		_pose[ARM_F] += 0.12 * f
+	f = _feel[&"joyful"]
+	if f > 0.0:                                                     # up on her toes, chin high
+		var hop := absf(sin(_time * 6.2))
+		_pose[DROP] -= 17.0 * hop * f * calm
+		_pose[SPINE] -= 0.09 * f
+		_pose[HEAD] -= (0.13 + 0.05 * sin(_time * 6.2)) * f
+		_pose[ARM_F] -= (0.35 + 0.35 * hop) * f * calm
+	f = _feel[&"wonder"]
+	if f > 0.0:                                                     # leaning back to look up
+		_pose[SPINE] -= 0.10 * f * calm
+		_pose[HEAD] -= (0.27 + 0.03 * sin(_time * 0.9)) * f
+		_pose[ARM_F] += 0.10 * f
+	f = _feel[&"cold"]
+	if f > 0.0:                                                     # hugging herself, shivering
+		_pose[SPINE] += (0.20 + 0.010 * sin(_time * 46.0)) * f
+		_pose[ARM_F] = lerpf(_pose[ARM_F], 0.75, f * calm)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -1.75 + 0.03 * sin(_time * 46.0), f * calm)
+		_pose[HEAD] += 0.07 * f
+	# left alone, she finds something to do
+	if _still < 5.0: return
+	var t := fmod(_still - 5.0, 15.0)
+	if t < 3.2:                                                     # a long look around
+		var w := smoothstep(0.0, 0.5, t) * (1.0 - smoothstep(2.6, 3.2, t))
+		_pose[HEAD] += sin(t * 2.4) * 0.24 * w
+		_pose[NECK] -= 0.05 * w
+	elif t > 6.0 and t < 8.8:                                       # a stretch, both arms, up on her toes
+		var w := smoothstep(6.0, 6.7, t) * (1.0 - smoothstep(8.0, 8.8, t))
+		_pose[SPINE] -= 0.15 * w
+		_pose[HEAD] -= 0.20 * w
+		_pose[DROP] -= 9.0 * w
+		_pose[ARM_F] = lerpf(_pose[ARM_F], -2.75, w)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -0.35, w)
+	elif t > 11.0 and t < 12.4:                                     # the staff goes once round in her hand
+		var w := smoothstep(11.0, 11.2, t) * (1.0 - smoothstep(12.2, 12.4, t))
+		_pose[CARRY] = maxf(_pose[CARRY], w)
+		_pose[STAFF_A] = lerpf(_pose[STAFF_A], smoothstep(11.1, 12.3, t) * TAU, w)
+		_pose[ARM_N] = lerpf(_pose[ARM_N], -0.55, w)
 
 
 func _spring(s: Vector2, target: float, stiffness: float, damping: float, delta: float) -> Vector2:
@@ -318,7 +502,7 @@ func _idle() -> PackedFloat32Array:
 	q[FOOT_FX] = STAND_F
 	q[FOOT_NY] = -SOLE
 	q[FOOT_FY] = -SOLE
-	q[STAFF_X] = TIP.x - FOOT.x + 8.0
+	q[STAFF_X] = TIP.x - FOOT.x - 34.0          # leaning a little forward: the knob stays clear of her face
 	return q
 
 
@@ -351,8 +535,8 @@ func _gait(speed: float) -> PackedFloat32Array:
 	q[HEAD] = lerpf(-0.03, -0.14, r) - sin(step) * lerpf(0.010, 0.026, r)
 	q[ARM_N] = lerpf(0.10 * swing * go, -0.06 + 0.13 * swing, r)
 	q[FORE_N] = lerpf(0.05 * swing * go, 0.04 + 0.05 * sin(step), r)
-	q[ARM_F] = lerpf(0.06 - 0.42 * swing * go, -0.02 - 0.92 * swing, r)
-	q[FORE_F] = lerpf(-0.16 - 0.12 * swing * go, -1.22 + 0.22 * swing, r)
+	q[ARM_F] = lerpf(0.06 - 0.42 * swing * go, -0.02 - 0.68 * swing, r)
+	q[FORE_F] = lerpf(-0.16 - 0.12 * swing * go, -1.10 + 0.16 * swing, r)
 	# the staff walks too: planted for half the cycle, in step with the far leg
 	var sp := fposmod(phase + 0.5, 1.0)
 	var reach := stance / duty * 0.52                           # exactly the ground covered while it stands
@@ -422,8 +606,8 @@ func _climb() -> PackedFloat32Array:
 	# each hand holds one place on the vine while the body rises past it, then reaches up
 	var n := _hold(_climb_phase)
 	var f := _hold(fposmod(_climb_phase + 0.5, 1.0))
-	var a := _arm_angles(Vector2(FOOT.x + VINE_AHEAD - n.x * 46.0, 545.0 + n.y), true, q[SPINE])
-	var b := _arm_angles(Vector2(FOOT.x + VINE_AHEAD - f.x * 46.0, 545.0 + f.y), false, q[SPINE])
+	var a := _arm_angles(Vector2(FOOT.x + VINE_AHEAD - n.x * 46.0, 450.0 + n.y), true, q[SPINE])
+	var b := _arm_angles(Vector2(FOOT.x + VINE_AHEAD - f.x * 46.0, 450.0 + f.y), false, q[SPINE])
 	q[ARM_N] = a.x
 	q[FORE_N] = a.y
 	q[ARM_F] = b.x
@@ -446,6 +630,137 @@ func _hold(p: float) -> Vector2:
 	return Vector2(sin(PI * v), CLIMB_REACH * lerpf(0.5, -0.5, smoothstep(0.0, 1.0, v)))
 
 
+## Leaning into something heavy: short driving steps, both palms flat ahead, head down.
+func _push(speed: float) -> PackedFloat32Array:
+	var q := _gait(speed)
+	q[DROP] += 30.0
+	q[SHIFT] = -64.0
+	q[SPINE] = 0.42 + 0.03 * sin(phase * TAU * 2.0)
+	q[NECK] = -0.06
+	q[HEAD] = -0.16
+	q[FOOT_NX] -= 78.0
+	q[FOOT_FX] -= 78.0
+	var a := _arm_angles(Vector2(FOOT.x + 168.0, 720.0), true, q[SPINE])
+	var b := _arm_angles(Vector2(FOOT.x + 176.0, 660.0), false, q[SPINE])
+	q[ARM_N] = a.x
+	q[FORE_N] = a.y
+	q[ARM_F] = b.x
+	q[FORE_F] = b.y
+	q[CARRY] = 1.0
+	return q
+
+
+const CORNER_FRONT := Vector2(176.0, 356.0)   # where her fists hold the open scarf: x from the body line, y in the drawing
+const CORNER_BACK := Vector2(-150.0, 340.0)
+
+## Hanging under the open scarf: both arms up, legs trailing and swinging with the speed.
+func _glide(v: Vector2) -> PackedFloat32Array:
+	var q := _blank()
+	var lean := clampf(absf(v.x) / 470.0, 0.0, 1.0)
+	var swing := sin(_time * 3.1)
+	q[AIR] = 1.0
+	q[SPINE] = 0.05 + 0.12 * lean + 0.025 * swing
+	q[NECK] = -0.04
+	q[HEAD] = -0.10 - 0.06 * lean
+	var a := _arm_angles(Vector2(FOOT.x + CORNER_BACK.x, CORNER_BACK.y + 6.0 * swing), true, q[SPINE])
+	var b := _arm_angles(Vector2(FOOT.x + CORNER_FRONT.x, CORNER_FRONT.y - 6.0 * swing), false, q[SPINE])
+	q[ARM_N] = a.x
+	q[FORE_N] = a.y
+	q[ARM_F] = b.x
+	q[FORE_F] = b.y
+	q[FOOT_NX] = -70.0 - 130.0 * lean + 22.0 * swing
+	q[FOOT_NY] = -92.0 - 34.0 * lean
+	q[FOOT_NA] = 0.75
+	q[FOOT_FX] = 20.0 - 96.0 * lean - 26.0 * swing
+	q[FOOT_FY] = -140.0 - 30.0 * lean
+	q[FOOT_FA] = 0.55
+	q[CARRY] = 1.0
+	return q
+
+
+func strike(kind: int) -> void:
+	_strike_kind = kind
+	_strike_time = 0.0
+
+
+## The staff's head: down and forward, back up again, then once all the way round.
+func _blow() -> PackedFloat32Array:
+	var q := _blank()
+	var t := smoothstep(0.03, 0.17, _strike_time)
+	match _strike_kind:
+		0:
+			q[STAFF_A] = lerpf(-0.9, 2.05, t)
+			q[ARM_N] = lerpf(-2.5, -0.95, t)
+			q[SPINE] = lerpf(-0.16, 0.24, t)
+		1:
+			q[STAFF_A] = lerpf(2.2, -0.55, t)
+			q[ARM_N] = lerpf(-0.7, -2.1, t)
+			q[SPINE] = lerpf(0.22, -0.10, t)
+		_:
+			q[STAFF_A] = lerpf(-0.9, TAU + 1.5, smoothstep(0.0, 0.24, _strike_time))
+			q[ARM_N] = lerpf(-1.9, -1.4, t)
+			q[SPINE] = lerpf(-0.12, 0.20, t)
+	q[FORE_N] = -0.12
+	q[HEAD] = -q[SPINE] * 0.6
+	q[CARRY] = 1.0
+	return q
+
+
+## On the deer's back: knees gripping, leaning into the wind, staff ready, one hand at its neck.
+func _ride(v: Vector2) -> PackedFloat32Array:
+	var q := _blank()
+	var beat := sin(_time * 14.5)
+	var air := clampf(v.y / 900.0, -1.0, 1.0)
+	q[AIR] = 1.0
+	q[DROP] = 150.0 + 13.0 * beat
+	q[SPINE] = 0.30 + 0.05 * beat - 0.16 * air
+	q[NECK] = -0.12
+	q[HEAD] = -0.16 - 0.04 * beat
+	q[FOOT_NX] = 92.0
+	q[FOOT_NY] = -178.0
+	q[FOOT_NA] = 0.25
+	q[FOOT_FX] = 128.0
+	q[FOOT_FY] = -196.0
+	q[FOOT_FA] = 0.20
+	var a := _arm_angles(Vector2(FOOT.x + 236.0, 846.0 + 10.0 * beat), false, q[SPINE])
+	q[ARM_F] = a.x
+	q[FORE_F] = a.y
+	q[ARM_N] = -0.35 + 0.05 * beat
+	q[FORE_N] = -0.25
+	q[CARRY] = 1.0
+	q[STAFF_A] = 1.12 + 0.05 * beat
+	return q
+
+
+## Swimming: long pulls of the arms, a loose flutter of the legs; treading water when she is still.
+func _swim(v: Vector2) -> PackedFloat32Array:
+	var q := _blank()
+	var go := smoothstep(30.0, 230.0, v.length())
+	_stroke += get_physics_process_delta_time() * lerpf(0.55, 1.35, go)
+	var pull := _stroke * TAU
+	q[AIR] = 1.0
+	q[SPINE] = 0.06 + 0.05 * sin(pull)
+	q[NECK] = lerpf(0.0, -0.12, go)
+	q[HEAD] = lerpf(-0.04, -0.34, go)
+	for near: bool in [true, false]:
+		var shoulder: Vector2 = _joints[&"arm_near" if near else &"arm_far"]
+		var a := pull + (0.0 if near else PI)
+		var crawl := shoulder + Vector2(95.0 + 120.0 * sin(a), -60.0 - 215.0 * cos(a))
+		var tread := shoulder + Vector2(150.0 + 60.0 * sin(a), 150.0 + 46.0 * cos(a))
+		var s := _arm_angles(tread.lerp(crawl, go), near, q[SPINE])
+		q[ARM_N if near else ARM_F] = s.x
+		q[FORE_N if near else FORE_F] = s.y
+	var kick := sin(pull * lerpf(1.0, 2.6, go))
+	q[FOOT_NX] = -34.0 + 72.0 * kick
+	q[FOOT_FX] = -10.0 - 72.0 * kick
+	q[FOOT_NY] = -92.0 - 26.0 * absf(kick)
+	q[FOOT_FY] = -104.0 - 20.0 * absf(kick)
+	q[FOOT_NA] = 0.85
+	q[FOOT_FA] = 0.85
+	q[CARRY] = 1.0
+	return q
+
+
 func _interact() -> PackedFloat32Array:
 	var q := _idle()
 	var t := _interact_time
@@ -456,7 +771,7 @@ func _interact() -> PackedFloat32Array:
 	q[SPINE] += 0.21 * reach - 0.06 * gather
 	q[HEAD] += -0.10 * reach
 	var touch := sin(_time * 5.0) * 5.0 * reach
-	var spot := Vector2(FOOT.x + 360.0 + touch, 752.0 + touch)
+	var spot := Vector2(FOOT.x + 330.0 + touch, 690.0 + touch)
 	var a := _arm_angles(spot, false, q[SPINE])
 	q[ARM_F] = lerpf(q[ARM_F] + 0.35 * gather, a.x, reach)
 	q[FORE_F] = lerpf(q[FORE_F] - 0.3 * gather, a.y, reach)
@@ -473,7 +788,7 @@ static func _about(pivot: Vector2, angle: float) -> Transform2D:
 func _arm_angles(point: Vector2, near: bool, spine: float) -> Vector2:
 	var shoulder: Vector2 = _joints[&"arm_near" if near else &"arm_far"]
 	var elbow: Vector2 = _joints[&"forearm_near" if near else &"forearm_far"]
-	var hand := GRIP if near else Vector2(762.0, 966.0)
+	var hand := GRIP if near else Vector2(738.0, 966.0)
 	var local := _about(_joints[&"spine"], spine).affine_inverse() * point
 	var s := _bend(shoulder, elbow, hand, local, 1.0)
 	return Vector2(s.x, s.y - s.x)
@@ -494,7 +809,8 @@ func _bend(root: Vector2, mid: Vector2, end: Vector2, target: Vector2, side: flo
 
 func _apply(delta: float) -> void:
 	var q := _pose
-	scale = Vector2(UNIT * (_turn if absf(_turn) > 0.12 else 0.12 * _facing), UNIT)
+	var form := clampf(_squash.x, -0.27, 0.22)
+	scale = Vector2(UNIT * (_turn if absf(_turn) > 0.12 else 0.12 * _facing) * (1.0 - form * 0.72), UNIT * (1.0 + form))
 	var air := q[AIR]
 	# slopes: each foot finds its own ground, and the hips come down to the lower one
 	var gn := _ground_offset(q[FOOT_NX]) * (1.0 - air)
@@ -503,22 +819,23 @@ func _apply(delta: float) -> void:
 	var hips := Transform2D(0.0, Vector2(q[SHIFT], drop))
 	var m := {}
 	m[&"root"] = hips
-	m[&"spine"] = hips * _about(_joints[&"spine"], q[SPINE] + _lean.x)
+	var chest: float = 1.0 + (0.010 + 0.010 * _feel[&"tired"]) * sin(_time * (1.9 + 2.5 * _feel[&"tired"])) * (1.0 - _weights[&"move"] * 0.6)
+	m[&"spine"] = hips * _about(_joints[&"spine"], q[SPINE] + _lean.x) * Transform2D(0.0, Vector2(1.0, chest), 0.0, Vector2(0.0, _joints[&"spine"].y * (1.0 - chest)))
 	m[&"skirt"] = hips * _about(_joints[&"skirt"], (q[SPINE] + _lean.x) * 0.35)
 	m[&"neck"] = m[&"spine"] * _about(_joints[&"neck"], q[NECK] - _lean.x * 0.4)
-	m[&"head"] = m[&"neck"] * _about(_joints[&"head"], q[HEAD] - _lean.x * 0.4)
+	m[&"head"] = m[&"neck"] * _about(_joints[&"head"], q[HEAD] - _lean.x * 0.4 + _gaze)
 	m[&"bun"] = m[&"head"] * _about(_joints[&"bun"], _bun.x)
 	m[&"basket"] = m[&"spine"] * _about(_joints[&"basket"], _basket.x)
 	m[&"arm_near"] = m[&"spine"] * _about(_joints[&"arm_near"], q[ARM_N])
 	m[&"forearm_near"] = m[&"arm_near"] * _about(_joints[&"forearm_near"], q[FORE_N])
 	m[&"arm_far"] = m[&"spine"] * _about(_joints[&"arm_far"], q[ARM_F])
 	m[&"forearm_far"] = m[&"arm_far"] * _about(_joints[&"forearm_far"], q[FORE_F])
-	_leg(m, hips, true, Vector2(FOOT.x + q[FOOT_NX], FOOT.y + q[FOOT_NY] + gn + air * drop), q[FOOT_NA], q[FOOT_NX], air)
-	_leg(m, hips, false, Vector2(FOOT.x + q[FOOT_FX], FOOT.y + q[FOOT_FY] + gf + air * drop), q[FOOT_FA], q[FOOT_FX], air)
+	_leg(m, hips, true, Vector2(FOOT.x + q[FOOT_NX], FOOT.y + q[FOOT_NY] + gn + air * (drop - LONG)), q[FOOT_NA], q[FOOT_NX], air)
+	_leg(m, hips, false, Vector2(FOOT.x + q[FOOT_FX], FOOT.y + q[FOOT_FY] + gf + air * (drop - LONG)), q[FOOT_FA], q[FOOT_FX], air)
 	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
 	# stowed: slung through the straps, head up over the far shoulder
-	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(470.0, 760.0) - GRIP.rotated(-0.42))
-	var climbing: bool = _weights[&"climb"] > 0.5
+	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(520.0, 720.0) - GRIP.rotated(-0.42))
+	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] > 0.5 and not _striking      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing
 	for s in _held: s.visible = not climbing
 
@@ -625,15 +942,34 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 		var p3 := _scarf[mini(LINKS - 1, i + 2)]
 		for s in 3: points.append(back * _scarf[i].cubic_interpolate(_scarf[i + 1], p0, p3, s / 3.0))
 	points.append(back * _scarf[LINKS - 1])
-	for line in _scarf_lines: line.points = points
+	# gliding: the same scarf, grown, held overhead by its two ends
+	var open: float = _weights[&"glide"]
+	if open > 0.01:
+		var from_hand := CORNER_BACK + Vector2(-26.0, -FOOT.y)
+		var to_hand := CORNER_FRONT + Vector2(26.0, -FOOT.y)
+		for i in points.size():
+			var u := float(i) / (points.size() - 1)
+			var t := PI * u
+			var arch := from_hand.lerp(to_hand, u) + Vector2(-cos(t) * 150.0 * sin(t) - cos(t) * 90.0, -sin(t) * (430.0 + 14.0 * sin(_time * 9.0 + u * 5.0)))
+			points[i] = points[i].lerp(arch, smoothstep(0.0, 1.0, open))
+	for line in _scarf_lines:
+		if not line.has_meta(&"width"): line.set_meta(&"width", line.width)
+		line.width = float(line.get_meta(&"width")) * (1.0 + 0.9 * open)
+		line.points = points
 
 
 func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:
 	var want := &"neutral"
-	if action == &"climb": want = &"determined"
+	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
+	elif action == &"push": want = &"effort"
 	elif action == &"interact": want = &"curious"
-	elif not grounded: want = &"worried" if velocity.y > 520.0 else &"curious"
+	elif not grounded: want = &"worried" if velocity.y > 620.0 or feeling == &"afraid" else (&"joyful" if velocity.y < -500.0 or feeling == &"joyful" else &"curious")
 	elif _knees.x > 60.0: want = &"effort"
+	elif feeling == &"afraid": want = &"worried"
+	elif feeling == &"joyful": want = &"joyful"
+	elif feeling == &"tired": want = &"sad" if speed < 60.0 else &"effort"
+	elif feeling == &"cold": want = &"worried"
+	elif feeling == &"wonder": want = &"curious"
 	elif speed > run_speed * 0.7: want = &"determined"
 	_blink -= delta
 	if _blink < 0.0:

@@ -26,6 +26,59 @@ Sources are in `art/studio/`, files in `game/assets/`.
 
 All files are WebP; all have transparency except the sky.
 
+The current forest's pieces are listed in [VISUAL_EVOLUTION.md](VISUAL_EVOLUTION.md#8-the-pieces). Entries above marked forest belong to the first version, kept for comparison.
+
+## Chapter 1
+All made by `chapter1.py`, in `environment/chapter1/`, in engine.
+
+| Pieces | Type | Notes |
+|---|---|---|
+| `ground_00` to `ground_22` | terrain | 1024 px wide, join invisibly |
+| `platform_0 1 2`, `bridge`, `gate`, `vine_0 1`, `stone` | gameplay | natural; the bridge carries one ornamented thread |
+| `pattern_asleep`, `pattern_awake`, `crook`, `crook_light` | interaction | two states each |
+| `spring` | gameplay | the bouncing mushroom; ornamented so it reads as something that acts |
+| `scarf_asleep`, `scarf_awake` | interaction | the stone that wakes her scarf |
+| `flower`, `feather` | collectibles | ornamented |
+| `deer` | animal | 9 frames, ornamented: graze, stand, alert, run |
+| `birds` | animal | 4 frames: perch and wing beats |
+
+## Chapter 2
+All made by `chapter2.py`, in `environment/chapter2/`, in engine: `lotus` (5 stages), `mahua_root`, `wellwall`, `wellroot`, `elder` (the old fish, 3 frames), `ground_00` to `ground_25`, `fish` (2 kinds, 3 frames), `turtle` (3 frames),
+`raft`, `snag`, `lily_0 1`, `reed_0 1`, `river_asleep`, `river_awake`. Fish and turtle are ornamented; the rest is natural.
+
+## The village
+All made by `village.py`, in `environment/village/`: three homes, each as clay and as paint; a great wall painting in five layers; 12 figures of people;
+cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of ground with their painted border.
+
+## What the Fade has made
+`foes.py`, in `environment/foes/`: `husk` (5 frames), `moth`, `pike` (3 each), `choked` with heart and arm, `thorn`, `slash`, `butterfly`.
+
+## Chapter 3
+`chapter3.py`, in `environment/chapter3/`: ground, `clump_0 1 2`, `crown_0 1` with distance copies, `pole`, `tip`, `rope`, `deck_0 1`, `fallen`, `painted_cane`,
+`stalk` (3 frames), `pale_moth` and `bright_moth` (4 frames each).
+
+Signs of the ways into other levels: `environment/ways/` by `ways.py` (28 Dec 2026).
+
+The Water Stairs: `environment/stairs/` by `water_stairs.py` (28 Dec 2026).
+
+The Night Garden: `environment/garden/` by `night_garden.py` (28 Dec 2026).
+
+The Stepped Well: `environment/well/` by `well.py` (28 Dec 2026).
+
+Gond colour: `environment/gond/` (20 pieces) by `gond.py`; bands on bark, earth and ruins by the same (28 Dec 2026). The lead's two reference sheets are in `art/concepts/direction`: origin to confirm.
+
+Touch: `reach_0..2`, `touched`, `pat` by `sound.py` (28 Dec 2026).
+
+Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds and 41 short pieces, two of them music for the opening (`prologue` is the one in use).
+
+Story between the chapters: `environment/story/` by `story.py` (the unfinished wall, its chalk drawing, river, bamboo and its patterns, moth, three small pictures, grandmother, little girl, boy, brush and bowl).
+
+Voice: 48 lines `voice_*`, the storyteller, cut and otherwise unaltered by `voice.py` from `art/voice/*.mp3`. ElevenLabs, voice "Vedant - Deep, Warm, Expressive". `opening.mp3` and `chapter3.mp3`: free plan, **not cleared for sale**. `chapter2.mp3`, `chapter4.mp3`, `story_a.mp3`, `story_b.mp3`: paid Starter plan.
+
+Songs: `theme`, `spirit`, `dance`, `ride`, `hum`, `prologue`, `story_2` to `story_7`, made by `songs.py` from `art/music/*.mp3`. ElevenLabs Music v2.5, paid Starter plan (28 Dec 2026). Confirm the terms before release.
+
+Font: Alegreya (SIL Open Font License, included).
+
 ## Design references (for people, not loaded by the game)
 
 Seven boards per character in `art/concepts/traveller/` and `art/concepts/baghdev/`, made by `art/studio/boards.py`.
@@ -36,10 +89,34 @@ The approved originals are in `art/concepts/v1_approved/`. These boards are **no
 | Group | Assets | Milestone |
 |---|---|---|
 | Baghdev | exported parts; idle, breath, tail, eyes, walk | 2 |
-| Forest pieces | individual plants, rocks, branches, vines, root bridges, ledges, slopes | 3 |
 | Settlement | huts, fences, daily objects **[REVIEW]** | 3 |
-| Wildlife | deer, birds, fish | 3 |
-| Objects | flower, feather, marker, switch, door, moving platform, rope | 3 |
-| Interface | menu, frame, buttons, counters, pause, chapter select, settings | 3 |
+| Wildlife | fish, others per chapter | 6 |
+| Objects | moving platform, rope | 5 |
+| Interface | drawn frame and buttons, chapter select, settings | 5 |
 | River, bamboo, spirit woods, caves | per chapter | 6 |
-| Sound | ambience, footsteps, music | 5 to 7 |
+| Sound | wood and stone footsteps, more music | 5 to 7 |
+
+## Living forest
+Made by `bloom.py`, in `environment/bloom/`, in engine: `sprouts` (7 plants and the song bud), `bird`, `butterfly`, `deer`, `fish` (creatures of light). Sounds by `sound.py`: `morning`, `insects`, `leaves`, `sing`; `dark` (the night's voices), `pick`; by `theme.py`: `theme` (title song).
+
+## Chapter 4
+Made by `chapter4.py`, in `environment/chapter4/`, in engine: `ground_*`, `bough_0`, `bough_1` (outlines in dots), `step_0` to `step_2` (steps of light), `moonflower` (2 frames), `moonstem`.
+
+## Baghdev in motion
+Made by `baghdev_moves.py` from the approved rig, in `characters/baghdev/`, in engine: `walk` (20 frames), `stand` (6 expressions and 3 views), `moves.json`.
+
+## Second art direction, 28 Dec 2026
+| | Made by |
+|---|---|
+| The Traveller, second design, `characters/traveller` | `wanderer.py`, cut by `export_puppet.py` |
+| Old settlement, `environment/chapter5` | `chapter5.py` |
+| Heart, balance, inside of the tree, great bough, `environment/chapter6` | `chapter6.py` |
+| Sounds `mist`, `ting_0` to `ting_7`, `far_0` to `far_4` | `sound.py` |
+
+All our own; no outside pictures or recordings.
+
+## App icon, 28 Dec 2026
+| | From |
+|---|---|
+| `icon.png`, `icon_android.png` | two pictures supplied by the project lead (`art/concepts/icon`), cut by `icon.py`. They replace the deer of light. **To confirm by the lead:** how they were made and that they may be used commercially; stores can ask |
+| `icon_android_mono.png` | outline of the Traveller, our own (`icon.py`) |

@@ -1,0 +1,1 @@
+{"walk": {"cols": 5, "rows": 4, "size": [1209, 524]}, "stand": {"cols": 3, "rows": 3, "size": [1209, 524]}, "frames": 20, "per_cycle": 194.47165621734587, "sharp": 1.5, "foot": [546.239224137931, 490.7198275862069], "faces": ["calm0", "calm1", "watchful0", "gentle0", "slow blink0", "listening0", "three_quarter", "front", "rear"]}

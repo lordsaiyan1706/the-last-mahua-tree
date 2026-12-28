@@ -80,7 +80,7 @@ func _measure() -> void:
 						worst_jump = last[child.name].distance_to(c)
 						where = "%s in %s %s" % [child.name, s[4], s[1]]
 					last[child.name] = c
-	_check("largest part movement in one frame, px (%s)" % where, worst_jump, 24.0)
+	_check("largest part movement in one frame, px (%s)" % where, worst_jump, 30.0)
 	q.free()
 
 

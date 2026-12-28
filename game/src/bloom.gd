@@ -1,0 +1,203 @@
+# No class_name: Godot learns those only when the editor has scanned the project, and a chapter must open right after an update. Use preload.
+extends Node2D
+## The forest answers her. Colour returns where she moves, and the forest's own sounds come back. Nothing springs up in her way.
+## life: one number per strip of forest, 0 faded, 1 alive; the shaders read it as a picture one pixel high.
+## flow: how well she keeps moving, 0..1. Nothing is lost when it falls; it only grows quiet.
+
+const CELLS := 1024
+
+var world: Chapter
+var flow := 0.0
+var hand := false                        # the chapter itself says where the colours are
+var paints := true                       # this chapter returns its colour to her
+var life := PackedFloat32Array()
+var around := 1.0                        # how alive the picture is where the camera looks
+var _bytes := PackedByteArray()
+var _map: Image
+var _tex: ImageTexture
+var _from := 0.0
+var _cell := 1.0
+var _shown := 0.0                        # 0: the shaders ignore it all
+var _waves: Array[Dictionary] = []
+var _idle := 0.0
+var _aloft := 0.0
+var _breathed := -100000
+var _petals: CPUParticles2D
+var _birds: Array[Sprite2D] = []
+var _speeds: Array[Vector2] = []
+var _was_full := false
+
+
+func setup(chapter: Chapter, colour: bool) -> void:
+	world = chapter
+	paints = colour
+	name = "Bloom"
+	_from = -700.0
+	_cell = (world.width + 1200.0) / CELLS
+	life.resize(CELLS)
+	life.fill(0.0 if paints else 1.0)
+	_bytes.resize(CELLS)
+	_map = Image.create_empty(CELLS, 1, false, Image.FORMAT_R8)
+	_tex = ImageTexture.create_from_image(_map)
+	RenderingServer.global_shader_parameter_set(&"life_map", _tex)
+	_petals = CPUParticles2D.new()
+	_petals.texture = load("res://assets/environment/golden/petal.webp")
+	_petals.local_coords = false
+	_petals.amount = 26
+	_petals.lifetime = 1.7
+	_petals.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	_petals.emission_sphere_radius = 34.0
+	_petals.gravity = Vector2(0, 26)
+	_petals.spread = 180.0
+	_petals.initial_velocity_max = 60.0
+	_petals.orbit_velocity_min = 0.05
+	_petals.orbit_velocity_max = 0.22
+	_petals.angle_max = 360.0
+	_petals.angular_velocity_max = 160.0
+	_petals.scale_amount_min = 0.10
+	_petals.scale_amount_max = 0.26
+	_petals.emitting = false
+	world.add_child(_petals)
+	world.move_child(_petals, world.traveller.get_index())
+	for i in 6:
+		var b := Sprite2D.new()
+		b.texture = load("res://assets/environment/chapter1/birds.webp")
+		b.hframes = 4
+		b.scale = Vector2.ONE * randf_range(0.42, 0.62)
+		b.modulate.a = 0.0
+		world.add_child(b)
+		world.move_child(b, world.traveller.get_index())
+		_birds.append(b)
+		_speeds.append(Vector2.ZERO)
+	var she := world.traveller
+	she.landed.connect(func(impact: float) -> void: add(0.05 if _aloft > 0.35 else 0.0); wave(she.position.x, 240.0 + impact * 0.35, 1100.0); _aloft = 0.0)
+	she.leapt.connect(func() -> void: add(0.05))
+	she.dashed.connect(func() -> void: add(0.05))
+	she.hurt_by.connect(func(_f: Vector2) -> void: flow *= 0.35)
+	_send()
+
+
+func _exit_tree() -> void:
+	Sound.alive = 1.0
+	Sound.stir = 0.0
+	RenderingServer.global_shader_parameter_set(&"life_span", Vector3(0, 1, 0))
+
+
+## Everything up to x is already alive: a journey taken up again.
+func alive_to(x: float) -> void:
+	for i in CELLS: if _from + i * _cell < x: life[i] = 1.0
+	_shown = 1.0
+
+
+func add(how_much: float) -> void: flow = clampf(flow + how_much, 0.0, 1.0)
+
+
+## Colour running outward from a place.
+func wave(x: float, reach: float, speed := 900.0) -> void:
+	if paints: _waves.append({x = x, r = 0.0, reach = reach, speed = speed})
+
+
+## The fading takes back what lies behind it.
+func drain(x: float, delta: float) -> void:
+	for i in range(0, clampi(int((x - _from) / _cell), 0, CELLS)): life[i] = move_toward(life[i], 0.0, delta * 2.2) if _from + i * _cell > x - 1500.0 else life[i]
+
+
+func fallen() -> void: flow = 0.0
+
+
+func _process(delta: float) -> void:
+	var she := world.traveller
+	var quiet: bool = world.get("director") != null
+	_shown = 0.0 if quiet else minf(1.0, _shown + delta * 0.45)
+	if quiet:
+		if world.director.get("grey") == true:           # the petal wakes the forest in passing, and it falls asleep again behind
+			_shown = 1.0
+			if paints:
+				for c in CELLS: if life[c] > 0.0: life[c] = maxf(0.0, life[c] - delta * 0.42)
+				if world.director.waking() > 0.0: _reach(world.director.waking(), 520.0, delta * 3.2)
+		return _send()
+	# ---- flow
+	var speed := she.velocity.length()
+	var moving := speed > 150.0 and not world.busy
+	_idle = 0.0 if moving else _idle + delta
+	_aloft = _aloft + delta if not she.is_on_floor() and not she.climbing else _aloft
+	if moving: add(delta * (0.030 if she.is_on_floor() else 0.055))
+	elif _idle > 1.1 and not world.busy: flow = maxf(0.0, flow - delta * 0.22)
+	she.lightness = 1.0 + 0.08 * flow
+	if flow >= 1.0 and not _was_full: _full()
+	_was_full = flow > 0.8 if _was_full else flow >= 1.0
+	# ---- colour
+	if paints and not hand:
+		_reach(she.position.x, 130.0 + 210.0 * flow, delta * 3.0)
+		for w in _waves:
+			w.r += w.speed * delta
+			_reach(w.x, minf(w.r, w.reach), delta * 7.0)
+		_waves = _waves.filter(func(w: Dictionary) -> bool: return w.r < w.reach + 200.0)
+	var i := clampi(int((world.camera.position.x - _from) / _cell), 6, CELLS - 7)
+	around = lerpf(around, (life[i - 6] + life[i] + life[i + 6]) / 3.0, 1.0 - exp(-2.0 * delta))
+	_send()
+	_listen(delta)
+	_escort(delta)
+
+
+func _reach(x: float, r: float, step: float) -> void:
+	var a := clampi(int((x - r - _from) / _cell), 0, CELLS - 1)
+	var b := clampi(int((x + r - _from) / _cell), 0, CELLS - 1)
+	for i in range(a, b + 1): life[i] = minf(1.0, maxf(life[i], minf(life[i] + step, smoothstep(0.0, 0.45, 1.0 - absf(_from + i * _cell - x) / r))))
+
+
+func _send() -> void:
+	if paints:
+		for i in CELLS: _bytes[i] = int(life[i] * 255.0)
+		_map.set_data(CELLS, 1, false, Image.FORMAT_R8, _bytes)
+		_tex.update(_map)
+	RenderingServer.global_shader_parameter_set(&"life_span", Vector3(_from, _cell * CELLS, _shown if paints else 0.0))
+
+
+## The air pales where the forest is pale.
+func tone(m: Dictionary) -> Dictionary:
+	var k := (1.0 - around) * _shown * 0.22
+	if not paints or k < 0.01: return m
+	var out := m.duplicate()
+	for c: String in ["near", "away"]:
+		var g: float = (m[c] as Color).get_luminance()
+		out[c] = (m[c] as Color).lerp(Color(g * 0.90, g * 0.94, g * 0.96), k)
+	return out
+
+
+# ------------------------------------------------------------------ what is heard
+
+## No tune follows her. The forest itself comes back: wind where it is grey, birds, insects and leaves where it lives (sound.gd).
+func _listen(delta: float) -> void:
+	Sound.alive = lerpf(Sound.alive, around if paints else 1.0, 1.0 - exp(-1.5 * delta))
+	Sound.stir = lerpf(Sound.stir, flow, 1.0 - exp(-1.5 * delta))
+
+
+## Once, when it is all there: the forest breathes in.
+func _full() -> void:
+	if Time.get_ticks_msec() - _breathed > 75000: Sound.play(&"sing", 0.28)          # rarely: it is a breath, not a bell
+	_breathed = Time.get_ticks_msec()
+	wave(world.traveller.position.x, 1500.0, 1500.0)
+	world.let_go(world.traveller.position + Vector2(0, -110), 5)
+
+
+# ------------------------------------------------------------------ company
+
+func _escort(delta: float) -> void:
+	var she := world.traveller
+	_petals.position = she.position + Vector2(0, -90)
+	_petals.emitting = flow > 0.30 and not she.swimming
+	_petals.modulate.a = smoothstep(0.30, 0.8, flow)
+	var here := flow > 0.72 and not she.swimming and not world.busy
+	for i in _birds.size():
+		var b := _birds[i]
+		if here and b.modulate.a <= 0.0: b.position = she.position + Vector2(-she.facing * randf_range(700, 1000), randf_range(-640, -300))
+		b.modulate.a = move_toward(b.modulate.a, 1.0 if here else 0.0, delta * (1.2 if here else 0.7))
+		if b.modulate.a <= 0.0: continue
+		var t := Time.get_ticks_msec() * 0.001 + i * 1.7
+		var goal := she.position + Vector2(she.facing * (90.0 - 95.0 * i) + 60.0 * sin(t * 0.9), -285.0 - 46.0 * (i % 3) + 42.0 * sin(t * 1.6)) if here else b.position + Vector2(900.0 * she.facing, -700.0)
+		_speeds[i] = _speeds[i].lerp((goal - b.position) * 2.6, 1.0 - exp(-3.2 * delta)).limit_length(1100.0)
+		b.position += _speeds[i] * delta
+		if absf(_speeds[i].x) > 40.0: b.flip_h = _speeds[i].x < 0.0
+		b.rotation = clampf(_speeds[i].y * 0.0009, -0.4, 0.4) * (-1.0 if b.flip_h else 1.0)
+		b.frame = [1, 2, 3, 2][int(t * 13.0) % 4]
