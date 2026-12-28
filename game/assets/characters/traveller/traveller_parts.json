@@ -2,7 +2,7 @@
  "scale": 0.3333333333333333,
  "atlas": [
   1024,
-  552
+  628
  ],
  "groups": [
   [
@@ -57,14 +57,14 @@
    "joint": "arm_far",
    "layer": "outline",
    "at": [
-    657,
-    558
+    648,
+    549
    ],
    "rect": [
-    743,
-    396,
-    30,
-    79
+    769,
+    401,
+    36,
+    84
    ]
   },
   {
@@ -72,14 +72,14 @@
    "joint": "arm_far",
    "layer": "ink",
    "at": [
-    660,
-    561
+    654,
+    555
    ],
    "rect": [
-    810,
-    396,
-    28,
-    77
+    959,
+    401,
+    33,
+    81
    ]
   },
   {
@@ -87,44 +87,44 @@
    "joint": "arm_far",
    "layer": "fill",
    "at": [
-    660,
-    561
+    654,
+    555
    ],
    "rect": [
-    842,
-    396,
-    28,
-    77
+    41,
+    498,
+    33,
+    80
    ]
   },
   {
    "name": "forearm_far",
    "joint": "forearm_far",
    "layer": "outline",
+   "at": [
+    681,
+    732
+   ],
+   "rect": [
+    682,
+    401,
+    27,
+    88
+   ]
+  },
+  {
+   "name": "forearm_far",
+   "joint": "forearm_far",
+   "layer": "ink",
    "at": [
     684,
     738
    ],
    "rect": [
-    663,
-    396,
-    24,
-    85
-   ]
-  },
-  {
-   "name": "forearm_far",
-   "joint": "forearm_far",
-   "layer": "ink",
-   "at": [
-    687,
-    741
-   ],
-   "rect": [
-    691,
-    396,
-    22,
-    83
+    809,
+    401,
+    25,
+    84
    ]
   },
   {
@@ -136,40 +136,40 @@
     741
    ],
    "rect": [
-    717,
-    396,
-    22,
-    83
+    932,
+    401,
+    23,
+    82
    ]
   },
   {
    "name": "thigh_far",
    "joint": "thigh_far",
    "layer": "outline",
+   "at": [
+    630,
+    786
+   ],
+   "rect": [
+    87,
+    4,
+    41,
+    136
+   ]
+  },
+  {
+   "name": "thigh_far",
+   "joint": "thigh_far",
+   "layer": "ink",
    "at": [
     633,
-    792
+    789
    ],
    "rect": [
-    77,
+    178,
     4,
     39,
-    133
-   ]
-  },
-  {
-   "name": "thigh_far",
-   "joint": "thigh_far",
-   "layer": "ink",
-   "at": [
-    636,
-    795
-   ],
-   "rect": [
-    163,
-    4,
-    37,
-    131
+    134
    ]
   },
   {
@@ -181,7 +181,7 @@
     795
    ],
    "rect": [
-    204,
+    265,
     4,
     37,
     131
@@ -192,14 +192,14 @@
    "joint": "shin_far",
    "layer": "outline",
    "at": [
-    651,
-    1095
+    645,
+    1089
    ],
    "rect": [
-    327,
+    347,
     4,
-    30,
-    117
+    34,
+    121
    ]
   },
   {
@@ -207,14 +207,14 @@
    "joint": "shin_far",
    "layer": "ink",
    "at": [
-    654,
-    1098
+    648,
+    1092
    ],
    "rect": [
-    395,
+    424,
     4,
-    28,
-    115
+    32,
+    119
    ]
   },
   {
@@ -222,13 +222,13 @@
    "joint": "shin_far",
    "layer": "fill",
    "at": [
-    654,
+    651,
     1098
    ],
    "rect": [
-    427,
+    497,
     4,
-    28,
+    30,
     115
    ]
   },
@@ -237,149 +237,149 @@
    "joint": "foot_far",
    "layer": "outline",
    "at": [
+    642,
+    1386
+   ],
+   "rect": [
+    929,
+    498,
+    51,
+    40
+   ]
+  },
+  {
+   "name": "foot_far",
+   "joint": "foot_far",
+   "layer": "ink",
+   "at": [
     648,
+    1389
+   ],
+   "rect": [
+    58,
+    583,
+    48,
+    38
+   ]
+  },
+  {
+   "name": "foot_far",
+   "joint": "foot_far",
+   "layer": "fill",
+   "at": [
+    651,
     1392
    ],
    "rect": [
-    730,
-    491,
-    46,
+    162,
+    583,
+    45,
     36
    ]
   },
   {
-   "name": "foot_far",
-   "joint": "foot_far",
-   "layer": "ink",
-   "at": [
-    651,
-    1392
-   ],
-   "rect": [
-    830,
-    491,
-    44,
-    35
-   ]
-  },
-  {
-   "name": "foot_far",
-   "joint": "foot_far",
-   "layer": "fill",
-   "at": [
-    651,
-    1392
-   ],
-   "rect": [
-    878,
-    491,
-    44,
-    35
-   ]
-  },
-  {
    "name": "basket",
    "joint": "basket",
    "layer": "outline",
    "at": [
-    471,
-    525
-   ],
-   "rect": [
-    915,
-    4,
-    50,
-    93
-   ]
-  },
-  {
-   "name": "basket",
-   "joint": "basket",
-   "layer": "fill",
-   "at": [
-    474,
-    525
-   ],
-   "rect": [
-    969,
-    4,
-    48,
-    92
-   ]
-  },
-  {
-   "name": "thigh_near",
-   "joint": "thigh_near",
-   "layer": "outline",
-   "at": [
-    588,
-    792
-   ],
-   "rect": [
-    120,
-    4,
-    39,
-    133
-   ]
-  },
-  {
-   "name": "thigh_near",
-   "joint": "thigh_near",
-   "layer": "ink",
-   "at": [
-    591,
-    795
-   ],
-   "rect": [
-    245,
-    4,
-    37,
-    131
-   ]
-  },
-  {
-   "name": "thigh_near",
-   "joint": "thigh_near",
-   "layer": "fill",
-   "at": [
-    591,
-    795
-   ],
-   "rect": [
-    286,
-    4,
-    37,
-    131
-   ]
-  },
-  {
-   "name": "shin_near",
-   "joint": "shin_near",
-   "layer": "outline",
-   "at": [
-    606,
-    1095
-   ],
-   "rect": [
-    361,
-    4,
-    30,
-    117
-   ]
-  },
-  {
-   "name": "shin_near",
-   "joint": "shin_near",
-   "layer": "ink",
-   "at": [
-    609,
-    1098
-   ],
-   "rect": [
     459,
+    510
+   ],
+   "rect": [
+    627,
     4,
-    28,
-    115
+    57,
+    101
+   ]
+  },
+  {
+   "name": "basket",
+   "joint": "basket",
+   "layer": "fill",
+   "at": [
+    462,
+    513
+   ],
+   "rect": [
+    838,
+    4,
+    55,
+    98
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "joint": "thigh_near",
+   "layer": "outline",
+   "at": [
+    582,
+    786
+   ],
+   "rect": [
+    132,
+    4,
+    42,
+    136
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "joint": "thigh_near",
+   "layer": "ink",
+   "at": [
+    585,
+    789
+   ],
+   "rect": [
+    221,
+    4,
+    40,
+    134
+   ]
+  },
+  {
+   "name": "thigh_near",
+   "joint": "thigh_near",
+   "layer": "fill",
+   "at": [
+    591,
+    795
+   ],
+   "rect": [
+    306,
+    4,
+    37,
+    131
+   ]
+  },
+  {
+   "name": "shin_near",
+   "joint": "shin_near",
+   "layer": "outline",
+   "at": [
+    597,
+    1089
+   ],
+   "rect": [
+    385,
+    4,
+    35,
+    121
+   ]
+  },
+  {
+   "name": "shin_near",
+   "joint": "shin_near",
+   "layer": "ink",
+   "at": [
+    600,
+    1092
+   ],
+   "rect": [
+    460,
+    4,
+    33,
+    119
    ]
   },
   {
@@ -387,13 +387,13 @@
    "joint": "shin_near",
    "layer": "fill",
    "at": [
-    609,
+    603,
     1098
    ],
    "rect": [
-    491,
+    531,
     4,
-    28,
+    31,
     115
    ]
   },
@@ -401,60 +401,60 @@
    "name": "foot_near",
    "joint": "foot_near",
    "layer": "outline",
+   "at": [
+    597,
+    1386
+   ],
+   "rect": [
+    4,
+    583,
+    50,
+    40
+   ]
+  },
+  {
+   "name": "foot_near",
+   "joint": "foot_near",
+   "layer": "ink",
+   "at": [
+    600,
+    1389
+   ],
+   "rect": [
+    110,
+    583,
+    48,
+    38
+   ]
+  },
+  {
+   "name": "foot_near",
+   "joint": "foot_near",
+   "layer": "fill",
    "at": [
     603,
     1392
    ],
    "rect": [
-    780,
-    491,
+    211,
+    583,
     46,
     36
    ]
   },
   {
-   "name": "foot_near",
-   "joint": "foot_near",
-   "layer": "ink",
-   "at": [
-    606,
-    1392
-   ],
-   "rect": [
-    926,
-    491,
-    44,
-    35
-   ]
-  },
-  {
-   "name": "foot_near",
-   "joint": "foot_near",
-   "layer": "fill",
-   "at": [
-    606,
-    1392
-   ],
-   "rect": [
-    974,
-    491,
-    44,
-    35
-   ]
-  },
-  {
    "name": "torso",
    "joint": "spine",
    "layer": "outline",
    "at": [
-    588,
-    537
+    579,
+    531
    ],
    "rect": [
-    523,
+    566,
     4,
-    51,
-    98
+    57,
+    103
    ]
   },
   {
@@ -462,29 +462,29 @@
    "joint": "spine",
    "layer": "fill",
    "at": [
-    591,
-    540
-   ],
-   "rect": [
-    635,
-    4,
-    49,
-    96
-   ]
-  },
-  {
-   "name": "skirt",
-   "joint": "skirt",
-   "layer": "outline",
-   "at": [
-    537,
-    783
+    582,
+    534
    ],
    "rect": [
     688,
     4,
-    83,
-    96
+    55,
+    101
+   ]
+  },
+  {
+   "name": "skirt",
+   "joint": "skirt",
+   "layer": "outline",
+   "at": [
+    531,
+    774
+   ],
+   "rect": [
+    747,
+    4,
+    87,
+    101
    ]
   },
   {
@@ -492,14 +492,14 @@
    "joint": "skirt",
    "layer": "fill",
    "at": [
-    540,
-    786
+    534,
+    780
    ],
    "rect": [
-    830,
+    897,
     4,
-    81,
-    94
+    85,
+    98
    ]
   },
   {
@@ -507,14 +507,14 @@
    "joint": "neck",
    "layer": "outline",
    "at": [
-    621,
-    423
+    615,
+    417
    ],
    "rect": [
-    938,
-    396,
-    30,
-    61
+    114,
+    498,
+    33,
+    64
    ]
   },
   {
@@ -522,59 +522,59 @@
    "joint": "neck",
    "layer": "fill",
    "at": [
-    624,
-    426
+    618,
+    420
    ],
    "rect": [
-    972,
-    396,
-    28,
+    151,
+    498,
+    31,
+    62
+   ]
+  },
+  {
+   "name": "wrap",
+   "joint": "spine",
+   "layer": "outline",
+   "at": [
+    567,
+    504
+   ],
+   "rect": [
+    186,
+    498,
+    64,
     59
    ]
   },
   {
    "name": "wrap",
    "joint": "spine",
-   "layer": "outline",
+   "layer": "fill",
    "at": [
-    573,
+    570,
     510
    ],
    "rect": [
-    4,
-    491,
-    61,
+    254,
+    498,
+    62,
     56
    ]
   },
   {
-   "name": "wrap",
-   "joint": "spine",
-   "layer": "fill",
-   "at": [
-    576,
-    513
-   ],
-   "rect": [
-    69,
-    491,
-    59,
-    54
-   ]
-  },
-  {
    "name": "bun",
    "joint": "bun",
    "layer": "outline",
    "at": [
-    489,
-    177
+    507,
+    201
    ],
    "rect": [
-    578,
-    4,
-    53,
-    97
+    713,
+    401,
+    52,
+    86
    ]
   },
   {
@@ -582,14 +582,14 @@
    "joint": "bun",
    "layer": "fill",
    "at": [
-    492,
-    180
+    510,
+    207
    ],
    "rect": [
-    775,
-    4,
-    51,
-    95
+    838,
+    401,
+    50,
+    83
    ]
   },
   {
@@ -597,12 +597,28 @@
    "joint": "head",
    "layer": "outline",
    "at": [
-    588,
-    237
+    582,
+    234
    ],
    "rect": [
     4,
-    396,
+    401,
+    74,
+    93
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "layer": "fill",
+   "at": [
+    588,
+    237
+   ],
+   "face": "neutral",
+   "rect": [
+    82,
+    401,
     71,
     91
    ]
@@ -612,31 +628,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
-   ],
-   "face": "neutral",
-   "rect": [
-    79,
-    396,
-    69,
-    89
-   ]
-  },
-  {
-   "name": "head",
-   "joint": "head",
-   "layer": "fill",
-   "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "curious",
    "rect": [
-    152,
-    396,
-    69,
-    89
+    157,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -644,15 +644,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "determined",
    "rect": [
-    225,
-    396,
-    69,
-    89
+    232,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -660,15 +660,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "joyful",
    "rect": [
-    298,
-    396,
-    69,
-    89
+    307,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -676,15 +676,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "worried",
    "rect": [
-    371,
-    396,
-    69,
-    89
+    382,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -692,15 +692,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "sad",
    "rect": [
-    444,
-    396,
-    69,
-    89
+    457,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -708,15 +708,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "effort",
    "rect": [
-    517,
-    396,
-    69,
-    89
+    532,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -724,15 +724,15 @@
    "joint": "head",
    "layer": "fill",
    "at": [
-    591,
-    240
+    588,
+    237
    ],
    "face": "resting",
    "rect": [
-    590,
-    396,
-    69,
-    89
+    607,
+    401,
+    71,
+    91
    ]
   },
   {
@@ -740,14 +740,14 @@
    "joint": "staff",
    "layer": "outline",
    "at": [
-    798,
-    333
+    792,
+    324
    ],
    "rect": [
     4,
     4,
-    33,
-    388
+    39,
+    393
    ]
   },
   {
@@ -755,14 +755,14 @@
    "joint": "staff",
    "layer": "fill",
    "at": [
-    801,
-    336
+    798,
+    330
    ],
    "rect": [
-    41,
+    47,
     4,
-    32,
-    386
+    36,
+    389
    ]
   },
   {
@@ -770,29 +770,29 @@
    "joint": "forearm_near",
    "layer": "outline",
    "at": [
-    636,
+    630,
+    735
+   ],
+   "rect": [
+    320,
+    498,
+    79,
+    53
+   ]
+  },
+  {
+   "name": "forearm_near",
+   "joint": "forearm_near",
+   "layer": "ink",
+   "at": [
+    633,
     738
    ],
    "rect": [
-    132,
-    491,
-    74,
-    49
-   ]
-  },
-  {
-   "name": "forearm_near",
-   "joint": "forearm_near",
-   "layer": "ink",
-   "at": [
-    639,
-    741
-   ],
-   "rect": [
-    210,
-    491,
-    72,
-    47
+    403,
+    498,
+    76,
+    51
    ]
   },
   {
@@ -800,14 +800,14 @@
    "joint": "forearm_near",
    "layer": "fill",
    "at": [
-    639,
+    636,
     741
    ],
    "rect": [
-    286,
-    491,
-    72,
-    47
+    483,
+    498,
+    74,
+    48
    ]
   },
   {
@@ -815,14 +815,14 @@
    "joint": "arm_near",
    "layer": "outline",
    "at": [
-    609,
-    558
+    600,
+    552
    ],
    "rect": [
-    777,
-    396,
-    29,
-    79
+    892,
+    401,
+    36,
+    83
    ]
   },
   {
@@ -830,14 +830,14 @@
    "joint": "arm_near",
    "layer": "ink",
    "at": [
-    612,
-    561
+    606,
+    555
    ],
    "rect": [
-    874,
-    396,
-    28,
-    77
+    4,
+    498,
+    33,
+    81
    ]
   },
   {
@@ -845,14 +845,14 @@
    "joint": "arm_near",
    "layer": "fill",
    "at": [
-    612,
-    561
+    606,
+    555
    ],
    "rect": [
-    906,
-    396,
-    28,
-    77
+    78,
+    498,
+    32,
+    80
    ]
   },
   {
@@ -864,8 +864,8 @@
     0
    ],
    "rect": [
-    362,
-    491,
+    561,
+    498,
     180,
     44
    ]
@@ -879,8 +879,8 @@
     0
    ],
    "rect": [
-    546,
-    491,
+    745,
+    498,
     180,
     44
    ]

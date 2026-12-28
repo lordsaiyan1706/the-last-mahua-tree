@@ -1,5 +1,8 @@
 # The Traveller: design specification
 
+> **Third design, 28 Dec 2026, asked for by the lead: a mix of the two.** Proportions, movement and the long shawl of the second; colours, patterns, ink line and the round, lit forms of the first. Painted in `art/studio/wanderer.py` with `kit.shape()`: light from the upper right, a warm edge, shadow turning to teal, the far arm and leg sunk back. The patterns are this game's own and carry no meaning **[REVIEW]**. The notes on the second design below are history.
+
+
 > **Second design, 28 Dec 2026** (`art/studio/wanderer.py`). Everything below about her look describes the first one; her movement and rig are the same.
 > - A girl of about twelve with real proportions: nearly six heads tall instead of three and a half, long legs, narrow frame.
 > - Handloom cotton in ash, ochre and charcoal, barefoot. **One red thing: her shawl**, which is also what she glides on.

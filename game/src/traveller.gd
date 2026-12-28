@@ -137,7 +137,7 @@ func _fight(delta: float, wish: float, up: float) -> void:
 	_dash_rest = maxf(0.0, _dash_rest - delta)
 	_bloom_rest = maxf(0.0, _bloom_rest - delta)
 	_since += delta
-	modulate.a = 1.0 if safe <= 0.0 or _dash > 0.0 or fmod(safe, 0.16) > 0.07 else 0.35
+	modulate = Color.WHITE if safe <= 0.0 or _dash > 0.0 or fmod(safe, 0.16) > 0.07 else Color(1.6, 1.45, 1.2)      # a warm flicker, never see-through: she is many pieces
 	if _strike > 0.0:
 		_strike -= delta
 		if not _landed and _strike < 0.21:

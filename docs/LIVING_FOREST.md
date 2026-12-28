@@ -1,5 +1,7 @@
 # The living forest
 
+> **28 Dec 2026:** the plants that sprang up behind her were removed at the lead's request: they cluttered the picture. Colour, sound, petals and birds still answer her.
+
 The heart of the game: **the forest is fading, and she brings it back by moving.** Built 27 Dec 2026, after the lead found the game too easy and not surprising enough.
 
 ![First colour](../art/concepts/living_forest/first_colour.webp)

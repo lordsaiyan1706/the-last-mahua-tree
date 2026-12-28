@@ -8,6 +8,7 @@
 | Colour | each place has its own: gold, jade, bamboo green, storm blue, violet dusk, teal ruins, ember heart, dawn |
 | Colour returns | plants and earth are grey until she walks there, then the colour wakes. In Chapters 5 and 6 it stays only near her, or while she remembers |
 | Dark | black earth and black leaves before the camera give the mood; never grey air |
-| The girl | second design (`art/studio/wanderer.py`), kept. She warms near a lamp and never burns out |
+| The girl | third design (`art/studio/wanderer.py`): the second one's proportions and shawl, painted with the first one's depth and colour |
+| Clutter | nothing springs up round her any more (removed at the lead's request); only the colour wakes |
 
 Made in: `game/shaders/depth.gdshader`, `air`, `rays`, `vignette`; `Stage.forest()` in `art/studio/stage.py`; colours at the top of each `chapterN.gd`.

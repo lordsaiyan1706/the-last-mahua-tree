@@ -1,11 +1,10 @@
 # No class_name: Godot learns those only when the editor has scanned the project, and a chapter must open right after an update. Use preload.
 extends Node2D
-## The forest answers her. Colour returns where she moves, plants spring up behind her, and the forest's own sounds come back.
+## The forest answers her. Colour returns where she moves, and the forest's own sounds come back. Nothing springs up in her way.
 ## life: one number per strip of forest, 0 faded, 1 alive; the shaders read it as a picture one pixel high.
 ## flow: how well she keeps moving, 0..1. Nothing is lost when it falls; it only grows quiet.
 
 const CELLS := 1024
-const PLANT := 62.0                      # px between plants
 
 var world: Chapter
 var flow := 0.0
@@ -20,17 +19,12 @@ var _from := 0.0
 var _cell := 1.0
 var _shown := 0.0                        # 0: the shaders ignore it all
 var _waves: Array[Dictionary] = []
-var _plants: Array[Dictionary] = []      # x, node or null, up
 var _idle := 0.0
 var _aloft := 0.0
-var _kind := 0
-var _hush := 0.0
 var _breathed := -100000
-var _due := 0                            # plants that came up and have not yet sounded
 var _petals: CPUParticles2D
 var _birds: Array[Sprite2D] = []
 var _speeds: Array[Vector2] = []
-var _wind: Material
 var _was_full := false
 
 
@@ -46,17 +40,6 @@ func setup(chapter: Chapter, colour: bool) -> void:
 	_map = Image.create_empty(CELLS, 1, false, Image.FORMAT_R8)
 	_tex = ImageTexture.create_from_image(_map)
 	RenderingServer.global_shader_parameter_set(&"life_map", _tex)
-	var paint := ShaderMaterial.new()
-	paint.shader = load("res://shaders/depth.gdshader")
-	paint.set_shader_parameter(&"wind", 7.0)
-	paint.set_shader_parameter(&"bend", 34.0)
-	_wind = paint
-	var x := _from + 700.0
-	while x < _from + world.width + 500.0:
-		x += PLANT * randf_range(0.7, 1.3)
-		var y := world.on_land(x)
-		if y == 1000.0 or absf(world.on_land(x - 34.0) - y) > 24.0 or absf(world.on_land(x + 34.0) - y) > 24.0: continue
-		_plants.append({x = x, y = y, node = null, up = false})
 	_petals = CPUParticles2D.new()
 	_petals.texture = load("res://assets/environment/golden/petal.webp")
 	_petals.local_coords = false
@@ -103,7 +86,6 @@ func _exit_tree() -> void:
 ## Everything up to x is already alive: a journey taken up again.
 func alive_to(x: float) -> void:
 	for i in CELLS: if _from + i * _cell < x: life[i] = 1.0
-	for p in _plants: if p.x < x - 60.0: _rise(p, true)
 	_shown = 1.0
 
 
@@ -151,12 +133,6 @@ func _process(delta: float) -> void:
 			w.r += w.speed * delta
 			_reach(w.x, minf(w.r, w.reach), delta * 7.0)
 		_waves = _waves.filter(func(w: Dictionary) -> bool: return w.r < w.reach + 200.0)
-	for p in _plants:
-		if absf(p.x - she.position.x) > 1900.0: continue
-		var here: float = life[clampi(int((p.x - _from) / _cell), 0, CELLS - 1)]
-		if not paints: here = 1.0 if p.up or absf(p.x - she.position.x) < 60.0 + 230.0 * maxf(0.0, flow - 0.25) and flow > 0.25 and not she.swimming else 0.0
-		if here > 0.55 and not p.up: _rise(p)
-		elif here < 0.2 and p.up: _sink(p)
 	var i := clampi(int((world.camera.position.x - _from) / _cell), 6, CELLS - 7)
 	around = lerpf(around, (life[i - 6] + life[i] + life[i + 6]) / 3.0, 1.0 - exp(-2.0 * delta))
 	_send()
@@ -189,53 +165,12 @@ func tone(m: Dictionary) -> Dictionary:
 	return out
 
 
-# ------------------------------------------------------------------ plants
-
-func _rise(p: Dictionary, at_once := false) -> void:
-	p.up = true
-	if p.node == null:
-		var s := Sprite2D.new()
-		s.texture = load("res://assets/environment/bloom/sprouts.webp")
-		s.hframes = 8
-		_kind = (_kind + randi_range(1, 6)) % 7          # never the same twice running
-		s.frame = _kind
-		s.centered = false
-		s.offset = Vector2(-90, -234)
-		s.position = Vector2(p.x, p.y + 5.0)
-		s.flip_h = randf() < 0.5
-		s.material = _wind
-		s.set_meta(&"size", randf_range(0.36, 0.72))
-		add_child(s)
-		p.node = s
-	var n := p.node as Sprite2D
-	var size: float = n.get_meta(&"size")
-	if at_once: n.scale = Vector2.ONE * size; return
-	_due += 1
-	n.scale = Vector2(size * 0.4, 0.0)
-	n.rotation = randf_range(-0.5, 0.5)
-	var t := n.create_tween().set_parallel()
-	t.tween_property(n, ^"scale", Vector2.ONE * size, 0.95).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	t.tween_property(n, ^"rotation", randf_range(-0.06, 0.06), 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-
-
-func _sink(p: Dictionary) -> void:
-	p.up = false
-	if p.node == null: return
-	(p.node as Sprite2D).create_tween().tween_property(p.node, ^"scale", Vector2(0.1, 0.0), 0.4).set_ease(Tween.EASE_IN)
-
-
 # ------------------------------------------------------------------ what is heard
 
 ## No tune follows her. The forest itself comes back: wind where it is grey, birds, insects and leaves where it lives (sound.gd).
 func _listen(delta: float) -> void:
 	Sound.alive = lerpf(Sound.alive, around if paints else 1.0, 1.0 - exp(-1.5 * delta))
 	Sound.stir = lerpf(Sound.stir, flow, 1.0 - exp(-1.5 * delta))
-	_hush -= delta
-	if world.get(&"silent") == true: _due = 0; return
-	if _due > 0 and _hush <= 0.0:                         # leaves unfolding, now and then
-		Sound.play(&"rustle", 0.10 + 0.06 * randf(), randf_range(1.15, 1.6), 3)
-		_hush = randf_range(0.22, 0.5)
-		_due = 0
 
 
 ## Once, when it is all there: the forest breathes in.
