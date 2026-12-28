@@ -17,7 +17,7 @@ func _ready() -> void:
 	if f.load(SETTINGS) == OK: soft_light = f.get_value("picture", "soft_light", false)
 	light_picture = f.get_value("picture", "light", Controls.touch) if f.has_section("picture") else Controls.touch
 	_picture()
-	if f.has_section("picture") and f.get_value("picture", "fullscreen", false) and OS.get_cmdline_user_args().is_empty(): _screen(true)
+	if f.get_value("picture", "fullscreen", OS.has_feature("windows")) and OS.get_cmdline_user_args().is_empty(): _screen(true)
 
 
 	# run from Godot after an update: new or changed pictures and sounds are prepared before anything else
@@ -231,6 +231,9 @@ var failed := false                      # a chapter could not be opened, and th
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.physical_keycode == KEY_F11 or event.physical_keycode == KEY_ENTER and event.alt_pressed):
+		get_viewport().set_input_as_handled()
+		return toggle_fullscreen()
 	if not failed: return
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed(): return
 	failed = false

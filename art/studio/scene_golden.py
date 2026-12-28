@@ -107,7 +107,7 @@ rays(L, 900, -60, 2300, 1560, strength=1.0, count=6.0, seed=2.2); rays(L, 2300, 
 L = layer("Near", .26)
 D = dict(haze=.26, sink=1.0)
 for x, k, s, f in ((330, "c", .98, 0), (1010, "b", .95, 0), (1960, "a", 1.0, 1), (4060, "c", 1.02, 1), (4640, "b", .98, 1), (5480, "a", 1.0, 0), (5990, "c", 1.05, 0)):
-    put("trunk_" + k, L, x, ground(x) + 50, s, f, mat("depth", **D))
+    put("trunk_" + k + ("_plain" if k == "a" else ""), L, x, ground(x) + 50, s, f, mat("depth", **D))
 for x, k, y, s in ((300, "a", -40, 1.05), (980, "a", -120, 1.0), (1750, "b", -60, .95), (2280, "a", -170, .9), (3950, "a", -110, 1.05), (4700, "a", -60, 1.05), (5450, "c", -100, 1.0), (6000, "a", -40, 1.0)):
     put("canopy_" + k, L, x, y, s, R.random() < .5, mat("depth", haze=.20, wind=5.0))
 for i in range(24):
