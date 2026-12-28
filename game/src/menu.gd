@@ -77,7 +77,7 @@ func _show(keep := 0) -> void:
 	var high := get_combined_minimum_size().y
 	if high > room:
 		for c: Control in get_children(): c.add_theme_font_size_override(&"font_size", int(c.get_theme_font_size(&"font_size") * room / high))
-	reset_size()
+	if not get_parent() is Container: reset_size()
 	if first != null: first.grab_focus()
 	shown.emit()
 

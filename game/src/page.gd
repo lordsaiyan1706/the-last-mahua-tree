@@ -102,11 +102,12 @@ func _make_menu() -> void:
 	_shade.hide()
 	add_child(_shade)
 	_menu = Menu.new()
-	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_menu.closed.connect(resume)
-	_shade.add_child(_menu)
+	var middle := CenterContainer.new()                    # keeps every page in the middle, however long it is
+	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.add_child(middle)
+	middle.add_child(_menu)
 
 
 func _paused_page() -> Array:
@@ -128,6 +129,7 @@ func _learned() -> Array:
 func pause() -> void:
 	if _shade.visible or not may_pause: return
 	_shade.show()
+	_quiet(true)
 	get_tree().paused = true
 	_menu.clear()
 	_menu.open(_paused_page)
@@ -136,7 +138,13 @@ func pause() -> void:
 func resume() -> void:
 	_menu.clear()
 	_shade.hide()
+	_quiet(false)
 	get_tree().paused = false
+
+
+## While the menu is open nothing else is written: two texts over each other cannot be read.
+func _quiet(on: bool) -> void:
+	for c: CanvasItem in [_title, _hint, _line, _skip]: if c != null: c.visible = not on
 
 
 func _input(event: InputEvent) -> void:

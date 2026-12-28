@@ -1,6 +1,6 @@
 extends SceneTree
 ## Every choice about the picture. godot --headless --fixed-fps 60 --path game --script res://tests/graphics.gd
-## With a real window (xvfb-run, no --headless) it also checks pixels, window and mouse. -- --shots=folder for pictures of the pages
+## With a real window (xvfb-run, no --headless) it also checks pixels, window and mouse. -- --shots=folder for pictures of the pages, --paused for the pause pages alone
 
 const SETTINGS := "user://settings.cfg"
 var _bad := 0
@@ -41,10 +41,18 @@ func _go() -> void:
 	if _had: _kept = FileAccess.get_file_as_bytes(SETTINGS)
 	g = root.get_node(^"Graphics")
 	var seen := DisplayServer.get_name() != "headless"
+	if "--paused" in OS.get_cmdline_user_args():           # only the pages behind Esc
+		change_scene_to_file("res://scenes/chapter1.tscn")
+		await frames(20)
+		await _paused()
+		return _end()
 	change_scene_to_file("res://scenes/title.tscn")
 	await frames(20)
 	g.reset()
-	check(g.quality() == "high", "a computer begins with high quality")
+	var usual := "medium" if root.get_node(^"Controls").touch else "high"
+	check(g.quality() == usual, "this device begins with quality " + usual)
+	g.now.merge(g.QUALITY.high, true)
+	g._do("quality")
 	await choose("Chapters")
 	fits("Chapters")
 	await shot("chapters")
@@ -108,11 +116,12 @@ func _go() -> void:
 	await frames(2)
 	g._glass.apply(g.now.lines, g.now.bright)
 	await choose("As it suits")
-	check(g.quality() == "high" and is_equal_approx(g.now.bright, 1.0) and not g.now.counter, "back to what suits the device")
+	check(g.quality() == usual and is_equal_approx(g.now.bright, 1.0) and not g.now.counter, "back to what suits the device")
 	if seen: await _with_a_window()
 	# a place dressed for each quality
 	change_scene_to_file("res://scenes/chapter1.tscn")
 	await frames(20)
+	await _paused()
 	var counts := []
 	for a in 3: g.now.air = a; g.dress(current_scene); counts.append(_veils())
 	check(counts[0] < counts[1] and counts[1] < counts[2], "veils of mist and light: %s" % [counts])
@@ -127,6 +136,10 @@ func _go() -> void:
 	g.now.shake = 0.0
 	current_scene.shake(20.0, 0.5)
 	check(is_zero_approx(current_scene._shake), "no shaking when it is off")
+	_end()
+
+
+func _end() -> void:
 	if _had: FileAccess.open(SETTINGS, FileAccess.WRITE).store_buffer(_kept)
 	else: DirAccess.remove_absolute(SETTINGS)
 	print("graphics: ", "all well" if _bad == 0 else "%d FAILED" % _bad)
@@ -189,3 +202,50 @@ func _veils() -> int:
 	var n := 0
 	for l in ["Distance", "Far", "Near"]: for c in current_scene.get_node(l).get_children(): n += 1 if c is ColorRect and c.visible else 0
 	return n
+
+
+## Every page behind Esc stands in the middle and is whole, also after pages of another length.
+func _paused() -> void:
+	var page: Node = current_scene.page
+	page.set(&"hint", &"jump")
+	await frames(40)
+	page.pause()
+	await frames(6)
+	middle("Paused")
+	await shot("paused")
+	check(not page._hint.is_visible_in_tree(), "the forest's words of help are away while the menu is open")
+	await choose("What the forest taught")
+	middle("What the forest taught")
+	await choose("Back")
+	await choose("Restart chapter")
+	middle("Restart chapter")
+	await choose("No, go back")
+	await choose("Settings")
+	middle("Settings")
+	for sub: String in ["Graphics", "Help", "Controls"]:
+		await choose(sub)
+		middle(sub)
+		if sub == "Graphics":
+			await shot("paused_graphics")
+			if DisplayServer.get_name() != "headless":
+				for arrow: String in ["›", "‹"]:
+					var b := find("Brightness")
+					var was: float = g.now.bright
+					var wide := func(s: String) -> float: return (load("res://assets/fonts/Alegreya.ttf") as Font).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size(&"font_size")).x
+					await click(b.global_position + Vector2((b.size.x - wide.call(b.text)) / 2.0 + wide.call(b.text.get_slice(arrow, 0)) + 6.0, b.size.y / 2.0))
+					check(g.now.bright > was if arrow == "›" else g.now.bright < was, "the arrow %s, touched in the pause menu: %.1f to %.1f" % [arrow, was, g.now.bright])
+			for i in 4: await choose("Quality"); middle("Graphics, " + find("Quality").text)
+			for more: String in ["Light and effects", "Frames"]: await choose(more); middle(more); await choose("Back")
+		await choose("Back")
+	await choose("Back")
+	middle("Paused, again")
+	await choose("Continue")
+	check(not paused and page._hint.visible, "Continue goes on, and the help is back")
+
+
+func middle(what: String) -> void:
+	var m: Control = current_scene.page._menu
+	var r := m.get_global_rect()
+	var all := root.get_visible_rect().size
+	var off := r.get_center() - all / 2.0
+	check(off.abs().x < 3.0 and off.abs().y < 3.0 and r.position.y > 10.0 and r.end.y < all.y - 10.0, "%s: %d, %d from the middle, from %d to %d of %d" % [what, off.x, off.y, r.position.y, r.end.y, all.y])

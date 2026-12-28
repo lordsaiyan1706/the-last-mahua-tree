@@ -202,7 +202,7 @@ func say(what: String) -> String:
 		"quality": return NAMES[quality()]
 		"lines":
 			var s: Vector2i = get_window().size
-			if v == 0: return "%d × %d, the screen" % [s.x, s.y]
+			if v == 0: return "%d × %d, the %s" % [s.x, s.y, "window" if has_window() and not fullscreen() else "screen"]
 			return "%d × %d" % [roundi(float(s.x) / maxi(1, s.y) * v / 2.0) * 2 if s.x > s.y else roundi(v * 16.0 / 9.0), v]
 		"window": return {"window": "window", "borderless": "full, without edges", "full": "full screen"}[v]
 		"size": return "%d × %d" % [get_window().size.x, get_window().size.y]
