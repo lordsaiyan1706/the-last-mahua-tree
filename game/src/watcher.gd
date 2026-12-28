@@ -122,8 +122,10 @@ func _soft(p: Array) -> PackedVector2Array:
 
 func _draw_it(ground: float, delta: float) -> void:
 	var here: Dictionary = world.mood(world.camera.position.x)
-	var bark: Color = (here.away as Color).darkened(0.12) if not distant else (here.away as Color).lerp(here.near, 0.30)
-	for l: Line2D in _legs + [_body, _neck]: l.default_color = bark
+	var bark: Color = Color(0.86, 0.82, 0.84).lerp((here.away as Color) * 1.6, 0.30) if not distant else (here.away as Color).lerp(here.near, 0.30) * 1.9
+	for l: Line2D in _legs + [_body, _neck]:
+		l.default_color = Color(bark, 1.0)
+		if l.texture == null: l.texture = load("res://assets/environment/foes/bark.webp"); l.texture_mode = Line2D.LINE_TEXTURE_TILE; l.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var hip := Vector2(_head.x - 150.0, _head.y - 190.0)
 	for i in 3:
 		var want := hip.x + (i - 1) * 270.0

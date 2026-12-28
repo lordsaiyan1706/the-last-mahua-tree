@@ -1,14 +1,31 @@
-# Art direction
+# Art direction: painted gouache
 
-**Decided by the lead, 28 Dec 2026: the forest is vibrant and moody at the same time.** The painted golden forest of Chapters 1 to 4 is the style of the game. A quieter, greyer version was tried on 27 Dec and turned down; it is in the history at commit b7781fb.
+**Set by the lead, 28 Dec 2026**, with a key picture (`art/concepts/icon/icon_wide.png`) and an asset reference sheet (`art/concepts/direction/asset_reference.png`). Both are targets for style. Every piece in the game is our own drawing; nothing is cut out of the pictures.
 
+## The rules every piece follows
 | | |
 |---|---|
-| Light | strong sunbeams, warm gold near the sun, deep rich colour away from it |
-| Colour | each place has its own: gold, jade, bamboo green, storm blue, violet dusk, teal ruins, ember heart, dawn |
-| Colour returns | plants and earth are grey until she walks there, then the colour wakes. In Chapters 5 and 6 it stays only near her, or while she remembers |
-| Dark | black earth and black leaves before the camera give the mood; never grey air |
-| The girl | third design (`art/studio/wanderer.py`): the second one's proportions and shawl, painted with the first one's depth and colour |
-| Clutter | nothing springs up round her any more (removed at the lead's request); only the colour wakes |
+| Paint | opaque, flat, angular dabs that follow the form. Never a gradient, a filter or a clean vector edge |
+| Light | from the upper right, in about five clear steps. Shadow is dark warm brown, never black, never blue. The lit edge catches gold |
+| Line | almost none: a thin broken brown contour, only on made things and creatures |
+| Colour | deep green, olive, earth brown, terracotta, burnt orange, amber light, cream Mahua flowers. Night, river and bamboo keep their own air over the same paint |
+| Leaves | large enough to be read one by one, each with a lit half and a shaded half |
+| Ground | a deep cushion of moss and grass with small flowers; red-brown earth beneath, roots breaking through |
+| Asleep, awake | where she has not been the paint lies in shade (80% of its colour); where she walks it wakes into full light |
+| Marks | cream waves, dots, teeth and diamonds: decoration with no stated meaning **[REVIEW]** |
+| Not | plants that spring up round her; grey air; excessive glow |
 
-Made in: `game/shaders/depth.gdshader`, `air`, `rays`, `vignette`; `Stage.forest()` in `art/studio/stage.py`; colours at the top of each `chapterN.gd`.
+## Depth, from far to near
+Air, Hills (.90), Distance (.80: round trees), Far (.56: trees and stems), Near (.26: stems, crowns, thickets), the way she walks, then dark leaves against the lens. Each plane has less air over it than the one behind.
+
+## The brushes
+| | |
+|---|---|
+| Bark, roots, earth | `Layer.tube`, `Layer.brushed` in `painterly.py`; `Earth` in `chapter1.py` |
+| Leaves, plants, flowers | `foliage`, `plant`, `one_leaf`, `posy`, `touch` in `painterly.py` |
+| Made things, creatures | `shape`, `leaf`, `blossom` in `kit.py` |
+| The girl | `gouache.py`, used by `wanderer.py` |
+
+Collision, movement and level layout come from the same lines as before; the paint was changed, not the places.
+
+History: the grey version (27 Dec) was turned down; the golden painted forest before this one is commit 641f78b.

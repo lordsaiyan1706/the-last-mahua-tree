@@ -458,6 +458,7 @@ JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platfo
 def run(name):
     fn, *k = JOBS[name]; art, info = fn(*k); res = {}
     for n, a in (art.items() if isinstance(art, dict) else {name: art}.items()):
+        if n in ("scarf_asleep", "pattern_asleep", "crook"): rooted(a, info["foot"], len(n))
         a.save(f"{OUT}/{n}.webp", quality=88); res[n] = {**info, "size": [a.w, a.h]}
     return res
 

@@ -502,7 +502,7 @@ func _idle() -> PackedFloat32Array:
 	q[FOOT_FX] = STAND_F
 	q[FOOT_NY] = -SOLE
 	q[FOOT_FY] = -SOLE
-	q[STAFF_X] = TIP.x - FOOT.x + 8.0
+	q[STAFF_X] = TIP.x - FOOT.x - 34.0          # leaning a little forward: the knob stays clear of her face
 	return q
 
 

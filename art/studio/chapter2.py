@@ -200,7 +200,7 @@ JOBS = {"lotus": (lambda: (__import__("foes").frames(5, 460, 330, lotus), dict(f
 def run(name):
     fn, *k = JOBS[name]; art, info = fn(*k); res = {}
     if name == "elder": S2 = Art(art.w // 2, art.h // 2); S2.c.drawImageRect(art.image(), skia.Rect.MakeWH(art.w, art.h), skia.Rect.MakeWH(S2.w, S2.h), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)); art = S2
-    for n, a in (art.items() if isinstance(art, dict) else {name: art}.items()): a.save(f"{OUT}/{n}.webp", quality=88); res[n] = {**info, "size": [a.w, a.h]}
+    for n, a in (art.items() if isinstance(art, dict) else {name: art}.items()): (rooted(a, info["foot"], 5) if n == "river_asleep" else None); a.save(f"{OUT}/{n}.webp", quality=88); res[n] = {**info, "size": [a.w, a.h]}
     return res
 
 

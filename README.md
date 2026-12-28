@@ -3,10 +3,9 @@
 A story-driven 2D adventure platformer. An ancient Mahua tree stops blooming, the painted
 patterns of the forest begin to fade, and a young traveller sets out to learn why.
 
-![The end: the Mahua in bloom at dawn, in the engine](art/concepts/evolution/mahua_dawn.webp)
+![Chapter 1, painted in gouache, in the engine](art/concepts/evolution/gouache.webp)
 
-**Status (28 Dec 2026):** playable from the title screen to the end, six chapters: [1](docs/CHAPTER_1.md), [2](docs/CHAPTER_2.md), [3](docs/CHAPTER_3.md), [4](docs/CHAPTER_4.md), [5](docs/CHAPTER_5.md), [6](docs/CHAPTER_6.md).
-Chapters 5 and 6, the new look and the [Android build](docs/ANDROID.md) wait for their first human player.
+**Status (28 Dec 2026):** playable from the title screen to the end, six chapters, on Mac, Windows, Linux and [Android](docs/ANDROID.md). Every place, creature and character is painted in one style: see the [art direction](docs/ART_DIRECTION.md) and the [asset library](docs/ASSET_LIBRARY.md).
 
 ## See it running
 

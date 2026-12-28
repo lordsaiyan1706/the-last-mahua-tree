@@ -1,5 +1,8 @@
 # The Traveller: design specification
 
+> **Fourth design, 28 Dec 2026: the girl of the app icon**, asked for by the lead. Big round head, short face, tall eye, high knot with a red tie and three loose locks, gold hoop, red dress with cut-paper marks, broad red shawl with cream stripes, basket on dark straps, striped wraps on her shins, round-knobbed staff. Painted in gouache (`art/studio/wanderer.py`). Joints and movement are unchanged. Older designs below are history.
+
+
 > **Third design, 28 Dec 2026, asked for by the lead: a mix of the two.** Proportions, movement and the long shawl of the second; colours, patterns, ink line and the round, lit forms of the first. Painted in `art/studio/wanderer.py` with `kit.shape()`: light from the upper right, a warm edge, shadow turning to teal, the far arm and leg sunk back. The patterns are this game's own and carry no meaning **[REVIEW]**. The notes on the second design below are history.
 
 

@@ -289,6 +289,15 @@ def mushrooms(a, x, y, s, n, seed=0, cap=((120, 56, 30), (206, 128, 66), (255, 2
         if glow: a.dot(X + lean, y - h * .8, h * .55, glow, .13, blur=h * .34)
 
 
+def rooted(a, foot, seed=3):
+    """The foot of a thing that stands in moss: an uneven edge that sinks into it, with moss climbing up. Never a cut."""
+    X = np.arange(a.w, dtype=float); e = foot - 10 + 16 * (noise(X / 26, np.full(a.w, seed * 1.7), 2) - .5); yy = np.arange(a.h, dtype=float)[:, None]; a.px[:] = (a.px * (1 - step(-9, 9, yy - e[None]))[..., None]).astype(np.uint8)
+    row = a.px[int(foot) - 30, :, 3] > 120; xs = np.nonzero(row)[0]; r = np.random.default_rng(seed)
+    for _ in range(int(len(xs) * .55)):
+        x = float(xs[r.integers(len(xs))]); y = float(e[int(x)]) + r.uniform(-5, 5); L = r.uniform(7, 26); a.brush(np.array([[x + r.normal(0, 3), y - L], [x, y - L * .4], [x + r.normal(0, 3), y + 5]]), [1, r.uniform(3, 6), 4], ramp(np.array(np.clip(r.normal(.55, .17), 0, 1)), *MOSS), .92)
+    return a
+
+
 def haze_out(a, y0, y1):
     """Fade a picture to nothing between two heights."""
     m = 1 - step(y0, y1, np.arange(a.h, dtype=float))
