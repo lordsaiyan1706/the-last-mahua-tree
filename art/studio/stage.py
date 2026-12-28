@@ -7,7 +7,7 @@ class Stage:
     def __init__(self, folders, ground, seed=1):
         """folders: asset folders searched for pieces, later ones first. ground(x): height to stand things on."""
         self.book, self.where = {}, {}
-        for f in folders:
+        for f in ["gond"] + list(folders):
             for k, v in json.load(open(f"{ROOT}/game/assets/environment/{f}/pieces.json")).items(): self.book[k] = v; self.where[k] = f
         self.ground, self.R = ground, random.Random(seed)
         self.ext, self.sub, self.nodes, self.seen, self.mats = [], [], [], {}, {}
@@ -69,6 +69,36 @@ class Stage:
     def solid(self, name, parent, points, one_way=False):
         self.node(name, "CollisionPolygon2D", parent, polygon="PackedVector2Array(" + ", ".join(f"{a:.1f}, {b:.1f}" for a, b in points) + ")", **(dict(one_way_collision="true", one_way_collision_margin=6.0) if one_way else {}))
 
+    def folk(self, ranges, big, small, leafy=(0, 1, 2), seed=1, every=880, avoid=()):
+        """The painted ones: animals, slabs, jars and plants of colour (gond.py), on flat dry ground away from everything that matters.
+        ranges: where. big: pieces that need room, small: what may sit on a slab."""
+        import re
+        g = random.Random(seed); planes = {re.match(r'\[node name="([^"]+)"', n)[1] for n in self.nodes if "metadata/depth" in n}
+        taken = [(float(a), float(b)) for n in self.nodes for q in [re.search(r'parent="([^"]+)"', n)] if q and q[1] not in planes and q[1] not in ("Air", "Flowers", "Vines", "Foes", "Feathers", "Hints", "Leaves", "Bodies") and "Emitter" not in n for a, b in re.findall(r"^position = Vector2\((-?[\d.]+), (-?[\d.]+)\)", n, re.M)]
+        taken += [(a, self.ground(a) or 0) for a in avoid]
+        for n in self.nodes:
+            if re.match(r'\[node name="[Gg]ateway', n): a, b = map(float, re.search(r"^position = Vector2\((-?[\d.]+), (-?[\d.]+)\)", n, re.M).groups()); taken += [(a + q, b) for q in (-330, 0, 330)]
+        G = self.node("Folk", "Node2D"); d = self.mat("depth"); k = g.randrange(len(big)); heights = lambda x, r: [self.ground(x + q * r) for q in (-1, -.5, 0, .5, 1)]; flat = lambda x, r: 999 if None in heights(x, r) else max(heights(x, r)) - min(heights(x, r))
+        def free(x, r): return all(abs(a - x) > r or abs(b - self.ground(x)) > 330 for a, b in taken)
+        def stand(p, x, y, s, flip, **m):
+            v = self.book[p]; w = v["size"][0] / 3; self.node(p.capitalize(), "Sprite2D", G, position=f"Vector2({x:.0f}, {y:.0f})", scale=f"Vector2({-s if flip else s:.3f}, {s:.3f})", texture=self.tex(p), hframes=3, frame=g.randrange(2), centered="false", offset=f"Vector2({-w / 2:.0f}, {-v['foot']})", material=d, script=self.script("gentle"), **m)
+        for a, b in ranges:
+            x = a + 120
+            while x < b - 60:
+                p = big[k % len(big)]; room = 210 if p.startswith(("slab", "peacock", "stag")) else 130
+                if x + room > b or flat(x, room * .8) > 26 or not free(x, room + 70): x += 45; continue
+                y = self.ground(x) + 5; f = g.random() < .5; k += 1; taken.append((x, y))
+                if p.startswith("slab"):
+                    self.put(p, G, x, y + 4, .74, False, d); q = small[k % len(small)]
+                    if g.random() < .75: stand(q, x + g.choice((-105, 70, 120)), y - 199, .62, f)
+                elif p == "pots": self.put(p, G, x, y, .62, f, d)
+                else: stand(p, x, y, dict(peacock=.62, stag=.70, fawn=.78, langur=.66, tortoise=.62, porcupine=.72, owl=.62).get(p, .55), f, **(dict(metadata__roam=70.0) if p == "tortoise" and flat(x, 90) < 7 else {}))
+                x += every * g.uniform(.75, 1.3)
+            x = a + g.uniform(60, 260)
+            while x < b - 60:
+                if flat(x, 60) < 30 and free(x, 120): self.put(f"leafy_{g.choice(leafy)}", G, x, self.ground(x) + 7, g.uniform(.34, .56), g.random() < .5, self.mat("depth", wind=1.2)); taken.append((x, self.ground(x)))
+                x += g.uniform(260, 620)
+
     def write(self, name, root, script):
         s = self.script(script)
         open(f"{ROOT}/game/scenes/{name}.tscn", "w").write("[gd_scene format=3]\n\n" + "\n".join(self.ext) + "\n\n" + "\n".join(self.sub) + f'\n[node name="{root}" type="Node2D"]\nscript = {s}\n\n' + "\n".join(self.nodes))
@@ -81,6 +111,8 @@ class Stage:
     def forest(self, W, mid, line, bare=lambda c: 0.0, dark=lambda c: False, clear=lambda c: False):
         """Three planes of trees, crowns, bushes, mist and light. line(c): height of the way; bare: 0..1 how few leaves; dark: no sunbeams; clear: keep the nearest plane open."""
         R, mat, put = self.R, self.mat, self.put; flip = lambda: R.random() < .5
+        turn = [0]
+        def plain(): turn[0] += 1; return "" if turn[0] % 3 == 0 else "_plain"               # a figure on one near trunk in three
         L, at = self.layer("Hills", .90, mid); c = -600                                      # far away, air more than paint
         while c < W + 900:
             q = c + R.uniform(-160, 160); c += 1500; put(f"ridge_{R.choice('01')}_far", L, at(q), line(q) - (line(q) - 230 - 1080) * .90 * .55 + 40, R.uniform(1.0, 1.25), flip(), mat("depth", haze=.74, sink=1.0))
@@ -91,12 +123,17 @@ class Stage:
                 if near and clear(q): continue
                 if kind and R.random() < (.70 if kind == "_far" else .52) * (1 - bare(q) * .5):         # whole trees stand further back, bare stems between them
                     k = "c" if kind == "_mid" and R.random() < .14 + bare(q) * .3 else R.choice("aab"); put(f"tree_{k}{kind}", L, at(q), up(q) + foot, R.uniform(.62, .84) if kind == "_far" else R.uniform(.82, 1.06), flip(), mat("depth", wind=1.5 if kind == "_far" else 2.5, **D))
-                else: put(f"trunk_{R.choice('abc')}{kind}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D, **(dict(crest=1.0) if kind else {})))
+                else: put(f"trunk_{R.choice('abc')}{kind if kind else plain()}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D, **(dict(crest=1.0) if kind else {})))
             c = -300
             while c < W + 400:
                 q = c + R.uniform(-220, 220); c += 940
                 if (near and clear(q)) or R.random() < bare(q) * .8: continue
                 put(f"canopy_{'c' if R.random() < bare(q) and kind != '_far' else R.choice('ab')}{kind}", L, at(q), up(q) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.85, 1.08), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 5.0}[kind]))
+            if near:                                                                 # strings of leaves and flowers under the near crowns
+                g = random.Random(99)
+                for c in range(-200, W + 400, 1150):
+                    q = c + g.uniform(-300, 300)
+                    if not clear(q) and g.random() > bare(q): put(f"hang_{g.randrange(3)}", L, at(q), up(q) - 860 + g.uniform(-70, 40), g.uniform(.8, 1.05), g.random() < .5, mat("depth", wind=2.0, haze=.08))
             c = -300
             while c < W + 400:
                 q = c + R.uniform(-110, 110); c += 330 if near else 520

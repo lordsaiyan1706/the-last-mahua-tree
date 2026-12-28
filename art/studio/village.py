@@ -57,9 +57,9 @@ def fillmarks(l, P, c, kind, seed=0, step=10):
     elif kind == "dash":
         for i, y in enumerate(np.arange(y0, y1, step)):
             for x in np.arange(x0 + (i % 2) * step * .8, x1, step * 1.6): l.brush(np.array([[x, y], [x + step * .8, y + r.normal(0, .8)]]), [1.8, 2.2], c, .95)
-    elif kind == "scale":
+    elif kind == "chain":
         for i, y in enumerate(np.arange(y0, y1, step)):
-            for x in np.arange(x0 + (i % 2) * step / 2, x1, step): l.line(np.array([(x + step * .5 * math.cos(t), y + step * .5 * math.sin(t)) for t in np.linspace(0, 3.14, 7)]), c, 1.7, .95)
+            for x in np.arange(x0 + (i % 2) * step / 2, x1, step): l.dot(x, y, step * .30, c, .95) if i % 2 else l.line(np.array([(x + step * .32 * math.cos(t), y + step * .32 * math.sin(t)) for t in np.linspace(0, 6.283, 9)]), c, 1.7, .95)
     else:
         for q in np.arange(x0 - (y1 - y0), x1, step): l.line(np.array([[q, y1], [q + (y1 - y0) * .8, y0]]), c, 1.8, .95)
     l.c.restore()
@@ -106,13 +106,13 @@ def bird(a, x, y, s, base=INDIGO, c=RAMRAJ, flip=False, tail=True, seed=0):
     S = lambda p: T(spline(p), x, y, s, flip); 
     if tail:
         for k in range(6): p = S([(-24, -10), (-70 - k * 5, -30 + k * 17), (-98, -36 + k * 20), (-66, -16 + k * 14)]); a.fill(p, mix_(base, LEAFG, k / 6)); a.line(p, WHITE, 1.8, closed=True); a.dot(*T([(-88, -30 + k * 19)], x, y, s, flip)[0], 4.4 * s, c)
-    figure(a, S([(-30, -8), (-6, -32), (24, -30), (34, -58), (48, -64), (58, -54), (48, -44), (44, -10), (18, 8), (-12, 6)]), base, c, "scale", seed, 9 * max(s, .7), w=2.4)
+    figure(a, S([(-30, -8), (-6, -32), (24, -30), (34, -58), (48, -64), (58, -54), (48, -44), (44, -10), (18, 8), (-12, 6)]), base, c, "chain", seed, 9 * max(s, .7), w=2.4)
     a.fill(T([(57, -58), (72, -53), (57, -49)], x, y, s, flip), RAMRAJ); a.dot(*T([(48, -56)], x, y, s, flip)[0], 2.8 * s, WHITE)
     for lx in (6, 18): a.line(T([(lx, 4), (lx + 2, 24)], x, y, s, flip), base, 2.6 * s)
 
 
 def fish(a, x, y, s, base=TEAL, c=WHITE, flip=False, seed=0):
-    S = lambda p: T(spline(p), x, y, s, flip); figure(a, S([(-52, 0), (-20, -22), (22, -20), (50, 0), (22, 18), (-20, 20)]), base, c, "scale", seed, 11 * max(s, .7), w=2.6); figure(a, S([(-48, 0), (-78, -22), (-70, 0), (-78, 22)]), RAMRAJ, base, "dash", seed, 7, w=2.2); a.dot(*T([(34, -4)], x, y, s, flip)[0], 3 * s, WHITE)
+    S = lambda p: T(spline(p), x, y, s, flip); figure(a, S([(-52, 0), (-20, -22), (22, -20), (50, 0), (22, 18), (-20, 20)]), base, c, "chain", seed, 11 * max(s, .7), w=2.6); figure(a, S([(-48, 0), (-78, -22), (-70, 0), (-78, 22)]), RAMRAJ, base, "dash", seed, 7, w=2.2); a.dot(*T([(34, -4)], x, y, s, flip)[0], 3 * s, WHITE)
 
 
 def tree(a, x, y, h, base=GERU, leaf_=LEAFG, seed=0, flowers=True):

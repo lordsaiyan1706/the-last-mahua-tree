@@ -12,7 +12,7 @@
 | Leaves | large enough to be read one by one, each with a lit half and a shaded half |
 | Ground | a deep cushion of moss and grass with small flowers; red-brown earth beneath, roots breaking through |
 | Asleep, awake | where she has not been the paint lies in shade (80% of its colour); where she walks it wakes into full light |
-| Marks | cream waves, dots, teeth and diamonds: decoration with no stated meaning **[REVIEW]** |
+| Marks | rows of dots, dashes, lines, triangles and diamonds in the colours of Gond walls: [GOND_ART.md](GOND_ART.md) |
 | Not | plants that spring up round her; grey air; excessive glow |
 
 ## Depth, from far to near

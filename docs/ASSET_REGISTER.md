@@ -57,6 +57,8 @@ cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of g
 `chapter3.py`, in `environment/chapter3/`: ground, `clump_0 1 2`, `crown_0 1` with distance copies, `pole`, `tip`, `rope`, `deck_0 1`, `fallen`, `painted_cane`,
 `stalk` (3 frames), `pale_moth` and `bright_moth` (4 frames each).
 
+Gond colour: `environment/gond/` (20 pieces) by `gond.py`; bands on bark, earth and ruins by the same (28 Dec 2026). The lead's two reference sheets are in `art/concepts/direction`: origin to confirm.
+
 Spirit music and touch: `spirit.ogg` by `spirit_music.py`; `reach_0..2`, `touched`, `pat` by `sound.py` (28 Dec 2026).
 
 Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds and 41 short pieces, two of them music for the opening (`prologue` is the one in use).

@@ -16,6 +16,7 @@ C.LAND = [[(-300, 700), (900, 706), (1700, 694), (2300, 690, 1)],
           [(20040, 240, 1), (20800, 246), (21160, 240, 1)], [(21640, 300, 1), (22600, 320), (24000, 316), (26000, 320)]]
 C.BOTTOM, C.DEEPEST = 2000, 1500
 C.SOIL = [(38, 22, 16), (88, 54, 38), (142, 94, 62), (212, 158, 104)]
+C.AIR = "ruin"
 C.life_at = lambda x: .8
 SAND = (178, 134, 92); SAND_D = (74, 46, 34); RG = np.random.default_rng
 
@@ -38,11 +39,12 @@ def course(a, x, y, w, h, n, seed, worn=.5, skip=0.0, c=SAND):
 
 def marks(a, x0, x1, y, k, c=(246, 222, 178), al=.86, s=1.0):
     """A band of the settlement's own marks, cut and once painted: strokes, steps, dots."""
-    X = np.arange(x0, x1, 22 * s)
-    for i, x in enumerate(X):
-        if k % 3 == 0: a.line(np.array([[x, y + 9 * s], [x + 9 * s, y - 9 * s], [x + 18 * s, y + 9 * s]]), c, 3.2 * s, al)
-        elif k % 3 == 1: a.dot(x + 9 * s, y, 4.4 * s, c, al); a.dot(x + 20 * s, y - 7 * s, 2.2 * s, c, al * .8)
-        else: a.line(np.array([[x, y + 8 * s], [x, y], [x + 9 * s, y], [x + 9 * s, y - 8 * s], [x + 19 * s, y - 8 * s]]), c, 3.0 * s, al)
+    al = min(1.0, al * 1.05); L = lambda d: np.array([[x0, y + d * s], [x1, y + d * s]]); W_, Y, R_, B_, T_, O = G_.WHITE, G_.YELLOW, G_.RED, G_.BLUE, G_.TEAL, G_.ORANGE
+    a.fill(np.array([[x0 - 4, y - 21 * s], [x1 + 4, y - 21 * s], [x1 + 4, y + 21 * s], [x0 - 4, y + 21 * s]]), (R_, B_, (52, 34, 28))[k % 3], al * .86)
+    for d in (-17, 17): G_.row(a, L(d), "line", Y if k % 3 != 2 else O, 2.6 * s, 0, k, al)
+    if k % 3 == 0: G_.row(a, L(0), "tooth", [W_, Y], 6.5 * s, 21 * s, k, al)
+    elif k % 3 == 1: G_.row(a, L(0), "diamond", [O, W_, T_], 7 * s, 23 * s, k, al)
+    else: G_.row(a, L(-7), "dot", W_, 2.6 * s, 11 * s, k, al); G_.row(a, L(1), "dash", T_, 2.6 * s, 17 * s, k, al); G_.row(a, L(9), "dot", Y, 2.6 * s, 11 * s, k, al)
 
 
 def gateway(then):
@@ -128,7 +130,8 @@ def hut(k):
     def wall(l, f):
         for _ in range(520): x, y = r.uniform(40, 860), r.uniform(160, g); l.brush(np.array([[x - 18, y], [x + 18, y + r.normal(0, 7)]]), [3, 11, 3], np.array(MUD) * r.uniform(.80, 1.18), .5)
         l.fill(np.array([[30, g], [30, g - 150], [870, g - 150], [870, g]]), (122, 58, 36), .55); marks(l, 60, 860, g - 60, 0, (246, 222, 178), .82, 1.3); marks(l, 60, 860, g - 110, 1, (246, 222, 178), .72, 1.3)
-    kit.shape(a, np.array(top, float), MUD, wall, volume=46, light=.6, ink=5, seed=3 + k, rim=.6); d = 380 if not k else 470; a.fill(np.array([[d - 58, g], [d - 54, 390], [d + 54, 390], [d + 58, g]]), (38, 22, 17)); a.brush(np.array([(d - 64, 388), (d + 64, 388)]), [16, 16], (110, 66, 38)); a.brush(np.array([(d - 60, 384), (d + 60, 384)]), [4, 4], (214, 150, 88), .8)
+    def wall_(l, f): wall(l, f); x = 640 if not k else 230; G_.deer_(l, x - 60, g - 146, .80, G_.WHITE, G_.RED, bool(k)); G_.bird_(l, x + 86, g - 160, .95, G_.BLUE, G_.YELLOW, bool(k))
+    kit.shape(a, np.array(top, float), MUD, wall_, volume=46, light=.6, ink=5, seed=3 + k, rim=.6); d = 380 if not k else 470; a.fill(np.array([[d - 58, g], [d - 54, 390], [d + 54, 390], [d + 58, g]]), (38, 22, 17)); a.brush(np.array([(d - 64, 388), (d + 64, 388)]), [16, 16], (110, 66, 38)); a.brush(np.array([(d - 60, 384), (d + 60, 384)]), [4, 4], (214, 150, 88), .8)
     for i in range(70): x = r.uniform(70, 830); y = float(np.interp(x, [q[0] for q in top[1:-1]], [q[1] for q in top[1:-1]])); a.brush(np.array([[x - 8, y + 2], [x + 8, y + 1], [x + r.normal(0, 5), y + r.uniform(8, 34)]]), [7, 9, 2], ramp(np.array(r.uniform(.3, .85)), *MOSS), .92)
     for x0, y0, x1, y1 in ((120, g, 96, 130), (640, g, 676, 90), (760, 470, 470, 160)): kit.shape(a, stroke_poly(np.array([(x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2), (x1, y1)], float), [24, 21, 16]), (118, 70, 40), volume=10, light=.7, ink=4, seed=2, rim=.8)
     wild.leaves(a, 330, 210, 170, 40, 150, 20, wild.LEAF_, k); [wild.spray(a, [(280 + q * 50, 220), (284 + q * 50, 300), (270 + q * 54, 360 + 40 * (q % 2))], 5, 22, wild.LEAF_, q, 0, 9) for q in range(6)]; return a, dict(foot=g)

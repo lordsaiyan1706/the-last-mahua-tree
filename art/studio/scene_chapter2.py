@@ -114,6 +114,7 @@ for x, y, t, r in ((1560, 1130, "swim", 330), (8640, 340, "glide", 130)): node("
 M = node("Memory", "Node2D", position="Vector2(24360, 1470)", scale="Vector2(0.62, -0.62)", modulate="Color(1, 1, 1, 0)"); f = json.load(open(f"{ROOT}/game/assets/environment/golden/pieces.json"))["mahua_wood"]["foot"]
 for n, t in (("Crown", "mahua_crown"), ("Wood", "mahua_wood"), ("Leaves", "mahua_leaves"), ("Flowers", "mahua_flowers")): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", offset=f"Vector2(-858, {-f:.0f})")
 
+S.folk([(150, 1350), (2720, 3250), (5650, 6560), (8020, 8720), (10960, 11600), (22750, 26000)], ["tortoise", "slab_2", "langur", "pots"], ["kingfisher", "finch"], (0, 0, 2), 14, avoid=(1345,))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {ground(300):.0f})")
 Y = node("Waters", "Node2D")
 for n, x, y, w, h, life, more in (("Pool", 1400, 985, 1270, 560, .42, {}), ("Gorge", 3300, 990, 2300, 930, .40, dict(murk=0.0017)), ("Well", 6880, 1930, 1030, 185, .40, {}), ("Grey", 8762, 430, 2140, 720, .0, dict(foul="true")), ("River", 11702, 878, 7700, 240, .12, {}), ("Lake", 19404, 1500, 3300, 760, .20, {}), ("Still", 23602, 1470, 1600, 1060, .25, dict(mirror=.35))):

@@ -88,6 +88,7 @@ for x, y in ((4150, -620), (8860, 1380), (13950, -1500)): put("feather", V, x, y
 node("Foes", "Node2D"); node("Hints", "Node2D")
 a = node("Draft", "Area2D", ".", position="Vector2(12430, -1800)", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(250, 960)); S.rect("Threads", a, -160, -520, 320, 1040, mat("warm_air", cloud=CLOUD))
 node("Waters", "Node2D"); node("Pool", "Node2D", "Waters", position="Vector2(8258, 905)", script=S.script("water"), size="Vector2(1186, 600)", life=.9, mirror=.4, murk=.0009)
+S.folk([(150, 3700), (8300, 8800), (9800, 12000)], ["slab_0", "fawn", "pots", "langur"], ["owl", "finch"], (1, 2), 42)
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(240, {ground(240):.0f})")
 node("Front", "Node2D", metadata__depth=-.32)
 S.dust("Petals", 13700, -4100, 1500, 60, 110, 9.0, 13, 26, .3, .5, "1.15, 1.05, 0.82, 1", S.tex("petal"), 100, False, 10, emitting="false")

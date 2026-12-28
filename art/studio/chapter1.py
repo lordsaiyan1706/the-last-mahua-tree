@@ -9,6 +9,8 @@ The walkable line below is the single source for the painting AND the collision,
 import os, sys, json
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gond as G_
+AIR = "forest"                                         # which colours lie in the earth (gond.EARTH)
 from painterly import *
 import kit
 from rig import Rig
@@ -171,6 +173,7 @@ def ground(i, y0, y1):
             E.root([(x, ys[0] + 26), (x + n * .3, ys[1] + dep * .4 + 14), (x + n * .65, ys[2] + dep), (x + n, ys[3] + dep * 1.5 + 60)], [24 * q, 52 * q, 44 * q, 12], 60 + int(z), BARK if z % 3 else BARK_GREY)
     a = E.brushed()
     if abs((i + .5) * TILE - MAHUA_X) < 1900: a = ornament(a, x0, y0)
+    else: G_.earth(a, x0, y0, [top_line(k) for k in range(len(LAND))], AIR, sum(map(ord, AIR)))
     X = np.arange(w) + x0
     life = np.array([life_at(x) for x in X[::16]]).repeat(16)[:w]
     px = a.px[..., :3].astype(np.float32); grey = px @ np.array([.3, .55, .15]); dry = np.dstack([grey * 1.10, grey * .98, grey * .74])
@@ -240,7 +243,7 @@ def bough_platform(n):
     L = Layer(w + 160, 300)
     L.tube([(24, 140), (120, 92), (w * .5 + 80, 84), (w + 40, 96), (w + 140, 130)], [22, 62, 74, 60, 18], BARK_RED, 80 + n, 12, .85, plates=.8)
     L.tube([(w * .62 + 60, 100), (w * .72 + 70, 160), (w * .76 + 70, 220)], [34, 22, 6], BARK, 85 + n, 6, .5, plates=.6)
-    a = L.brushed(length=26, width=6)
+    a = G_.small_bark(L.brushed(length=26, width=6), [(24, 140), (120, 92), (w * .5 + 80, 84), (w + 40, 96), (w + 140, 130)], [22, 62, 74, 60, 18], (.26, .56), n, 9)
     strands(a, 130, w * .5, 116, 90, n); strands(a, w * .56 + 60, w, 118, 120, n + 4)
     foliage(a, [(w + 60, 104, 70, 30), (90, 118, 54, 26)], 22, LEAF_GREEN, n, .9, heart=.5)
     for k in range(5): blades(a, 130 + (w - 90) * k / 4.5, 62, 24, 7, k + n)

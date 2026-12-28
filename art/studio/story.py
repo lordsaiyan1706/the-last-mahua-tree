@@ -77,7 +77,7 @@ def canes():
         for y in ys: v = (G - y) / (G - top); a.line([(C(v) - w * .56, y), (C(v) + w * .56, y)], SOOT, 7); a.line([(C(v) - w * .5, y - 6), (C(v) + w * .5, y - 6)], WHITE, 2.6)
         for j, y in enumerate(ys[:-1]):
             v = (G - y + q / 2) / (G - top); X0, X1, Y0 = C(v) - w * .49, C(v) + w * .49, y - q * .80; hh = q * .62; B = [(X0, Y0), (X1, Y0), (X1, Y0 + hh), (X0, Y0 + hh)]
-            figure(p, B, (GERU, INDIGO, (186, 84, 44), TEAL)[(i + j) % 4], (WHITE, RAMRAJ)[(i + j) % 2], ("dots", "slant", "scale", "dash")[(i * 3 + j) % 4], i * 9 + j, 10, w=3)
+            figure(p, B, (GERU, INDIGO, (186, 84, 44), TEAL)[(i + j) % 4], (WHITE, RAMRAJ)[(i + j) % 2], ("dots", "slant", "chain", "dash")[(i * 3 + j) % 4], i * 9 + j, 10, w=3)
         for j in range(5):
             y = r.uniform(80, 700); s_ = 1 if r.random() < .5 else -1
             for k in range(3): S_ = spline([(C(.5) + s_ * w * .4, y), (C(.5) + s_ * (w * .4 + 40), y - 6 + k * 22), (C(.5) + s_ * (w * .4 + 88), y + 14 + k * 34)], False, 6); figure(a, kit.stroke_poly(S_, [2, 8, 14, 16, 14, 10, 6, 4, 2, 1, 1, 1][:len(S_)]), LEAFG, WHITE, "slant", j, 9, w=2)
@@ -88,7 +88,7 @@ def moth():
     """What comes to eat it: pale, dry, with torn edges, and other people's patterns faint in its wings."""
     w, h = 1000, 700; a = Art(w, h); cx, cy = 500, 360; pale = (214, 206, 188)
     for s in (-1, 1):
-        for P, c, k in ([(20, -30), (150, -210), (330, -280), (452, -214), (430, -120), (300, -6), (120, 20)], pale, "scale"), ([(16, 6), (150, 26), (292, 70), (330, 180), (230, 268), (120, 204), (30, 90)], (190, 182, 166), "slant"):
+        for P, c, k in ([(20, -30), (150, -210), (330, -280), (452, -214), (430, -120), (300, -6), (120, 20)], pale, "chain"), ([(16, 6), (150, 26), (292, 70), (330, 180), (230, 268), (120, 204), (30, 90)], (190, 182, 166), "slant"):
             Q = spline([(cx + s * q[0], cy + q[1]) for q in P]); a.fill(Q, c); fillmarks(a, Q, (150, 140, 124), k, 3, 16); a.line(Q, SOOT, 6, closed=True)
         for (ox, oy, q) in ((300, -170, 56), (210, 130, 38)):
             X, Y = cx + s * ox, cy + oy; a.dot(X, Y, q, SOOT); a.dot(X, Y, q * .72, pale); a.dot(X, Y, q * .42, SOOT)

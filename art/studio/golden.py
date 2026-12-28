@@ -12,6 +12,7 @@ from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from painterly import *
 import kit
+import gond as G_
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{ROOT}/game/assets/environment/golden"
@@ -28,7 +29,7 @@ def ground_line():
 
 # ------------------------------------------------------------------ trees
 
-def trunk(kind):
+def trunk(kind, figure=True):
     w, h = 760, 1750
     L = Layer(w, h)
     c = 380
@@ -45,7 +46,7 @@ def trunk(kind):
     for k, (dx, r) in enumerate(((-300, 78), (270, 90), (-170, 100), (150, 104))):
         L.tube([(c + dx * .10, h - 420), (c + dx * .30, h - 190), (c + dx * .72, h - 66), (c + dx * 1.18, h - 8)], [r * .9, r, r * .7, r * .28], BARK, 30 + k + ord(kind), 11, .75, plates=.8)
     L.tube(main, W, BARK, ord(kind), 17, .28, knots=[(c + 20, 900, 60)] if kind != "b" else [])
-    return L.brushed(seed=ord(kind)), dict(foot=h - 26)
+    return G_.bark(L.brushed(seed=ord(kind)), kind, figure), dict(foot=h - 26)
 
 
 def canopy(kind):
@@ -144,7 +145,7 @@ def fallen_log():
     L.tube(P, LOG_W, BARK_RED, 9, 17, .60, plates=1.15, knots=[(760, 200, 44), (1120, 215, 36)])
     L.tube([(260, 250), (200, 310), (110, 352)], [80, 50, 8], BARK_RED, 5, 9, .6, plates=.7)
     L.tube([(1320, 250), (1400, 310), (1480, 340)], [70, 42, 8], BARK_RED, 6, 9, .6, plates=.7)
-    a = L.brushed(length=30, width=7)
+    a = G_.small_bark(L.brushed(length=30, width=7), P, LOG_W, (.22, .50, .76), 1, 14)
     S = spline(P, False)
     under = lambda X: np.interp(X, S[:, 0], S[:, 1]) + np.interp(X, S[:, 0], np.interp(np.linspace(0, 1, len(S)), np.linspace(0, 1, 6), LOG_W)) * .42
     for k, (p, q, l) in enumerate(((350, 520, 120), (590, 700, 170), (840, 1090, 130), (1160, 1240, 180))): strands(a, p, q, under, l, k)
@@ -158,7 +159,7 @@ def stump():
     L = Layer(560, 520); c = 280
     for k, (dx, r) in enumerate(((-250, 70), (240, 78), (-130, 90), (120, 90))): L.tube([(c + dx * .25, 260), (c + dx * .5, 390), (c + dx * .85, 470), (c + dx * 1.1, 510)], [r, r, r * .6, r * .2], BARK, 40 + k, 10, .8, plates=.7)
     L.tube([(c, 560), (c + 4, 380), (c - 4, 190)], [300, 236, 226], BARK, 8, 18, .45)
-    a = L.brushed(); a.px[:176] = 0                                                # the saw cut
+    a = G_.small_bark(L.brushed(), [(c, 560), (c + 4, 380), (c - 4, 190)], [300, 236, 226], (.36,), 2, 13); a.px[:176] = 0                                                # the saw cut
     E = lambda q: spline([(c - 4 + 116 * q * math.cos(t) * (1 + .05 * math.sin(5 * t)), 186 + 27 * q * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 22)[:-1]])
     a.fill(E(1.06), (44, 24, 14)); a.fill(E(1), (172, 118, 66))
     for k in range(9, 0, -1): a.line(E(k / 9.5), (112, 68, 36) if k % 2 else (206, 156, 92), 2.6, .55, closed=True)
@@ -187,7 +188,7 @@ def root_arch():
     for k in range(14):                                                            # finer roots that hang into the opening
         x = rng.uniform(420, 1500); y = 520 + abs(x - 950) * .28 + rng.uniform(-60, 20); n = rng.uniform(90, 330)
         L.tube([(x, y), (x + rng.normal(0, 26), y + n * .4), (x + rng.normal(0, 40), y + n)], [30, 17, 4], B, 60 + k, 5, .4, plates=.5)
-    a = L.brushed(length=30, width=7)
+    a = L.brushed(length=30, width=7); [G_.small_bark(a, p, q, (.16, .38, .62, .84), z, 15) for z, (p, q, _) in enumerate(front) if z != 1]
     for k, (p, q, y, l) in enumerate(((430, 640, 610, 190), (760, 1010, 500, 230), (1120, 1330, 520, 180), (1400, 1530, 690, 210), (150, 260, 1180, 130))): strands(a, p, q, y, l, k + 9)
     foliage(a, [(420, 420, 130, 60), (900, 330, 170, 64), (1380, 250, 170, 70)], 22, LEAF_GREEN, 6, .7, heart=.4)
     return a, dict(foot=1470)
@@ -230,7 +231,7 @@ def tree(kind):
     T = (c + s * 20, h - 640)
     for k, (dx, dy, q) in enumerate(((-300, -190, 66), (310, -210, 62), (-120, -330, 58), (150, -340, 54), (-400, -40, 40), (410, -60, 40))): L.tube([(T[0] - s * 6, T[1] + 90), (T[0] + dx * .35, T[1] - 10 + dy * .3), (T[0] + dx * .8, T[1] + dy * .8), (T[0] + dx, T[1] + dy)], [q * 1.1, q, q * .6, q * .25], BARK, 70 + k, 8, .3, plates=.7)
     L.tube([(c - s * 30, h + 10), (c - s * 60, h - 260), (c + s * 46, h - 470), T, (T[0] + s * 10, T[1] - 180)], [190, 134, 116, 104, 60], BARK, ord(kind) + 3, 14, .35)
-    a = L.brushed(length=30, width=7); back = Art(w, h)
+    a = G_.small_bark(L.brushed(length=30, width=7), [(c - s * 30, h + 10), (c - s * 60, h - 260), (c + s * 46, h - 470), T, (T[0] + s * 10, T[1] - 180)], [190, 134, 116, 104, 60], (.14, .42), ord(kind), 13); back = Art(w, h)
     B = [(c - 330, 500, 200, 130), (c + 330, 490, 206, 134), (c - 190, 330, 220, 150), (c + 190, 316, 226, 154), (c, 210, 240, 150), (c - 20, 430, 230, 120), (c - 470, 620, 110, 74), (c + 474, 610, 112, 76)]
     foliage(back, [(x, y + 40, rx * .95, ry * .95) for x, y, rx, ry in B], 30, pal, 5, .7, bright=.52); back.over(a); foliage(back, B, 30, pal, 7, .85, heart=.55)
     foliage(back, [(x + 34 + r.normal(0, 24), y - ry * .52, rx * .66, ry * .42) for x, y, rx, ry in B], 29, pal, 9, .9, bright=1.22, heart=0)
@@ -308,7 +309,7 @@ def mahua():
     return out, dict(foot=M.GROUND * K - 6)
 
 
-JOBS = {"ground": (ground,), "trunk_a": (trunk, "a"), "trunk_b": (trunk, "b"), "trunk_c": (trunk, "c"), "canopy_a": (canopy, "a"), "canopy_b": (canopy, "b"), "canopy_c": (canopy, "c"), "bough": (bough,), "fallen_log": (fallen_log,), "stump": (stump,),
+JOBS = {**{f"trunk_{k}_plain": (trunk, k, False) for k in "abc"}, "ground": (ground,), "trunk_a": (trunk, "a"), "trunk_b": (trunk, "b"), "trunk_c": (trunk, "c"), "canopy_a": (canopy, "a"), "canopy_b": (canopy, "b"), "canopy_c": (canopy, "c"), "bough": (bough,), "fallen_log": (fallen_log,), "stump": (stump,),
         "root_arch": (root_arch,), "seed_lamp": (seed_lamp,), "mahua": (mahua,), "tuft_0": (tuft, 0), "tuft_1": (tuft, 1), "tuft_2": (tuft, 2), "fern_0": (fern_, 0), "fern_1": (fern_, 1), "bush_0": (bush, 0), "bush_1": (bush, 1), "sapling": (sapling,), "mushrooms_0": (shrooms, 0), "mushrooms_1": (shrooms, 1),
         "tree_a": (tree, "a"), "tree_b": (tree, "b"), "tree_c": (tree, "c"), "ridge_0": (ridge, 0), "ridge_1": (ridge, 1),
         "leaf": (speck, 0), "petal": (speck, 1)}
@@ -338,7 +339,7 @@ def soften(job):
     """Lens blur, baked: small pictures for what is far away or against the lens."""
     from PIL import Image
     tag, sigma, k, name = job
-    q = np.asarray(Image.open(f"{OUT}/{name}.webp").convert("RGBA").convert("RGBa"), np.float32)
+    q = np.asarray(Image.open(f"{OUT}/{name}{'_plain' if name.startswith('trunk') else ''}.webp").convert("RGBA").convert("RGBa"), np.float32)
     m = 24 * k                                                                     # room for the blur to spread
     q = np.pad(q, ((m, m), (m, m), (0, 0)))
     q = np.dstack([ndi.gaussian_filter(q[..., c], sigma) for c in range(4)])

@@ -12,6 +12,7 @@ C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 15000, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
 C.LAND = [[(-300, 900), (900, 912), (2100, 896), (3200, 904), (3900, 900, 1)], [(5600, 900, 1), (5900, 902), (6140, 900, 1), (6150, 1210, 1), (6450, 1210, 1), (6460, 900, 1), (7300, 906), (8250, 900, 1), (8262, 1480, 1), (8900, 1490), (9438, 1480, 1), (9450, 900, 1), (10600, 908), (12000, 900), (15200, 904)]]
 C.BOTTOM, C.DEEPEST = 2300, 1800
 C.SOIL = [(36, 22, 16), (82, 52, 35), (134, 90, 57), (206, 152, 96)]
+C.AIR = "heart"
 C.life_at = lambda x: .8
 RG = np.random.default_rng
 
@@ -40,19 +41,19 @@ def pan():
 
 
 def beam():
-    L = Layer(1000, 200); L.tube([(10, 120), (260, 92), (500, 84), (760, 94), (990, 122)], [44, 60, 74, 58, 40], wild.SAL, 5, 7, .2, plates=1.3); a = L.brushed(density=.7); a.dot(500, 86, 24, (58, 32, 22)); a.dot(500, 86, 13, (214, 150, 88)); return a, {}
+    L = Layer(1000, 200); L.tube([(10, 120), (260, 92), (500, 84), (760, 94), (990, 122)], [44, 60, 74, 58, 40], wild.SAL, 5, 7, .2, plates=1.3); a = G_.small_bark(L.brushed(density=.7), [(10, 120), (260, 92), (500, 84), (760, 94), (990, 122)], [44, 60, 74, 58, 40], (.16, .33, .62, .80), 1, 9); a.dot(500, 86, 24, (58, 32, 22)); a.dot(500, 86, 13, (214, 150, 88)); return a, {}
 
 
 def inner(k):
     """The living wall inside the trunk: long folds of wood, running up."""
     L = Layer(700, 1500); r = RG(30 + k)
     for q in range(7): x = 60 + q * 98 + r.normal(0, 14); L.tube([(x, 1540), (x + r.normal(0, 40), 1000), (x + r.normal(0, 50), 500), (x + r.normal(0, 40), -40)], [r.uniform(110, 150), 118, 128, 116], wild.SAL, q + 10 * k, 12, .1, plates=1.6)
-    a = L.brushed(density=.6, length=40); X = np.arange(700.0); a.px[:] = (a.px * (step(0, 60, X) * (1 - step(640, 699, X)))[None, :, None]).astype(np.uint8); return a, {}
+    a = L.brushed(density=.6, length=40); m = Art(700, 1500); [[G_.row(m, spline([(40, y + q * 19), (200, y - 26 + q * 19), (350, y + 8 + q * 19), (520, y - 22 + q * 19), (660, y + q * 19)], False), kind, c, r_, g_, q) for q, (kind, c, r_, g_) in enumerate(G_.BANDS[(z + k) % 4])] for z, y in enumerate((260, 760, 1220))]; G_.lay(a, m, .82, .6, k); X = np.arange(700.0); a.px[:] = (a.px * (step(0, 60, X) * (1 - step(640, 699, X)))[None, :, None]).astype(np.uint8); return a, {}
 
 
 def perch(k):
     """A shelf of living wood growing out of the wall."""
-    w = (380, 520)[k]; L = Layer(w, 190); L.tube([(16, 92), (w * .22, 78), (w * .5, 62), (w * .8, 58), (w - 14, 66)], [12, 74, 62, 44, 14], wild.SAL, 7 + k, 6, .45, plates=1.0); a = L.brushed(density=.8)
+    w = (380, 520)[k]; L = Layer(w, 190); L.tube([(16, 92), (w * .22, 78), (w * .5, 62), (w * .8, 58), (w - 14, 66)], [12, 74, 62, 44, 14], wild.SAL, 7 + k, 6, .45, plates=1.0); a = G_.small_bark(L.brushed(density=.8), [(16, 92), (w * .22, 78), (w * .5, 62), (w * .8, 58), (w - 14, 66)], [12, 74, 62, 44, 14], (.30, .60), k, 8)
     for q in range(5 + k * 2): x = 50 + q * 70; wild.spray(a, [(x, 74), (x + 6, 110), (x - 4, 130 + 24 * (q % 2))], 4, 19, wild.LEAF_, q, 0, 7)
     return a, dict(top=36, half=w / 2 - 18)
 

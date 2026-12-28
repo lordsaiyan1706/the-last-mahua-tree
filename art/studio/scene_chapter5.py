@@ -90,6 +90,7 @@ for x, reach in ((4500, 100), (7750, 90), (16850, 80)): node("Foe", "Node2D", Y,
 S.nodes[:] = [n.replace("groups_ = foe\n", "") for n in S.nodes]
 node("Hints", "Node2D")
 node("Waters", "Node2D"); node("Tank", "Node2D", "Waters", position="Vector2(5058, 730)", script=S.script("water"), size="Vector2(946, 480)", life=.9, mirror=.4, murk=.0009)
+S.folk([(150, 2200), (2700, 9000), (10500, 23000)], ["pots", "peacock", "slab_0", "langur", "slab_2", "tortoise", "pots", "stag", "slab_1"], ["parrot", "kingfisher", "finch"], (1, 0, 2), 35, avoid=(1420, 1750, 2080, 18000, 18330, 18660, 20310, 20640, 20970))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(240, {ground(240):.0f})")
 # what she can stand behind
 K = node("Cover", "Node2D")

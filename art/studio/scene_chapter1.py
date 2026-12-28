@@ -62,8 +62,8 @@ for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84
     for c in spread(-300, W + 400, step * (.62 if name == "Distance" else 1), step * .26):
         if abs(c - MAHUA_X) < 900 and name == "Near": continue
         if abs(c - MAHUA_X) < 420: continue
-        put(f"trunk_{R.choice('abc')}{kind}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", **D))
-        if 4700 < c < 7300: put(f"trunk_{R.choice('abc')}{kind}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
+        put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", **D))
+        if 4700 < c < 7300: put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
     leaves = {"_far": "ab", "_mid": "abc", "": "abc"}[kind]
     for c in spread(-300, W + 400, 1000 if name != "Near" else 860, 220):
         if name == "Near" and (abs(c - MAHUA_X) < 1500 or (bare(c) and not vault(c) and R.random() < .45)): continue
@@ -157,6 +157,7 @@ for x, y in ((11930, 830), (12420, 770)):
 for x, k, s, way in ((9720, "a", .74, 1), (10060, "c", .66, -1), (10960, "b", .78, 1), (11480, "a", .70, 1), (13020, "c", .84, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
     put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); fallers.append(S.nodes.pop())
+S.folk([(500, 9400), (9500, 12000), (17300, 20900)], ["langur", "slab_0", "tortoise", "peacock", "stag", "slab_1", "fawn"], ["parrot", "finch"], (1, 2, 2, 0), 7, avoid=(2620, 17925))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {ground(300):.0f})")
 
 # ------------------------------------------------------------------ in front of her

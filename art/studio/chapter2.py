@@ -25,6 +25,7 @@ C.ROCKS = [([(3950, 430), (4150, 380), (4380, 440)], [(4400, 1370), (4180, 1480)
 C.BOTTOM, C.DEEPEST = 2900, 2760
 C.SOIL = [(38, 24, 15), (86, 56, 32), (142, 98, 52), (212, 166, 96)]
 C.VAULT = (6860, 6960, 7760, 7900)
+C.AIR = "river"
 C.life_at = lambda x: float(np.interp(x, [0, 5000, 8000, 11000, 12500, 19000, 26000], [.62, .55, .5, .42, .8, 1, .95]))
 RIVER = (38, 120, 124)
 
@@ -75,7 +76,7 @@ def raft():
     L = Layer(560, 210)
     L.tube([(24, 96), (130, 84), (280, 80), (430, 86), (534, 98)], [44, 74, 82, 74, 40], BARK_RED, 61, 12, .85, plates=.9)
     L.tube([(410, 76), (446, 34), (458, 6)], [30, 20, 6], BARK, 62, 6, .5, plates=.5)
-    a = L.brushed(length=26, width=6); strands(a, 90, 250, 116, 54, 2); strands(a, 300, 470, 114, 60, 5)
+    a = G_.small_bark(L.brushed(length=26, width=6), [(24, 96), (130, 84), (280, 80), (430, 86), (534, 98)], [44, 74, 82, 74, 40], (.24, .60), 0, 10); strands(a, 90, 250, 116, 54, 2); strands(a, 300, 470, 114, 60, 5)
     for x in (120, 210, 330, 480): blades(a, x, 50, 22, 6, x)
     foliage(a, [(456, 24, 30, 18)], 20, LEAF_GREEN, 3, 1.1, heart=0)
     return a, dict(top=42)
@@ -155,7 +156,7 @@ def wellwall():
     W, H = 680, 1180; L = Layer(W, H); g = np.random.default_rng(31)
     for y in range(H + 60, 10, -62): L.tube([(-60, y + g.normal(0, 14)), (W * .3, y + g.normal(0, 24)), (W * .7, y + g.normal(0, 24)), (W + 60, y + g.normal(0, 14))], [120, 150, 138, 126], BARK_GREY, int(y) % 97, 15, .28, plates=1.5)
     for k, (x, lean) in enumerate(((90, 40), (300, -70), (600, -34))): L.tube([(x, 20), (x + lean, 330), (x - lean, 700), (x + lean * .6, 1010), (x, H + 40)], [46, 38, 30, 26, 16], BARK_GREY, 50 + k, 9, .5, plates=1.0)
-    a = L.brushed(length=26, width=6.5)
+    a = L.brushed(length=26, width=6.5); m = Art(W, H); G_.fish_(m, 200, 470, 2.3, G_.ORANGE, G_.YELLOW, seed=1); G_.fish_(m, 470, 660, 2.6, G_.TEAL, G_.ROSE, True, 2); G_.fish_(m, 230, 860, 1.9, G_.YELLOW, G_.RED, seed=3); [G_.row(m, [(60 + q * 20, 980 + j * 26 + 14 * math.sin(q * .5 + j * .5)) for q in range(29)], ("dot", "line", "dash")[j], (G_.WHITE, G_.TEAL, G_.YELLOW)[j], 5, 17, j) for j in range(3)]; G_.lay(a, m, .9, .6, 3)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); y, x = yy / H, xx / W
     beam = np.exp(-((x - (.76 - .30 * y)) / .20) ** 2)
     lit = .20 + .50 * np.exp(-y * 2.6) + .42 * beam * np.exp(-y * .9); lit *= .45 + .55 * step(0, .16, x) * (1 - step(.84, 1, x))
@@ -182,9 +183,7 @@ def elder():
         for q in ([(420, 96), (500, 14), (586, 34), (600, 90)], [(430, 316), (400, 388), (460, 398), (520, 322)], [(640, 312), (590, 384), (650, 404), (710, 318)]): kit.shape(a, P(q), kit.RUST, lambda l, f, q=q: kit.dots_on(l, P(q), 22, 4, kit.CREAM, g), volume=12, light=.5, ink=5, seed=2)
         def pat(l, f):
             l.fill(P([(190, 260), (460, 316), (760, 300), (800, 380), (300, 400)]), kit.CREAM, .7, blur=10)
-            for i, x in enumerate(range(214, 730, 38)):
-                for j, y in enumerate(range(96, 340, 34)):
-                    X, Y = x + (j % 2) * 19, y + B(x); c = (kit.MUSTARD, kit.OCHRE, (206, 120, 52), kit.TEAL)[(i * 3 + j) % 4]; Q = np.array([(X + 21 * math.cos(t), Y + 19 * math.sin(t)) for t in np.linspace(-1.57, 1.57, 9)]); l.line(Q, kit.INK, 4); l.line(Q - (5, 0), c, 5); l.dot(X + 6, Y, 4.6, kit.CREAM if (i + j) % 3 else (150, 255, 236))
+            for j, y in enumerate(range(104, 330, 25)): G_.row(l, spline([(200, y + B(200)), (460, y + (y - 206) * .18), (760, y)], False), ("dot", "diamond", "dash")[j % 3], (kit.CREAM, [kit.MUSTARD, kit.TEAL, (232, 132, 56)], (130, 226, 206))[j % 3], (4, 8, 4)[j % 3], (17, 27, 24)[j % 3], j)
             l.line(P([(200, 206), (420, 190), (740, 206), (740, 208), (420, 192), (200, 208)]), (150, 255, 236), 4, .8)
         kit.shape(a, P([(170, 206), (320, 104), (520, 78), (720, 104), (872, 178), (930, 222), (872, 262), (720, 318), (500, 332), (310, 300)]), (150, 84, 40), pat, volume=80, light=.65, ink=7, seed=3, rim=.45)
         kit.shape(a, P([(744, 116), (872, 178), (930, 222), (872, 262), (742, 308), (770, 212)]), (182, 104, 46), lambda l, f: kit.dots_on(l, P([(758, 128), (786, 212), (756, 298)]), 17, 4, kit.CREAM, g), volume=40, light=.6, ink=6, seed=4)

@@ -70,6 +70,16 @@
 [ext_resource type="Script" path="res://src/moth_queen.gd" id="g_moth_queen"]
 [ext_resource type="Script" path="res://src/gust.gd" id="g_gust"]
 [ext_resource type="Shader" path="res://shaders/stream.gdshader" id="s_stream"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/peacock.webp" id="peacock"]
+[ext_resource type="Script" path="res://src/gentle.gd" id="g_gentle"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/leafy_0.webp" id="leafy_0"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/slab_1.webp" id="slab_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/owl.webp" id="owl"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/fawn.webp" id="fawn"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/langur.webp" id="langur"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/stag.webp" id="stag"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/porcupine.webp" id="porcupine"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/leafy_2.webp" id="leafy_2"]
 [ext_resource type="PackedScene" path="res://scenes/traveller.tscn" id="p_traveller"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter3/crown_1_soft.webp" id="crown_1_soft"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter3/crown_0_soft.webp" id="crown_0_soft"]
@@ -276,6 +286,10 @@ shader_parameter/cloud = SubResource("cloud")
 
 [sub_resource type="ShaderMaterial" id="m29"]
 shader = ExtResource("s_depth")
+shader_parameter/wind = 1.2
+
+[sub_resource type="ShaderMaterial" id="m30"]
+shader = ExtResource("s_depth")
 shader_parameter/wind = 8.0
 shader_parameter/anchor = 0.0
 shader_parameter/tint = Color(0.05, 0.085, 0.06, 1)
@@ -295,11 +309,11 @@ adjustment_saturation = 1.08
 [sub_resource type="CanvasItemMaterial" id="mul"]
 blend_mode = 3
 
-[sub_resource type="ShaderMaterial" id="m30"]
+[sub_resource type="ShaderMaterial" id="m31"]
 shader = ExtResource("s_rain")
 shader_parameter/power = 0.0
 
-[sub_resource type="ShaderMaterial" id="m31"]
+[sub_resource type="ShaderMaterial" id="m32"]
 shader = ExtResource("s_vignette")
 
 [node name="Chapter3" type="Node2D"]
@@ -7272,6 +7286,195 @@ position = Vector2(1330, 904)
 metadata/text = &"double"
 metadata/reach = 80.0
 
+[node name="Folk" type="Node2D" parent="."]
+
+[node name="Peacock" type="Sprite2D" parent="Folk"]
+position = Vector2(720, 901)
+scale = Vector2(-0.620, 0.620)
+texture = ExtResource("peacock")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-240, -356)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="leafy_0" type="Sprite2D" parent="Folk"]
+position = Vector2(1962, 470)
+scale = Vector2(0.456, 0.456)
+texture = ExtResource("leafy_0")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="slab_1" type="Sprite2D" parent="Folk"]
+position = Vector2(5410, 489)
+scale = Vector2(0.740, 0.740)
+texture = ExtResource("slab_1")
+centered = false
+offset = Vector2(-280, -372)
+material = SubResource("m26")
+
+[node name="Owl" type="Sprite2D" parent="Folk"]
+position = Vector2(5305, 286)
+scale = Vector2(-0.620, 0.620)
+texture = ExtResource("owl")
+hframes = 3
+frame = 0
+centered = false
+offset = Vector2(-60, -128)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="Fawn" type="Sprite2D" parent="Folk"]
+position = Vector2(8341, 523)
+scale = Vector2(-0.780, 0.780)
+texture = ExtResource("fawn")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-115, -182)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="leafy_02" type="Sprite2D" parent="Folk"]
+position = Vector2(8674, -555)
+scale = Vector2(-0.500, 0.500)
+texture = ExtResource("leafy_0")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="leafy_03" type="Sprite2D" parent="Folk"]
+position = Vector2(8988, -559)
+scale = Vector2(0.348, 0.348)
+texture = ExtResource("leafy_0")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="Langur" type="Sprite2D" parent="Folk"]
+position = Vector2(21125, 647)
+scale = Vector2(0.660, 0.660)
+texture = ExtResource("langur")
+hframes = 3
+frame = 0
+centered = false
+offset = Vector2(-100, -232)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="Stag" type="Sprite2D" parent="Folk"]
+position = Vector2(22111, 647)
+scale = Vector2(0.700, 0.700)
+texture = ExtResource("stag")
+hframes = 3
+frame = 0
+centered = false
+offset = Vector2(-180, -328)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="Porcupine" type="Sprite2D" parent="Folk"]
+position = Vector2(22830, 644)
+scale = Vector2(-0.720, 0.720)
+texture = ExtResource("porcupine")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-110, -122)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="Peacock2" type="Sprite2D" parent="Folk"]
+position = Vector2(23588, 645)
+scale = Vector2(0.620, 0.620)
+texture = ExtResource("peacock")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-240, -356)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="slab_12" type="Sprite2D" parent="Folk"]
+position = Vector2(24389, 649)
+scale = Vector2(0.740, 0.740)
+texture = ExtResource("slab_1")
+centered = false
+offset = Vector2(-280, -372)
+material = SubResource("m26")
+
+[node name="Owl2" type="Sprite2D" parent="Folk"]
+position = Vector2(24459, 446)
+scale = Vector2(0.620, 0.620)
+texture = ExtResource("owl")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-60, -128)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="Fawn2" type="Sprite2D" parent="Folk"]
+position = Vector2(25416, 642)
+scale = Vector2(-0.780, 0.780)
+texture = ExtResource("fawn")
+hframes = 3
+frame = 0
+centered = false
+offset = Vector2(-115, -182)
+material = SubResource("m26")
+script = ExtResource("g_gentle")
+
+[node name="leafy_2" type="Sprite2D" parent="Folk"]
+position = Vector2(21417, 655)
+scale = Vector2(0.448, 0.448)
+texture = ExtResource("leafy_2")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="leafy_22" type="Sprite2D" parent="Folk"]
+position = Vector2(21946, 652)
+scale = Vector2(-0.466, 0.466)
+texture = ExtResource("leafy_2")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="leafy_23" type="Sprite2D" parent="Folk"]
+position = Vector2(22559, 646)
+scale = Vector2(-0.380, 0.380)
+texture = ExtResource("leafy_2")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="leafy_04" type="Sprite2D" parent="Folk"]
+position = Vector2(23923, 647)
+scale = Vector2(-0.545, 0.545)
+texture = ExtResource("leafy_0")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="leafy_24" type="Sprite2D" parent="Folk"]
+position = Vector2(24244, 647)
+scale = Vector2(-0.511, 0.511)
+texture = ExtResource("leafy_2")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
+[node name="leafy_25" type="Sprite2D" parent="Folk"]
+position = Vector2(25836, 641)
+scale = Vector2(0.430, 0.430)
+texture = ExtResource("leafy_2")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m29")
+
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(260, 897)
 
@@ -7284,7 +7487,7 @@ scale = Vector2(-3.269, 3.269)
 texture = ExtResource("crown_1_soft")
 centered = false
 offset = Vector2(-266, -16)
-material = SubResource("m29")
+material = SubResource("m30")
 
 [node name="crown_0_soft" type="Sprite2D" parent="Front"]
 position = Vector2(-2225, -262)
@@ -7292,7 +7495,7 @@ scale = Vector2(-2.849, 2.849)
 texture = ExtResource("crown_0_soft")
 centered = false
 offset = Vector2(-266, -16)
-material = SubResource("m29")
+material = SubResource("m30")
 
 [node name="crown_1_soft2" type="Sprite2D" parent="Front"]
 position = Vector2(1977, -786)
@@ -7300,7 +7503,7 @@ scale = Vector2(3.035, 3.035)
 texture = ExtResource("crown_1_soft")
 centered = false
 offset = Vector2(-266, -16)
-material = SubResource("m29")
+material = SubResource("m30")
 
 [node name="crown_0_soft2" type="Sprite2D" parent="Front"]
 position = Vector2(29409, -572)
@@ -7308,7 +7511,7 @@ scale = Vector2(3.075, 3.075)
 texture = ExtResource("crown_0_soft")
 centered = false
 offset = Vector2(-266, -16)
-material = SubResource("m29")
+material = SubResource("m30")
 
 [node name="Pollen" type="CPUParticles2D" parent="."]
 position = Vector2(0, 0)
@@ -7396,7 +7599,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-material = SubResource("m30")
+material = SubResource("m31")
 
 [node name="Flash" type="ColorRect" parent="Storm"]
 anchors_preset = 15
@@ -7413,7 +7616,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-material = SubResource("m31")
+material = SubResource("m32")
 
 [node name="Page" type="CanvasLayer" parent="."]
 layer = 10
