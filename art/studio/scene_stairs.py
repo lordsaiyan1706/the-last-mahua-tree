@@ -49,7 +49,8 @@ for i, x in enumerate((720, 2330, 4190, 6740, 8330, 10160, 13560)): a = node("Wh
 # a vine up the left side of every pool
 V = node("Vines", "Node2D")
 for a, b, f in POOLS:
-    top = ground(a - 14) - 59; h = min(620, f - top + 30); v = 0 if h < 560 else 1; s = h / ONE[f"vine_{v}"]["size"][1]; q = node("Vine", "Area2D", V, position=f"Vector2({a + 44}, {top:.0f})", metadata__side=-1.0, metadata__ledge="true"); put(f"vine_{v}", q, 0, 0, s, False, mat("depth", wind=3.0, anchor=0.0), name="Picture"); node("Shape", "CollisionShape2D", q, position=f"Vector2(0, {h / 2:.0f})", shape=S.box(70, h))
+    top = ground(a - 14) - 118; h = min(680, f - top + 30)          # high enough to step off with ease
+    v = 0 if h < 560 else 1; s = h / ONE[f"vine_{v}"]["size"][1]; q = node("Vine", "Area2D", V, position=f"Vector2({a + 38}, {top:.0f})", metadata__side=-1.0, metadata__ledge="true"); put(f"vine_{v}", q, 0, 0, s, False, mat("depth", wind=3.0, anchor=0.0), name="Picture"); node("Shape", "CollisionShape2D", q, position=f"Vector2(0, {h / 2:.0f})", shape=S.box(70, h))
 
 # what floats
 G = node("Afloat", "Node2D")

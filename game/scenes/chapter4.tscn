@@ -83,6 +83,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/scarf_awake.webp" id="scarf_awake"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/crook.webp" id="crook"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/crook_light.webp" id="crook_light"]
+[ext_resource type="Texture2D" path="res://assets/environment/ways/way_night.webp" id="way_night"]
+[ext_resource type="Texture2D" path="res://assets/environment/ways/way_night_light.webp" id="way_night_light"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/flower.webp" id="flower"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/feather.webp" id="feather"]
 [ext_resource type="Script" path="res://src/foe.gd" id="g_foe"]
@@ -6292,21 +6294,22 @@ modulate = Color(1, 1, 1, 0)
 
 [node name="Crook6" type="Node2D" parent="Lights"]
 position = Vector2(14860, 605)
+metadata/way = "night"
 
 [node name="Asleep" type="Sprite2D" parent="Lights/Crook6"]
 position = Vector2(0, 0)
 scale = Vector2(0.800, 0.800)
-texture = ExtResource("crook")
+texture = ExtResource("way_night")
 centered = false
-offset = Vector2(-120, -322)
+offset = Vector2(-190, -386)
 material = SubResource("m23")
 
 [node name="Awake" type="Sprite2D" parent="Lights/Crook6"]
 position = Vector2(0, 0)
 scale = Vector2(0.800, 0.800)
-texture = ExtResource("crook_light")
+texture = ExtResource("way_night_light")
 centered = false
-offset = Vector2(-120, -322)
+offset = Vector2(-190, -386)
 modulate = Color(1, 1, 1, 0)
 
 [node name="Crook7" type="Node2D" parent="Lights"]

@@ -57,6 +57,8 @@ cow, hens, pots, grain store, mats, fence, cot, shed, lamp; seven stretches of g
 `chapter3.py`, in `environment/chapter3/`: ground, `clump_0 1 2`, `crown_0 1` with distance copies, `pole`, `tip`, `rope`, `deck_0 1`, `fallen`, `painted_cane`,
 `stalk` (3 frames), `pale_moth` and `bright_moth` (4 frames each).
 
+Signs of the ways into other levels: `environment/ways/` by `ways.py` (28 Dec 2026).
+
 The Water Stairs: `environment/stairs/` by `water_stairs.py` (28 Dec 2026).
 
 The Night Garden: `environment/garden/` by `night_garden.py` (28 Dec 2026).

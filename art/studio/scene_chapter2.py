@@ -67,7 +67,8 @@ for q in (1330, 1430, 2690, 5660, 22560, 22640, 23540, 25260): put("reed_0", P, 
 # ------------------------------------------------------------------ things that answer her
 node("Vines", "Node2D")
 C = node("Lights", "Node2D")
-for x in (1080, 2860, 5760, 6760, 8640, 11000, 22960): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, mat("depth"), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
+WAYS = json.load(open(f"{ROOT}/game/assets/environment/ways/pieces.json")); S.book.update(WAYS); S.where.update({k: "ways" for k in WAYS})          # the light that leads into another level looks different (ways.py)
+for x in (1080, 2860, 5760, 6760, 8640, 11000, 22960): door = "way_water" if x == 8640 else None; c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})", **(dict(metadata__way=f'"{door[4:]}"') if door else {})); put(door or "crook", c, 0, 0, .8, False, mat("depth"), name="Asleep"); put(door + "_light" if door else "crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
 F = node("Flowers", "Node2D")
 for x, y in ((700, 760), (1650, 1090), (1840, 1210), (2080, 1260), (2330, 1170), (3480, 1200), (3700, 1420), (3950, 1570), (4180, 1600), (4420, 1500), (4570, 1220), (4800, 1430), (5080, 1430), (5350, 1300), (6210, 610), (6390, 460), (7100, 1240), (7680, 1010), (7100, 760), (7680, 520), (7990, 120), (8140, 60), (8300, 90),
              (9080, 250), (9430, 90), (9880, 330), (10120, 60), (10330, 230), (10640, 90), (12420, 220), (12700, 170), (12960, 220), (13620, 200), (14330, 210), (15140, 180), (15700, 200), (16380, 190), (17120, 200), (17720, 190), (18420, 190), (19050, 200),

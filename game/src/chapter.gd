@@ -29,6 +29,7 @@ var finished := false
 var _start: Vector2
 var _saves := false
 var _crooks: Array[Dictionary] = []
+const WAY_LIGHT := {"water": Color(0.25, 0.75, 0.95), "night": Color(0.62, 0.45, 1.0)}
 var _title_up := false
 var _glow: Sprite2D
 var _full := false
@@ -66,7 +67,13 @@ func begin(title: String, small: String) -> void:
 	_start = traveller.position
 	open_world()
 	_glow = spot(Vector2.ZERO, Vector2(10, 10), Color(1.0, 0.72, 0.30, 0.7))
-	for c: Node2D in $Lights.get_children(): _crooks.append({node = c, lamp = add_lamp(c.position + Vector2(39 * 0.8, -168 * 0.8), c.position.y, 0.0)})
+	for c: Node2D in $Lights.get_children():
+		if c.has_meta(&"way"):                                       # it leads into another level: a painted ring, with its own colour of light
+			var ring := add_lamp(c.position + Vector2(0, -216 * 0.8), c.position.y, 0.0)
+			for s: Sprite2D in ring.sprites: s.modulate = Color(WAY_LIGHT[c.get_meta(&"way")], s.modulate.a)
+			_crooks.append({node = c, lamp = ring})
+			continue
+		_crooks.append({node = c, lamp = add_lamp(c.position + Vector2(39 * 0.8, -168 * 0.8), c.position.y, 0.0)})
 	for v: Area2D in $Vines.get_children():
 		v.body_entered.connect(func(b: Node2D) -> void: if b == traveller: traveller.climbable = v)
 		v.body_exited.connect(func(b: Node2D) -> void: if b == traveller and traveller.climbable == v: traveller.climbable = null)

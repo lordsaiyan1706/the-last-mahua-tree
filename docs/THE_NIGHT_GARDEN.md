@@ -2,6 +2,8 @@
 
 First version, 28 Dec 2026: Chapter 4's light, taken further ([LONGER_GAME.md](LONGER_GAME.md), ideas 10, 11, 12). `game/scenes/garden.tscn`, `game/src/garden.gd`.
 
+**The way in** is a ring of roots with a violet painted flower (`art/studio/ways.py`).
+
 **Where:** in the middle of Chapter 4. At its sixth light, before the road across the sky, her fireflies slip away between the trees and she goes after them. The garden gives her back to that same light, once. Baghdev's scene stays the end of the chapter and is not touched. The garden prepares it: at its end she crosses with no light at all, and in Chapter 4 she then lets her light go.
 
 | Idea | Safe | Harder | Turned round | Mixed |

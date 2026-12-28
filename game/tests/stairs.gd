@@ -204,6 +204,15 @@ func float_to(n: Node2D, x: float, depth := 165.0, seconds := 22.0) -> void:
 	still()
 
 
+## As anyone would try first: she just goes on pushing the stone, with her feet on the leaf.
+func glide(n: StringName, x: float, seconds := 16.0) -> void:
+	var end := time + seconds
+	Input.action_press(&"move_right")
+	while time < end and leaf(n).position.x < x: await frames(1)
+	still()
+	await frames(40)
+
+
 func shove(n: StringName, to: float, seconds := 20.0) -> void:
 	var c := game.get_node(NodePath(String(n))) as Node2D
 	var end := time + seconds
@@ -259,15 +268,8 @@ func _ferry() -> void:
 	await run(4170.0, [], 1.0)
 	await hop(3880.0)
 	if she.position.x > 3950.0: await run(3860.0, [], 3.0)
-	await shove(&"StoneA", leaf(&"Leaf3").position.x)
-	await check(game._on_leaf(game.get_node(^"StoneA"), leaf(&"Leaf3")), "the stone lies on the leaf")
-	await hop(4590.0)
-	await run(5000.0, [], 3.0)
-	await float_to(leaf(&"Leaf3"), 5290.0)
-	await frames(90)
-	await check(leaf(&"Leaf3").position.x > 5270.0 and game._on_leaf(game.get_node(^"StoneA"), leaf(&"Leaf3")), "ferried it over")
-	await swim(leaf(&"Leaf3").position.x - 200.0, 990.0)
-	await out(leaf(&"Leaf3").position.x - 135.0)
+	await glide(&"Leaf3", 5310.0)
+	await check( game._on_leaf(game.get_node(^"StoneA"), leaf(&"Leaf3")) and she.position.y < 700.0, "glided over, standing on the leaf")
 	await shove(&"StoneA", 5830.0)
 	await settle()
 	await check(game.gate_open, "it holds the plate down")
@@ -305,7 +307,7 @@ func climb(x: float, y: float) -> void:
 		if not she.climbing: _go_to(x)
 		else: Input.action_release(&"move_left"); Input.action_release(&"move_right")
 		Input.action_press(&"move_up")
-		if not she.climbing and she.is_on_floor() and absf(she.position.x - x) < 60.0 and she.position.y > y + 200.0: await tap(&"jump", 4)
+		if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 60 == 0: print("vine she %s climbing %s able %s regrab %.2f interacting %.2f busy %s held %s up %.1f" % [she.position.round(), she.climbing, she.climbable, she._regrab, she.interacting, game.busy, she.held, Input.get_axis(&"move_down", &"move_up")])
 		await frames(1)
 	still()
 	await run(x - 90.0, [], 2.0)
@@ -320,24 +322,13 @@ func _taller() -> void:
 	await run(8310.0, [], 1.0)
 	await hop(8060.0)
 	if she.position.x > 8110.0: await run(8070.0, [], 3.0)
-	await shove(&"StoneB", leaf(&"Leaf5").position.x)
-	await check(game._on_leaf(game.get_node(^"StoneB"), leaf(&"Leaf5")), "stone on the leaf")
-	await hop(leaf(&"Leaf5").position.x)
-	await run(9050.0, [], 3.0)
-	await float_to(leaf(&"Leaf5"), 8960.0)
-	await frames(60)
-	await swim(leaf(&"Leaf5").position.x - 200.0, 990.0)
-	await out(leaf(&"Leaf5").position.x - 135.0)
+	await glide(&"Leaf5", 8930.0)
+	await check(game._on_leaf(game.get_node(^"StoneB"), leaf(&"Leaf5")) and she.position.y < 700.0, "half-way over, with the stone")
 	await hop(game.get_node(^"StoneB").position.x)
 	await hop(9010.0)
 	await check(game.gathered.has("Feathers/Feather2"), "a feather high above the stone")
-	await hop(game.get_node(^"StoneB").position.x)
-	await hop(leaf(&"Leaf5").position.x + 270.0)
-	await until(func() -> bool: return she.swimming, 3.0)
-	await float_to(leaf(&"Leaf5"), 9290.0)
-	await frames(90)
-	await swim(leaf(&"Leaf5").position.x - 200.0, 990.0)
-	await out(leaf(&"Leaf5").position.x - 135.0)
+	if she.position.x > game.get_node(^"StoneB").position.x - 90.0: await hop(game.get_node(^"StoneB").position.x - 118.0)
+	await glide(&"Leaf5", 9318.0)
 	await hop(game.get_node(^"StoneB").position.x)
 	await check(she.position.y < 545.0, "on the stone on the leaf")
 	await hop(9620.0)

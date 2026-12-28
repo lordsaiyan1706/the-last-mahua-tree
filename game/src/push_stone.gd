@@ -6,13 +6,14 @@ extends CharacterBody2D
 var _drive := 0.0
 var _home: Vector2
 var sliding := false
+var leaned := 0.0                       # which way she last leaned on it; whoever asks, clears it
 var stuck := false                       # grown fast: leaning on it does nothing
 
 
 func _ready() -> void: _home = position
 
 
-func push(speed: float) -> void: _drive = 0.0 if stuck else speed
+func push(speed: float) -> void: _drive = 0.0 if stuck else speed; leaned = signf(speed)
 
 
 func _physics_process(delta: float) -> void:

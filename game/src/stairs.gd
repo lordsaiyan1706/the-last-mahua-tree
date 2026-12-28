@@ -12,7 +12,7 @@ const LEAVES := {&"Leaf1": 0, &"Leaf3": 2, &"Leaf4": 3, &"Leaf5": 4}
 const HALF := 172.0
 const FILL := 3.2                        # seconds for a pool to fill
 const SUN := 11370.0
-const PATIENCE := 40.0
+const PATIENCE := 20.0
 
 var at := 1                              # the pool the water is in
 var _last := 0                           # and where it was before: the same wheel again sends it back
@@ -124,12 +124,18 @@ func _flow(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if director != null: return
 	_flow(delta)
+	for s: PushStone in [$StoneA, $StoneB]: s.stuck = false
 	for n: StringName in LEAVES: _float(n, delta)
 	_float_lotus(delta)
 	_stones(delta)
 
 
-## A leaf lies on the water, or on the floor of a dry pool. It takes with it whatever stands on it, and drifts when she swims against it.
+## A leaf lies on the water, or on the floor of a dry pool. It takes with it whatever stands on it. She moves it from on top:
+## where she stands on it, there it leans and goes; and with a stone on it, it goes where she pushes the stone. Swimming against it works too.
+const GLIDE := 230.0
+var _leaned := {}                        # leaf: [which way, seconds left]
+
+
 func _float(n: StringName, delta: float) -> void:
 	var l := _leaf(n)
 	var i: int = LEAVES[n]
@@ -140,11 +146,22 @@ func _float(n: StringName, delta: float) -> void:
 	var afloat := _level[i] < _dry(i) - 40.0
 	var push := 0.0
 	var d := l.position.x - traveller.position.x
-	if afloat: push = _shoved(d, HALF + 60.0, _level[i])
-	if push < 0.0 and not riders.is_empty() and l.position.x > float(POOLS[i][1]) - HALF - 40.0: push = 0.0          # it has brought its stone over
-	l.velocity.x = lerpf(l.velocity.x, push, 1.0 - exp(-2.4 * delta)) if afloat else 0.0
 	var a := float(POOLS[i][0]) + HALF + 2.0
 	var b := float(POOLS[i][1]) - HALF - 2.0
+	if afloat: push = _shoved(d, HALF + 60.0, _level[i])
+	if afloat and her and riders.is_empty() and absf(d) > 40.0: push = -signf(d) * GLIDE * smoothstep(40.0, 130.0, absf(d))
+	for r: PushStone in riders:
+		if her and r.leaned != 0.0: _leaned[n] = [r.leaned, 0.2]
+		r.leaned = 0.0
+		if not afloat or not her or absf(d) > HALF - 42.0: continue          # first she stands on it with both feet
+		var way: float = _leaned[n][0] if _leaned.has(n) else 0.0
+		r.stuck = (way > 0.0 and l.position.x < b - 2.0) or (way < 0.0 and l.position.x > a + 2.0)          # the leaf goes, not the stone, until it lies at the bank
+		if r.stuck: push = way * GLIDE
+	if _leaned.has(n):
+		_leaned[n][1] -= delta
+		if _leaned[n][1] <= 0.0: _leaned.erase(n)
+	if push < 0.0 and not riders.is_empty() and l.position.x > float(POOLS[i][1]) - HALF - 40.0: push = 0.0          # it has brought its stone over
+	l.velocity.x = lerpf(l.velocity.x, push, 1.0 - exp(-2.4 * delta)) if afloat else 0.0
 	if push == 0.0 and afloat: for dock: float in [a, b]: if absf(l.position.x - dock) < 80.0: l.velocity.x = (dock - l.position.x) * 3.0       # the bank holds it
 	var to := clampf(l.position.x + l.velocity.x * delta, a, b)
 	l.velocity.x = (to - l.position.x) / delta

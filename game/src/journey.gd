@@ -20,6 +20,7 @@ func _ready() -> void:
 	light_picture = f.get_value("picture", "light", Controls.touch) if f.has_section("picture") else Controls.touch
 	_picture()
 	if f.get_value("picture", "fullscreen", OS.has_feature("windows")) and OS.get_cmdline_user_args().is_empty(): _screen(true)
+	elif OS.get_cmdline_user_args().is_empty(): _fit_window.call_deferred()
 
 
 	# run from Godot after an update: new or changed pictures and sounds are prepared before anything else
@@ -338,4 +339,22 @@ func toggle_fullscreen() -> void:
 	f.save(SETTINGS)
 
 
-func _screen(full: bool) -> void: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED)
+func _screen(full: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not full: _fit_window()
+
+
+## A window larger than the screen has room for would hide its lower edge, and the words of help with it (a laptop, a dock, a title bar).
+func _fit_window() -> void:
+	if DisplayServer.get_name() == "headless" or OS.has_feature("mobile") or get_window().is_embedded() or fullscreen(): return
+	var room := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	var frame := DisplayServer.window_get_size_with_decorations() - DisplayServer.window_get_size()
+	var fit := fitted(DisplayServer.window_get_size(), room.size - frame)
+	if fit == DisplayServer.window_get_size(): return
+	get_window().size = fit
+	get_window().position = (room.position + (room.size - fit - frame) / 2 + Vector2i(frame.x / 2, frame.y))
+
+
+static func fitted(size: Vector2i, room: Vector2i) -> Vector2i:
+	var by := minf(1.0, minf(float(room.x) / size.x, float(room.y) / size.y))
+	return Vector2i(Vector2(size) * by) if by < 1.0 and room.x > 200 and room.y > 200 else size

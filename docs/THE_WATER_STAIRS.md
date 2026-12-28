@@ -16,7 +16,11 @@ First version, 28 Dec 2026: Chapter 2's water, taken further ([LONGER_GAME.md](L
 | 6 | swims a sleeping lotus into the sun, then to the wall; open, it throws her up | mixed |
 | End | she lets the water go, and every pool on the whole way is full | |
 
-**Fairness:** near the surface what floats goes along with her, deeper she passes beneath it. A vine on the left of every pool leads out. A stone that sinks comes back to its bank. Every feather here gives her more breath and speed in the water. Three painted slabs show the ideas. Words of help after 40 seconds.
+**Moving a leaf** (changed 28 Dec after the first person played it and did not know how to go on at pool 3): she stands on the leaf and goes on pushing the stone, and both glide to the far bank; there the stone slides off. Without a stone the leaf goes where she stands on it. Swimming against it works too.
+
+**Fairness:** near the surface what floats goes along with her, deeper she passes beneath it. A vine on the left of every pool leads out. A stone that sinks comes back to its bank. Every feather here gives her more breath and speed in the water. Three painted slabs show the ideas. Words of help after 20 seconds, and they now say what to do.
+
+**The way in** is a ring of roots with a blue painted picture of water, not an ordinary light (`art/studio/ways.py`). The Night Garden has a violet one with a flower.
 
 ## For you to decide **[REVIEW]**
 | | |
@@ -29,4 +33,4 @@ First version, 28 Dec 2026: Chapter 2's water, taken further ([LONGER_GAME.md](L
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/stairs.tscn
 ```
-`-- --from=ferry|empty|taller|lotus` starts at one part. The automated player knows every answer and needs 3 min 7 s. `tests/saving.gd` checks the way in from Chapter 2 and back, and a save half-way. A script that tried rushes and leaps could not get out of the pools without what floats. **No person has played it.**
+`-- --from=ferry|empty|taller|lotus` starts at one part. The automated player knows every answer and needs 2 min 43 s. `tests/saving.gd` checks the way in from Chapter 2 and back, and a save half-way. A script that tried rushes and leaps could not get out of the pools without what floats. One person has played part of it.

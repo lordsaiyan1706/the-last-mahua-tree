@@ -72,6 +72,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/stairs/sluice_rest.webp" id="sluice_rest"]
 [ext_resource type="Texture2D" path="res://assets/environment/stairs/sluice_here.webp" id="sluice_here"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/vine_0.webp" id="vine_0"]
+[ext_resource type="Texture2D" path="res://assets/environment/chapter1/vine_1.webp" id="vine_1"]
 [ext_resource type="Script" path="res://src/drifter.gd" id="g_drifter"]
 [ext_resource type="Texture2D" path="res://assets/environment/stairs/leaf_raft.webp" id="leaf_raft"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/lotus.webp" id="lotus"]
@@ -336,14 +337,14 @@ shader = ExtResource("s_depth")
 shader_parameter/wind = 3.0
 shader_parameter/anchor = 0.0
 
-[sub_resource type="RectangleShape2D" id="box_70_489"]
-size = Vector2(70, 489)
+[sub_resource type="RectangleShape2D" id="box_70_548"]
+size = Vector2(70, 548)
 
-[sub_resource type="RectangleShape2D" id="box_70_459"]
-size = Vector2(70, 459)
+[sub_resource type="RectangleShape2D" id="box_70_518"]
+size = Vector2(70, 518)
 
-[sub_resource type="RectangleShape2D" id="box_70_529"]
-size = Vector2(70, 529)
+[sub_resource type="RectangleShape2D" id="box_70_588"]
+size = Vector2(70, 588)
 
 [sub_resource type="ShaderMaterial" id="m41"]
 shader = ExtResource("s_sunbeam")
@@ -3816,106 +3817,106 @@ modulate = Color(1, 1, 1, 0)
 [node name="Vines" type="Node2D" parent="."]
 
 [node name="Vine" type="Area2D" parent="Vines"]
-position = Vector2(946, 841)
+position = Vector2(940, 782)
 metadata/side = -1.0
 metadata/ledge = true
 
 [node name="Picture" type="Sprite2D" parent="Vines/Vine"]
 position = Vector2(0, 0)
-scale = Vector2(0.873, 0.873)
+scale = Vector2(0.978, 0.978)
 texture = ExtResource("vine_0")
 centered = false
 offset = Vector2(-90, 0)
 material = SubResource("m40")
 
 [node name="Shape" type="CollisionShape2D" parent="Vines/Vine"]
-position = Vector2(0, 244)
-shape = SubResource("box_70_489")
+position = Vector2(0, 274)
+shape = SubResource("box_70_548")
 
 [node name="Vine2" type="Area2D" parent="Vines"]
-position = Vector2(2546, 631)
+position = Vector2(2540, 572)
 metadata/side = -1.0
 metadata/ledge = true
 
 [node name="Picture" type="Sprite2D" parent="Vines/Vine2"]
 position = Vector2(0, 0)
-scale = Vector2(0.819, 0.819)
+scale = Vector2(0.925, 0.925)
 texture = ExtResource("vine_0")
 centered = false
 offset = Vector2(-90, 0)
 material = SubResource("m40")
 
 [node name="Shape" type="CollisionShape2D" parent="Vines/Vine2"]
-position = Vector2(0, 229)
-shape = SubResource("box_70_459")
+position = Vector2(0, 259)
+shape = SubResource("box_70_518")
 
 [node name="Vine3" type="Area2D" parent="Vines"]
-position = Vector2(4446, 631)
+position = Vector2(4440, 572)
 metadata/side = -1.0
 metadata/ledge = true
 
 [node name="Picture" type="Sprite2D" parent="Vines/Vine3"]
 position = Vector2(0, 0)
-scale = Vector2(0.820, 0.820)
+scale = Vector2(0.925, 0.925)
 texture = ExtResource("vine_0")
 centered = false
 offset = Vector2(-90, 0)
 material = SubResource("m40")
 
 [node name="Shape" type="CollisionShape2D" parent="Vines/Vine3"]
-position = Vector2(0, 230)
-shape = SubResource("box_70_459")
+position = Vector2(0, 259)
+shape = SubResource("box_70_518")
 
 [node name="Vine4" type="Area2D" parent="Vines"]
-position = Vector2(6946, 631)
+position = Vector2(6940, 572)
 metadata/side = -1.0
 metadata/ledge = true
 
 [node name="Picture" type="Sprite2D" parent="Vines/Vine4"]
 position = Vector2(0, 0)
-scale = Vector2(0.873, 0.873)
+scale = Vector2(0.978, 0.978)
 texture = ExtResource("vine_0")
 centered = false
 offset = Vector2(-90, 0)
 material = SubResource("m40")
 
 [node name="Shape" type="CollisionShape2D" parent="Vines/Vine4"]
-position = Vector2(0, 244)
-shape = SubResource("box_70_489")
+position = Vector2(0, 274)
+shape = SubResource("box_70_548")
 
 [node name="Vine5" type="Area2D" parent="Vines"]
-position = Vector2(8546, 631)
+position = Vector2(8540, 572)
 metadata/side = -1.0
 metadata/ledge = true
 
 [node name="Picture" type="Sprite2D" parent="Vines/Vine5"]
 position = Vector2(0, 0)
-scale = Vector2(0.873, 0.873)
+scale = Vector2(0.979, 0.979)
 texture = ExtResource("vine_0")
 centered = false
 offset = Vector2(-90, 0)
 material = SubResource("m40")
 
 [node name="Shape" type="CollisionShape2D" parent="Vines/Vine5"]
-position = Vector2(0, 244)
-shape = SubResource("box_70_489")
+position = Vector2(0, 274)
+shape = SubResource("box_70_548")
 
 [node name="Vine6" type="Area2D" parent="Vines"]
-position = Vector2(10346, 281)
+position = Vector2(10340, 222)
 metadata/side = -1.0
 metadata/ledge = true
 
 [node name="Picture" type="Sprite2D" parent="Vines/Vine6"]
 position = Vector2(0, 0)
-scale = Vector2(0.944, 0.944)
-texture = ExtResource("vine_0")
+scale = Vector2(0.919, 0.919)
+texture = ExtResource("vine_1")
 centered = false
 offset = Vector2(-90, 0)
 material = SubResource("m40")
 
 [node name="Shape" type="CollisionShape2D" parent="Vines/Vine6"]
-position = Vector2(0, 264)
-shape = SubResource("box_70_529")
+position = Vector2(0, 294)
+shape = SubResource("box_70_588")
 
 [node name="Afloat" type="Node2D" parent="."]
 
