@@ -100,3 +100,9 @@ Made by `baghdev_moves.py` from the approved rig, in `characters/baghdev/`, in e
 | Sounds `mist`, `ting_0` to `ting_7`, `far_0` to `far_4` | `sound.py` |
 
 All our own; no outside pictures or recordings.
+
+## App icon, 28 Dec 2026
+| | From |
+|---|---|
+| `icon.png`, `icon_android.png` | two pictures supplied by the project lead (`art/concepts/icon`), cut by `icon.py`. They replace the deer of light. **To confirm by the lead:** how they were made and that they may be used commercially; stores can ask |
+| `icon_android_mono.png` | outline of the Traveller, our own (`icon.py`) |
