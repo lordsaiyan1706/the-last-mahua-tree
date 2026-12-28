@@ -2,6 +2,7 @@ extends Node2D
 ## The title screen: the Mahua in bloom behind a few words to choose from.
 
 var _menu := Menu.new()
+var _night := ColorRect.new()
 var _name: VBoxContainer
 var _dark := ColorRect.new()
 
@@ -11,6 +12,7 @@ func _ready() -> void:
 	var glade: Node = (load("res://scenes/golden.tscn") as PackedScene).instantiate()
 	glade.set(&"showcase", true)
 	add_child(glade)
+	Graphics.dress(self)
 	var paper := CanvasLayer.new()
 	paper.layer = 10
 	add_child(paper)
@@ -25,6 +27,12 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.add_child(shade)
+	_night.color = Color(0.02, 0.03, 0.02, 0.0)
+	_night.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_night.anchor_right = 0.66
+	_night.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_night.material = _soft_edge()
+	paper.add_child(_night)
 	_name = VBoxContainer.new()
 	_name.position = Vector2(120, 130)
 	_name.add_theme_constant_override(&"separation", -26)
@@ -35,8 +43,10 @@ func _ready() -> void:
 		_menu._dress(l, 128, Menu.CREAM)
 		_name.add_child(l)
 	_menu.align = HORIZONTAL_ALIGNMENT_LEFT
+	_menu.room = 890.0
 	_menu.position = Vector2(124, 500)
 	_menu.closed.connect(func() -> void: _menu.open(_first))
+	_menu.shown.connect(_make_room)
 	paper.add_child(_menu)
 	_menu.open(_first)
 	if not Journey.thanks.is_empty(): _menu.open(_goodbye)
@@ -56,6 +66,21 @@ func _ready() -> void:
 		if arg.begins_with("--shot="):
 			_dark.color.a = 0.0
 			(glade as ForestWorld).screenshot(arg.get_slice("=", 1))
+
+
+## The first page stands under the name of the game. Every page behind it has the whole height, on a darker ground: the words have to be read.
+func _make_room() -> void:
+	var deep := _menu.depth() > 1
+	_menu.position.y = 110.0 if deep else 500.0
+	_name.visible = not deep
+	create_tween().tween_property(_night, ^"color:a", 0.72 if deep else 0.0, 0.25)
+
+
+func _soft_edge() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = "shader_type canvas_item; void fragment() { COLOR.a *= 1.0 - smoothstep(0.35, 1.0, UV.x); }"
+	return m
 
 
 ## The end of the demo: thanks, and what is still hidden in the forest.

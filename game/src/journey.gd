@@ -7,7 +7,6 @@ var play_opening := false
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey
 var thanks := {}                         # what she found, when the demo has just ended: the title screen says goodbye
-var light_picture := false               # settings: fewer pixels and less light, for phones and old computers
 var early_help := false                  # settings: words of help come soon instead of late
 var easy := false                        # settings: the grey is slower, memories and breath are longer
 var soft_light := false                  # settings: no lightning flashes
@@ -17,12 +16,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var f := ConfigFile.new()
 	if f.load(SETTINGS) == OK: soft_light = f.get_value("picture", "soft_light", false); easy = f.get_value("help", "easy", false); early_help = f.get_value("help", "early", false)
-	light_picture = f.get_value("picture", "light", Controls.touch) if f.has_section("picture") else Controls.touch
-	_picture()
-	if f.get_value("picture", "fullscreen", OS.has_feature("windows")) and OS.get_cmdline_user_args().is_empty(): _screen(true)
-	elif OS.get_cmdline_user_args().is_empty(): _fit_window.call_deferred()
-
-
 	# run from Godot after an update: new or changed pictures and sounds are prepared before anything else
 	if OS.has_feature("editor") and DisplayServer.get_name() != "headless" and _out_of_date("res://assets"):
 		_loading = "res://scenes/title.tscn"
@@ -238,7 +231,7 @@ var failed := false                      # a chapter could not be opened, and th
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.physical_keycode == KEY_F11 or event.physical_keycode == KEY_ENTER and event.alt_pressed):
 		get_viewport().set_input_as_handled()
-		return toggle_fullscreen()
+		return Graphics.toggle_fullscreen()
 	if not failed: return
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed(): return
 	failed = false
@@ -256,9 +249,6 @@ func _notification(what: int) -> void:
 		e.action = &"pause"
 		e.pressed = down
 		Input.parse_input_event(e)
-
-
-func fullscreen() -> bool: return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 
 
 func toggle_easy() -> void: easy = not easy; _keep("help", "easy", easy)
@@ -312,49 +302,3 @@ func toggle_flashes() -> void:
 	f.load(SETTINGS)
 	f.set_value("picture", "soft_light", soft_light)
 	f.save(SETTINGS)
-
-
-func toggle_picture() -> void:
-	light_picture = not light_picture
-	_picture()
-	var f := ConfigFile.new()
-	f.load(SETTINGS)
-	f.set_value("picture", "light", light_picture)
-	f.save(SETTINGS)
-
-
-## Light: never more than 1080 lines, however fine the glass; and there are fewer veils of mist (chapter.gd).
-func _picture() -> void:
-	var w := get_tree().root
-	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if light_picture else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	var place := get_tree().current_scene
-	if place is Chapter: (place as Chapter).veils()
-
-
-func toggle_fullscreen() -> void:
-	_screen(not fullscreen())
-	var f := ConfigFile.new()
-	f.load(SETTINGS)
-	f.set_value("picture", "fullscreen", fullscreen())
-	f.save(SETTINGS)
-
-
-func _screen(full: bool) -> void:
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED)
-	if not full: _fit_window()
-
-
-## A window larger than the screen has room for would hide its lower edge, and the words of help with it (a laptop, a dock, a title bar).
-func _fit_window() -> void:
-	if DisplayServer.get_name() == "headless" or OS.has_feature("mobile") or get_window().is_embedded() or fullscreen(): return
-	var room := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
-	var frame := DisplayServer.window_get_size_with_decorations() - DisplayServer.window_get_size()
-	var fit := fitted(DisplayServer.window_get_size(), room.size - frame)
-	if fit == DisplayServer.window_get_size(): return
-	get_window().size = fit
-	get_window().position = (room.position + (room.size - fit - frame) / 2 + Vector2i(frame.x / 2, frame.y))
-
-
-static func fitted(size: Vector2i, room: Vector2i) -> Vector2i:
-	var by := minf(1.0, minf(float(room.x) / size.x, float(room.y) / size.y))
-	return Vector2i(Vector2(size) * by) if by < 1.0 and room.x > 200 and room.y > 200 else size

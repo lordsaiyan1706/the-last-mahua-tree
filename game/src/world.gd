@@ -411,6 +411,7 @@ func _goal() -> Vector2:
 
 ## Trembles the picture. amount: px.
 func shake(amount: float, seconds: float) -> void:
+	amount *= Graphics.now.shake
 	_shake = maxf(_shake, amount)
 	_shake_fade = amount / seconds
 

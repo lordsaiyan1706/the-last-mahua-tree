@@ -120,16 +120,8 @@ func begin(title: String, small: String) -> void:
 		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty()
 		if _title_up: page.title(title, small)
 		page.fade(0.0, 2.4)
-	veils()
+	Graphics.dress(self)
 	Engine.time_scale = TEMPO if director == null else 1.0
-
-
-## How much of the air is drawn. Every veil of mist or light covers the whole picture again: a phone has to be spared some.
-func veils() -> void:
-	var light := Journey.light_picture
-	($Environment as WorldEnvironment).environment.glow_enabled = not light
-	for layer: String in ["Distance", "Far", "Near"]:
-		for n in get_node(layer).get_children(): if n is ColorRect: n.visible = not light or (layer == "Far" and n.name.begins_with("Mist")) or (layer == "Near" and n.name.begins_with("Rays"))
 
 
 ## Far off between the trees something is walking. Nothing is said about it.

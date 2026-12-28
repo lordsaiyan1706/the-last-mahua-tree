@@ -14,6 +14,8 @@
 - The Night Garden too has been played only by an automated player.
 - The Stepped Well has been played only by an automated player: whether its puzzles are clear, and how long they take a person, is unknown.
 - The songs and the storyteller in the game were measured, not listened to, by their maker. The lead has heard the four songs; the voice and the balance in play are still to be heard.
+- Godot itself crashed once in the automatic run of the Stepped Well (28 Dec 2026), on its sound thread, inside the engine. Three runs straight after were clean, and nothing about sound had been changed. Not understood; if it is seen again, note the place.
+- Graphics settings: window modes were tried on Linux and Wine only, never on a Mac, a Windows PC or a phone.
 - 17 of the 34 spoken lines (opening, Chapter 3) come from a free ElevenLabs plan: record them again on the paid plan before any sale.
 - One line, "She already knew it.", is a very soft whisper; it may be lost on a phone speaker. Left as it is on purpose.
 - ElevenLabs songs and voice: confirm their licence before a commercial release.

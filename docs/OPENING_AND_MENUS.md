@@ -29,11 +29,28 @@ Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVI
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.
-Both chapters are open to everyone while the game is in development.
+All nine chapters are open to everyone while the game is in development.
 
 ## Pause (Esc, or Start on a gamepad)
-Continue, Return to the last light, What the forest taught (everything she has learned), Restart chapter (asks first), Settings (sound, full screen, controls), Main menu.
+Continue, Return to the last light, What the forest taught (everything she has learned), Restart chapter (asks first), Settings (sound, graphics, help, controls), Main menu.
 The game also pauses by itself when another window comes in front.
+
+## Settings, Graphics
+Pressing goes on to the next choice; left and right, or the small arrows, go both ways. Everything takes effect at once and is kept in `user://settings.cfg`. The choices stand in one place, `game/src/graphics.gd`.
+
+| Choice | |
+|---|---|
+| Quality | low, medium, high, best. Sets the resolution, glow, mist and dust together; anything changed by hand makes it "my own" |
+| Resolution | 540, 720, 900, 1080, 1440, 2160 rows of pixels, or as many as the screen has. What is seen never changes, only how finely it is drawn. A wide screen gets a wide picture |
+| Screen, Window size | window, full without edges, full screen (F11 and Alt+Enter too). Not on phones, nor inside Godot's own window |
+| Brightness | 80 to 140 %, for dark screens and daylight |
+| Light and effects | glow, mist and rays, leaves and dust, shaking of the picture, lightning flashes |
+| Frames | in step with the screen, at most 30 to 144 a second, show how many |
+| As it suits this device | back to where it began: high on a computer, medium and 60 frames on a phone |
+
+How it works: `game/src/screen.gd` tells the renderer to draw the game with fewer or more pixels and lays the result on the screen in one last step (`shaders/screen.gdshader`), smoothly and slightly crisper. At the screen's own resolution and 100 % brightness that step is left out. Fireflies are never thinned: in some places she needs them.
+
+Measured here on a computer without a graphics card, Chapter 2: 427 ms a frame at 1080 rows, 221 at 720, 118 at 540. A real graphics card will differ.
 
 ## Saving
 Each light saves. `user://journey.cfg` holds each chapter separately and which chapter comes next.
@@ -41,7 +58,9 @@ Each light saves. `user://journey.cfg` holds each chapter separately and which c
 ## Test
 ```bash
 godot --headless --fixed-fps 60 --path game -s res://tests/menus.gd
+godot --headless --fixed-fps 60 --path game -s res://tests/graphics.gd
 ```
+With a real window (`xvfb-run`, without `--headless`) `graphics.gd` also checks pixels, window modes and the mouse.
 
 ## The songs
 Chosen by the lead on 28 Dec 2026 in place of all earlier music. Made with ElevenLabs Music v2.5 (`art/music`), prepared by `art/studio/songs.py`: loops without a seam, quiet, their rumble held back. Asked for without guitar: two-headed hand drums, clay pot and log drums, iron scraper, ankle bells, jew's harp, buffalo horn, and humming voices that answer each other, over low strings. No words, no real melody, no flute of the Anga, no kingri or bana.

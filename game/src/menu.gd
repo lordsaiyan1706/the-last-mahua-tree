@@ -3,9 +3,11 @@ extends VBoxContainer
 ## A column of words to choose from, by mouse, keys or gamepad. Pages stack: Esc or B goes back one.
 
 signal closed                            # back was pressed on the first page
+signal shown                             # another page, or the same one with a new value
 const CREAM := Color(0.98, 0.90, 0.74)
 const LIT := Color(1.0, 0.72, 0.30)
 var size_of_text := 46
+var room := 980.0                        # how high a page may be: a longer one is written smaller
 var align := HORIZONTAL_ALIGNMENT_CENTER
 var _pages: Array[Callable] = []
 var _font: Font = load("res://assets/fonts/Alegreya.ttf")
@@ -16,7 +18,8 @@ func _init() -> void:
 	add_theme_constant_override(&"separation", 14)
 
 
-## build returns the page's entries: [text or Callable giving text, what to do]. An entry with no action is a heading.
+## build returns the page's entries: [text or Callable giving text, what to do]. An entry with no action is a heading. A third part, true: it is a setting,
+## shown again with its new value. A fourth: what left does.
 func open(build: Callable) -> void:
 	_pages.append(build)
 	_show()
@@ -59,14 +62,45 @@ func _show(keep := 0) -> void:
 		var number := i
 		b.focus_entered.connect(func() -> void: Sound.play(&"rustle_1", 0.18, 1.3))
 		b.mouse_entered.connect(b.grab_focus)
-		b.pressed.connect(func() -> void:
+		var act := func(which: int) -> void:
 			Sound.play(&"flower", 0.3, 0.7)
-			(entry[1] as Callable).call()
-			if entry.size() > 2 and not _pages.is_empty(): _show(number))        # a setting: show its new value
+			(entry[which] as Callable).call()
+			if entry.size() > 2 and not _pages.is_empty(): _show(number)         # a setting: show its new value
+		b.pressed.connect(func() -> void: act.call(3 if entry.size() > 3 and _on_left_arrow(b) else 1))
+		if entry.size() > 3:                                                  # left and right: the one before, the next
+			b.gui_input.connect(func(e: InputEvent) -> void:
+				if e.is_action_pressed(&"ui_left"): b.accept_event(); act.call(3)
+				elif e.is_action_pressed(&"ui_right"): b.accept_event(); act.call(1))
 		add_child(b)
 		if first == null or i == keep: first = b
 		i += 1
+	var high := get_combined_minimum_size().y
+	if high > room:
+		for c: Control in get_children(): c.add_theme_font_size_override(&"font_size", int(c.get_theme_font_size(&"font_size") * room / high))
+	reset_size()
 	if first != null: first.grab_focus()
+	shown.emit()
+
+
+## Was it the arrow before the value that the mouse or the finger touched? Keys and gamepad have left and right for that.
+func _on_left_arrow(b: Button) -> bool:
+	if not _pointer or not b.text.contains("‹"): return false
+	var size := b.get_theme_font_size(&"font_size")
+	var wide := func(s: String) -> float: return _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var from: float = (b.size.x - wide.call(b.text)) * (0.5 if b.alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
+	var x := _touched.x - b.global_position.x - from
+	return x > wide.call(b.text.get_slice("‹", 0)) - 24.0 and x < wide.call(b.text.get_slice("‹", 0) + "‹") + 24.0
+
+
+var _touched := Vector2.ZERO
+var _pointer := false                    # was the last press made with the mouse or a finger?
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		_pointer = true
+		_touched = event.position
+	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction: _pointer = false
 
 
 func _dress(c: Control, size: int, colour: Color) -> void:
@@ -80,10 +114,29 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 
 # ------------------------------------------------------------------ pages every menu shares
 
-func settings() -> Array:
-	var page: Array = [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true]]
-	if not Controls.touch: page.append(["Full screen:  " + ("on" if Journey.fullscreen() else "off"), Journey.toggle_fullscreen, true])
-	return page + [["Picture:  " + ("light, for phones" if Journey.light_picture else "fine"), Journey.toggle_picture, true], ["Lightning flashes:  " + ("off" if Journey.soft_light else "on"), Journey.toggle_flashes, true], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+func settings() -> Array: return [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+
+
+## One thing to choose about the picture (graphics.gd): pressed it goes on to the next, left and right go both ways.
+func _pick(name: String, what: String) -> Array: return ["%s:  ‹  %s  ›" % [name, Graphics.say(what)], Graphics.turn.bind(what, 1), true, Graphics.turn.bind(what, -1)]
+
+
+func graphics() -> Array:
+	var page: Array = [["Graphics"], _pick("Quality", "quality"), _pick("Resolution", "lines")]
+	if Graphics.has_window():
+		page.append(_pick("Screen", "window"))
+		if Graphics.now.window == "window": page.append(_pick("Window size", "size"))
+	elif Graphics.in_godot(): page.append(["inside Godot, the window belongs to Godot"])
+	return page + [_pick("Brightness", "bright"), ["Light and effects", open.bind(effects)], ["Frames", open.bind(frames)], ["As it suits this device", Graphics.reset, true], ["Back", back]]
+
+
+func effects() -> Array:
+	return [["Light and effects"], _pick("Glow", "glow"), _pick("Mist and rays of light", "air"), _pick("Leaves and dust in the air", "specks"), _pick("Shaking of the picture", "shake"),
+		["Lightning flashes:  " + ("off" if Journey.soft_light else "on"), Journey.toggle_flashes, true, Journey.toggle_flashes], ["Back", back]]
+
+
+func frames() -> Array:
+	return [["Frames"], _pick("In step with the screen", "vsync"), _pick("At most", "limit"), _pick("Show how many", "counter"), ["fewer frames spare a phone's battery"], ["Back", back]]
 
 
 ## For who wants it easier, and for whoever is trying the game on people.
