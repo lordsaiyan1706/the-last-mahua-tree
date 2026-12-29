@@ -84,3 +84,6 @@ Chapter 1 mixed again, music can be switched off, a word about headphones before
 
 ## 0.31, 29 Dec 2026: the clean mix, places and moments in all levels
 Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fuller mix is kept in [SOUND_MIX_FULL.md](SOUND_MIX_FULL.md). Next: people playing it with headphones.
+
+## 0.32, 29 Dec 2026: music in four places, small lives in every level
+[CINEMATIC_LOG.md](CINEMATIC_LOG.md). Next: the lead listens to the four places.

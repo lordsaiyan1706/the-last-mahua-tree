@@ -415,7 +415,7 @@ def far(k):
     return cave(x, 7.0, 2.2, 20 + k, 1500)
 
 
-LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)
+LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)          # chase() and battle() are the old loops: songs.py makes the ones in the game
 ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f"reach_{k}": (reach, k) for k in range(3)}, "touched": (touched,), "pat": (pat,), "tap": (tap,), **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, stone_wakes, tree_remembers, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
 
 

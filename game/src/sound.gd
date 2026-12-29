@@ -11,7 +11,7 @@ extends Node
 const FOLDER := "res://assets/sound/"
 const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village"]
 const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
-const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7", &"story_l", &"story_l_end", &"story_r", &"story_r_end"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
+const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7", &"story_l", &"story_l_end", &"story_r", &"story_r_end", &"returns", &"wall"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
 const LINGER := 13.0                     # seconds
 const GROUPS: Array[StringName] = [&"Music", &"Forest", &"Effects", &"Voice"]        # what the player can turn up and down, each by itself
 const OF_MUSIC: Array[StringName] = [&"theme", &"spirit", &"dance", &"ride", &"chase", &"battle"]

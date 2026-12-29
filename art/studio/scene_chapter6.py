@@ -27,7 +27,7 @@ for i, (cx, y, s, h_) in enumerate(((13300, -3060, 1.5, .36), (14100, -3330, 1.2
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown
 for x, top in [(x, top) for top in (-820, -2560) for x in range(3700, 12000, 640)]: put(f"inner_{x // 640 % 2}", P, x, top + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0), name="Hall")
-for x in (3560, 7560, 9900, 11350): put("root_arch", P, x, ground(x) + 80, .86, flip(), D(haze=.20, crest=1.0), name="Arch")
+for x, big in ((3560, .86), (7560, .86), (10210, .70), (11350, .86)): put("root_arch", P, x, ground(x) + 80, big, flip(), D(haze=.20, crest=1.0), name="Arch")
 # each stretch of wall melts into the one above it: tops and feet fade over the same 420 pixels
 RISE = (-470, -1550, -2630, -3270)
 for i, top in enumerate(RISE):

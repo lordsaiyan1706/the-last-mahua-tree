@@ -1046,8 +1046,8 @@ offset = Vector2(-950, -1470)
 material = SubResource("m24")
 
 [node name="Arch3" type="Sprite2D" parent="Path"]
-position = Vector2(9900, 984)
-scale = Vector2(0.860, 0.860)
+position = Vector2(10210, 986)
+scale = Vector2(0.700, 0.700)
 texture = ExtResource("root_arch")
 centered = false
 offset = Vector2(-950, -1470)

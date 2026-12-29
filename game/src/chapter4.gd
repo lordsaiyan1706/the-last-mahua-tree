@@ -104,6 +104,8 @@ func _set_the_place() -> void:
 	place.spare = true
 	place.wild = true
 	scene_air = &"air_night"
+	small.moths = 4
+	small.lights = func() -> Array: return [traveller.position + Vector2(0, -110)] if glow > 0.4 and not _running() else []
 	place.surfaces = [[-900, 15150, &"moss"], [15150, 21150, &"light"], [21150, 28400, &"moss"]]
 	place.zones = [
 		{from = -2000.0, to = 9700.0, ease = 900.0, beds = {&"air_night": 0.85}, details = [place.OWL, place.TWIG, place.TWIG]},

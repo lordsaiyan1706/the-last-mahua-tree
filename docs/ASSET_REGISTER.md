@@ -134,6 +134,13 @@ All our own; no outside pictures or recordings.
 | `game/assets/environment/ridge/sky_*`, `range_*`, `forest_*`, `slope_*`, `knoll_*`, `lens_*` | painted by `art/studio/highland.py`, our own code |
 | `game/assets/environment/story/road`, `homes`, `flame`, `high`, `wind_rows`, `dancer`, `cloth` | painted by `art/studio/story_more.py`, our own code and marks |
 
+## Small lives and new music, 0.32, 29 Dec 2026
+| What | Where from |
+|---|---|
+| `game/assets/environment/life/*` (kingfisher, dragonfly, night moth) | painted by `art/studio/small.py`, our own code |
+| Music `chase`, `battle`, `wall` | ElevenLabs Music v2.5, paid Starter plan; recordings in `art/music`, prepared by `art/studio/songs.py`. Eight takes were made, three are used |
+| Music `returns` | cut from the lead's own title song |
+
 ## The title screen, 29 Dec 2026
 | What | Where from |
 |---|---|

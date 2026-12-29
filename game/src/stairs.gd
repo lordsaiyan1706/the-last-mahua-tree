@@ -61,6 +61,14 @@ func _set_the_place() -> void:
 	place.spare = true
 	place.windy = true
 	place.wild = true
+	small.butterflies = 3
+	small.dragonflies = 4
+	small.fisher = true
+	small.leaping = true
+	small.waters = func() -> Array:
+		var out: Array = []
+		for i in POOLS.size(): if _brimming(i): out.append([POOLS[i][0], POOLS[i][1], _level[i]])
+		return out
 	place.surfaces = [[-900, 14600, &"moss"]]
 	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_dawn": 0.70}, details = [place.BIRDS, place.BIRDS, place.TWIG, place.DRIP]}]
 	place.arrivals = [{at = 2150.0, zoom = 0.88, seconds = 5.0}, {at = 10150.0, zoom = 0.88, seconds = 6.0}]
@@ -338,6 +346,7 @@ func _let_it_go() -> void:
 	place.hush(1.0, 4.0)
 	everywhere = true
 	Sound.play(&"flood", 0.85, 0.8, 0, 2)
+	Sound.play(&"returns", 0.75)
 	shake(10.0, 5.0)
 	bloom.flow = 1.0
 	_joy = 6.0

@@ -96,6 +96,15 @@ func _set_the_place() -> void:
 	place.spare = true
 	place.windy = true
 	place.wild = true
+	small.butterflies = 3
+	small.dragonflies = 4
+	small.birds = 3
+	small.fisher = true
+	small.leaping = true
+	small.waters = func() -> Array:
+		var out: Array = []
+		for w in $Waters.get_children(): if w is Water and w.name != "Well" and w.life > 0.3 and not riding: out.append([w.position.x, w.position.x + w.size.x, w.position.y])
+		return out
 	place.surfaces = [[-900, 6850, &"moss"], [6850, 7900, &"stone"], [7900, 12300, &"leaf"], [12300, 27000, &"moss"]]
 	place.zones = [
 		{from = -2000.0, to = 3350.0, ease = 700.0, beds = {&"air_dawn": 0.70}, details = [place.BIRDS, place.BIRDS, place.TWIG]},

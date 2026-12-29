@@ -1,4 +1,4 @@
-"""The songs. Four recordings made with ElevenLabs (art/music, chosen by the lead) become what the game plays: loops without a seam, and
+"""The songs. Recordings made with ElevenLabs (art/music, chosen by the lead) become what the game plays: loops without a seam, and
 one track for each scene that plays by itself. All are quiet on purpose, with their rumble held back, so that a voice stands clear of them.
     python3 songs.py"""
 import os, re, subprocess, tempfile
@@ -61,3 +61,8 @@ save("story_l", lay(38.0, (theme, 9, 0, 38, 1.0, 1.5, 6)), -23)
 save("story_l_end", lay(30.0, (theme, 30, 0, 30, 1.0, 2.0, 6)), -22)
 save("story_r", lay(34.0, (spirits, 6, 0, 20, .8, 1.0, 5), (theme, 4, 13, 21, .9, 4, 5)), -23)
 save("story_r_end", lay(30.0, (theme, 18, 0, 30, 1.0, 1.5, 6)), -21)
+# 0.32: music only where it is needed. The two duels and the flights had loops of our own out of sine waves (sound.py still makes them); now real drums of the same family.
+chase, battle, wall = (even(load(n)) for n in ("chase", "battle", "wall")); battle = battle[:int(39.6 * SR)]               # before its last blow rings out
+save("chase", loop(chase, 1.8), -18); save("battle", loop(battle, 1.9), -19)
+save("returns", lay(15.2, (theme, 51, 0, 15.2, 1.0, 1.6, 5)), -21)                                                       # what comes back: the light in the bamboo, the water on its stairs
+save("wall", lay(23.6, (wall, 0, 0, 8.3, 1.0, .3, 1.0), (wall, 15.6, 8.3, 15.2, .9, .3, 4)), -23)                      # the painted wall remembers: the old woman hums, then a girl with her

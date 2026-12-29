@@ -66,6 +66,11 @@ func _set_the_place() -> void:
 	place.windy = true
 	place.wild = true
 	scene_air = &"air_night"
+	small.moths = 5
+	small.lights = func() -> Array:
+		var out: Array = [lamp.heart()] if lamp.open else []
+		for i in _posts.size(): if burning[i]: out.append(_posts[i].lamp.at)
+		return out
 	place.surfaces = [[-900, 14600, &"moss"]]
 	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_night": 0.85}, details = [place.OWL, place.TWIG, place.TWIG]}]
 	place.frames = [

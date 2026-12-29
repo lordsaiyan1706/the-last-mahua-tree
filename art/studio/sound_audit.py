@@ -7,7 +7,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); D =
 BEDS = set(re.findall(r'&"(\w+)"', re.search(r"const BEDS.*", open(f"{ROOT}/game/src/sound.gd").read())[0]))
 made = {n: k for k, v in (json.load(open(BOOK)) if os.path.exists(BOOK) else {}).items() for n in v.get("files", [])}
 OLD_SFX = ("root_up", "root_down", "lid_", "post_light", "briar", "gust", "screen", "canes_bow", "ridge_wind", "canes_sing", "grass_", "wood_")
-MUSIC = ("prologue", "story_", "theme", "spirit", "dance", "ride", "hum")
+MUSIC = ("prologue", "story_", "theme", "spirit", "dance", "ride", "hum", "chase", "battle", "returns", "wall")
 
 
 def measure(f):

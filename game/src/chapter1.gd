@@ -73,6 +73,8 @@ func _set_the_place() -> void:
 	place.windy = true
 	place.wild = true
 	place.spare = true
+	small.butterflies = 4
+	small.birds = 4
 	place.surfaces = [[-900, 7180, &"moss"], [7180, 15240, &"leaf"], [15240, 18100, &"earth"], [18100, 24000, &"leaf"]]
 	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
 	place.zones = [

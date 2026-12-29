@@ -2,7 +2,7 @@
 
 Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
 
-282 files, 30.4 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+284 files, 32.2 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
 
 | Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
 |---|---|---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | basket_2 | 0.35 | -33.8 | -10.7 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
 | basket_3 | 0.37 | -33.4 | -10.0 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
 | basket_4 | 0.35 | -36.3 | -10.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
-| battle | 20.00 | -17.5 | 0.1 | 285 | loop | our own code (`art/studio/sound.py`) | peak at the limit |
+| battle | 37.70 | -19.1 | -3.8 | 721 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
 | bloom | 2.60 | -9.8 | 0.1 | 30 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | boing | 0.70 | -18.6 | -1.0 | 6 | short | our own code (`art/studio/sound.py`) |  |
 | breath | 6.50 | -15.3 | -6.0 | 96 | loop | our own code (`art/studio/sound.py`) |  |
@@ -36,7 +36,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | canes_bow | 2.98 | -18.1 | -7.1 | 59 | short | ElevenLabs Sound Effects v3, paid plan |  |
 | canes_sing | 12.00 | -22.9 | -10.5 | 181 | loop | ElevenLabs Sound Effects v3, paid plan |  |
 | caught | 1.20 | -17.1 | -1.1 | 13 | short | our own code (`art/studio/sound.py`) |  |
-| chase | 18.00 | -14.5 | -0.8 | 262 | loop | our own code (`art/studio/sound.py`) |  |
+| chase | 46.20 | -18.0 | -0.8 | 933 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
 | clack_0 | 0.42 | -35.1 | -7.3 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
 | clack_1 | 0.42 | -34.8 | -7.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
 | clack_2 | 0.42 | -32.3 | -7.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
@@ -145,6 +145,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | reach_2 | 2.40 | -13.9 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | remember_in | 1.40 | -18.2 | -6.5 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music` |  |
 | remember_out | 1.40 | -20.2 | -9.4 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music` | starts 63 ms late |
+| returns | 15.20 | -21.1 | -6.4 | 287 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
 | ride | 44.52 | -20.0 | -3.9 | 868 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
 | ridge_wind | 13.00 | -24.5 | -12.9 | 240 | loop | ElevenLabs Sound Effects v3, paid plan |  |
 | river | 12.50 | -15.3 | -4.0 | 182 | loop | our own code (`art/studio/sound.py`) |  |
@@ -282,6 +283,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | wade_4 | 0.41 | -32.8 | -7.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
 | wade_5 | 0.41 | -33.8 | -6.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
 | wake | 6.00 | -11.5 | 0.1 | 75 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 158 ms late |
+| wall | 23.60 | -23.0 | -11.5 | 389 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
 | wings | 0.80 | -15.5 | -1.9 | 10 | short | our own code (`art/studio/sound.py`) |  |
 | wood_0 | 0.29 | -30.3 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
 | wood_1 | 0.29 | -29.4 | -6.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |

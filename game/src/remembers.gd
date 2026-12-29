@@ -69,6 +69,7 @@ func _go_back() -> void:
 	remembering = true
 	_ring = 60.0
 	Sound.play(&"remember_in", 0.8, 1.0, 0, 2)
+	_dust_of_time(-1.0)
 	if not _remembered:
 		_remembered = true
 		place.glance(Vector2.INF, 0.86, 5.0)                       # the first time, the picture opens on what was here
@@ -80,7 +81,36 @@ func _let_go() -> void:
 	if _inside(false): return
 	remembering = false
 	Sound.play(&"remember_out", 0.8)
+	_dust_of_time(1.0)
 	if not traveller.is_on_floor(): _slow = 0.22
+
+
+## Dust of the place, all over the picture: it rises when she goes back, as if the years were lifted, and falls when she returns.
+func _dust_of_time(way: float) -> void:
+	if Graphics.now.specks == 0: return
+	var half := get_viewport_rect().size * 0.5 / camera.zoom
+	var p := CPUParticles2D.new()
+	p.texture = dot
+	p.one_shot = true
+	p.explosiveness = 0.75
+	p.amount = 90 if Graphics.now.specks == 2 else 36
+	p.lifetime = 1.9
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(half.x, 60.0)
+	p.position = Vector2(camera.position.x, traveller.position.y - (20.0 if way < 0.0 else 330.0))
+	p.direction = Vector2(0, way)
+	p.spread = 14.0
+	p.gravity = Vector2(0, way * 60.0)
+	p.initial_velocity_min = 60.0
+	p.initial_velocity_max = 260.0
+	p.scale_amount_min = 0.05
+	p.scale_amount_max = 0.17
+	p.color = Color(1.3, 1.0, 0.60, 0.75) if way < 0.0 else Color(0.62, 0.66, 0.62, 0.55)
+	p.color_ramp = ($Pollen as CPUParticles2D).color_ramp
+	add_child(p)
+	move_child(p, traveller.get_index())
+	p.finished.connect(p.queue_free)
+	p.emitting = true
 
 
 ## Would she be caught inside something, once it is there again?

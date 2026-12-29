@@ -126,9 +126,31 @@ The lead: "the mix is clean now", "make changes to other levels now". The full m
 **Tests:** 24 groups, no failures, among them the clumsy players of The Lamp Road and the Ridge.
 
 **Not done, and why**
-- *Chapter 2, layered flood song; Chapter 3, dawn tones in the bamboo; a wordless hum in Chapter 5:* these are music. New music is the lead's to decide.
-- *Kingfisher, rocking lily pads, rain splashes on decks, soft edges on shades, moths at her light:* new animation for each; left for a next round so that this one can be judged first.
+- *Dawn music in the bamboo, a hum in Chapter 5; kingfisher, lily pads, rain splashes, soft edges on shades, moths:* done in 0.32, below.
 - *Pitch for each pool of the Water Stairs:* its place is heard instead; a pitch would have been a note.
 - *Real 2D lights:* as before.
 
 **Not known:** no person has played or heard these levels in this version.
+
+## 0.32, 29 Dec 2026: music in four places, and small lives
+The lead asked for more music "only where necessary", in the same vibe, and for more animation.
+
+**Music.** Walking stays without music. It was judged necessary in four places:
+| Where | What | From |
+|---|---|---|
+| The flights: Chapter 1, Chapter 5, and now the climb out of the grey in Chapter 6 | `chase`: barrel drums, clay pots, ankle bells, a loop of 46 s | new, replaces our own synthetic loop |
+| The two duels: the Choked Root, the Pale Moth | `battle`: slow heavy six, low strings, a loop of 38 s | new, replaces our own synthetic loop |
+| What comes back: light in the bamboo, water on the stairs | `returns`, 15 s | cut from the title song |
+| The painted wall remembers: Chapter 5, the Stepped Well | `wall`, 24 s: an old woman hums, then a girl with her | new |
+
+The drums are 2 to 4 dB quieter than the loops they replace. "Music: off" silences all four. No take holds the brush's knock as a figure standing alone (measured). The two takes made for `returns` came out as bare humming, too near to the grandmother's own, and were not used. The old loops can be made again: `chase()` and `battle()` in `sound.py`, no longer in its list so that they do not overwrite these. "Gondi" here means instruments and colour described to a machine; it is **not** authentic Gond music, and nobody should call it that.
+
+**Small lives** (`game/src/life.gd`): butterflies by day that settle and leave when she is close, and shelter from the storm; night moths round the lamp, the burning posts, her own light; dragonflies, a diving kingfisher and leaping fish over living water; far birds crossing; lily leaves that rock when a ring or she herself reaches them; rain that bursts where it lands. They keep near the camera, are gone while Baghdev is there, and go out with "small particles: none".
+
+**Things that already were there move more:** shades trail smoky edges behind their speed; dust rises when she remembers and falls when she lets go; the grass feels the staff and the bloom; a turtle breathes out bubbles' rings before it dives; light runs along the woken veins to the heart and the walls inside the tree breathe with the roots; birds leave the crown in the last dawn.
+
+**Corrected:** a root arch in Chapter 6 ended in a flat cut over a pit.
+**Tried and taken out:** hearth smoke in the past. The houses there are still painted as ruins, so smoke made no sense.
+
+**Measured:** frame time the same as 0.31 on the same machine (Chapter 2 278 against 288 ms, Chapter 3 176 against 181, software renderer). **Tests:** 25 groups, no failures; new: `tests/life.gd`.
+**Not known:** nobody has heard this music in the game or played this version; the takes were chosen by measurement, not by ear.

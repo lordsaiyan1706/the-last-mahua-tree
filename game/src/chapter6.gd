@@ -28,6 +28,8 @@ var _veins := {}
 var _smoke: ColorRect
 var _threads: Array[ColorRect] = []
 var _airs: Array[Dictionary] = []
+var _pulses := {}
+var _walls: Array[Sprite2D] = []
 
 
 func _ready() -> void:
@@ -81,6 +83,8 @@ func _set_the_place() -> void:
 	place.spare = true
 	place.wild = true
 	scene_air = &"air_night"
+	small.moths = 3
+	small.lights = func() -> Array: return BUDS.keys().filter(func(k: StringName) -> bool: return lit[k]).map(func(k: StringName) -> Vector2: return BUDS[k])
 	place.surfaces = [[-900, 3300, &"moss"], [3300, 11900, &"earth"], [11900, 15200, &"wood"]]
 	var below := func() -> float: return (1.0 - _aloft()) * (0.5 if climbing_out else 1.0)
 	place.zones = [
@@ -173,6 +177,18 @@ func _glow_of_things(delta: float) -> void:
 	for k: StringName in lit:
 		var v := _veins[k] as Line2D
 		if lit[k]: v.default_color = v.default_color.lerp(Color(1.35 + 0.25 * sin(_time * 1.6), 0.86, 0.40, 0.8), 1.0 - exp(-0.8 * delta))
+	# light runs along every waking vein to the heart, and the walls breathe with the roots
+	for k: StringName in lit:
+		if not lit[k]: continue
+		var v := _veins[k] as Line2D
+		if not _pulses.has(k): _pulses[k] = spot(Vector2.ZERO, Vector2(120, 120), Color(1.7, 1.1, 0.5, 0.0))
+		var u := fposmod(_time / 3.1 + BUDS[k].x * 0.001, 1.0)
+		var at := u * (v.points.size() - 1)
+		_pulses[k].position = v.points[int(at)].lerp(v.points[mini(int(at) + 1, v.points.size() - 1)], fmod(at, 1.0))
+		_pulses[k].modulate.a = 0.8 * sin(PI * u)
+	if _walls.is_empty(): for n in $Path.get_children(): if n is Sprite2D and (n.name.begins_with("Hall") or n.name.begins_with("Wall") or n.name.begins_with("Side")): n.set_meta(&"wide", n.scale.x); _walls.append(n)
+	var lung := sin(_time / LUNG * TAU)
+	for n in _walls: if absf(n.position.x - camera.position.x) < 1800.0: n.scale.x = float(n.get_meta(&"wide")) * (1.0 + 0.011 * lung)
 	$Heart.scale = Vector2.ONE * (1.0 + 0.010 * sin(_time * (1.2 + 1.4 * float(lit.values().count(true)) / 3.0)))
 	$Heart/Awake.modulate.a = move_toward($Heart/Awake.modulate.a, 1.0 if heart_open else 0.22 * lit.values().count(true), delta * 0.5)
 
@@ -261,6 +277,7 @@ func _own_feeling() -> StringName:
 
 func _beds() -> void:
 	Sound.bed(&"theme", 1.0 * dawn)
+	Sound.bed(&"chase", 0.5 if climbing_out else 0.0)
 	if _airs.is_empty():
 		for d: Array in DRAFTS: _airs.append(Sound.thing(&"breath", Vector2(d[0], 0.0), 0.0, 620.0))
 		_airs.append(Sound.thing(&"air_fade", Vector2.ZERO, 0.0, 1200.0))
@@ -346,6 +363,11 @@ func _day() -> void:
 	for i in 3:                                                    # the birds come back, one kind after another
 		Sound.play_at(StringName("song_%d" % i), camera.position + Vector2([-620.0, 540.0, -180.0][i], -260.0), 0.34)
 		await wait(2.5)
+	var birds := Node2D.new()                                      # and then all of them, out of the crown and over it
+	birds.set_script(load("res://src/flock.gd"))
+	birds.z_index = 1
+	add_child(birds)
+	birds.call(&"rise", Vector2(12500, TOP - 260.0), Vector2(330, -95), 11, 900.0, 0.22)
 	$Petals.emitting = true
 	let_go(traveller.position + Vector2(0, -140), 9)
 	await wait(7.0)

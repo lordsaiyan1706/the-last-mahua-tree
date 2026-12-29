@@ -66,6 +66,9 @@ func _set_the_place() -> void:
 	place.spare = true
 	place.windy = true
 	place.wild = true
+	small.butterflies = 3
+	small.dragonflies = 3
+	small.waters = func() -> Array: return [[6200.0, 8700.0, $Waters/Well.position.y]] if $Waters/Well.visible else []
 	place.surfaces = [[-900, 5700, &"earth"], [5700, 9250, &"stone"], [9250, 14300, &"earth"]]
 	var high_up := func() -> float: return smoothstep(-200.0, -900.0, traveller.position.y)
 	var deep_down := func() -> float: return smoothstep(1050.0, 1500.0, traveller.position.y)
@@ -318,6 +321,7 @@ func _patterns() -> void:
 	place.hush(0.0, 1.5)
 	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
 	await wait(1.8)
+	Sound.play(&"wall", 0.75)                                     # she hums while it is painted again; then a girl with her
 	for k: String in ["Tree", "Deer", "People", "Birds"]:
 		var m := ($Patterns.get_node(k) as Sprite2D).material as ShaderMaterial
 		create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 3.0).set_trans(Tween.TRANS_SINE)

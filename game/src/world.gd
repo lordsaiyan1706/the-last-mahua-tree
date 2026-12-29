@@ -39,6 +39,8 @@ var _dust: CPUParticles2D
 var _add := CanvasItemMaterial.new()
 var _ray := PhysicsRayQueryParameters2D.new()
 const Place := preload("res://src/place.gd")
+const Life := preload("res://src/life.gd")
+var small: Life = Life.new()              # butterflies, moths, dragonflies, a kingfisher, drops of rain: what the level asks for
 var place: Place = Place.new()            # what this place does to the ear, the eye and the wind; empty lists change nothing
 
 @onready var camera: Camera2D = $Camera
@@ -64,6 +66,10 @@ func open_world() -> void:
 	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
 	place.world = self
 	add_child(place)
+	small.world = self
+	add_child(small)
+	move_child(small, traveller.get_index())
+	small.people()
 	settle_camera()
 
 

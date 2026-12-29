@@ -54,6 +54,8 @@ func _set_the_place() -> void:
 	place.windy = true
 	place.wild = true
 	scene_air = &"ridge_wind"
+	small.butterflies = 2
+	small.birds = 5
 	place.surfaces = [[-900, 700, &"moss"], [700, 15000, &"grass"]]
 	place.zones = [
 		{from = -2000.0, to = 1000.0, ease = 1000.0, beds = {&"air_bamboo": 0.70}, details = [place.CLACK, place.BIRDS]},

@@ -67,6 +67,8 @@ func _set_the_place() -> void:
 	place.windy = true
 	place.wild = true
 	scene_air = &"air_ruin"
+	small.butterflies = 4
+	small.birds = 3
 	place.surfaces = NOW
 	var now := func() -> float: return 1.0 - past
 	place.zones = [
@@ -271,6 +273,7 @@ func _patterns() -> void:
 	place.hush(0.0, 1.5)
 	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
 	await wait(1.8)
+	Sound.play(&"wall", 0.75)                                     # she hums while it is painted again; then a girl with her
 	for k: String in ["Tree", "Deer", "People", "Birds"]:
 		var m := ($Patterns.get_node(k) as Sprite2D).material as ShaderMaterial
 		create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 3.4).set_trans(Tween.TRANS_SINE)

@@ -367,6 +367,7 @@ func _struck(at: Vector2, radius: float, power: int) -> void:
 	var round_her := radius > 200.0
 	if not round_her: _arc()
 	Sound.play(&"swing", 0.45, randf_range(0.9, 1.15) - 0.12 * power)
+	if traveller.is_on_floor(): _thump = Vector4(at.x, traveller.position.y, 0.0, 0.22 + 0.10 * power)          # the grass feels the staff
 	for f in get_tree().get_nodes_in_group(&"foe"):
 		if (f.call(&"heart") as Vector2).distance_to(at) > radius + (60.0 if f is Choked else (95.0 if f is PaleMoth else 34.0)): continue
 		if f.call(&"take", traveller.position, power, round_her):
@@ -394,6 +395,8 @@ func _arc() -> void:
 func _bloomed() -> void:
 	Sound.play(&"bloom", 0.85)
 	shake(7.0, 0.5)
+	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 1.0)
+	place.gust(0.8)
 	var at := traveller.position + Vector2(0, -98)
 	for k in 3:
 		var s := spot(at, Vector2(80, 80), [Color(1.0, 0.86, 0.5, 0.9), Color(1.0, 0.55, 0.2, 0.7), Color(0.5, 1.0, 0.9, 0.4)][k])

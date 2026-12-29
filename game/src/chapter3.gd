@@ -60,6 +60,8 @@ func _set_the_place() -> void:
 	place.windy = true
 	place.wild = true
 	scene_air = &"air_bamboo"
+	small.butterflies = 4
+	small.rain = func() -> float: return storm
 	place.surfaces = [[-900, 9800, &"moss"], [9800, 21500, &"earth"], [21500, 26600, &"moss"]]
 	var dry := func() -> float: return 1.0 - storm
 	place.zones = [
@@ -316,6 +318,7 @@ func freed_the_moth() -> void:
 	focus = Vector2(23160, 120)
 	focus_zoom = 0.60
 	moth.soar(6.5)
+	Sound.play(&"returns", 0.75)
 	place.hush(1.0, 6.0)
 	create_tween().tween_property(self, ^"dawn", 1.0, 5.0).set_trans(Tween.TRANS_SINE)
 	for c: Sprite2D in $Path.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Painted")):
@@ -323,7 +326,7 @@ func freed_the_moth() -> void:
 		let_go(Vector2(c.position.x, 300.0), 2)
 		if _joined < 3: Sound.play_at(StringName("song_%d" % _joined), Vector2(c.position.x, -200.0), 0.34); _joined += 1            # cane by cane, and with each a bird
 		await wait(0.42 if _joined > 2 else 1.3)
-	await wait(2.4)
+	await wait(3.6)
 	finished = true
 	_the_end("The Bamboo Realm", "End of Chapter Three", "ridge")
 
