@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 		_wary = move_toward(_wary, 1.0 if gap < 560.0 else 0.0, delta * 2.5)
 		_phase += delta
 		frame = ALERT if _wary > 0.5 else GRAZE[int(_phase * 0.7) % 2]
-		if gap < 330.0 or (gap < 460.0 and absf(traveller.velocity.x) > 300.0): _fled = true; _phase = 0.0; Sound.play(&"hooves", 0.7)
+		if gap < 330.0 or (gap < 460.0 and absf(traveller.velocity.x) > 300.0): _fled = true; _phase = 0.0; Sound.play_at(&"snort", position, 0.5, 1.0, 3); Sound.play_at(&"hooves", position, 0.75)
 		return
 	_speed = move_toward(_speed, SPEED, 1500.0 * delta)
 	position.x += _speed * delta

@@ -18,3 +18,54 @@ The research was written before The Lamp Road, The Ridge of Winds and the volume
 | Switch for the shaking picture | Was already there (Graphics, Light and effects) | |
 
 Found on the way: "Leaves and dust in the air" had no effect on the title screen. It has now.
+
+## The shared systems (29 Dec 2026)
+
+One script, `game/src/place.gd`, belongs to every level. A chapter only fills in lists; empty lists change nothing, so the other levels play as they did.
+
+| System | How | Who uses it now |
+|---|---|---|
+| Ground underfoot | Bodies called Bough, Log, Bridge, Lift are wood, stones are stone, `metadata/surface` says otherwise, `surfaces` names the open ground. Steps, landings and dust follow | Chapter 1: moss, leaves, earth, wood, stone |
+| Air of a place, layers, details | `zones`: beds, walls (reverb), single sounds that come from somewhere, never closer than 2.4 s apart | Chapter 1, five zones |
+| Wind | One gust crosses the picture; leaves, grass, dust in the air and the sound of the air follow the same front | Chapter 1 |
+| Framing | `frames` compose stretches of the road, `arrivals` open the picture once, `glance` leans towards something. None takes the controls | Chapter 1: 4 frames, 3 arrivals |
+| Silence | `hush(to, seconds)` | Chapter 1 |
+| Animals | `gentle.gd`: langur, peafowl, deer, small birds have a voice when first met, and start when she lands hard close by. `flock.gd`: birds that flee | Chapter 1 (`wild`) |
+| Light that goes out | `dim_pool` in `world.gd` | Chapter 1 |
+
+Not made: a separate "beat controller". The held moments keep `_moment` and `_moment_over`, which every chapter already uses; the free ones are `glance`, `hush` and `gust`, which is all a beat needed.
+In all chapters, birds, deer hooves and wings now come from where they are.
+
+## Chapter 1, the pilot (29 Dec 2026)
+
+**Picture**
+- The earth is painted as far down as the camera looks; the black pillars and slabs are gone.
+- The foreground has its own shapes: leaves over the golden wood, bare twigs and dead grass in the grove, hanging roots under the vault (`art/studio/front.py`).
+- Figures on near trunks are quieter while the forest is faded and brighten with it.
+- A trunk whose foot was cut off flat at a ledge now stands on it.
+
+**The six moments** (she keeps her freedom in the first four)
+1. *First silence*, x 7900: birds leave, every sound goes, the sun goes out of the grove, for about eight seconds. Some of the cold stays until a light holds the Fade back.
+2. *The Fade comes*, x 9270: all sound drains, birds burst past her from behind, then it is there, heard from the side where it is.
+3. *The vault*: walls to hear, drips from different places, the picture opens; both lamps lit, the gate sinks and lets light in.
+4. *The scarf over the gully*: once, the cloth fills, a gust comes, the picture opens.
+5. *The Mahua*: seen from x 19900 already; when she touches it, colour, gold light, flowers of memory and one held tone come and go together.
+6. *The petal*: near silence, then one petal comes down to her hand. Nothing is said.
+
+**Sound:** 25 prompts, 60 takes, 38 recordings kept, about 670 credits. Prompts, model, date, plan: `art/sfx/prompts.json`; cutting: `art/studio/sfx_forest.py`. Two cues are our own (`stone_wakes`, `tree_remembers`). "Wake" is no longer heard in Chapter 1. Takes that fell into the rhythm of the brush were thrown away.
+
+**Measured** (software renderer, one machine; says nothing about a phone or a Mac): 2 to 6 % more time per frame than 0.28, close to the noise of the measurement; pictures in memory 299 → 328 MB. `tests/cost.gd`.
+The mix, from film: the forest −21 to −30 dB, the petal scene down to about −60 and then −44.
+
+**Tests:** `tests/place.gd` (18 checks) and every older suite, 20 groups, no failures.
+
+**Left out, and why**
+- *Falling Mahua flowers along the road:* only at the tree, and only as memory. A road full of petals would hide the one petal that matters.
+- *Stone footsteps in the vault:* its floor is painted as earth and roots, so it sounds like that. Only the stone itself sounds of stone.
+- *Her breath after running:* it would be a voice for her, which she has never had. To be decided by the lead.
+- *Lights that cast light:* the research itself advises against them.
+
+**Not known:** nobody has heard any of this. It was chosen by measurement and by looking at pictures of the sound. No phone, Mac or Windows PC has been measured.
+
+## Chapters 2 to 6
+Wait for the lead's word on Chapter 1, as the task says.

@@ -122,7 +122,7 @@ func dress(place: Node) -> void:
 			if not n is ColorRect: continue
 			var needed: bool = (layer == "Far" and n.name.begins_with("Mist")) or (layer == "Near" and n.name.begins_with("Rays"))
 			n.visible = now.air == 2 or (needed and (now.air == 1 or layer == "Far"))
-	for n: String in ["Pollen", "FallingLeaves"]:           # fireflies are not touched: in some places she needs them
+	for n: String in ["Pollen", "FallingLeaves", "DryFall", "Remembered"]:           # fireflies are not touched: in some places she needs them
 		var p := place.get_node_or_null(n) as CPUParticles2D
 		if p == null: continue
 		if not p.has_meta(&"all"): p.set_meta(&"all", p.amount)

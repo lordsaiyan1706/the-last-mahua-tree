@@ -40,6 +40,7 @@ SOIL = BARK_RED
 DEEP_EARTH = (30, 17, 12)                        # what the ground sinks into; the scenes' Deep polygons carry the same colour
 VAULT = (15500, 16200, 17700, 18300)              # where the ground is dark and damp: fades in, in, out, out
 HANG, FADE = 640, (330, 600)                     # how far down the ground is painted, and where it sinks into the dark
+if __name__ == "__main__": HANG, FADE, DEEPEST = 1500, (900, 1500), 1910          # here the earth is painted as far down as the camera ever looks (floor_line 1900); other chapters set their own
 LOG_AT = 110                                     # the golden forest's log, moved along
 
 

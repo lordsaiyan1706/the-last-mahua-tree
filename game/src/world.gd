@@ -38,6 +38,8 @@ var _feet: Array[Sprite2D] = []
 var _dust: CPUParticles2D
 var _add := CanvasItemMaterial.new()
 var _ray := PhysicsRayQueryParameters2D.new()
+const Place := preload("res://src/place.gd")
+var place: Place = Place.new()            # what this place does to the ear, the eye and the wind; empty lists change nothing
 
 @onready var camera: Camera2D = $Camera
 @onready var traveller: Traveller = $Traveller
@@ -60,6 +62,8 @@ func open_world() -> void:
 	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
 	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
 	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
+	place.world = self
+	add_child(place)
 	settle_camera()
 
 
@@ -127,6 +131,7 @@ func _light_pool(p: Dictionary) -> void:
 	spot(Vector2(p.x, p.y + 16.0), Vector2(p.half * 1.5, 62.0), c).rotation = p.get("slope", 0.0)
 	c.a = 0.10 * p.power
 	spot(Vector2(p.x + 40.0, p.y - 150.0), Vector2(p.half * 0.9, 330.0), c)
+	p.sprites = [get_child(traveller.get_index() - 1), get_child(traveller.get_index() - 2)]
 	var beam := ColorRect.new()
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/rays.gdshader")
@@ -137,6 +142,17 @@ func _light_pool(p: Dictionary) -> void:
 	beam.position = Vector2(p.x - p.half * 1.25, p.y - 1180.0)
 	add_child(beam)
 	move_child(beam, traveller.get_index())
+	p.beam = m
+	p.full = p.power
+
+
+## The light of a pool goes, or comes back. to: 0..1 of what it was.
+func dim_pool(p: Dictionary, to: float, seconds: float) -> void:
+	var t := create_tween().set_parallel()
+	t.tween_method(func(v: float) -> void:
+		p.power = p.full * v
+		(p.beam as ShaderMaterial).set_shader_parameter(&"strength", 0.34 * p.power), float(p.power) / maxf(0.01, p.full), to, seconds)
+	for i in 2: t.tween_property(p.sprites[i], ^"modulate:a", [0.10, 0.34][i] * float(p.full) * to, seconds)
 
 
 func add_lamp(at: Vector2, ground: float, power := 1.0) -> Dictionary:
@@ -177,13 +193,16 @@ func _make_shadows() -> void:
 ## Her weight arrives: earth and leaves fly to both sides, grass bows away in a ring, wood gives, and the picture sinks a little.
 func _touchdown(impact: float) -> void:
 	var hard := clampf((impact - 250.0) / 900.0, 0.0, 1.0)
-	Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.85), lerpf(1.18, 0.86, hard))
-	if hard > 0.55: Sound.play(&"step", 0.5, 0.6, 5)
+	if place.surfaces.is_empty():
+		Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.85), lerpf(1.18, 0.86, hard))
+		if hard > 0.55: Sound.play(&"step", 0.5, 0.6, 5)
+	else: place.land(impact, hard)
 	_dip.y += 60.0 + 330.0 * hard
 	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 0.35 + 0.65 * hard)
 	if hard > 0.8: shake(3.5, 0.18)
 	for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 12.0, -3.0), way, 0.35 + 0.65 * hard)
 	if hard > 0.35:
+		_dust.color = place.dust()
 		_dust.position = traveller.position
 		_dust.restart()
 	# what she lands on gives and springs back
@@ -242,8 +261,10 @@ func _kick_up(_delta: float) -> void:
 
 
 func _step(foot: int, strength: float) -> void:
-	Sound.play(&"step", 0.10 + 0.26 * strength, randf_range(0.9, 1.12), 5)
+	if place.surfaces.is_empty(): Sound.play(&"step", 0.10 + 0.26 * strength, randf_range(0.9, 1.12), 5)
+	else: place.step(strength)
 	if strength < 0.7: return
+	_dust.color = place.dust()
 	_dust.position = traveller.puppet.foot_world[foot]
 	_dust.restart()
 
@@ -372,10 +393,11 @@ func update_air() -> void:
 # ------------------------------------------------------------------ camera
 
 func _zoom_here() -> float:
-	return 1.0 if still else (focus_zoom if focus != Vector2.INF else float(mood(traveller.position.x).zoom))
+	return 1.0 if still else (focus_zoom if focus != Vector2.INF else float(mood(traveller.position.x).zoom) * place.zoom)
 
 
 func move_camera(delta: float) -> void:
+	place.frame(delta)
 	var slow := focus != Vector2.INF
 	_shake = move_toward(_shake, 0.0, _shake_fade * delta)
 	for i in 2:
@@ -407,7 +429,7 @@ func move_camera(delta: float) -> void:
 
 func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
-	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift))
+	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look
 	return Vector2(clampf(p.x, half.x, maxf(half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
 
 

@@ -75,3 +75,6 @@ Nobody can be trapped at a lift any more. Lesson from two levels in a row: the a
 ## 0.27, 29 Dec 2026: the skip sign goes when the scene is over
 
 ## 0.28, 29 Dec 2026: the storyteller's 17 oldest lines, recorded again on the paid plan
+
+## 0.29, 29 Dec 2026: Chapter 1 as the benchmark
+The sound crash is cured, four volumes, ground underfoot, places, wind, animals with voices, six moments. All in [CINEMATIC_LOG.md](CINEMATIC_LOG.md). Next: the lead hears and plays Chapter 1; then Chapters 2 to 6.

@@ -1,0 +1,328 @@
+{
+ "Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "moss_0",
+   "moss_1",
+   "moss_2",
+   "moss_3",
+   "moss_4",
+   "moss_5"
+  ],
+  "recordings": {
+   "steps_moss.mp3": "q7rwIa9eKsS6l9O8pgHp"
+  }
+ },
+ "Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "leaf_0",
+   "leaf_1",
+   "leaf_2",
+   "leaf_3",
+   "leaf_4",
+   "leaf_5"
+  ],
+  "recordings": {
+   "steps_leaf.mp3": "hp6gMz731ncEo1ZaWUkv"
+  }
+ },
+ "Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "stone_0",
+   "stone_1",
+   "stone_2",
+   "stone_3",
+   "stone_4",
+   "stone_5"
+  ],
+  "recordings": {
+   "steps_stone.mp3": "yLi3PoXrSQt5hzyVGeUP"
+  }
+ },
+ "A light person lands with bare feet on mossy earth after a jump, one soft low thud, a little loose soil and leaf litter settling, close, dry": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "land_moss_0",
+   "land_moss_1",
+   "land_moss_2"
+  ],
+  "recordings": {
+   "land_moss_0.mp3": "xko4KDK5kYoDL5KeETvp",
+   "land_moss_2.mp3": "FYTeso3PbkW5GSvnvczj",
+   "land_moss_1.mp3": "CRLZuFE5pLVnMlcCpl8l"
+  }
+ },
+ "A light person lands with bare feet on a thick living tree branch after a jump, one hollow wooden thump, the branch creaks once, close, dry": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "land_wood_0",
+   "land_wood_1",
+   "land_wood_2"
+  ],
+  "recordings": {
+   "land_wood_0.mp3": "nLohhPMOstlq6OdAytlO",
+   "land_wood_1.mp3": "4150xRw19FFNVA3T16T8",
+   "land_wood_2.mp3": "2Gu3lnscVDBMOJcp5mTP"
+  }
+ },
+ "A light person lands with bare feet on a stone floor after a jump, one short firm slap with fine grit scattering, close, no echo": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "land_stone_0",
+   "land_stone_1",
+   "land_stone_2"
+  ],
+  "recordings": {
+   "land_stone_0.mp3": "2oeDczHXL3HtvaFMFqsw",
+   "land_stone_1.mp3": "HGLH309kpjdj9LWOxHsN",
+   "land_stone_2.mp3": "kFodgziFObzaDEht8ynk"
+  }
+ },
+ "A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "flock_0",
+   "flock_1",
+   "flock_2"
+  ],
+  "recordings": {
+   "flock_0.mp3": "2seJLleBzK6PKnkU2XMD",
+   "flock_1.mp3": "Gf0hbLx9EkJuPxbiC1IS",
+   "flock_2.mp3": "BhtRt3JnlsjDXadlpEdA"
+  }
+ },
+ "Fine dry dust and chalk run across an old stone surface, then the stone gives one very low soft resonant hum that fades, close, no voice, no bell": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "dust"
+  ],
+  "recordings": {
+   "dust.mp3": "VMiLTKYRFKq1o1dpJ7OA"
+  }
+ },
+ "Dry twigs snapping one at a time on a forest floor, some distance away, five separate small cracks with silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "twig_0",
+   "twig_1",
+   "twig_2"
+  ],
+  "recordings": {
+   "twigs.mp3": "UlydNN7ZGSvVHpxo8NZF"
+  }
+ },
+ "Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "basket_0",
+   "basket_1",
+   "basket_2",
+   "basket_3",
+   "basket_4"
+  ],
+  "recordings": {
+   "basket.mp3": "i53qk7WyFRvzjE2SCNfe"
+  }
+ },
+ "Calm early morning in a tall Indian deciduous forest, light air in many leaves high above, a few small birds far away, wide, no insects close by, no water, no wind on the microphone, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_dawn"
+  ],
+  "recordings": {
+   "air_dawn.mp3": "l4s9XBl5nbbFQ2zw0Jg4"
+  }
+ },
+ "Thin dry wind through bare branches and dead leaves in an empty forest, papery whisper, very quiet, no birds, no insects, no voices, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_pale"
+  ],
+  "recordings": {
+   "air_pale.mp3": "v1a3AxiibTgbJSkagjg6"
+  }
+ },
+ "Still air inside a large dry cave under old tree roots, low soft room tone, faint slow breath of air, very quiet, no drips, no voices, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_cave"
+  ],
+  "recordings": {
+   "air_cave.mp3": "VDd2PflF71knUnhMA0Zi"
+  }
+ },
+ "A great mass of dry leaves, ash and brittle twigs rushing forward over the ground without stopping, dry rasping hiss, no roar, no voice, no fire, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_fade"
+  ],
+  "recordings": {
+   "air_fade.mp3": "GXLaHWldMoWb75ta6HQU"
+  }
+ },
+ "Indian grey langur monkey, two deep hollow whooping calls, from far away through a dense forest, natural field recording, nothing else": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "langur_0",
+   "langur_1",
+   "langur_2"
+  ],
+  "recordings": {
+   "langur_0.mp3": "UFaJWuLcYMtDxiwAt6HH",
+   "langur_1.mp3": "xjP4vagjmdaqhgHgzibs",
+   "langur_2.mp3": "puryDwcWnrfBgI8zRYeH"
+  }
+ },
+ "Indian peafowl calling once in the distance, across a quiet forest, natural field recording, nothing else": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "peafowl_0",
+   "peafowl_1"
+  ],
+  "recordings": {
+   "peafowl_1.mp3": "1q5LJ5cSkATMUH7uFh4F",
+   "peafowl_0.mp3": "tF0DjSmHggmAnUPHuVhx"
+  }
+ },
+ "Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "snort_0",
+   "snort_1",
+   "snort_2"
+  ],
+  "recordings": {
+   "snort_1.mp3": "knzZxGQWIyHklKZOI0uu",
+   "snort_2.mp3": "GpTLi2mil2Q4YQckSjVN",
+   "snort_0.mp3": "oc4Stpk9EkemTq3LyD3A"
+  }
+ },
+ "Oriental magpie robin, one short sweet whistled song phrase, a single bird, near, quiet forest behind, natural field recording": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "song_0"
+  ],
+  "recordings": {
+   "robin.mp3": "APL9bzg18vjYXNJTXke2"
+  }
+ },
+ "Coppersmith barbet, a slow even series of six hollow tuk notes, a single bird in a tall tree, some distance away, natural field recording": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "song_1"
+  ],
+  "recordings": {
+   "barbet.mp3": "LsIeB7MPgq4crHeTxMQF"
+  }
+ },
+ "Red-vented bulbul, three short bright chirps, a single bird, near, natural field recording, nothing else": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "song_2"
+  ],
+  "recordings": {
+   "bulbul.mp3": "1SQQxTI7zZRIyD7ZerYS"
+  }
+ },
+ "A long cotton scarf snaps open and fills with wind, one soft deep flap, then the cloth hums and flutters briefly, close, outdoors": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "scarf_open"
+  ],
+  "recordings": {
+   "scarf_open.mp3": "VP1lpOYKQO7eP8K0uogE"
+  }
+ },
+ "Thick living roots growing fast and winding round each other, straining green wood, slow creaks and fibres stretching, moving from near to far, no impact, dry": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "roots_grow"
+  ],
+  "recordings": {
+   "roots_grow.mp3": "UOQCep7p5777yRhIdt3Z"
+  }
+ },
+ "Wide deep chasm, steady hollow wind rising up from far below along rock walls, low and airy, no whistling, no birds, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_chasm"
+  ],
+  "recordings": {
+   "air_chasm.mp3": "c7YnKMA5gpIRMqOHfAME"
+  }
+ },
+ "Single water drops falling one at a time into a small still pool on stone, clear round plinks, close, little echo, about eight drops with long silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "drip_0",
+   "drip_1",
+   "drip_2",
+   "drip_3",
+   "drip_4"
+  ],
+  "recordings": {
+   "drips.mp3": "3pZ3M60LEvQk6ywu8jnt"
+  }
+ },
+ "A heavy gate of woven roots sinks slowly into the earth inside a stone hall, low wooden groan, soil trickling, ends with one soft settling thud": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "gate_sink"
+  ],
+  "recordings": {
+   "gate_sink.mp3": "NCFpEQbFjrekueqGusKw"
+  }
+ }
+}

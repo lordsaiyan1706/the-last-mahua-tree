@@ -26,7 +26,7 @@ def backdrop(x):
     return sum(ys) / len(ys) if ys else 1000
 
 
-S = Stage(["golden", "chapter1"], ground, 21); R, mat, put, node = S.R, S.mat, S.put, S.node
+S = Stage(["golden", "chapter1", "front"], ground, 21); R, mat, put, node = S.R, S.mat, S.put, S.node
 fallers = []
 flip = lambda: R.random() < .5
 
@@ -62,7 +62,7 @@ for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84
     for c in spread(-300, W + 400, step * (.62 if name == "Distance" else 1), step * .26):
         if abs(c - MAHUA_X) < 900 and name == "Near": continue
         if abs(c - MAHUA_X) < 420: continue
-        put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", **D))
+        put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", **D, **({} if kind else dict(figures=.45))))
         if 4700 < c < 7300: put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
     leaves = {"_far": "ab", "_mid": "abc", "": "abc"}[kind]
     for c in spread(-300, W + 400, 1000 if name != "Near" else 860, 220):
@@ -154,7 +154,7 @@ for x, y in ((11930, 830), (12420, 770)):
     w = BOOK["platform_1"]["walk"][2]; a = node("Bough", "StaticBody2D", J, position=f"Vector2({x + w / 2:.0f}, {y})", script=S.script("crumble"), metadata__half=w / 2.0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["crumble"]]\n', 1); put("platform_1", a, -10, -60, 1.0, False, mat("depth", tint="Color(0.78, 0.74, 0.70, 1)"), name="Picture")
     h = w / 2; S.solid("Shape", a, [(-h, 6), (-h + 40, 0), (0, -9), (h - 60, 4), (h - 20, 14), (h - 20, 30), (-h, 26)], True)
-for x, k, s, way in ((9720, "a", .74, 1), (10060, "c", .66, -1), (10960, "b", .78, 1), (11480, "a", .70, 1), (13020, "c", .84, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
+for x, k, s, way in ((9720, "a", .74, 1), (10060, "c", .66, -1), (10960, "b", .78, 1), (11480, "a", .70, 1), (13070, "c", .62, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
     put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); fallers.append(S.nodes.pop())
 S.folk([(500, 9400), (9500, 12000), (17300, 20900)], ["langur", "slab_0", "tortoise", "peacock", "stag", "slab_1", "fawn"], ["parrot", "finch"], (1, 2, 2, 0), 7, avoid=(2620, 17925))
@@ -164,17 +164,22 @@ node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {
 first = next(i for i, n in enumerate(S.nodes) if 'parent="Path"' in n and 'type="Sprite2D"' in n); S.nodes[first:first] = fallers
 L, at, up = layer("Front", -.32)
 dark = lambda b=2.0, w=6.0, an=1.0: mat("depth", wind=w, anchor=an, tint="Color(0.075, 0.105, 0.075, 1)")
+deck = lambda c: "roots" if 15500 < c < 17950 else ("twigs" if c > 7500 else "bough")         # leaves over the golden wood, bare twigs over the grove, roots under the vault
 for c in spread(100, W, 1350, 200):
     if abs(c - MAHUA_X) < 1500 or 12300 < c < 15300 or 2900 < c < 4300: continue
+    if deck(c) != "bough": k = deck(c); put(f"{k}_{R.randrange(2)}", L, at(c), walk(c) + (walk(c) - 230 - 1080) * .32 * .55 - (1130 if 9240 < c < 15300 else 960) + (-40 if k == "roots" else -190), R.uniform(.95, 1.15), flip(), dark(1.5, 3.0 if k == "roots" else 5.0, 0.0)); continue
     here = walk(c)                                                                  # leaves hang above where she really walks
     put("bough_soft", L, at(c), here + (here - 230 - 1080) * .32 * .55 - (1130 if 9240 < c < 15300 else 960) + R.uniform(-50, 20), R.uniform(.85, 1.0), flip(), dark(1.5, 7.0, 0.0), R.uniform(-.05, .05))
 for c in spread(200, W, 1250, 260):
     if abs(backdrop(c) - ground(c, 0)) > 130 or 8200 < c < 15200 or 17700 < c < 19500 or abs(c - MAHUA_X) < 1500: continue
+    if bare(c): put(f"dry_{R.randrange(2)}", L, at(c), up(c) + 560, R.uniform(.9, 1.2), flip(), dark(2.0, 9.0)); continue
     put(R.choice(["bush_0", "fern_0", "tuft_0", "tuft_1"]) + "_soft", L, at(c), up(c) + 545, R.uniform(1.4, 1.9), flip(), dark())
 
 # ------------------------------------------------------------------ light and air
 S.dust("Pollen", 0, 0, 1300, 700, 90, 10.0, -3, 20, .04, .16, "1.6, 1.15, 0.5, 0.75"); S.dust("FallingLeaves", 0, -300, 1300, 260, 14, 11.0, 16, 34, .26, .46, "1, 0.86, 0.6, 1", S.tex("leaf"), 90, False, 14)
 S.dust("Embers", 16500, 780, 1200, 420, 70, 8.0, -7, 14, .05, .20, "1.9, 0.95, 0.32, 0.9", sway=10)
+S.dust("DryFall", MAHUA_X, 160, 620, 120, 12, 9.0, 15, 26, .30, .50, "0.86, 0.46, 0.30, 1", S.tex("leaf"), 80, False, 12)         # the bare tree still lets go of a leaf now and then
+S.dust("Remembered", MAHUA_X, 40, 640, 170, 90, 5.5, 34, 22, .42, .78, "1.9, 1.5, 0.8, 1", S.tex("petal"), 90, True, 18, emitting="false", one_shot="true", explosiveness=0.25)     # flowers that are only a memory: gone before they reach the ground
 S.dust("Petal", MAHUA_X - 160, 60, 60, 10, 3, 9.0, 13, 12, .3, .4, "1.15, 1.05, 0.82, 1", S.tex("petal"), 100, False, 8, emitting="false", one_shot="true")
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.06\nglow_hdr_threshold = 0.82\nadjustment_enabled = true\nadjustment_contrast = 1.06\nadjustment_saturation = 1.08\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 1100)", zoom="Vector2(1.25, 1.25)")
