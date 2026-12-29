@@ -172,5 +172,6 @@ def cover():
 
 
 among("Cover", cover)
-i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Traveller"); late = [n for n in S.nodes if HEAD.search(n)[1] in ("Told", "Told2", "Lamps") or HEAD.search(n)[2].startswith("Lamps")]; rest = [n for n in S.nodes if n not in late]; i = rest.index(next(n for n in rest if HEAD.search(n)[1] == "Traveller")); S.nodes[:] = rest[:i] + late + rest[i:]          # drawn behind her
+Z = node("Corner", "Node2D", position=f"Vector2(29862, {land_(30090) + 10 - 797 * .74:.0f})", scale="Vector2(0.74, 0.74)"); node("Stone", "Sprite2D", Z, texture=S.tex("corner", "story"), centered="false", modulate="Color(0.78, 0.78, 0.80, 1)"); node("Well", "Sprite2D", Z, texture=S.tex("corner_well", "story"), centered="false", modulate="Color(0.92, 0.88, 0.82, 1)", material=mat("grow", True, grown=0.0))      # one more piece of the wall, by itself
+i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Traveller"); late = [n for n in S.nodes if HEAD.search(n)[1] in ("Told", "Told2", "Lamps", "Corner") or HEAD.search(n)[2].startswith(("Lamps", "Corner"))]; rest = [n for n in S.nodes if n not in late]; i = rest.index(next(n for n in rest if HEAD.search(n)[1] == "Traveller")); S.nodes[:] = rest[:i] + late + rest[i:]          # drawn behind her
 print(S.write("chapter5", "Chapter5", "chapter5"), "nodes")

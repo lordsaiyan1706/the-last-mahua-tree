@@ -66,3 +66,4 @@ chase, battle, wall = (even(load(n)) for n in ("chase", "battle", "wall")); batt
 save("chase", loop(chase, 1.8), -18); save("battle", loop(battle, 1.9), -19)
 save("returns", lay(15.2, (theme, 51, 0, 15.2, 1.0, 1.6, 5)), -21)                                                       # what comes back: the light in the bamboo, the water on its stairs
 save("wall", lay(23.6, (wall, 0, 0, 8.3, 1.0, .3, 1.0), (wall, 15.6, 8.3, 15.2, .9, .3, 4)), -23)                      # the painted wall remembers: the old woman hums, then a girl with her
+save("story_w", lay(44.0, (spirits, 0, 0, 25, .9, 1.0, 6), (theme, 9, 19.5, 24.5, .8, 5, 6)), -22)                      # The Stepped Well: the dry year, and one jar

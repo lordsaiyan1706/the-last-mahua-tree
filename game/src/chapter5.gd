@@ -98,16 +98,22 @@ func _learn_quietly() -> void:
 	_stone.power = 0.8
 
 
-func _state() -> Dictionary: return {tended = tended, door = door_open, cube = $Cube.position.x, wall = broken}
+func _state() -> Dictionary: return {tended = tended, door = door_open, cube = $Cube.position.x, wall = broken, shown = shown}
 func _restore(from: Dictionary) -> void:
 	tended = from.get("tended", false)
 	door_open = from.get("door", false)
 	broken = from.get("wall", false)
+	shown = from.get("shown", false)
 	$Cube.position.x = from.get("cube", $Cube.position.x)
 	if traveller.wisdom.has(&"memory"): _learn_quietly()
 
 
-func _settle() -> void: if door_open: $Door.position.y -= 520.0
+func _settle() -> void:
+	if door_open: $Door.position.y -= 520.0
+	if not shown and not finished: return
+	_kept = 1.0
+	for k: String in ["Patterns/Tree", "Patterns/Deer", "Patterns/People", "Patterns/Birds", "Corner/Well"]: ((get_node(k) as Sprite2D).material as ShaderMaterial).set_shader_parameter(&"grown", 1.0)
+	if shown and not finished: _petal_comes(CORNER + Vector2(-20, -330))
 
 
 func _cinematic() -> Node: return (load("res://src/story.gd") as GDScript).new()
@@ -346,7 +352,8 @@ func _touchable() -> StringName:
 	if not traveller.wisdom.has(&"memory") and near($Memory.position): return &"memory"
 	if not tended and past > 0.6 and near($Times/Sapling.position): return &"sapling"
 	if past > 0.6: for i in _lamps.size(): if _lamps[i].left < 1.0 and near((_lamps[i].node as Node2D).position): return StringName("lamp_%d" % i)
-	if not finished and near(Vector2(28920, on_land(28920)), 240.0): return &"patterns"
+	if not finished and not shown and near(Vector2(28920, on_land(28920)), 240.0): return &"patterns"
+	if not finished and shown and near(CORNER, 190.0, 120.0): return &"corner"
 	return &""
 
 
@@ -372,12 +379,12 @@ func _touch(what: StringName) -> void:
 			Sound.play(&"roots_grow", 0.55, 0.9, 0, 2)
 			shake(5.0, 1.0)
 		&"patterns": _patterns()
+		&"corner": _corner()
 		_: if String(what).begins_with("lamp_"): _keep(String(what).to_int())
 
 
 ## What was lost comes back to the wall, and from there to everything.
 func _patterns() -> void:
-	finished = true
 	_moment(Vector2(28940, -60), 0.86)
 	_look_slow = 0.7
 	place.hush(0.0, 1.5)
@@ -391,7 +398,74 @@ func _patterns() -> void:
 		await wait(2.6)
 	place.hush(1.0, 6.0)
 	create_tween().tween_property(self, ^"_kept", 1.0, 6.0)
-	await wait(6.0)
+	await wait(3.4)
+	# a last piece of the wall. Nobody stands there, and a brush is heard
+	place.hush(0.15, 1.2)
+	focus = CORNER + Vector2(-60, -250)
+	focus_zoom = 1.0
+	await wait(1.9)
+	var last := ($Corner/Well as Sprite2D).material as ShaderMaterial
+	create_tween().tween_method(func(v: float) -> void: last.set_shader_parameter(&"grown", v), 0.0, 1.0, 5.2).set_trans(Tween.TRANS_SINE)
+	for i in 3:
+		Sound.play(&"dust", 0.9, 1.06 - 0.05 * i)
+		await wait(1.7)
+	await _petal_comes(CORNER + Vector2(-20, -330))
+	shown = true
+	place.hush(1.0, 4.0)
+	_look_slow = 1.5
+	_moment_over()
+
+
+# ------------------------------------------------------------------ the last corner: where to go now
+# Four paintings came back because she touched the wall. The fifth comes by itself: steps, going down to water. The petal waits beside it until she
+# lays her hand on it. Nothing is said.
+
+const CORNER := Vector2(30090, 326)
+var shown := false
+var _guide: Array[Node2D] = []
+
+
+func _petal_comes(to: Vector2) -> void:
+	var from := traveller.position + Vector2(60, -190)
+	var glow := spot(from, Vector2(150, 150), Color(1.0, 0.66, 0.26, 0.0))
+	var petal := Sprite2D.new()
+	petal.texture = load("res://assets/environment/golden/petal.webp")
+	petal.modulate = Color(1.7, 1.35, 0.9, 0.0)
+	petal.scale = Vector2.ONE * 0.8
+	petal.z_index = 3
+	add_child(petal)
+	_guide = [petal, glow]
+	var t := create_tween().set_parallel()
+	for n in _guide: n.position = from; t.tween_property(n, ^"position", to, 2.6).set_trans(Tween.TRANS_SINE)
+	t.tween_property(petal, ^"modulate:a", 0.9, 0.8)
+	t.tween_property(glow, ^"modulate:a", 0.6, 0.8)
+	t.tween_property(petal, ^"rotation", 2.4, 2.6)
+	await t.finished
+
+
+## She lays her hand on it. The petal knocks twice; the third does not come.
+func _corner() -> void:
+	finished = true
+	_moment(CORNER + Vector2(-90, -230), 1.24)
+	_look_slow = 1.0
+	place.hush(0.0, 1.2)
+	traveller.reach()
+	await wait(1.0)
+	var last := $Corner/Well as Sprite2D
+	Sound.play(&"memory", 0.4, 0.9)
+	create_tween().tween_property(last, ^"modulate", Color(1.5, 1.4, 1.2), 2.4)
+	await wait(1.6)
+	for i in 2:
+		if i > 0: await wait(0.17)
+		Sound.play(&"tap", 0.34, 1.32)
+		if not _guide.is_empty():
+			var t := create_tween()
+			t.tween_property(_guide[0], ^"offset:y", 16.0, 0.06)
+			t.tween_property(_guide[0], ^"offset:y", 0.0, 0.13)
+	await wait(1.7)
+	Sound.play(&"drip_1", 0.5)                                   # far down behind the picture, water
+	await wait(1.2)
+	for n in _guide: create_tween().tween_property(n, ^"modulate:a", 0.0, 1.4)
 	_look_slow = 1.5
 	_the_end("The Lost Patterns", "End of Chapter Five", "well")
 
@@ -406,6 +480,7 @@ func _own_hint() -> StringName:
 	if watcher.awake and x > 11180.0 and x < 11600.0: return &"hide"
 	if light_index == 6 and past < 0.3 and _lamps[0].left <= 0.0 and x > 15900.0 and x < 16800.0: return &"kept_lamp"
 	if light_index == 7 and past < 0.3 and not broken and _lamps[2].left <= 0.0 and x > 19150.0 and x < 19560.0: return &"heavy"
+	if shown and not finished and x < 29700.0: return &"corner"
 	return &"run" if fade.running and x < CHASE_FROM + 600.0 else &""
 
 

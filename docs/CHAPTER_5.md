@@ -19,6 +19,7 @@ First version, 28 Dec 2026; the Watcher comes back since 0.33. `game/scenes/chap
 | 20770 to 22360 | The stone and the door | roots hold the stone now. Push it then; it stays where she left it |
 | 22770 to 27370 | The chase | rubble, a lost bridge, and a gate that was shut then but is open now |
 | 28920 | The wall | the patterns come back, and the colours with them |
+| 30090 | The last corner | a fifth picture paints itself: a well. She lays her hand on it (0.34) |
 
 She cannot let go of a memory while she stands inside something that is solid now: it waits for her.
 

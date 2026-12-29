@@ -41,6 +41,18 @@ func _go() -> void:
 				await process_frame
 				if c.director == null and not c.busy: break
 		_say(began and c.director == null and not c.busy, "Chapter %d opens with its scene, and it can be skipped" % (k + 1))
+	j.write("well", {})
+	j.go("well")
+	var well := await _until("Well")
+	var tells: bool = well != null and well.director != null
+	var lasted := 0
+	while tells and well.director != null and lasted < 4200: await process_frame; lasted += 1
+	await _frames(20)
+	_say(tells and well.director == null and not well.busy, "The Stepped Well opens with the dry year, and hands over by itself after %d s" % (lasted / 60))
+	j.go("chapter6")
+	await _until("Chapter6")
+	for i in 5: await process_frame
+	if current_scene.director != null: await _frames(200); current_scene.director._skip(); await _frames(120)
 	var six := current_scene
 	six.light_index = 6
 	six.heart_open = true

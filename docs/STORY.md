@@ -25,7 +25,10 @@ No line, title, hint or menu says who the petal is. There are only habits:
 | 4 | all of them had told her: let go. Then humming in the dark, and chalk lines in the empty corner | *"She knew the tune."* |
 | 5 | the light is smaller; she holds it tighter | it knocks twice. The third does not come |
 | 5, in play | remembering near the last wall (x 23290), a woman is painting there. She knocks her brush, stops, and turns round to the girl | only who remembers just there meets her. Nothing points to it |
-| 6 | why the old woman always stopped before the end | *"Because when a story ends, the one who told it is gone."* |
+| 5, the last wall | four paintings return when she touches the wall; a fifth paints itself, steps going down to water. Nobody holds the brush | the petal waits beside it, and knocks twice when she lays her hand there. The third does not come |
+| Stepped Well | the dry year: everyone leaves, and a young woman in red still carries one jar a day, half of it into the forest | *"We asked her who it was for. She only laughed."* She stops before something very large, and one flower opens |
+| Stepped Well, its end | the still water shows the great tree bare, with one bud. The petal comes down over it and pales | what the bud will need |
+| 6 | the same bud, painted on the wall at home. The old woman tells the children the story, reaches it, and lays the brush down | *"Every spring she stopped before the end."* *"Now she knew why."* *"Because when a story ends, the one who told it is gone."* The bud brightens as the petal pales |
 | 6, the last bud | the petal goes to the bud, comes back once, and she lets it go | |
 | After | the families are home; the corner is painted; the teller is old; *"And now you tell it."* | the girl knocks her brush on the bowl: two quick, one after a breath |
 
@@ -55,8 +58,12 @@ godot --path game res://scenes/chapter4.tscn -- --opening
 ```
 Test: `godot --headless --fixed-fps 60 --path game -s res://tests/story.gd`
 
+## 0.34: one run from the last wall to the heart
+The lead, playing: the well came with no scene and no payoff, and Chapter 6 opened on a line nobody could place. The scenes above for 5, the well and 6 were made to follow from each other: the wall shows the well, the well shows the bud, the bud is the one she never painted open. New words, written by the assistant and approved by the lead: *"There was a year the rain forgot us."*, *"Every evening she climbed down, and came back with one jar."*, *"Half of it she drank. The other half, she carried into the forest."*, *"We asked her who it was for. She only laughed."*, *"Now she knew why."* They are nobody's traditional story **[REVIEW]**.
+Pictures: `art/studio/story_well.py`. Voice: `art/voice/well.mp3`, unaltered. Music: `story_w`, cut from the lead's songs.
+
 ## Not used any more
-Recorded, but no longer in a scene: `voice_2_0` to `voice_2_4`, `voice_4_3` to `voice_4_6`.
+Recorded, but no longer in a scene: `voice_6_0`, `voice_2_0` to `voice_2_4`, `voice_4_3` to `voice_4_6`.
 
 ## Opening scenes of the two new levels, 0.23
 Both now play on the grandmother's wall, like those of the chapters (`game/src/story.gd`, pictures by `art/studio/story_more.py`). **The Lamp Road:** she lights the lamp at the last house, and one after the other they burn all the way to the tree; then they go out again, the furthest first, and she with the last. **The Ridge of Winds:** the petal goes up over the painted bamboo and the high land paints itself under it; a young woman dances before it in the light of one lamp, her shadow on the hills, until the wind takes her red cloth; then that wind comes over the real ridge, down to a girl with a red scarf.

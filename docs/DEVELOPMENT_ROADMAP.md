@@ -90,3 +90,6 @@ Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fu
 
 ## 0.33, 29 Dec 2026: the Watcher comes back
 [Chapter 5](CHAPTER_5.md) has a new stretch: the Watcher follows light. Played only by the automated player. Next: the lead plays it.
+
+## 0.34, 29 Dec 2026: the last wall, the well and the heart are one story
+[STORY.md](STORY.md). Next: does a person who has not been told understand it?

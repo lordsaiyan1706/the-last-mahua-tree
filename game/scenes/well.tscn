@@ -67,11 +67,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/pillar_0.webp" id="pillar_0"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/slab_now.webp" id="slab_now"]
 [ext_resource type="Texture2D" path="res://assets/environment/village/mural_worn.webp" id="mural_worn"]
-[ext_resource type="Texture2D" path="res://assets/environment/village/mural_deer.webp" id="mural_deer"]
+[ext_resource type="Texture2D" path="res://assets/environment/story/well_full.webp" id="well_full"]
 [ext_resource type="Shader" path="res://shaders/grow.gdshader" id="s_grow"]
-[ext_resource type="Texture2D" path="res://assets/environment/village/mural_people.webp" id="mural_people"]
-[ext_resource type="Texture2D" path="res://assets/environment/village/mural_tree.webp" id="mural_tree"]
-[ext_resource type="Texture2D" path="res://assets/environment/village/mural_birds.webp" id="mural_birds"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/bough.webp" id="bough"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/pillar_2.webp" id="pillar_2"]
 [ext_resource type="Script" path="res://src/then.gd" id="g_then"]
@@ -106,6 +103,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/feather.webp" id="feather"]
 [ext_resource type="Script" path="res://src/foe.gd" id="g_foe"]
 [ext_resource type="Script" path="res://src/water.gd" id="g_water"]
+[ext_resource type="Texture2D" path="res://assets/environment/golden/mahua_wood.webp" id="mahua_wood"]
+[ext_resource type="Texture2D" path="res://assets/environment/bloom/sprouts.webp" id="sprouts"]
 [ext_resource type="Texture2D" path="res://assets/environment/gond/peacock.webp" id="peacock"]
 [ext_resource type="Script" path="res://src/gentle.gd" id="g_gentle"]
 [ext_resource type="Texture2D" path="res://assets/environment/gond/leafy_1.webp" id="leafy_1"]
@@ -358,23 +357,11 @@ shader = ExtResource("s_grow")
 shader_parameter/grown = 0.0
 
 [sub_resource type="ShaderMaterial" id="m38"]
-shader = ExtResource("s_grow")
-shader_parameter/grown = 0.0
-
-[sub_resource type="ShaderMaterial" id="m39"]
-shader = ExtResource("s_grow")
-shader_parameter/grown = 0.0
-
-[sub_resource type="ShaderMaterial" id="m40"]
-shader = ExtResource("s_grow")
-shader_parameter/grown = 0.0
-
-[sub_resource type="ShaderMaterial" id="m41"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.05
 shader_parameter/wind = 3.0
 
-[sub_resource type="ShaderMaterial" id="m42"]
+[sub_resource type="ShaderMaterial" id="m39"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.22
 shader_parameter/wind = 3.0
@@ -394,7 +381,7 @@ size = Vector2(152, 156)
 [sub_resource type="RectangleShape2D" id="box_380_720"]
 size = Vector2(380, 720)
 
-[sub_resource type="ShaderMaterial" id="m43"]
+[sub_resource type="ShaderMaterial" id="m40"]
 shader = ExtResource("s_depth")
 shader_parameter/wind = 1.2
 
@@ -407,7 +394,7 @@ glow_intensity = 0.7
 glow_bloom = 0.0
 glow_hdr_threshold = 1.0
 
-[sub_resource type="ShaderMaterial" id="m44"]
+[sub_resource type="ShaderMaterial" id="m41"]
 shader = ExtResource("s_vignette")
 
 [node name="Well" type="Node2D"]
@@ -3728,29 +3715,11 @@ texture = ExtResource("mural_worn")
 centered = false
 modulate = Color(0.66, 0.66, 0.68, 1)
 
-[node name="Deer" type="Sprite2D" parent="Patterns"]
-texture = ExtResource("mural_deer")
+[node name="Well" type="Sprite2D" parent="Patterns"]
+texture = ExtResource("well_full")
 centered = false
-modulate = Color(0.80, 0.76, 0.70, 1)
+modulate = Color(0.86, 0.82, 0.76, 1)
 material = SubResource("m37")
-
-[node name="People" type="Sprite2D" parent="Patterns"]
-texture = ExtResource("mural_people")
-centered = false
-modulate = Color(0.80, 0.76, 0.70, 1)
-material = SubResource("m38")
-
-[node name="Tree" type="Sprite2D" parent="Patterns"]
-texture = ExtResource("mural_tree")
-centered = false
-modulate = Color(0.80, 0.76, 0.70, 1)
-material = SubResource("m39")
-
-[node name="Birds" type="Sprite2D" parent="Patterns"]
-texture = ExtResource("mural_birds")
-centered = false
-modulate = Color(0.80, 0.76, 0.70, 1)
-material = SubResource("m40")
 
 [node name="Overgrown" type="Sprite2D" parent="."]
 position = Vector2(6360, -2640)
@@ -3758,7 +3727,7 @@ scale = Vector2(-0.340, 0.340)
 texture = ExtResource("bough")
 centered = false
 offset = Vector2(-900, 0)
-material = SubResource("m41")
+material = SubResource("m38")
 
 [node name="Overgrown2" type="Sprite2D" parent="."]
 position = Vector2(6690, -2620)
@@ -3766,7 +3735,7 @@ scale = Vector2(0.340, 0.340)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m41")
+material = SubResource("m38")
 
 [node name="Overgrown3" type="Sprite2D" parent="."]
 position = Vector2(7020, -2640)
@@ -3774,7 +3743,7 @@ scale = Vector2(-0.340, 0.340)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m41")
+material = SubResource("m38")
 
 [node name="Overgrown4" type="Sprite2D" parent="."]
 position = Vector2(7350, -2620)
@@ -3782,7 +3751,7 @@ scale = Vector2(0.340, 0.340)
 texture = ExtResource("bough")
 centered = false
 offset = Vector2(-900, 0)
-material = SubResource("m41")
+material = SubResource("m38")
 
 [node name="Overgrown5" type="Sprite2D" parent="."]
 position = Vector2(7680, -2640)
@@ -3790,7 +3759,7 @@ scale = Vector2(-0.340, 0.340)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m41")
+material = SubResource("m38")
 
 [node name="Post" type="Sprite2D" parent="."]
 position = Vector2(6320, -2006)
@@ -3814,7 +3783,7 @@ scale = Vector2(-0.700, 0.700)
 texture = ExtResource("canopy_b")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m42")
+material = SubResource("m39")
 
 [node name="Crown2" type="Sprite2D" parent="Path"]
 position = Vector2(8650, -1250)
@@ -3822,7 +3791,7 @@ scale = Vector2(0.800, 0.800)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m42")
+material = SubResource("m39")
 
 [node name="Crown3" type="Sprite2D" parent="Path"]
 position = Vector2(8500, -2150)
@@ -3830,7 +3799,7 @@ scale = Vector2(0.700, 0.700)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m42")
+material = SubResource("m39")
 
 [node name="Crown4" type="Sprite2D" parent="Path"]
 position = Vector2(5650, -2350)
@@ -3838,7 +3807,7 @@ scale = Vector2(-0.600, 0.600)
 texture = ExtResource("canopy_a")
 centered = false
 offset = Vector2(-850, 0)
-material = SubResource("m42")
+material = SubResource("m39")
 
 [node name="Times" type="Node2D" parent="."]
 
@@ -5488,6 +5457,25 @@ life = 0.95
 mirror = 0.42
 murk = 0.0007
 
+[node name="Memory" type="Node2D" parent="."]
+position = Vector2(8110, 1014)
+scale = Vector2(0.56, -0.56)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Wood" type="Sprite2D" parent="Memory"]
+texture = ExtResource("mahua_wood")
+centered = false
+offset = Vector2(-858, -1373)
+
+[node name="Bud" type="Sprite2D" parent="Memory"]
+texture = ExtResource("sprouts")
+hframes = 8
+frame = 7
+position = Vector2(502, -1073)
+offset = Vector2(0, -92)
+scale = Vector2(0.95, 0.95)
+modulate = Color(0.4, 0.36, 0.34, 1)
+
 [node name="Folk" type="Node2D" parent="."]
 
 [node name="Peacock" type="Sprite2D" parent="Folk"]
@@ -5507,7 +5495,7 @@ scale = Vector2(-0.538, 0.538)
 texture = ExtResource("leafy_1")
 centered = false
 offset = Vector2(-170, -282)
-material = SubResource("m43")
+material = SubResource("m40")
 
 [node name="Langur" type="Sprite2D" parent="Folk"]
 position = Vector2(12620, 903)
@@ -5526,7 +5514,7 @@ scale = Vector2(-0.438, 0.438)
 texture = ExtResource("leafy_0")
 centered = false
 offset = Vector2(-170, -282)
-material = SubResource("m43")
+material = SubResource("m40")
 
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(5080, 896)
@@ -5592,7 +5580,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-material = SubResource("m44")
+material = SubResource("m41")
 
 [node name="Page" type="CanvasLayer" parent="."]
 layer = 10

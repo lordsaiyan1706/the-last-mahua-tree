@@ -2,7 +2,7 @@
 
 Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
 
-284 files, 32.2 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+290 files, 33.2 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
 
 | Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
 |---|---|---|---|---|---|---|---|
@@ -194,6 +194,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | story_l_end | 30.00 | -22.0 | -7.3 | 529 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
 | story_r | 34.00 | -23.0 | -8.9 | 590 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
 | story_r_end | 30.00 | -21.0 | -5.6 | 503 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_w | 44.00 | -22.0 | -8.6 | 764 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 406 ms late |
 | stroke | 0.50 | -18.3 | -1.2 | 7 | short | our own code (`art/studio/sound.py`) |  |
 | surface | 0.50 | -15.7 | -1.0 | 8 | short | our own code (`art/studio/sound.py`) |  |
 | swing | 0.26 | -17.4 | -0.8 | 5 | short | our own code (`art/studio/sound.py`) |  |
@@ -276,6 +277,11 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | voice_r_3 | 2.65 | -31.8 | -11.7 | 35 | short | ElevenLabs voice, paid plan | starts 208 ms late |
 | voice_r_4 | 2.20 | -20.7 | -3.4 | 31 | short | ElevenLabs voice, paid plan | starts 203 ms late |
 | voice_r_5 | 2.53 | -24.7 | -8.0 | 38 | short | ElevenLabs voice, paid plan | starts 202 ms late |
+| voice_w_0 | 3.95 | -22.2 | -7.0 | 54 | short | ElevenLabs voice, paid plan |  |
+| voice_w_1 | 4.65 | -22.2 | -4.9 | 74 | short | ElevenLabs voice, paid plan | starts 66 ms late |
+| voice_w_2 | 4.43 | -21.5 | -1.2 | 67 | short | ElevenLabs voice, paid plan | starts 91 ms late |
+| voice_w_3 | 3.84 | -23.6 | -7.4 | 52 | short | ElevenLabs voice, paid plan | starts 62 ms late |
+| voice_w_4 | 2.10 | -30.5 | -12.7 | 26 | short | ElevenLabs voice, paid plan |  |
 | wade_0 | 0.39 | -27.6 | -7.3 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
 | wade_1 | 0.39 | -30.0 | -7.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
 | wade_2 | 0.39 | -30.3 | -7.3 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |

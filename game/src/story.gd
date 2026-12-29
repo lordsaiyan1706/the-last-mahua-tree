@@ -4,7 +4,7 @@ extends "res://src/wall_set.gd"
 
 const VILLAGE := Vector2(40000, 0)
 const MORNING := {near = Color("ffd68c"), away = Color("7d7a4a"), shade = Color(0.86, 0.80, 0.70), sun = Vector2(0.74, 0.20), zoom = 1.0, lift = 0.0}
-const CARD := {"lamps": ["The Lamp Road", "So that no one had to come home in the dark"], "ridge": ["The Ridge of Winds", "There is nothing up here to hold on to"], "chapter2": ["The River's Memory", "Chapter Two"], "chapter3": ["The Bamboo Realm", "Chapter Three"], "chapter4": ["The Spirit Woods", "Chapter Four"], "chapter5": ["The Lost Patterns", "Chapter Five"], "chapter6": ["The Heart of the Mahua", "Chapter Six"]}
+const CARD := {"well": ["The Stepped Well", "What was, is still under what is"], "lamps": ["The Lamp Road", "So that no one had to come home in the dark"], "ridge": ["The Ridge of Winds", "There is nothing up here to hold on to"], "chapter2": ["The River's Memory", "Chapter Two"], "chapter3": ["The Bamboo Realm", "Chapter Three"], "chapter4": ["The Spirit Woods", "Chapter Four"], "chapter5": ["The Lost Patterns", "Chapter Five"], "chapter6": ["The Heart of the Mahua", "Chapter Six"]}
 const MURAL := "res://assets/environment/village/"
 
 var ending := false                      # after the last chapter
@@ -38,6 +38,7 @@ func play(chapter: Node) -> void:
 		"chapter6": _why()
 		"lamps": _lamps()
 		"ridge": _ridge()
+		"well": _well()
 
 
 func waking() -> float: return _petal.position.x if not _away and _trail.emitting else -1e6
@@ -513,44 +514,213 @@ func _smaller() -> void:
 func _why() -> void:
 	var tree := _paint("tree", 0)
 	_paint("sketch", 0).modulate.a = 0.6
-	_paint("girl", 0)
+	var chalk := _paint("girl", 0)
 	_put(tree, &"drain", WALL.x - 900.0)
-	_place_girl(1260, 1.0)
-	_put_lamp(1015, 0.0)
+	# the bud she has just seen in the water: here it is painted, and shut
+	var bud := _paint("bud", 0)
+	bud.scale = Vector2.ONE * 0.86
+	bud.position = Vector2(1350 - 86, 392 - 203)
+	_put_lamp(1000, 0.0)
 	_lamp_art.modulate.a = 0.0
-	lamp = Vector4(1340, 720, 520, 0.42)
-	var old := _someone("grandmother", 860, 3, 1.4)
-	old.modulate.a = 0.0
-	night = 0.90
+	lamp = Vector4(1350, 300, 330, 0.95)
+	night = 0.98
+	var old := _someone("grandmother", 1130, 3, 1.4)
+	var child := _someone("little_girl", 800, 2, 0.8)
+	var boy := _someone("boy", 640, 5, 0.0)
+	boy.frame = 4
+	_moving.erase(boy)
+	for s: Sprite2D in [old, child, boy]: s.modulate.a = 0.0
 	Sound.play(&"story_6", 0.62)
-	_shot(WALL, _low(1440, 1.18), 1.18, NIGHT)
-	world.page.fade(0.0, 2.0)
-	_move(_low(1400, 1.08), 1.08, 6.0)
-	await _until(1.8)
+	_shot(WALL, Vector2(1352, 330), 2.3, NIGHT)
+	world.page.fade(0.0, 1.8)
+	_turn(bud, &"shine", 0.0, 0.7, 1.8)
+	await _until(2.4)
 	if _over: return
-	_tell("6_0", "Now she knew why the old woman always stopped.", 4.2)
-	await _until(6.6)
-	if _over: return
-	# as it used to be, every evening
-	_girl_way = -1.0
-	_move(_low(1080, 1.08), 1.08, 4.4)
-	_tween(self, ^"lamp", Vector4(985, 800, 620, 0.85), 2.4)
+	# as it used to be, every spring: the lamp, the children, and she, painting up to the last corner
+	_turn(bud, &"shine", 0.7, 0.0, 2.6)
+	_move(_low(1050, 1.06), 1.06, 3.6)
+	_tween(self, ^"lamp", Vector4(1040, 790, 780, 0.88), 2.8)
 	_tween(_lamp_art, ^"modulate:a", 1.0, 1.6)
-	_tween(old, ^"modulate:a", 1.0, 2.2)
-	await _until(9.4)
+	for s: Sprite2D in [old, child, boy]: _tween(s, ^"modulate:a", 1.0, 2.0)
+	await _until(3.6)
 	if _over: return
-	_knock(old, 3, 0.5)
+	_tell("11", "Every spring, the old woman told its story. And every spring, she stopped before the end.", 5.8)
+	await _until(8.0)
+	if _over: return
+	_knock(old, 3, 0.5)                                          # and she lays the brush down
+	await _until(9.8)
+	if _over: return
+	_tween(old, ^"modulate:a", 0.0, 2.2)
+	_tween(boy, ^"modulate:a", 0.0, 1.8)
+	_lamp_to(0.26, 2.4)
+	_tween(_lamp_art, ^"modulate", Color(0.3, 0.26, 0.26, 1.0), 2.2)
 	await _until(11.6)
 	if _over: return
-	_tell("4_7", "Because when a story ends, the one who told it is gone.", 4.6)
-	await _until(15.0)
+	# the child who sat there, and the girl who stands there now
+	_place_girl(800, 1.0)
+	_girl.feeling = &"wonder"
+	var here := _girl.get_parent() as Node2D
+	here.modulate.a = 0.0
+	_tween(here, ^"modulate:a", 1.0, 1.6)
+	_tween(child, ^"modulate:a", 0.0, 1.4)
+	_petal_home = WALL + Vector2(900, 800)
+	_petal_size = 0.7
+	_show_petal(true, 1.6)
+	await _until(13.4)
 	if _over: return
-	_tween(old, ^"modulate:a", 0.0, 2.4)
-	_lamp_to(0.12, 2.6)
-	_tween(_lamp_art, ^"modulate", Color(0.3, 0.26, 0.26, 1.0), 2.4)
-	await _wash(Color(0.01, 0.015, 0.03), 19.6)
+	_move(Vector2(1170, 565), 0.94, 4.4)
+	_tween(self, ^"_petal_home", WALL + Vector2(1290, 330), 3.6)
+	_tween(self, ^"lamp", Vector4(1330, 420, 560, 0.62), 3.4)
+	_tell("w_4", "Now she knew why.", 2.6)
+	_turn(chalk, &"shine", 0.0, 0.7, 3.0)
+	await _until(17.2)
+	if _over: return
+	# the petal beside the bud. The one brightens, and the other pales
+	_turn(bud, &"shine", 0.0, 0.9, 3.0)
+	_tween(_petal, ^"modulate:a", 0.45, 3.6)
+	_tween(_light, ^"modulate:a", 0.22, 3.6)
+	_tween(self, ^"_petal_size", 0.5, 3.6)
+	_tell("4_7", "Because when a story ends, the one who told it is gone.", 4.6)
+	await _until(21.6)
+	if _over: return
+	_tween(self, ^"_petal_home", WALL + Vector2(900, 810), 2.4)
+	await _wash(Color(0.01, 0.015, 0.03), 24.4)
 	if _over: return
 	_lead_on(2, 0.4)
+
+
+# ------------------------------------------------------------------ The Stepped Well: one jar
+
+var _young: Sprite2D                     # a young woman with a jar on her head
+var _stair := 0.0                        # 0..8 down the left side, 9..17 up the right; from 20 on, into the forest
+
+
+func _villager(piece: String, x: float, k: int, frames: int, beat: float, tall := 0.52) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/environment/village/" + piece + ".webp")
+	s.hframes = frames
+	s.centered = false
+	s.offset = Vector2(-110, -326)
+	s.flip_h = x > PANEL + 1100.0
+	if s.flip_h: s.offset.x = -(s.texture.get_width() / float(frames) - 110.0)
+	s.position = Vector2(x, 262.0 + 88.0 * k)
+	s.scale = Vector2.ONE * tall
+	s.set_meta(&"beat", beat)
+	wall.add_child(s)
+	_lamplit(s)
+	_moving.append(s)
+	return s
+
+
+## Where she is on the painted steps.
+func _carry() -> void:
+	var c := PANEL
+	if _stair < 20.0:
+		var down := _stair <= 8.5
+		var u := _stair if down else 17.0 - _stair
+		var k := floorf(u)
+		var y := minf(8.0, k + smoothstep(0.30, 0.75, u - k))
+		var x := 250.0 + 84.0 * (u + 0.15)
+		if u > 7.6: x = lerpf(250.0 + 84.0 * 7.75, 1100.0, (u - 7.6) / 0.9)
+		_young.position = Vector2(c + (x if down else 2200.0 - x), 262.0 + 88.0 * y)
+	else: _young.position = Vector2(c * 2.0 + lerpf(120.0, 1500.0, _stair - 20.0), 974.0)
+	var walks: bool = _young.get_meta(&"walks", false)
+	_young.frame = int(_time * 5.2) % 4 if walks else 3
+	if _away and lamp.w > 0.0 and _young.has_meta(&"lit"): lamp.x = _young.position.x; lamp.y = _young.position.y - 130.0
+
+
+func _well() -> void:
+	var c := PANEL
+	var hole := Control.new()                                      # the water stands behind the steps, and nowhere else
+	hole.position = Vector2(c, 0)
+	hole.size = Vector2(PANEL, 966)
+	hole.clip_contents = true
+	hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wall.add_child(hole)
+	var pool := _paint("pool", 0)
+	pool.reparent(hole, false)
+	_paint("steps", 1)
+	_paint("into", 2)
+	var flower := _paint("one_flower", 2, 0.0)
+	flower.position = Vector2(c * 2.0 + 1560 - 110, 520 - 74)
+	var people: Array[Sprite2D] = [_villager("carrier", c + 196, 0, 4, 1.3), _villager("gatherer_b", c + 368, 1, 3, 0.9), _villager("child", c + 290, 0, 4, 2.2), _villager("carrier_b", c + 2010, 0, 4, 1.2), _villager("waiting", c + 1832, 1, 1, 0.0), _villager("elder", c + 1918, 0, 2, 0.6)]
+	night = 0.26
+	lamp = Vector4(c + 1100, 420, 1500, 0.34)
+	Sound.play(&"story_w", 0.62)
+	_shot(WALL, Vector2(c + 1100, 500), 1.05, NIGHT)
+	world.page.fade(0.0, 2.0)
+	_move(Vector2(c + 1100, 500), 0.80, 5.0)
+	await _until(2.0)
+	if _over: return
+	_tell("w_0", "There was a year the rain forgot us.", 4.2)
+	await _until(3.0)
+	if _over: return
+	# the water goes, and with it the people
+	create_tween().tween_property(pool, ^"position:y", 512.0, 7.0).set_trans(Tween.TRANS_SINE)
+	_tween(self, ^"night", 0.86, 7.0)
+	_tween(self, ^"lamp:w", 0.10, 6.0)
+	for i in people.size():
+		await _until(4.6 + 0.85 * i)
+		if _over: return
+		_tween(people[[2, 4, 1, 3, 5, 0][i]], ^"modulate:a", 0.0, 1.5)
+	await _until(10.2)
+	if _over: return
+	_young = _villager("carrier", 0, 0, 4, 0.0)
+	_moving.erase(_young)
+	_young.texture = load(ART + "young_jar.webp")
+	_young.offset = Vector2(-110, -386)
+	_young.flip_h = false
+	_young.scale = Vector2.ONE * 0.62
+	_young.modulate.a = 0.0
+	_young.set_meta(&"walks", true)
+	_young.set_meta(&"lit", true)
+	_stair = 0.0
+	_tween(_young, ^"modulate:a", 1.0, 0.8)
+	lamp = Vector4(c + 260, 130, 430, 0.02)
+	_lamp_to(0.72, 1.4)
+	_move(Vector2(c + 800, 620), 1.10, 5.4)
+	_tween(self, ^"_stair", 8.5, 5.2)
+	_tell("w_1", "Every evening she climbed down, and came back with one jar.", 5.2)
+	await _until(15.4)
+	if _over: return
+	_young.set_meta(&"walks", false)
+	Sound.play(&"wade_1", 0.4, 0.9)
+	await _until(16.7)
+	if _over: return
+	_young.set_meta(&"walks", true)
+	_tween(self, ^"_stair", 17.0, 6.0)
+	_move(Vector2(c + 1520, 420), 1.02, 6.0)
+	await _until(18.6)
+	if _over: return
+	_tell("w_2", "Half of it she drank. The other half, she carried into the forest.", 5.0)
+	await _wash(Color(0.02, 0.025, 0.05), 23.0)
+	if _over: return
+	_stair = 20.0
+	_young.scale = Vector2.ONE * 1.0
+	lamp.z = 560.0
+	_shot(WALL, Vector2(c * 2.0 + 760, 700), 1.14, NIGHT)
+	_move(Vector2(c * 2.0 + 1420, 660), 1.04, 8.6)
+	_tween(self, ^"_stair", 21.0, 8.4)
+	await _until(25.4)
+	if _over: return
+	_tell("w_3", "We asked her who it was for. She only laughed.", 4.6)
+	await _until(31.4)
+	if _over: return
+	# she stands before something very large, and that is all we are shown
+	_young.set_meta(&"walks", false)
+	await _until(32.4)
+	if _over: return
+	_young.remove_meta(&"lit")
+	_tween(_young, ^"modulate:a", 0.0, 1.6)
+	_tween(self, ^"lamp", Vector4(c * 2.0 + 1590, 500, 420, 0.80), 2.0)
+	_move(Vector2(c * 2.0 + 1600, 560), 1.40, 5.0)
+	Sound.play(&"flower", 0.3, 0.9)
+	_turn(flower, &"grown", 0.0, 1.0, 1.8)
+	_turn(flower, &"shine", 0.0, 0.7, 2.4)
+	await _wash(Color(0.01, 0.015, 0.03), 36.6)
+	if _over: return
+	_young = null
+	_lead_on(2, 0.5)
 
 
 # ------------------------------------------------------------------ The Lamp Road: who lit it
@@ -946,6 +1116,7 @@ func frame(delta: float) -> void:
 	world._picture(delta)
 	if _cloth != null: _dance(delta)
 	_flicker(delta)
+	if _young != null: _carry()
 	if is_instance_valid(_with_picture): _with_picture.position = _look
 	if _petal_free: _petal_at(VILLAGE + village.girl.position + Vector2(78.0, -150.0 + 10.0 * sin(_time * 2.0)))
 	elif _petal_home != Vector2.ZERO: _petal_at(_petal_home + Vector2(sin(_time * 1.3) * 12.0, sin(_time * 2.1) * 9.0))
@@ -982,6 +1153,7 @@ func _skip() -> void:
 
 func _finish() -> void:
 	_reveal()
+	_young = null
 	_cloth = null
 	for g in _ghosts: if is_instance_valid(g): g.queue_free()
 	if world.key == "lamps": for p: Dictionary in world._road + world._posts: p["on"] = false

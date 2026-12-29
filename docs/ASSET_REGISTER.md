@@ -141,6 +141,13 @@ All our own; no outside pictures or recordings.
 | Music `chase`, `battle`, `wall` | ElevenLabs Music v2.5, paid Starter plan; recordings in `art/music`, prepared by `art/studio/songs.py`. Eight takes were made, three are used |
 | Music `returns` | cut from the lead's own title song |
 
+## The dry year, 0.34, 29 Dec 2026
+| What | Where from |
+|---|---|
+| `environment/story/steps`, `pool`, `well_full`, `into`, `one_flower`, `young_jar`, `bud`, `corner`, `corner_well` | painted by `art/studio/story_well.py`, our own code and marks |
+| Voice `voice_w_0` to `voice_w_4` | the same storyteller, eleven_v4, paid Starter plan, only cut: `art/voice/well.mp3` |
+| Music `story_w` | cut from the lead's own songs |
+
 ## The title screen, 29 Dec 2026
 | What | Where from |
 |---|---|

@@ -64,6 +64,7 @@ var _people: Array[Sprite2D] = []
 ## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
 func _set_the_place() -> void:
 	place.spare = true
+	scene_air = &"air_ruin"
 	place.windy = true
 	place.wild = true
 	small.butterflies = 3
@@ -113,7 +114,7 @@ func _settle() -> void:
 		if s != null: s.position = s._home
 
 
-func _cinematic() -> Node: return null
+func _cinematic() -> Node: return (load("res://src/story.gd") as GDScript).new()
 func breath_time() -> float: return super() + 0.7 * lit.values().count(true) + 1.0 * count("Feathers")          # every lamp and every feather here lengthens her memory
 
 
@@ -314,6 +315,7 @@ func _water_returns() -> void:
 	await wait(3.0)
 
 
+## Up here somebody painted the well as it was. Then she looks down: the water has gone still, and shows her what it is for.
 func _patterns() -> void:
 	finished = true
 	_moment(Vector2(7120, -2340), 0.80)
@@ -322,17 +324,51 @@ func _patterns() -> void:
 	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
 	await wait(1.8)
 	Sound.play(&"wall", 0.75)                                     # she hums while it is painted again; then a girl with her
-	for k: String in ["Tree", "Deer", "People", "Birds"]:
-		var m := ($Patterns.get_node(k) as Sprite2D).material as ShaderMaterial
-		create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 3.0).set_trans(Tween.TRANS_SINE)
-		Sound.play(&"dust", 0.9, randf_range(0.94, 1.04))
-		await wait(2.6)
+	var m := ($Patterns/Well as Sprite2D).material as ShaderMaterial
+	create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 5.6).set_trans(Tween.TRANS_SINE)
+	for i in 3: Sound.play(&"dust", 0.9, randf_range(0.94, 1.04)); await wait(2.0)
 	create_tween().tween_property(self, ^"_kept", 1.0, 5.0)
-	focus = Vector2(7120, -900)                                               # the whole place, from its top to its water
-	focus_zoom = 0.40
-	await wait(6.0)
+	await wait(1.6)
+	# down, past everything she climbed, to the water
+	_look_slow = 0.42
+	focus = Vector2(8110, 1270)
+	focus_zoom = 0.86
+	Sound.music_away(5.0)
+	await wait(5.4)
+	Sound.play(&"tree_remembers", 0.40, 0.92, 0, 2)
+	var dusk := spot(Vector2(8110, 1430), Vector2(1500, 1250), Color(0.01, 0.05, 0.08, 0.0), false)          # the water darkens, so that it can show something
+	move_child(dusk, $Memory.get_index())
+	create_tween().tween_property(dusk, ^"modulate:a", 0.86, 2.6)
+	create_tween().tween_property($Memory, ^"modulate", Color(2.5, 2.2, 1.8, 1.0), 3.2).set_trans(Tween.TRANS_SINE)
+	await wait(3.0)
+	var bud := $Memory/Bud as Sprite2D
+	create_tween().tween_property(bud, ^"modulate", Color(1.7, 1.35, 1.0), 2.2).set_trans(Tween.TRANS_SINE)
+	await _petal_falls(Vector2(8110 + 502 * 0.56, 1010))
 	_look_slow = 1.5
 	_the_end("The Stepped Well", "The water is here again", "chapter6")
+
+
+## The petal comes down to the water over the one bud, and a little of its light goes out.
+func _petal_falls(to: Vector2) -> void:
+	var glow := spot(to, Vector2(150, 150), Color(1.0, 0.66, 0.26, 0.0))
+	var petal := Sprite2D.new()
+	petal.texture = load("res://assets/environment/golden/petal.webp")
+	petal.modulate = Color(1.7, 1.35, 0.9, 0.0)
+	petal.z_index = 3
+	add_child(petal)
+	create_tween().tween_property(petal, ^"modulate:a", 1.0, 0.8)
+	create_tween().tween_property(glow, ^"modulate:a", 0.75, 0.8)
+	var fall := create_tween()
+	fall.tween_method(func(v: float) -> void:
+		petal.position = to + Vector2(sin(v * 9.0) * 90.0 * (1.0 - v), -560.0 * (1.0 - v))
+		petal.rotation = sin(v * 9.0 + 1.2) * 0.8 * (1.0 - v)
+		glow.position = petal.position, 0.0, 1.0, 4.2)
+	await fall.finished
+	small.ring(to)
+	Sound.play_at(&"drip_1", to, 0.5, 0.9, 0, 3000.0)
+	create_tween().tween_property(petal, ^"modulate", Color(1.15, 0.95, 0.68, 0.75), 2.2)
+	create_tween().tween_property(glow, ^"modulate:a", 0.28, 2.2)
+	await wait(2.6)
 
 
 # ------------------------------------------------------------------ falling, help

@@ -56,6 +56,13 @@ func _go() -> void:
 	for i in 90: await process_frame
 	five = current_scene
 	older = older and five.light_index == 5 and not five.broken and absf(five.get_node(^"Cube").position.x - 20770.0) < 30.0
+	five.shown = true
+	five.light_index = 10
+	five.call(&"_save")
+	j.go("chapter5")
+	for i in 90: await process_frame
+	five = current_scene
+	older = older and five.shown and not five.finished and five._kept > 0.99 and (five.get_node(^"Corner/Well").material as ShaderMaterial).get_shader_parameter(&"grown") > 0.99
 	print("older journeys in chapter 5 go on where they were %s" % older)
 	back = back and older
 	# the Water Stairs lie in the middle of Chapter 2 in the same way
