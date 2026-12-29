@@ -93,3 +93,6 @@ Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fu
 
 ## 0.34, 29 Dec 2026: the last wall, the well and the heart are one story
 [STORY.md](STORY.md). Next: does a person who has not been told understand it?
+
+## 0.35, 29 Dec 2026: the ending is the player's
+[CHAPTER_6.md](CHAPTER_6.md): letting go by hand, the wave of blossom, the view, and one last puzzle of breath, light and memory. Played only by the automated player. Next: people play it.

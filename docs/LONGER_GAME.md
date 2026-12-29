@@ -15,13 +15,14 @@ Source: [LONGER_GAME_RESEARCH.md](LONGER_GAME_RESEARCH.md). Goal of the lead: 3 
 | 8, 9, 25, set piece 6 bamboo as a tool, wind she changes, a tall place, canes that bow as one | [The Ridge of Winds](THE_RIDGE_OF_WINDS.md), between Chapters 3 and 4 |
 | Part 2: D5 1 and 6 first sight of a place, canes as one; D6 sounds made for what they belong to, steps by surface | in the two new levels only: nothing in the older ones was changed |
 | 16 the Watcher follows light, and is led to break a wall | [Chapter 5](CHAPTER_5.md), since 0.33 |
+| 18, 20 breath that carries things, a mixed finale; set pieces 17 and 18: letting go, morning from the crown | [Chapter 6](CHAPTER_6.md), since 0.35 |
 | 35, 36 patient hints, assist options | Settings > Help: Gentle journey; Words of help |
 | 40 a play log | Settings > Help > How long it took. On the device only |
 
 **Next, in this order (proposal)**
 1. **Watch five people play** (section 6.9 of the research). Read their times from the Help page.
 2. Five levels are grown now (lamps, water, wind, light, the well). Have five people play them before the next is made, and read their times and where they stop.
-3. Chapter 6: breath that carries things (18), and the view from the crown (D5 18).
+3. ~~Chapters 5 and 6~~ done in 0.33 and 0.35.
 4. From Part 2, for the older levels, when the lead says yes: steps by surface, sound that comes from where things are, separate volume sliders.
 5. Feathers and songs that give something in every chapter.
 6. The Mahua as a place to return to, once the story is settled.

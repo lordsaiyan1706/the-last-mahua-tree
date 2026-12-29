@@ -33,7 +33,7 @@ func _of_use(action: StringName) -> bool:
 		&"strike": return she.wisdom.has(&"root") and not she.peaceful
 		&"dash": return she.wisdom.has(&"river")
 		&"bloom": return she.wisdom.has(&"memory") or she.wisdom.has(&"night") and get_tree().current_scene.get(&"glow") != null
-		&"interact": return page.hint in [&"touch", &"mount", &"stream"]
+		&"interact": return page.hint in [&"touch", &"mount", &"stream", &"hold_it", &"sit"] or get_tree().current_scene.get(&"holding") == true
 	return true
 
 

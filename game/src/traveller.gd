@@ -44,6 +44,7 @@ signal leapt                            # a second jump, in the air
 signal flung
 
 var facing := 1.0
+var seated := false                     # on the edge of the great branch, at the end
 var held := false                       # story moments: she stands and ignores input
 var pushing := false
 var scarf_awake := false                # once woken, holding jump in the air opens the scarf
@@ -341,7 +342,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 				_pushed = 0.12
 				velocity.x = signf(wish) * PUSH_SPEED * _push_pace
 	if climbable != null and _regrab <= 0.0 and up > 0.4 and interacting <= 0.0: _grab()
-	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
+	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"sit" if seated else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
 
 
 const PUSH_SPEED := 105.0

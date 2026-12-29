@@ -29,7 +29,7 @@ No line, title, hint or menu says who the petal is. There are only habits:
 | Stepped Well | the dry year: everyone leaves, and a young woman in red still carries one jar a day, half of it into the forest | *"We asked her who it was for. She only laughed."* She stops before something very large, and one flower opens |
 | Stepped Well, its end | the still water shows the great tree bare, with one bud. The petal comes down over it and pales | what the bud will need |
 | 6 | the same bud, painted on the wall at home. The old woman tells the children the story, reaches it, and lays the brush down | *"Every spring she stopped before the end."* *"Now she knew why."* *"Because when a story ends, the one who told it is gone."* The bud brightens as the petal pales |
-| 6, the last bud | the petal goes to the bud, comes back once, and she lets it go | |
+| 6, the last bud | the petal goes to the bud, comes back once, and she lets it go. **The player does it:** by letting go of the button (0.35) | the only thing in the game that is done by not doing something |
 | After | the families are home; the corner is painted; the teller is old; *"And now you tell it."* | the girl knocks her brush on the bowl: two quick, one after a breath |
 
 **The petal in play** (`game/src/guide.gd`): if she has got nowhere for 48 seconds (20 with Words of help), it appears, goes a little way towards the next light, waits, knocks, and fades. Never in Baghdev's scene, in water, or near danger.

@@ -59,6 +59,17 @@ func _go() -> void:
 	six.traveller.place(Vector2(14170, -3420))
 	await _frames(60)
 	six._day()
+	await _frames(10)
+	for i in 6000:                                               # holds it, lets it go, and again; then walks to the end of the branch and sits
+		await process_frame
+		if six.looking: Input.action_release(&"interact"); break
+		if i % 200 == 0: Input.action_press(&"interact")
+		if i % 200 == 130: Input.action_release(&"interact")
+	_say(six.looking and six.finished, "she lets it go herself, and the land is there")
+	six.traveller.place(Vector2(12610, -3440))
+	await _frames(60)
+	_say(six._touchable() == &"sit", "at the end of the branch she may sit")
+	six._sit()
 	for i in 4000:
 		await process_frame
 		if six.director != null: break

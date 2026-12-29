@@ -348,11 +348,15 @@ func count(kind: String) -> int:
 	return gathered.keys().filter(func(k: String) -> bool: return k.begins_with(kind)).size()
 
 
+var ask := &""                           # what a moment asks of her hands while it plays
+func _word(_what: StringName) -> StringName: return &"touch"
+
+
 func _hints() -> void:
-	page.hint = &""
+	page.hint = ask
 	if busy: return
 	if _touchable() != &"":
-		if traveller.interacting <= 0.0: page.hint = &"touch"
+		if traveller.interacting <= 0.0: page.hint = _word(_touchable())
 		return
 	var own := _own_hint()
 	if own != &"": page.hint = own; return

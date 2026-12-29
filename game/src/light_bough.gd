@@ -15,7 +15,7 @@ func _ready() -> void: _show()
 func _physics_process(delta: float) -> void:
 	if world == null: return
 	var h: float = get_meta(&"half")
-	var l: float = world.call(&"lit", position - Vector2(h, 0), position + Vector2(h, 0), has_meta(&"far"))
+	var l: float = world.call(&"lit_by", position - Vector2(h, 0), position + Vector2(h, 0)) if world.has_method(&"lit_by") else world.call(&"lit", position - Vector2(h, 0), position + Vector2(h, 0), has_meta(&"far"))
 	var there := (l > 0.15) != has_meta(&"shy")
 	seen = move_toward(seen, 1.0 if there else 0.0, delta * (7.0 if there else (2.6 if has_meta(&"shy") else 1.5)))
 	_show()

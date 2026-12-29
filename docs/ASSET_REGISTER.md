@@ -148,6 +148,12 @@ All our own; no outside pictures or recordings.
 | Voice `voice_w_0` to `voice_w_4` | the same storyteller, eleven_v4, paid Starter plan, only cut: `art/voice/well.mp3` |
 | Music `story_w` | cut from the lead's own songs |
 
+## The view from the crown and the hollow root, 0.35, 29 Dec 2026
+| What | Where from |
+|---|---|
+| `environment/view/*` | put together by `art/studio/view.py` from this game's own paintings |
+| `environment/chapter6/pipe_*`, `knot`, `seed_*` | painted by `art/studio/chapter6.py`, our own code |
+
 ## The title screen, 29 Dec 2026
 | What | Where from |
 |---|---|

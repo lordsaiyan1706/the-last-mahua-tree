@@ -215,7 +215,7 @@ func _play() -> void:
 		still()
 		await run(10750)
 	if part in ["", "breath", "weight", "memory", "heart"]:
-		await touch()
+		await _seed("--clumsy" in OS.get_cmdline_user_args())
 		await settle()
 		await check(game.heart_open, "the heart opened")
 		await run(11700)
@@ -224,9 +224,31 @@ func _play() -> void:
 	await _climb_out()
 	await check(game.light_index == 6 and not game.climbing_out, "out of the trunk, into the crown")
 	await run(14250)
+	Input.action_press(&"interact")
+	await until(func() -> bool: return game.holding, 3.0)
+	await frames(60 * 14)
+	await check(game.holding and not game.finished, "however long she holds it, it stays")
+	Input.action_release(&"interact")
+	await until(func() -> bool: return game.ask == &"hold_it", 20.0)
+	await check(game.ask == &"hold_it" and not game.finished, "let go: it flies, and comes back once more")
+	for i in 2:                                                      # too short is not letting go
+		Input.action_press(&"interact")
+		await frames(10)
+		Input.action_release(&"interact")
+		await frames(20)
+	await check(not game.finished, "a tap is not enough")
+	Input.action_press(&"interact")
+	await frames(80)
+	Input.action_release(&"interact")
+	await until(func() -> bool: return game.looking, 40.0)
+	await check(game.finished and game.dawn > 0.95 and game.wave < 8300.0, "it blooms, the whole land with it, and it is morning")
+	await run(12640, [], 12.0)
+	await until(func() -> bool: return game._seen == 7, 20.0)
+	await check(game._seen == 7 and game._touchable() == &"sit", "from the end of the branch she sees all seven places")
 	await touch()
-	await until(func() -> bool: return not game.busy, 40.0)
-	await check(game.finished and game.dawn > 0.95, "it blooms, and it is morning")
+	await until(func() -> bool: return she.seated, 5.0)
+	await until(func() -> bool: return not game.busy, 25.0)
+	await check(she.seated, "she sits down and looks")
 	print("chapter ok   %d s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
 	get_tree().quit()
 
@@ -248,6 +270,88 @@ func _glide(from: float, to: float, column: int) -> void:
 		if not Input.is_action_pressed(&"jump"): Input.action_press(&"jump")
 		await frames(1)
 	if column < 0: still(); await frames(10)
+
+
+## The hollow root: the seed's light opens the way, and has to be let through the knot from above.
+func _seed(clumsy: bool) -> void:
+	await run(9720)
+	await touch()
+	await settle()
+	await check(game.seed_is == 1, "the seed woke")
+	var first: Node = game.get_node(^"Boughs/Bough")
+	var second: Node = game.get_node(^"Boughs/Bough2")
+	var third: Node = game.get_node(^"Boughs/Bough3")
+	if clumsy:
+		await until(func() -> bool: return game._seed_y > 800.0, 9.0)
+		await check(second.seen < 0.2 and first.seen > 0.9, "while it lies low only the first bough is there")
+		for i in 6:                                                  # from below: it goes up through the knot, and its light with it
+			if game._seed_y < 300.0: break
+			await rested()
+			await until(func() -> bool: return game._seed_y < 380.0, 9.0)
+			await remember()
+			await until(func() -> bool: return game._seed_y < 240.0, 1.6)
+			await remember(false)
+		await until(func() -> bool: return game._seed_y > 230.0, 9.0)
+		await check(game._seed_y < 300.0 and first.seen < 0.2, "let through too early: up there, and no way to follow")
+		for i in 6:
+			if game._seed_y > 300.0: break
+			await rested()
+			await until(func() -> bool: return game.draught(0) < 0.4 and game.draught(0, 1.4) < 0.4 and game._seed_y > 200.0, 9.0)
+			await remember()
+			await until(func() -> bool: return game._seed_y > 370.0, 2.5)
+			await remember(false)
+		await check(game._seed_y > 300.0, "remembered while the tree breathes in, it comes down again")
+		await rested()
+	for i in 6:
+		await run(9990)
+		await _up(9990.0, 620.0)
+		await until(func() -> bool: return game._seed_y > 600.0, 9.0)
+		await until(func() -> bool: return second.seen > 0.9, 9.0)
+		await _hop(10180.0)
+		await run(10330, [], 0.6)
+		await _hop(10540.0)
+		if she.position.y < 90.0: break
+	await check(she.position.y < 90.0 and she.position.y > 0.0, "up with its light, onto the living wood")
+	for i in 6:
+		if game._seed_y < 300.0: break
+		await rested()
+		await until(func() -> bool: return game._seed_y > 500.0, 9.0)
+		await until(func() -> bool: return game._seed_y < 380.0, 9.0)
+		await remember()
+		await until(func() -> bool: return game._seed_y < 240.0, 1.6)
+		await remember(false)
+	await check(game._seed_y < 300.0, "then the root was thin: it is through the knot")
+	for i in 6:
+		if game.seed_is == 2 and she.position.y < -440.0: break
+		if she.position.y > 100.0:                                   # missed: what she climbed once is still there
+			await run(9990)
+			await _up(9990.0, 620.0)
+			await _hop(10200.0)
+			await run(10330, [], 0.6)
+			await _hop(10540.0)
+		if "--trace" in OS.get_cmdline_user_args(): print("trace try %d at %d,%d seed %d is %d rem %s climbed %s boughs %.1f %.1f %.1f" % [i, she.position.x, she.position.y, game._seed_y, game.seed_is, game.remembering, game.climbed, first.seen, second.seen, third.seen])
+		await run(10480, [], 0.6)
+		await until(func() -> bool: return game._seed_y > 180.0, 9.0)
+		await until(func() -> bool: return third.seen > 0.9, 9.0)
+		await _hop(10170.0)
+		await run(10080, [], 0.5)
+		await _hop(9990.0)
+	await check(she.position.y < -440.0, "and up after it")
+	await until(func() -> bool: return game.seed_is == 2 and game._touchable() == &"seed", 9.0)
+	await touch()
+	await check(game.seed_is == 3, "it took fire where the veins pass, and comes with her")
+	Input.action_press(&"move_right")
+	while she.position.x < 10140.0: await frames(1)
+	Input.action_press(&"jump")
+	await frames(20)
+	var end := time + 12.0
+	while time < end and game.seed_is == 3:
+		Input.action_press(&"jump")
+		_go_to(10840.0)
+		await frames(1)
+	still()
+	await check(game.seed_is == 4, "down on the breath, and into the heart")
+	await until(func() -> bool: return game.heart_open, 12.0)
 
 
 ## Up to a shelf: two jumps toward it, holding each, steering all the way until she stands.
@@ -345,7 +449,7 @@ func _to_time(what: int) -> void:
 
 
 func _from(part: String) -> void:
-	var at := {"breath": [1, 3560.0], "weight": [2, 5690.0], "memory": [3, 8080.0], "heart": [3, 10750.0], "climb": [4, 11700.0]}[part] as Array
+	var at := {"breath": [1, 3560.0], "weight": [2, 5690.0], "memory": [3, 8080.0], "heart": [3, 9640.0], "climb": [4, 11700.0]}[part] as Array
 	game.light_index = at[0]
 	if part in ["heart", "climb"]: for k: StringName in game.lit: game.lit[k] = true
 	if part == "climb": game.heart_open = true; game._settle()

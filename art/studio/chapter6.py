@@ -86,7 +86,34 @@ def cloud(k):
     yy = np.linspace(0, 1, h)[:, None]; xx = np.linspace(0, 1, w)[None]; fade = np.clip(np.sin(np.pi * xx) * 2.4, 0, 1) * np.clip(np.sin(np.pi * yy) * 1.7, 0, 1); a.px[:] = (a.px * fade[..., None]).astype(np.uint8); return a, {}
 
 
-JOBS = {"limb": (limb,), **{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "cloud_0": (cloud, 0), "cloud_1": (cloud, 1), "cloud_2": (cloud, 2), "heart_asleep": (heart, 0), "heart_awake": (heart, 1), "pan": (pan,), "beam": (beam,), "inner_0": (inner, 0), "inner_1": (inner, 1), "perch_0": (perch, 0), "perch_1": (perch, 1)}
+def pipe(front):
+    """A hollow root: four strands grown round an empty place, with gaps to look in through. What is inside is drawn between the back and the front."""
+    L = Layer(320, 1480); Y = np.linspace(1500, -30, 13)
+    for q in ((0, 2) if front else (1, 3)):
+        ph = q * math.pi / 2; X = 160 + 84 * np.sin(Y / 236 + ph) + 7 * np.sin(Y / 61 + q); keep = [(float(x), float(y)) for x, y in zip(X, Y)]; L.tube(keep, [58 - 14 * abs(i / 12 - .5) + (26 if i < 2 else 0) for i in range(13)], wild.SAL, 40 + q, 9, .3, plates=1.2)
+    a = L.brushed(density=.75)
+    if front:
+        for q in range(9): x, y = 60 + (q * 83) % 210, 90 + q * 156; wild.spray(a, [(x, y), (x + 8, y + 44), (x - 6, y + 84)], 4, 20, wild.LEAF_, q, 0, 7)
+    else: a.px[..., :3] = (a.px[..., :3] * .58).astype(np.uint8)
+    return a, {}
+
+
+def knot():
+    """Where two roots have grown through the hollow one and closed it."""
+    L = Layer(560, 260); L.tube([(10, 170), (150, 126), (290, 134), (420, 96), (550, 60)], [30, 66, 88, 62, 24], wild.SAL, 51, 8, .3, plates=1.3); L.tube([(20, 60), (150, 100), (280, 128), (410, 150), (548, 196)], [22, 52, 82, 58, 28], wild.SAL, 52, 8, .3, plates=1.3); a = G_.small_bark(L.brushed(density=.8), [(10, 170), (150, 126), (290, 134), (420, 96), (550, 60)], [30, 66, 88, 62, 24], (.3, .5, .7), 2, 9)
+    for q in range(6): x = 90 + q * 74; wild.spray(a, [(x, 150), (x + 6, 196), (x - 6, 226)], 4, 19, wild.LEAF_, q, 0, 7)
+    return a, {}
+
+
+def seed(on):
+    """A seed with a wing, pale; and warm, once it has been where the veins meet."""
+    a = Art(160, 160); c = ((196, 214, 226), (255, 206, 112))[on]; kit.halo_glow(a, 80, 84, 66, ((150, 190, 230), (255, 176, 80))[on], .42)
+    a.fill(spline([(76, 92), (70, 60), (84, 26), (116, 10), (138, 20), (128, 48), (104, 74)]), tuple(int(v * .88) for v in c), .92); [a.line(spline([(80, 88), (84 + q * 9, 56 - q * 4), (104 + q * 13, 20 + q * 7)], False), (255, 255, 255), 2.2, .75) for q in (0, 1, 2)]
+    a.fill(spline([(64, 82), (86, 80), (98, 98), (90, 118), (70, 122), (56, 106)]), c); a.fill(spline([(70, 90), (84, 90), (88, 102), (78, 112), (66, 104)]), (255, 252, 238), .9)
+    return a, {}
+
+
+JOBS = {"pipe_0": (pipe, 0), "pipe_1": (pipe, 1), "knot": (knot,), "seed_0": (seed, 0), "seed_1": (seed, 1), "limb": (limb,), **{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "cloud_0": (cloud, 0), "cloud_1": (cloud, 1), "cloud_2": (cloud, 2), "heart_asleep": (heart, 0), "heart_awake": (heart, 1), "pan": (pan,), "beam": (beam,), "inner_0": (inner, 0), "inner_1": (inner, 1), "perch_0": (perch, 0), "perch_1": (perch, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}

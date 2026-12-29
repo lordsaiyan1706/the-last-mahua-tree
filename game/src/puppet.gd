@@ -61,7 +61,7 @@ var _edges: Array[Sprite2D] = []
 var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0, &"sit": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -233,10 +233,11 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0, &"sit": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
 	elif action == &"swim": goal[&"swim"] = 1.0
 	elif action == &"ride": goal[&"ride"] = 1.0
+	elif action == &"sit": goal[&"sit"] = 1.0
 	elif not grounded: goal[&"glide" if action == &"glide" else &"air"] = 1.0
 	elif action == &"interact": goal[&"interact"] = 1.0
 	elif action == &"push": goal[&"push"] = 1.0
@@ -278,6 +279,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"glide": q = _glide(velocity)
 			&"swim": q = _swim(velocity)
 			&"ride": q = _ride(velocity)
+			&"sit": q = _sit()
 			_: q = _interact()
 		for i in SIZE: _pose[i] += q[i] * w
 
@@ -729,6 +731,29 @@ func _ride(v: Vector2) -> PackedFloat32Array:
 	q[FORE_N] = -0.25
 	q[CARRY] = 1.0
 	q[STAFF_A] = 1.12 + 0.05 * beat
+	return q
+
+
+## On the edge of something high: legs hanging, one swinging a little, the staff across her knees, looking out.
+func _sit() -> PackedFloat32Array:
+	var q := _blank()
+	var breath := sin(_time * 1.5)
+	var swing := sin(_time * 1.1)
+	q[AIR] = 1.0
+	q[DROP] = 150.0 + 3.0 * breath
+	q[SPINE] = 0.05 + 0.012 * breath
+	q[NECK] = -0.03
+	q[HEAD] = -0.05 - 0.01 * breath
+	q[FOOT_NX] = 118.0 + 22.0 * swing
+	q[FOOT_NY] = -96.0
+	q[FOOT_NA] = 0.30 + 0.10 * swing
+	q[FOOT_FX] = 140.0 - 14.0 * swing
+	q[FOOT_FY] = -112.0
+	q[FOOT_FA] = 0.26
+	q[ARM_F] = -0.42
+	q[FORE_F] = -0.62
+	q[ARM_N] = -0.30
+	q[FORE_N] = -0.75
 	return q
 
 

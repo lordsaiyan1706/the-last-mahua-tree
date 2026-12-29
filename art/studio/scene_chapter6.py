@@ -24,6 +24,22 @@ S.nodes[:] = [n for n in S.nodes if not (re.search(r'parent="(Distance|Far|Near)
 # the sky over the crown: banks of cloud in dry brush. The hour colours them: blue-grey before the sun, gold after
 S.where.update({f"cloud_{i}": "chapter6" for i in range(3)}); S.book.update({f"cloud_{i}": BOOK[f"cloud_{i}"] for i in range(3)}); L, at = S.layer("Clouds", .94, MID); lift = lambda y: y - (y - 1080) * .94 * .55
 for i, (cx, y, s, h_) in enumerate(((13300, -3060, 1.5, .36), (14100, -3330, 1.2, .32), (13000, -3560, 1.3, .30), (14300, -3880, 1.5, .34), (13450, -4130, 1.1, .38), (12900, -4350, 1.3, .42))): put(f"cloud_{i % 3}", L, at(cx) + (cx - 13700) * 1.4, lift(y), s, i % 2 == 1, mat("depth", haze=h_, opacity=.85))
+# the land seen from the crown, when the day comes: mountains, three rows of forest, and between them every place she came through. Set out for an eye at LOOK
+LOOK = (11150, -3560); FAR = json.load(open(f"{ROOT}/game/assets/environment/ridge/pieces.json")); VW = lambda **k: mat("view", True, **k)
+def plane(name, d): L, at = S.layer(name, d, MID); return L, (lambda x: x - (LOOK[0] - MID) * d), (lambda y: y - (LOOK[1] - 1080) * d * .55)
+def row(L, X, Y, k, y, s, haze):
+    for f in (0, 1):
+        for i in range(int(12500 / (2400 * s)) + 1): node("Flowering" if f else "Crowns", "Sprite2D", L, position=f"Vector2({X(7600 + i * (2400 * s - 6) + k * 700 - 900):.0f}, {Y(y):.0f})", scale=f"Vector2({s}, {s})", texture=S.tex(f"crowns_{k}_{f}", "view"), centered="false", material=VW(haze=haze, blossom="true" if f else "false"))
+def spot_(L, X, Y, n, x, y, s): node(n.capitalize(), "Sprite2D", L, position=f"Vector2({X(x) - 320 * s:.0f}, {Y(y) - 420 * s:.0f})", scale=f"Vector2({s}, {s})", texture=S.tex(n, "view"), centered="false", material=VW(haze=.06))
+L, X, Y = plane("ViewFar", .60)
+for i in range(5): node("Range", "Sprite2D", L, position=f"Vector2({X(7300 + i * 2394):.0f}, {Y(-4010):.0f})", texture=S.tex("range_0", "ridge"), centered="false", material=VW(haze=.55))
+row(L, X, Y, 1, -3660, .62, .42)
+L, X, Y = plane("ViewMiddle", .42)
+for n, x, y, s in (("river", 10400, -3330, 1.05), ("night", 11390, -3370, .86), ("home", 9640, -3390, .98)): spot_(L, X, Y, n, x, y, s)
+row(L, X, Y, 0, -3500, .80, .24)
+L, X, Y = plane("ViewNear", .26)
+for n, x, y, s in (("lamps", 9960, -3080, 1.0), ("bamboo", 10930, -3110, 1.0), ("wall", 11760, -3090, .86), ("well", 12270, -2985, .84)): spot_(L, X, Y, n, x, y, s)
+row(L, X, Y, 1, -3270, 1.0, .10)
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown
 for x, top in [(x, top) for top in (-820, -2560) for x in range(3700, 12000, 640)]: put(f"inner_{x // 640 % 2}", P, x, top + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0), name="Hall")
@@ -45,7 +61,7 @@ for n, v in BOOK.items():
 put("limb", P, 13760, -3420, 1.0, False, D(), name="Limb"); S.nodes[-1] = re.sub(r"offset = Vector2\([^)]*\)", "offset = Vector2(-1300, -62)", S.nodes[-1])
 B = node("Bodies", "StaticBody2D")
 for line in LAND: S.solid("Land", B, [tuple(p) for p in line] + [(line[-1][0] - 60, 2300), (line[0][0] + 60, 2300)])
-S.solid("Limb", B, [(12500, -3414), (13000, -3420), (14900, -3426), (14900, -3396), (12500, -3388)], True)
+S.solid("Limb", B, [(12490, -3312), (12560, -3340), (12640, -3372), (12740, -3400), (13000, -3420), (14900, -3426), (14900, -3396), (13000, -3390), (12740, -3370), (12490, -3286)], True)
 S.solid("LeftWall", B, [(12000, 190), (12110, 190), (12110, -3150), (12000, -3150)]); S.solid("RightWall", B, [(14080, 1200), (14200, 1200), (14200, -3390), (14080, -3390)])
 S.sub.append('[sub_resource type="WorldBoundaryShape2D" id="wall"]\n'); E = node("Ends", "StaticBody2D")
 node("Left", "CollisionShape2D", E, position="Vector2(70, 0)", rotation=1.5707964, shape='SubResource("wall")'); node("Right", "CollisionShape2D", E, position="Vector2(14820, 0)", rotation=-1.5707964, shape='SubResource("wall")')
@@ -68,6 +84,16 @@ slab(8620, 625, 1); slab(9090, 210, 0)
 for x, y, k, r in ((12640, 560, 0, 0), (13240, 240, 0, 1), (12640, -80, 0, 0), (13240, -1010, 0, 1), (12800, -1310, 1, 0), (13000, -2230, 1, 0), (13330, -3070, 1, 1)): perch(x, y, k, bool(r))
 for x, y, t in ((13230, -390, 1), (12680, -700, 0), (13460, -2500, 1), (12960, -2790, 0)): slab(x, y, t)
 
+# the hollow root before the heart: a seed of light rides the tree's breath inside it. Boughs that are only there in its light; two that always are; and the knot
+perch(10560, 60, 0, True); perch(9990, -470, 0, False)
+Z = node("Hollow", "Node2D", position="Vector2(9800, -560)"); S.where["seed_0"] = S.where["seed_1"] = "chapter6"
+node("Back", "Sprite2D", Z, texture=S.tex("pipe_0"), centered="false", offset="Vector2(-160, 0)", material=D(crest=1.0)); S.rect("Threads", Z, -90, 40, 180, 1400, mat("warm_air", cloud=CLOUD)); node("Seed", "Sprite2D", Z, position="Vector2(0, 1390)", texture=S.tex("seed_0"), modulate="Color(0.34, 0.34, 0.38, 1)"); node("Front", "Sprite2D", Z, texture=S.tex("pipe_1"), centered="false", offset="Vector2(-160, 0)", material=D(crest=1.0)); node("Knot", "Sprite2D", Z, position="Vector2(0, 860)", texture=S.tex("knot"), material=D())
+J = node("Boughs", "Node2D")
+for x, y in ((9990, 620), (10230, 330), (10100, -210)):
+    v = 1; w = ONE["platform_1"]["walk"][2]; h = w / 2 - 10; pw = ONE["platform_1"]["size"][0]; a = node("Bough", "StaticBody2D", J, position=f"Vector2({x}, {y})", script=S.script("light_bough"), metadata__half=float(h))
+    node("Wood", "Sprite2D", a, texture=S.tex("platform_1"), centered="false", offset=f"Vector2({-pw / 2:.0f}, -62)", material=D()); node("Dots", "Sprite2D", a, texture=S.tex("bough_1", "chapter4"), centered="false", offset=f"Vector2({-pw / 2 - 20:.0f}, -82)", material='SubResource("add")')
+    S.solid("Shape", a, [(-h, 8), (-h + 40, 0), (0, -8), (h - 40, 2), (h, 12), (h, 28), (-h, 24)], True)
+
 # the balance
 Q = node("Balance", "Node2D", position="Vector2(6650, 200)", script=S.script("balance"), metadata__reach=190.0, metadata__level=510.0)
 for n in ("RopeL", "RopeR"): node(n, "Line2D", Q, width=5.0, default_color="Color(0.30, 0.25, 0.20, 1)")
@@ -76,7 +102,7 @@ node("Beam", "Sprite2D", Q, texture=S.tex("beam"), offset="Vector2(0, 14)", scal
 c = node("Cube", "CharacterBody2D", position="Vector2(5920, 895)", script=S.script("push_stone"), lost_below=1500.0); node("Art", "Sprite2D", c, texture=S.tex("cube"), centered="false", offset="Vector2(-95, -174)", material=D()); node("Shape", "CollisionShape2D", c, position="Vector2(0, -80)", shape=S.box(152, 156))
 
 A = node("WarmAir", "Node2D")
-for x in (4150, 4720, 5290): a = node("Draft", "Area2D", A, position=f"Vector2({x}, 320)", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(230, 1500)); S.rect("Threads", a, -150, -810, 300, 1560, mat("warm_air", cloud=CLOUD))
+for x in (4150, 4720, 5290, 10560): a = node("Draft", "Area2D", A, position=f"Vector2({x}, 320)", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(230, 1500)); S.rect("Threads", a, -150, -810, 300, 1560, mat("warm_air", cloud=CLOUD))
 H = node("Heart", "Node2D", position="Vector2(10800, 470)"); node("Asleep", "Sprite2D", H, texture=S.tex("heart_asleep"), material=D()); node("Awake", "Sprite2D", H, texture=S.tex("heart_awake"), modulate="Color(1, 1, 1, 0)")
 K = node("Bark", "StaticBody2D", position="Vector2(12060, 900)"); node("Art", "Sprite2D", K, texture=S.tex("inner_1"), centered="false", offset="Vector2(-350, -1480)", scale="Vector2(0.42, 0.80)", material=D(crest=1.0)); node("Shape", "CollisionShape2D", K, position="Vector2(0, -360)", shape=S.box(110, 740))
 U = node("Buds", "Node2D")
@@ -85,7 +111,7 @@ for n, x, y in (("Breath", 5000, -330), ("Weight", 6960, 20), ("Memory", 8860, -
 node("Vines", "Node2D"); C = node("Lights", "Node2D")
 for x, y in ((420, None), (3560, None), (5700, None), (8080, None), (11700, None), (12800, -1306), (12860, -3416)): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {(ground(x) if y is None else y) + 5:.0f})"); put("crook", c, 0, 0, .8, False, D(), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
 F = node("Flowers", "Node2D")
-for x, y in ((800, 760), (1400, 740), (2000, 740), (2700, 750), (3200, 750), (4150, 500), (4150, 100), (4720, 300), (4720, -100), (5290, 400), (5290, 0), (6300, 700), (7000, 330), (7500, 750), (8500, 1300), (8860, 1200), (9200, 1300), (8620, 470), (9090, 60), (9800, 750), (10300, 750), (11400, 750), (12640, 420), (13240, 100), (12640, -220), (13230, -530), (12680, -840), (13240, -1150), (12420, -1700), (12420, -2050), (13460, -2640), (12960, -2930), (13280, -3210), (13300, -3560), (13800, -3560)): put("flower", F, x, y, .62, name="Flower")
+for x, y in ((800, 760), (1400, 740), (2000, 740), (2700, 750), (3200, 750), (4150, 500), (4150, 100), (4720, 300), (4720, -100), (5290, 400), (5290, 0), (6300, 700), (7000, 330), (7500, 750), (8500, 1300), (8860, 1200), (9200, 1300), (8620, 470), (9090, 60), (10230, 190), (10100, -350), (11400, 750), (12640, 420), (13240, 100), (12640, -220), (13230, -530), (12680, -840), (13240, -1150), (12420, -1700), (12420, -2050), (13460, -2640), (12960, -2930), (13280, -3210), (13300, -3560), (13800, -3560)): put("flower", F, x, y, .62, name="Flower")
 V = node("Feathers", "Node2D")
 for x, y in ((4150, -620), (8860, 1380), (13950, -1500)): put("feather", V, x, y, .66, name="Feather")
 node("Foes", "Node2D"); node("Hints", "Node2D")
