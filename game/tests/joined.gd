@@ -26,7 +26,7 @@ func skip() -> void:
 	e.action = &"jump"
 	e.pressed = true
 	Input.parse_input_event(e)
-	await frames(4)
+	await frames(90)
 	e = InputEventAction.new()
 	e.action = &"jump"
 	Input.parse_input_event(e)

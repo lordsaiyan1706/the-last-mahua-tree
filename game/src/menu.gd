@@ -134,6 +134,11 @@ func _input(event: InputEvent) -> void:
 		_pointer = true
 		_touched = event.position
 	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction: _pointer = false
+	# nothing is chosen, because a finger or the mouse was elsewhere: the first press of a key or a stick chooses again
+	if _pages.is_empty() or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null: return
+	for a: StringName in [&"ui_up", &"ui_down", &"ui_accept"]:
+		if not event.is_action_pressed(a): continue
+		for c in get_children(): if c is Button: (c as Button).grab_focus(); get_viewport().set_input_as_handled(); return
 
 
 func _dress(c: Control, size: int, colour: Color) -> void:

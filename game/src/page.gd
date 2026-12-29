@@ -27,7 +27,7 @@ const WORDS := {   # keyboard, gamepad
 	&"kept": ["Time does not touch this stone", "Time does not touch this stone"], &"leave": ["What you leave here was here then", "What you leave here was here then"], &"deep": ["How high did the water stand?", "How high did the water stand?"], &"wheel": ["It is broken now. It turned, then", "It is broken now. It turned, then"], &"higher": ["The water stood higher, after that", "The water stood higher, after that"], &"last_jar": ["The last of the water is yours to give", "The last of the water is yours to give"],
 	&"old_lamp": ["An old lamp. Its lid is shut", "An old lamp. Its lid is shut"], &"on_the_root": ["Roll the open lamp onto the root, and step on with it", "Roll the open lamp onto the root, and step on with it"], &"with_the_light": ["The bridge is only there where the light is. Stay with it", "The bridge is only there where the light is. Stay with it"], &"shut_lid": ["These thorns love the light. E at the lamp shuts its lid", "These thorns love the light. X at the lamp shuts its lid"], &"shut_above": ["Shut the lid up here, and roll it through before the root sinks", "Shut the lid up here, and roll it through before the root sinks"], &"let_it_float": ["Let it float, and go along with its light", "Let it float, and go along with its light"], &"hurry": ["Shut the lid, and hurry: the bridge holds for a few breaths", "Shut the lid, and hurry: the bridge holds for a few breaths"],
 	&"screen": ["The screen can be turned. Where should the wind go?", "The screen can be turned. Where should the wind go?"], &"wind_up": ["Leap into the rising wind and hold Space", "Leap into the rising wind and hold A"], &"wind_along": ["Leap out, and hold Space: the wind will carry you", "Leap out, and hold A: the wind will carry you"], &"thrown": ["When the wind lets go, the canes spring up. Stay on them", "When the wind lets go, the canes spring up. Stay on them"], &"wheel_first": ["The wheel holds a gate open, far over there", "The wheel holds a gate open, far over there"], &"then_fly": ["Turn the wind again, and fly before the gate closes", "Turn the wind again, and fly before the gate closes"], &"wave": ["Run with the wind, from cane to cane", "Run with the wind, from cane to cane"],
-	&"skip": ["Space   to skip", "A   to skip"],
+	&"skip": ["Hold Space to skip", "Hold A to skip", "Hold the screen to skip"],
 	&"touch": ["E   to touch", "X   to touch"],
 }
 var dark: ColorRect
@@ -42,10 +42,14 @@ var _line: Label
 var _bubbles: HBoxContainer
 var _petals: HBoxContainer
 var _skip: Label
+var _skip_ring: Control                  # fills while the button is held
+var _skip_full := 0.0
+var _skip_on := false
+var _skip_left := 0.0
 var _saying: Tween
 var may_pause := true
 var _title_tween: Tween
-var _pad := false
+var _pad: bool = Controls.pad
 var _count_left := 0.0
 var _font := FontVariation.new()
 
@@ -141,6 +145,7 @@ func resume() -> void:
 	_menu.clear()
 	_shade.hide()
 	_quiet(false)
+	Input.action_release(&"strike")          # B has only closed the menu
 	get_tree().paused = false
 
 
@@ -151,7 +156,7 @@ func _quiet(on: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not Controls.touch: _pad = false
-	elif event is InputEventJoypadButton: _pad = true
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5: _pad = true
 	if not event.is_action_pressed(&"pause") and not (event.is_action_pressed(&"ui_cancel") and _shade.visible): return
 	get_viewport().set_input_as_handled()
 	if _shade.visible: _menu.back()
@@ -190,8 +195,30 @@ func may_skip(on: bool) -> void:
 		_skip.offset_top = 40.0
 		_skip.modulate.a = 0.0
 		add_child(_skip)
-	_skip.text = WORDS[&"skip"][1 if _pad else 0]
-	create_tween().tween_property(_skip, ^"modulate:a", 0.6 if on else 0.0, 0.8)
+		_skip_ring = Control.new()
+		_skip_ring.position = Vector2(-28.0, 20.0)
+		_skip_ring.draw.connect(_draw_ring)
+		_skip.add_child(_skip_ring)
+	_skip_on = on
+	_how_to_skip()
+
+
+func _how_to_skip() -> void: _skip.text = WORDS[&"skip"][1 if Controls.pad else (2 if Controls.touch else 0)]
+
+
+func _draw_ring() -> void:
+	_skip_ring.draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 40, Color(1.0, 0.92, 0.74, 0.35), 2.5, true)
+	if _skip_full > 0.01: _skip_ring.draw_arc(Vector2.ZERO, 12.0, -PI / 2.0, -PI / 2.0 + TAU * _skip_full, 40, Color(1.0, 0.72, 0.30), 5.0, true)
+
+
+## Every frame of a scene: how long the button has been held, 0..1. Any press shows how to skip, also when the words had gone.
+func skip_held(share: float, delta: float) -> void:
+	if _skip == null: return
+	_skip_left = 1.8 if share > 0.0 else maxf(0.0, _skip_left - delta)
+	if share > 0.0 and _skip_full <= 0.0: _how_to_skip()
+	_skip.modulate.a = move_toward(_skip.modulate.a, 0.95 if _skip_left > 0.0 else (0.6 if _skip_on else 0.0), delta * (6.0 if share > 0.0 else 0.9))
+	_skip_full = share
+	_skip_ring.queue_redraw()
 
 
 ## One line of story, low in the picture.

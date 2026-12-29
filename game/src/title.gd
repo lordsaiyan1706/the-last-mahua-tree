@@ -187,6 +187,6 @@ func _leave(then: Callable) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and _menu.depth() > 1:
+	if (event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")) and _menu.depth() > 1:
 		get_viewport().set_input_as_handled()
 		_menu.back()

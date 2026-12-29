@@ -96,3 +96,6 @@ Studied: Roderic Knight's notes to *The Muria and Maria Gonds of Madhya Pradesh*
 
 ## The title screen since 0.24
 The lead's picture, full screen: the girl sits against the roots of the Mahua and looks at one of its flowers. Lettering, ornament and brush stroke are cut from the picture and stand where they stood; the words of the menu are live, in the same letters. The stroke lies under whichever word is chosen, on every page of the title screen. Petals and dust come down through the light, which breathes slowly ("Leaves and dust in the air" in Graphics thins or stops them). On a narrower screen the right side of the picture is cut, never the girl or the title (`game/src/title.gd`).
+
+## Gamepad and skipping since 0.26
+Menus: stick or cross to choose, **A** to take, **B** to go back, Start for the pause menu; any gamepad, not only the first. Scenes are skipped by **holding** Space, A, E, Esc or a finger anywhere on the screen for 1.1 seconds; a ring in the corner fills meanwhile. A short press only shows how (`game/src/cinema.gd`, `controls.gd`). `tests/menus.gd` goes the whole way with gamepad buttons, `tests/touch.gd` with fingers.

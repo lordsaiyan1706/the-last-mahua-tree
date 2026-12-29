@@ -3,7 +3,7 @@ extends "res://src/wall_set.gd"
 ## The opening, played by the game itself and timed to its music (seconds in brackets):
 ## a painted wall [0], the old woman and her empty corner [11.5], the village at its morning's work [21], the great Mahua in bloom [47],
 ## its fading [58], her brush, lying still [62], what that does to the village [66], and a petal, carried over everything the player is
-## about to cross, to the girl's hand [92 to 114]. The teller says it is the tree's. Any jump, touch or pause skips it.
+## about to cross, to the girl's hand [92 to 114]. The teller says it is the tree's. Holding jump, touch, pause or the screen skips it.
 
 const HERE := Vector2(40000, 0)          # the village stands far off the map
 const DAWN := {near = Color("ffd68c"), away = Color("7d7a4a"), shade = Color(0.86, 0.80, 0.70), sun = Vector2(0.74, 0.20), zoom = 1.0, lift = 0.0}

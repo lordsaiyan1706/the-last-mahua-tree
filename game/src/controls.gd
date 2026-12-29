@@ -10,6 +10,7 @@ const STICK := {&"move_left": [JOY_AXIS_LEFT_X, -1.0], &"move_right": [JOY_AXIS_
 
 
 var touch := OS.has_feature("mobile") or OS.get_environment("MAHUA_TOUCH") == "1"      # played with thumbs
+var pad := false                       # the last thing used was a gamepad
 var carry_x := -1.0                    # her place, as a share of the world's width, when switching versions
 
 
@@ -35,9 +36,22 @@ func _enter_tree() -> void:
 	for action: StringName in BUTTONS:
 		var e := InputEventJoypadButton.new()
 		e.button_index = BUTTONS[action]
+		e.device = -1                      # whichever gamepad it is: a phone does not always count from 0
 		InputMap.action_add_event(action, e)
 	for action: StringName in STICK:
 		var e := InputEventJoypadMotion.new()
 		e.axis = STICK[action][0]
 		e.axis_value = STICK[action][1]
+		e.device = -1
 		InputMap.action_add_event(action, e)
+	# Godot's own menus know the stick and the cross of a gamepad, but no button to choose with or to go back
+	for of: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = of[1]
+		e.device = -1
+		InputMap.action_add_event(of[0], e)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5: pad = true
+	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch: pad = false

@@ -10,6 +10,9 @@ var _look := Vector2.ZERO
 var _zoom := 1.0
 var _over := false
 var _time := 0.0
+const HOLD := 1.1                         # seconds a button, or the screen, is held to skip: nobody loses a scene by a slip
+var _holding := false
+var _held := 0.0
 
 
 func _tween(what: Object, property: NodePath, to: Variant, seconds: float) -> Tween:
@@ -60,9 +63,24 @@ func _tell(voice: String, words: String, seconds: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _over or _time < 0.6: return
-	if event.is_action_pressed(&"jump") or event.is_action_pressed(&"interact") or event.is_action_pressed(&"pause"):
+	var mouse: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
+	for a: StringName in [&"jump", &"interact", &"pause", &"ui_accept"]:
+		if event.is_action_pressed(a) or mouse and event.is_pressed(): _holding = true
+		elif event.is_action_released(a) or mouse: _holding = false
+		else: continue
 		get_viewport().set_input_as_handled()
-		_skip()
+		return
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: _holding = false
+
+
+func _process(delta: float) -> void:
+	if _over or world == null: return
+	_held = minf(HOLD, _held + delta) if _holding else maxf(0.0, _held - delta * 3.0)
+	world.page.skip_held(_held / HOLD, delta)
+	if _held >= HOLD: _holding = false; _skip()
 
 
 func _skip() -> void:

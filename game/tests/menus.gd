@@ -27,6 +27,77 @@ func press(action: StringName) -> void:
 		await frames(3)
 
 
+## A gamepad's button, as the game gets it: not the first gamepad, for a phone does not always count from 0.
+func button(which: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = which
+		e.device = 2
+		e.pressed = down
+		e.pressure = 1.0 if down else 0.0
+		Input.parse_input_event(e)
+		await frames(4)
+
+
+func hold(e: InputEvent, n: int) -> void:
+	for down: bool in [true, false]:
+		var q := e.duplicate() as InputEvent
+		q.set(&"pressed", down)
+		Input.parse_input_event(q)
+		await frames(n if down else 3)
+
+
+func chosen() -> String:
+	var b := root.gui_get_focus_owner() as Button
+	return b.text if b != null else "nothing"
+
+
+## The whole way with a gamepad only: choosing, going back, the pause menu, and scenes.
+func _gamepad() -> void:
+	Journey_title()
+	await opened(40)
+	check(chosen() == "Continue", "gamepad: the title screen has chosen \"%s\"" % chosen())
+	await button(JOY_BUTTON_DPAD_DOWN)
+	await button(JOY_BUTTON_DPAD_DOWN)
+	check(chosen() == "Chapters", "the cross goes down to \"%s\"" % chosen())
+	await button(JOY_BUTTON_A)
+	check(words().contains("The Ridge of Winds"), "A opens the chapters")
+	await button(JOY_BUTTON_B)
+	check(words().begins_with("Continue"), "B goes back")
+	root.gui_release_focus()
+	await button(JOY_BUTTON_DPAD_DOWN)
+	check(chosen() == "Continue", "with nothing chosen, the first press chooses again")
+	await button(JOY_BUTTON_A)
+	await opened(90)
+	check(current_scene.name.to_lower() == root.get_node(^"Journey").current(), "A on Continue goes on with the journey: " + current_scene.name)
+	await button(JOY_BUTTON_START)
+	check(paused, "Start opens the pause menu")
+	await button(JOY_BUTTON_B)
+	check(not paused, "B closes it")
+	await button(JOY_BUTTON_START)
+	await button(JOY_BUTTON_A)
+	check(not paused, "and so does A on its first word")
+	Journey_title()
+	await opened(40)
+	await button(JOY_BUTTON_DPAD_DOWN)
+	await button(JOY_BUTTON_A)
+	await button(JOY_BUTTON_DPAD_DOWN)
+	check(chosen() == "Begin anew", "New Journey asks first")
+	await button(JOY_BUTTON_A)
+	await opened(90)
+	check(current_scene.name == "Chapter1" and current_scene.director != null, "A begins a new journey, with its opening")
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	a.device = 2
+	await hold(a, 6)
+	await frames(90)
+	check(current_scene.director != null and not current_scene.director._over, "a short press of A does not skip it")
+	check(current_scene.page._skip.text == "Hold A to skip", "but says how: " + current_scene.page._skip.text)
+	await hold(a, 80)
+	await frames(60)
+	check(current_scene.director == null and not current_scene.busy, "A held does")
+
+
 ## Finds a word in whatever menu is showing and presses it.
 func choose(word: String) -> void:
 	for b: Button in root.find_children("*", "Button", true, false):
@@ -114,9 +185,16 @@ func _go() -> void:
 	await choose("New Journey")
 	await choose("Begin anew")
 	await opened(90)
-	await press(&"jump")
+	var space := InputEventKey.new()
+	space.physical_keycode = KEY_SPACE
+	space.keycode = KEY_SPACE
+	await hold(space, 6)
+	await frames(90)
+	check(current_scene.director != null and not current_scene.director._over, "a short press of Space does not skip the opening")
+	await hold(space, 80)
 	await frames(60)
-	check(current_scene.name == "Chapter1" and current_scene.director == null and not current_scene.busy, "Space skips the opening")
+	check(current_scene.name == "Chapter1" and current_scene.director == null and not current_scene.busy, "Space held skips it")
+	await _gamepad()
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("menus ok" if _bad == 0 else "MENUS FAILED %d" % _bad)

@@ -69,3 +69,5 @@ The lead's picture is the title screen, with the girl at the roots and a flower 
 
 ## 0.25, 29 Dec 2026: The Lamp Road's lifts
 Nobody can be trapped at a lift any more. Lesson from two levels in a row: the automated player knew where to stop and what to press. Every new thing now also gets a test that uses it clumsily.
+
+## 0.26, 29 Dec 2026: gamepad in the menus, hold to skip
