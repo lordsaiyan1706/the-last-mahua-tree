@@ -555,20 +555,8 @@ func _why() -> void:
 
 # ------------------------------------------------------------------ The Lamp Road: who lit it
 
-## Someone of long ago, standing in the place itself: she is there and not there.
-func _remembered(piece: String, at: Vector2, size: float) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.texture = load(ART + piece + ".webp")
-	s.hframes = 3
-	s.centered = false
-	s.offset = Vector2(-110, -326)
-	s.position = at
-	s.scale = Vector2.ONE * size
-	s.modulate = Color(1.25, 1.05, 0.82, 0.0)
-	world.add_child(s)
-	world.move_child(s, world.traveller.get_index())
-	_ghosts.append(s)
-	return s
+var _ghosts: Array[Node] = []            # what the scene puts into the level itself: gone when it is over, however it ends
+var _with_picture: Node2D
 
 
 func _lamps() -> void:
@@ -599,143 +587,293 @@ func _lamps() -> void:
 	_tell("l_1", "Perhaps it is only the dark, the girl thought.", 3.4)
 	await _wash(Color(0.02, 0.025, 0.05), 12.8)
 	if _over: return
-	# the road, as it was: every lamp burning, and the one who lit them
+	# the road, as it was. From the village to the tree, one lamp after the other
 	_show_petal(false, 0.05)
-	var her: Vector2 = world._posts[0].node.position
-	var old := _remembered("grandmother", Vector2(her.x - 150.0, her.y - 2.0), 0.94)
-	_moving.append(old)
-	old.set_meta(&"beat", 0.0)
-	var all: Array = world._road + world._posts.slice(1)
-	_shot(Vector2.ZERO, Vector2(900, 620), 0.74)
-	_move(Vector2(1720, 420), 0.86, 9.6)
-	for p: Dictionary in all: p["on"] = p.node.position.x < 700.0
+	_girl.hide()
+	_paint("road", 1)
+	_paint("homes", 2)
+	for x: float in [PANEL * 2.0 + 230.0, PANEL + 1870.0, PANEL + 1460.0, PANEL + 1050.0, PANEL + 640.0, PANEL + 230.0]: _flame(x)
+	var home := PANEL * 2.0 + 230.0
+	var old := _someone("grandmother", home + 205.0, 3, 0.0, true)
+	old.frame = 0
+	night = 0.90
+	lamp = Vector4(home, 640, 520, 0.14)
+	_put(tree, &"drain", 1e7)
+	_shot(WALL, _low(home + 260.0, 1.34), 1.34, NIGHT)
+	_move(_low(home + 110.0, 1.22), 1.22, 3.0)
 	await _until(13.4)
 	if _over: return
 	_tell("l_2", "There used to be a road of lamps, from the village to the tree.", 4.4)
-	for i in 5:
-		await _until(13.6 + 0.62 * i)
-		if _over: return
-		for p: Dictionary in all: if p.node.position.x < 1100.0 + 900.0 * i: p["on"] = true
-		Sound.play(&"post_light", 0.34, 1.1 + 0.04 * i)
-	_tween(old, ^"modulate:a", 0.92, 2.2)
-	await _until(18.6)
+	old.set_meta(&"hold", true)
+	await _until(14.4)
 	if _over: return
-	_tell("l_3", "The old woman lit them, every evening, so that no one had to come home in the dark.", 5.6)
-	await _until(20.0)
-	if _over: return
-	old.frame = 1                                              # her hand goes up
-	await _until(20.7)
-	if _over: return
-	world._posts[0]["on"] = true
+	_burn(0, true)
 	Sound.play(&"post_light", 0.7)
-	await _until(22.4)
+	_tween(self, ^"lamp", Vector4(home, 660, 760, 0.62), 0.9)
+	await _until(15.6)
 	if _over: return
-	old.frame = 2
-	_move(Vector2(2500, 380), 0.62, 6.0)
-	await _until(24.8)
-	if _over: return
-	# and then they go out: the furthest first, and she with them
-	_tell("l_4", "One by one, they had gone out. And no one went to look.", 5.0)
-	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.node.position.x > b.node.position.x)
-	_tween(old, ^"modulate:a", 0.0, 3.6)
-	_move(Vector2(980, 640), 0.92, 6.6)
-	for i in all.size():
-		await _until(25.0 + 4.6 * i / all.size())
+	old.remove_meta(&"hold")
+	_tween(self, ^"_look", Vector2(1150, 570), 7.0)
+	_tween(self, ^"_zoom", 0.92, 7.0)
+	_tween(self, ^"lamp", Vector4(1150, 620, 1150, 0.62), 7.0)
+	for i in range(1, 6):
+		await _until(15.8 + 0.92 * i)
 		if _over: return
-		all[i]["on"] = false
-		if i % 3 == 0: Sound.play(&"lid_close", 0.16, 0.8)
-	world._posts[0]["on"] = false
-	await _until(32.4)
+		_burn(i, true)
+		Sound.play(&"post_light", 0.42, 1.0 + 0.05 * i)
+		if i == 3: _tell("l_3", "The old woman lit them, every evening, so that no one had to come home in the dark.", 5.6)
+	_turn(tree, &"shine", 0.0, 0.55, 2.4)
+	await _wash(Color(0.05, 0.03, 0.02), 23.6)
+	if _over: return
+	# her face, and the light on it
+	lamp = Vector4(home, 640, 640, 0.80)
+	_shot(WALL, Vector2(home + 150.0, 740), 1.72, NIGHT)
+	_move(Vector2(home + 175.0, 730), 1.92, 4.0)
+	old.set_meta(&"hold", true)
+	await _until(26.2)
+	if _over: return
+	old.remove_meta(&"hold")
+	# and then they go out: the furthest first, and she with the last
+	_shot(WALL, Vector2(PANEL + 620.0, 590), 0.98, NIGHT)
+	lamp = Vector4(PANEL + 700.0, 620, 1200, 0.50)
+	_move(Vector2(home - 40.0, 640), 1.10, 6.0)
+	_tween(self, ^"lamp", Vector4(home, 640, 560, 0.44), 5.6)
+	_tell("l_4", "One by one, they had gone out. And no one went to look.", 5.0)
+	for i in range(5, 0, -1):
+		await _until(27.2 + 0.86 * (5 - i))
+		if _over: return
+		_burn(i, false)
+		Sound.play(&"lid_close", 0.18, 0.8)
+	_tween(old, ^"modulate:a", 0.0, 2.2)
+	await _until(32.2)
+	if _over: return
+	_burn(0, false)
+	Sound.play(&"lid_close", 0.26, 0.66)
+	_lamp_to(0.0, 1.0)
+	_tween(self, ^"night", 1.0, 1.0)
+	await _wash(Color(0.01, 0.015, 0.03), 34.0)
 	if _over: return
 	_lead_on(3, 0.8)
 
 
+var _flames: Array[Dictionary] = []
+
+
+## One flame on the painted road, and what it lights.
+func _flame(x: float) -> void:
+	var s := Sprite2D.new()
+	s.texture = load(ART + "flame.webp")
+	s.position = Vector2(x, 562)
+	s.offset = Vector2(0, -64)
+	s.modulate.a = 0.0
+	wall.add_child(s)
+	var g: Sprite2D = world.spot(Vector2.ZERO, Vector2(430, 430), Color(1.0, 0.60, 0.24, 0.0))
+	g.reparent(wall)
+	g.position = Vector2(x, 520)
+	_flames.append({art = s, glow = g, on = 0.0, goal = 0.0})
+
+
+func _burn(i: int, on: bool) -> void: _flames[i].goal = 1.0 if on else 0.0
+
+
+func _flicker(delta: float) -> void:
+	for i in _flames.size():
+		var f := _flames[i]
+		f.on = move_toward(f.on, f.goal, delta * 2.4)
+		var v: float = f.on * (1.0 + 0.08 * sin(_time * 9.0 + i * 2.0) + 0.05 * sin(_time * 17.0 + i))
+		f.art.modulate = Color(1.7, 1.45, 1.1, f.on)
+		f.art.scale = Vector2(0.50 * f.on, 0.62 * v)
+		f.art.rotation = 0.06 * sin(_time * 5.0 + i * 1.7)
+		f.glow.modulate.a = 0.42 * v
+
+
 # ------------------------------------------------------------------ The Ridge of Winds: someone danced here once
 
-var _ghosts: Array[Node] = []            # who is only remembered: gone when the scene is over, however it ends
+const HAND := [Vector2(67, -178), Vector2(58, -219), Vector2(26, -248), Vector2(-6, -242), Vector2(18, -228), Vector2(49, -216), Vector2(68, -188), Vector2(70, -161)]
 var _cloth: Line2D
-var _cloth_edge: Line2D
-var _cloth_from := Vector2.ZERO
-var _cloth_wild := 1.0
+var _cloth_at := PackedVector2Array()
+var _cloth_was := PackedVector2Array()
+var _cloth_held := true
+var _cloth_wind := Vector2(620, -60)
 var _dancer: Sprite2D
+var _shade: Sprite2D
 
 
 func _ridge() -> void:
+	var canes := _paint("canes", 1)
+	_paint("patterns", 1)
+	_put(canes, &"soft", 0.0)
+	var high := _paint("high", 2, 0.0)
+	var wind := _paint("wind_rows", 2, 0.0)
+	var c := PANEL * 2.0
+	_place_girl(PANEL + 1560.0, 1.0)
+	_girl.feeling = &"wonder"
+	lamp = Vector4(PANEL + 1500.0, 620, 760, 0.52)
+	night = 0.90
 	Sound.play(&"story_r", 0.62)
-	for s: Node2D in world.get_node(^"Screens").get_children(): s.world = world
-	_shot(Vector2.ZERO, Vector2(560, 700), 0.94)
-	world.page.fade(0.0, 2.2)
-	_move(Vector2(2300, -40), 0.60, 11.0)
+	_petal_home = WALL + Vector2(PANEL + 1690.0, 780)
+	_show_petal(true, 0.6)
+	_shot(WALL, _low(PANEL + 1480.0, 1.34), 1.34, NIGHT)
+	world.page.fade(0.0, 2.0)
+	_move(_low(PANEL + 1560.0, 1.18), 1.18, 3.4)
 	await _until(1.6)
 	if _over: return
 	_tell("r_0", "Above the bamboo, the forest ends. There is only grass up there, and the wind.", 7.2)
-	await _until(5.0)
+	await _until(3.2)
 	if _over: return
-	Sound.play(&"gust", 0.4)
-	await _until(9.4)
+	# the petal goes up along the canes and over the edge of the picture, and the high land paints itself under it
+	_tween(self, ^"_petal_home", WALL + Vector2(c + 1080.0, 330), 6.2)
+	_move(Vector2(c + 900.0, 560), 0.90, 6.4)
+	_tween(self, ^"lamp", Vector4(c + 950.0, 560, 1250, 0.60), 6.0)
+	_turn(high, &"grown", 0.0, 1.0, 5.4)
+	await _until(5.8)
 	if _over: return
-	# long ago, and only for a moment
-	_dancer = _remembered("young", Vector2(1930, 206), 0.96)
-	_cloth_edge = Line2D.new()
+	Sound.play(&"gust", 0.45)
+	_turn(wind, &"grown", 0.0, 1.0, 3.8)
+	await _wash(Color(0.02, 0.025, 0.05), 10.4)
+	if _over: return
+	# long ago. The lamp stands on the floor before her, and her shadow dances on the hills
+	_girl.hide()
+	_show_petal(false, 0.05)
+	_shot(WALL, _low(c + 1010.0, 1.42), 1.42, NIGHT)
+	_put_lamp(c + 690.0, 0.0)
+	lamp = Vector4(c + 930.0, 740, 1050, 0.0)
+	_lamp_to(1.0, 1.4)
+	night = 0.84
+	_dancer = _someone("dancer", c + 960.0, 8, 5.4)
+	_dancer.offset = Vector2(-130, -366)
+	_moving.erase(_dancer)
+	_shade = _dancer.duplicate() as Sprite2D
+	_shade.material = null
+	_shade.modulate = Color(0.05, 0.02, 0.04, 0.0)
+	_shade.scale = Vector2.ONE * TALL * 1.75
+	wall.add_child(_shade)
+	wall.move_child(_shade, _dancer.get_index())
+	_dancer.modulate.a = 0.0
 	_cloth = Line2D.new()
-	for l: Line2D in [_cloth_edge, _cloth]:
-		l.width = 40.0 if l == _cloth_edge else 31.0
-		l.default_color = Color(0.98, 0.90, 0.74, 0.0) if l == _cloth_edge else Color(0.80, 0.16, 0.10, 0.0)
-		l.joint_mode = Line2D.LINE_JOINT_ROUND
-		l.end_cap_mode = Line2D.LINE_CAP_ROUND
-		var c := Curve.new()
-		c.add_point(Vector2(0, 0.55))
-		c.add_point(Vector2(0.35, 1.0))
-		c.add_point(Vector2(1, 0.75))
-		l.width_curve = c
-		world.add_child(l)
-		world.move_child(l, _dancer.get_index())
-		_ghosts.append(l)
-		_tween(l, ^"default_color:a", 0.95, 2.4)
-	_tween(_dancer, ^"modulate:a", 0.95, 2.4)
-	_move(Vector2(2010, 40), 1.06, 5.4)
-	await _until(11.0)
+	_cloth.texture = load(ART + "cloth.webp")
+	_cloth.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	_cloth.width = 92.0
+	_cloth.width_curve = Curve.new()
+	_cloth.gradient = Gradient.new()
+	_cloth.end_cap_mode = Line2D.LINE_CAP_NONE
+	_cloth.joint_mode = Line2D.LINE_JOINT_ROUND
+	_cloth.modulate = Color(1.0, 0.92, 0.84, 0.0)
+	wall.add_child(_cloth)
+	for i in 32: _cloth_at.append(Vector2(c + 1000.0 + i * 20.0, 700.0))
+	_cloth_was = _cloth_at.duplicate()
+	_tween(_dancer, ^"modulate:a", 1.0, 1.6)
+	_tween(_shade, ^"modulate:a", 0.42, 2.0)
+	_tween(_cloth, ^"modulate:a", 1.0, 1.6)
+	_move(_low(c + 1080.0, 1.10), 1.10, 6.0)
+	Sound.play(&"memory", 0.4, 0.9)
+	await _until(11.2)
 	if _over: return
 	_tell("r_1", "They say the old woman danced on that ridge once, long before she was old.", 5.0)
-	Sound.play(&"memory", 0.35, 0.9)
-	await _until(16.4)
+	await _until(16.6)
 	if _over: return
 	_tell("r_2", "In a red cloth, that the wind could not get enough of.", 4.0)
-	_tween(self, ^"_cloth_wild", 2.3, 2.6)
-	_move(Vector2(2120, -10), 0.86, 5.0)
 	Sound.play(&"gust", 0.5, 1.1)
-	await _until(20.6)
+	_tween(self, ^"_cloth_wind", Vector2(1500, -420), 2.0)
+	_turn(wind, &"shine", 0.0, 0.9, 2.6)
+	_move(_low(c + 1130.0, 0.94), 0.94, 4.2)
+	await _until(20.8)
 	if _over: return
-	# she is gone, and the cloth goes on with the wind
-	_tween(_dancer, ^"modulate:a", 0.0, 1.2)
-	_tween(self, ^"_cloth_from", Vector2(3300, -420), 2.4)
-	for l: Line2D in [_cloth_edge, _cloth]: _tween(l, ^"default_color:a", 0.0, 2.2)
-	await _wash(Color(1.0, 0.90, 0.66), 22.8)
+	# it takes the cloth. She looks after it, and is gone
+	_cloth_held = false
+	_tween(self, ^"_cloth_wind", Vector2(2700, -1150), 0.8)
+	Sound.play(&"gust", 0.7, 0.86)
+	_tween(_dancer, ^"modulate:a", 0.0, 1.8)
+	_tween(_shade, ^"modulate:a", 0.0, 1.8)
+	_lamp_to(0.10, 2.0)
+	await _wash(Color(1.0, 0.88, 0.62), 23.0)
 	if _over: return
-	_cloth.queue_free()
-	_cloth_edge.queue_free()
+	_cloth.hide()
 	_cloth = null
-	Sound.play(&"gust", 0.6)
+	# the real ridge. The wind comes over it, from far away, down to a girl with a red scarf
+	var her: Vector2 = world.traveller.position
+	_shot(Vector2.ZERO, Vector2(6300, -900), 0.44)
+	_seeds_with_it()
+	_move(her + Vector2(190, -150), 1.30, 4.6)
+	Sound.play(&"gust", 0.6, 0.8)
+	await _until(25.6)
+	if _over: return
+	Sound.play(&"gust", 0.6, 1.1)
+	await _until(27.4)
+	if _over: return
+	_tell("r_3", "It knew the red at once.", 2.6)
+	await _until(29.6)
+	if _over: return
 	_lead_on()
-	await _until(23.6)
-	if not _over: _tell("r_3", "It knew the red at once.", 2.6)
 
 
-## The dancer turns, and the cloth from her raised hand lies on the wind.
-func _dance(_delta: float) -> void:
-	var turn := int(_time / 1.35) % 2 == 0
-	_dancer.flip_h = turn
-	_dancer.offset.x = -130.0 if turn else -110.0
-	_dancer.frame = 1 if fmod(_time, 1.35) > 0.35 else 0
-	_dancer.position.y = 206.0 - 9.0 * absf(sin(_time * TAU / 1.35))
-	_dancer.rotation = 0.05 * sin(_time * TAU / 2.7)
-	if _dancer.modulate.a > 0.5 and _time < 20.6: _cloth_from = _dancer.position + Vector2(-74.0 if turn else 66.0, -206.0)
-	var points := PackedVector2Array()
-	for i in 22:
-		var u := i / 21.0
-		points.append(_cloth_from + Vector2(u * 330.0 * (0.8 + 0.2 * _cloth_wild), u * (60.0 - 50.0 * _cloth_wild) + sin(_time * 5.2 - u * 7.0) * 44.0 * u * _cloth_wild + sin(_time * 8.3 - u * 13.0) * 13.0 * u))
-	_cloth.points = points
-	_cloth_edge.points = points
+## Her turn, frame after frame, and the cloth that hangs on her hand and on the wind.
+func _dance(delta: float) -> void:
+	var beat := _time * 5.4
+	_dancer.frame = int(beat) % 8
+	_dancer.flip_h = int(beat / 8.0) % 2 == 1
+	_dancer.offset.x = -170.0 if _dancer.flip_h else -130.0
+	_shade.frame = _dancer.frame
+	_shade.flip_h = _dancer.flip_h
+	_shade.offset = _dancer.offset
+	_shade.position = _dancer.position + Vector2(210.0 + 6.0 * sin(_time * 7.0), 26.0)
+	var h: Vector2 = HAND[_dancer.frame]
+	var hand := _dancer.position + Vector2(-h.x if _dancer.flip_h else h.x, h.y) * TALL
+	var dt := minf(delta, 0.033)
+	for i in _cloth_at.size():
+		var p := _cloth_at[i]
+		var v := (p - _cloth_was[i]) * 0.965
+		var u := float(i) / _cloth_at.size()
+		var air := _cloth_wind + Vector2(sin(_time * 3.1 + u * 5.0) * 420.0, sin(_time * 5.7 - u * 8.0) * 1500.0 + 260.0)
+		_cloth_was[i] = p
+		_cloth_at[i] = p + v + air * dt * dt
+	_cloth.modulate = Color(1.0, 0.92, 0.84) * (0.30 + 0.72 * lamp.w) * Color(1, 1, 1, 0) + Color(0, 0, 0, _cloth.modulate.a)
+	for k in 6:
+		if _cloth_held: _cloth_at[0] = _cloth_at[0].lerp(hand, 0.5)
+		for i in _cloth_at.size() - 1:
+			var d := _cloth_at[i + 1] - _cloth_at[i]
+			var off := d * (0.5 * (1.0 - 21.0 / maxf(1.0, d.length())))
+			if i == 0 and _cloth_held: _cloth_at[1] -= off * 2.0
+			else: _cloth_at[i] += off; _cloth_at[i + 1] -= off
+	_cloth.points = _cloth_at
+	# it turns over as it flies: broad where one sees its face, narrow and dark where one sees its edge
+	var wide := Curve.new()
+	var shades := PackedColorArray()
+	var places := PackedFloat32Array()
+	for i in 13:
+		var u := i / 12.0
+		var face := absf(cos(u * 5.2 - _time * 3.4 + 0.8 * sin(_time * 1.3)))
+		wide.add_point(Vector2(u, lerpf(0.10, 1.0, smoothstep(0.0, 0.45, u)) * lerpf(0.26, 1.0, face)))
+		places.append(u)
+		shades.append(Color(0.52, 0.42, 0.46).lerp(Color.WHITE, face))
+	_cloth.width_curve = wide
+	_cloth.gradient.offsets = places
+	_cloth.gradient.colors = shades
+	# on the turn it passes behind her
+	if _dancer.flip_h != (_cloth.get_index() < _dancer.get_index()): wall.move_child(_cloth, _dancer.get_index() + (0 if _dancer.flip_h else 1))
+
+
+## Dry grass and light that fly along with the picture.
+func _seeds_with_it() -> void:
+	var p := CPUParticles2D.new()
+	p.texture = world.dot
+	p.material = _light.material
+	p.amount = 160
+	p.lifetime = 1.6
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(1100, 620)
+	p.direction = Vector2(-1, 0.35)
+	p.spread = 9.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 700.0
+	p.initial_velocity_max = 1500.0
+	p.scale_amount_min = 0.06
+	p.scale_amount_max = 0.20
+	p.color = Color(1.8, 1.4, 0.8, 0.8)
+	world.add_child(p)
+	_ghosts.append(p)
+	_with_picture = p
+	get_tree().create_timer(4.2).timeout.connect(func() -> void: if is_instance_valid(p): p.emitting = false)
 
 
 # ------------------------------------------------------------------ after the last chapter
@@ -807,6 +945,8 @@ func frame(delta: float) -> void:
 	world.page.hint = &""
 	world._picture(delta)
 	if _cloth != null: _dance(delta)
+	_flicker(delta)
+	if is_instance_valid(_with_picture): _with_picture.position = _look
 	if _petal_free: _petal_at(VILLAGE + village.girl.position + Vector2(78.0, -150.0 + 10.0 * sin(_time * 2.0)))
 	elif _petal_home != Vector2.ZERO: _petal_at(_petal_home + Vector2(sin(_time * 1.3) * 12.0, sin(_time * 2.1) * 9.0))
 	if set_at == WALL and _away: _light_wall(delta)

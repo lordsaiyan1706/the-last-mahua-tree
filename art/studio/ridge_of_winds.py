@@ -37,14 +37,6 @@ def mesa(k):
     G_.lay(a, m, .9, .5, k, 8, .6); yy = np.arange(h)[:, None, None]; a.px[:] = (a.px * (1 - step(h - 220, h - 10, yy.astype(float)))).astype(np.uint8); return a, dict(foot=h - 60)
 
 
-def cloud(k):
-    """A long flat cloud in loaded strokes, a row of dots under its lit edge."""
-    w, h = 1300, 300; a = Art(w, h); r = RG(k + 9); n = 9; P = [(90 + i * (w - 180) / (n - 1), 170 - 100 * math.sin(math.pi * i / (n - 1)) * r.uniform(.45, 1)) for i in range(n)]; T = spline(P, False)
-    for i in range(520): u = r.random(); x, y = T[int(u * (len(T) - 1))]; d = abs(r.normal(0, 40)); L = r.uniform(30, 120) * math.sin(math.pi * u) ** .4; c = mix((255, 248, 226), (232, 170, 138), np.clip(d / 90, 0, 1)); a.brush(np.array([(x - L, y + d + 4), (x, y + d - 3), (x + L, y + d + 4)]), [2, r.uniform(8, 22), 2], c, .8)
-    for q, (kind, c) in enumerate((("dot", W_), ("dash", O_), ("dot", W_))): G_.row(a, T[8:-8] + (0, 12 + q * 13), kind, c, 3, 15, q, .75)
-    return a, {}
-
-
 def field(k):
     """Tall grass, a long row of it, leaning with the wind."""
     w, h = 1700, 330; a = Art(w, h); r = RG(k + 60); P = [STRAW, C.LEAF_GOLD, LEAF_RUST]
@@ -117,7 +109,7 @@ def told(k):
     G_.lay(a, m, .98, .26, 195 + k, floor=.8); [foliage(a, [(x, 90 + 6 * math.sin(x), 20, 8)], 15, STRAW if x % 3 else LEAF_GOLD, x, 1, heart=0) for x in range(40, 530, 26)]; rooted(a, 372, k + 5); return a, dict(foot=372)
 
 
-JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "mesa_0": (mesa, 0), "mesa_1": (mesa, 1), "cloud_0": (cloud, 0), "cloud_1": (cloud, 1), "field_0": (field, 0), "field_1": (field, 1), "bent_0": (bent, 0), "bent_1": (bent, 1), "stand": (post_,), "screen": (mat_,), "wheel": (wheel,), **{f"organ_{k}": (organ, k) for k in range(5)}, "wind_0": (told, 0), "wind_1": (told, 1)}
+JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "mesa_0": (mesa, 0), "mesa_1": (mesa, 1), "field_0": (field, 0), "field_1": (field, 1), "bent_0": (bent, 0), "bent_1": (bent, 1), "stand": (post_,), "screen": (mat_,), "wheel": (wheel,), **{f"organ_{k}": (organ, k) for k in range(5)}, "wind_0": (told, 0), "wind_1": (told, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}

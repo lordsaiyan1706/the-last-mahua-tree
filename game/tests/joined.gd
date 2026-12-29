@@ -33,7 +33,7 @@ func skip() -> void:
 	await frames(120)
 
 
-func ghosts() -> int: return current_scene.get_children().filter(func(n: Node) -> bool: return (n is Line2D or (n is Sprite2D and n.hframes == 3 and n.texture != null and n.texture.resource_path.contains("/story/"))) and not n.is_queued_for_deletion()).size()
+func ghosts() -> int: return current_scene.get_children().filter(func(n: Node) -> bool: return n is Line2D and not n.is_queued_for_deletion()).size()
 
 
 func _go() -> void:
@@ -49,9 +49,9 @@ func _go() -> void:
 	var a := current_scene
 	check(a.director != null, "which begins with its scene")
 	await frames(900)
-	check(ghosts() >= 1, "the old woman is there")
+	check(a.director._flames.size() == 6 and a.director._flames[0].on > 0.9, "the lamps of the painted road are lit")
 	await skip()
-	check(a.director == null and not a.busy and ghosts() == 0, "skipped: nobody is left standing about")
+	check(a.director == null and not a.busy and ghosts() == 0, "skipped: nothing of it is left")
 	check(a._road.all(func(p: Dictionary) -> bool: return not p.get("on", false)), "and every lamp is out again")
 	a.light_index = 3
 	a.taught = true
@@ -76,7 +76,7 @@ func _go() -> void:
 	var r := current_scene
 	check(r.director != null, "which begins with its scene")
 	await frames(1000)
-	check(ghosts() >= 2, "the dancer and her cloth are there")
+	check(is_instance_valid(r.director._dancer) and r.director._cloth != null, "the dancer and her cloth are there")
 	await skip()
 	check(r.director == null and not r.busy and ghosts() == 0, "skipped: both are gone")
 	r.light_index = 4

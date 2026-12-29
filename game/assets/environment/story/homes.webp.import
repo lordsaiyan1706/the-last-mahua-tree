@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dw7npn3e1wmin"
-path="res://.godot/imported/cloud_0.webp-75b1490b1cda17afd8dfed417763bf6e.ctex"
+uid="uid://d21lnsutjhas3"
+path="res://.godot/imported/homes.webp-e44c7fd36565ad47294963511ca2f968.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/ridge/cloud_0.webp"
-dest_files=["res://.godot/imported/cloud_0.webp-75b1490b1cda17afd8dfed417763bf6e.ctex"]
+source_file="res://assets/environment/story/homes.webp"
+dest_files=["res://.godot/imported/homes.webp-e44c7fd36565ad47294963511ca2f968.ctex"]
 
 [params]
 

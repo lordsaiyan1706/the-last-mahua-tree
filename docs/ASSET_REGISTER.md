@@ -128,3 +128,5 @@ All our own; no outside pictures or recordings.
 | Effects `root_up_*`, `root_down`, `lid_*`, `post_light`, `briar`, `ridge_wind`, `gust`, `screen`, `canes_bow`, `canes_sing`, `grass_*`, `wood_*` | ElevenLabs sound effects v3, paid Starter plan; recordings in `art/sfx`, prepared by `art/studio/sfx.py` |
 | Voice `voice_l_*`, `voice_r_*` | the same storyteller, paid Starter plan, only cut: `art/voice/lamp_road.mp3`, `ridge.mp3` |
 | Music `story_l`, `story_l_end`, `story_r`, `story_r_end` | cut from the lead's own songs (`art/studio/songs.py`), nothing new generated |
+| `game/assets/environment/ridge/sky_*`, `range_*`, `forest_*`, `slope_*`, `knoll_*`, `lens_*` | painted by `art/studio/highland.py`, our own code |
+| `game/assets/environment/story/road`, `homes`, `flame`, `high`, `wind_rows`, `dancer`, `cloth` | painted by `art/studio/story_more.py`, our own code and marks |

@@ -60,3 +60,6 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 
 ## 0.22, 29 Dec 2026: two new levels
 [The Lamp Road](THE_LAMP_ROAD.md) between Chapters 1 and 2, [The Ridge of Winds](THE_RIDGE_OF_WINDS.md) between Chapters 3 and 4. Each has an opening scene, an ending, spoken lines and its own sounds. The older levels are unchanged, except that Chapters 1 and 3 now lead to the new ones. New tests: `lamps`, `ridge`, `joined`, `monkey`. Next: people playing it.
+
+## 0.23, 29 Dec 2026: after the first play on a phone
+The wide gap on the ridge can be crossed as its hint says; the ridge has a new painted land; both new levels open on the grandmother's wall like the chapters.

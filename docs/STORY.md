@@ -57,3 +57,6 @@ Test: `godot --headless --fixed-fps 60 --path game -s res://tests/story.gd`
 
 ## Not used any more
 Recorded, but no longer in a scene: `voice_2_0` to `voice_2_4`, `voice_4_3` to `voice_4_6`.
+
+## Opening scenes of the two new levels, 0.23
+Both now play on the grandmother's wall, like those of the chapters (`game/src/story.gd`, pictures by `art/studio/story_more.py`). **The Lamp Road:** she lights the lamp at the last house, and one after the other they burn all the way to the tree; then they go out again, the furthest first, and she with the last. **The Ridge of Winds:** the petal goes up over the painted bamboo and the high land paints itself under it; a young woman dances before it in the light of one lamp, her shadow on the hills, until the wind takes her red cloth; then that wind comes over the real ridge, down to a girl with a red scarf.

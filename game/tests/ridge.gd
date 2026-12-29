@@ -185,6 +185,41 @@ func rise(x: float, y: float, to: float, seconds := 9.0) -> void:
 	await frames(8)
 
 
+## As somebody does who has only read the hint: one leap (or none), the button held, forward. late: seconds until she thinks of holding it.
+func simply(x: float, to: float, leap := true, late := 0.0) -> void:
+	var end := time + 12.0
+	_go_to(to)
+	while she.position.x < x and time < end: await frames(1)
+	if leap: Input.action_press(&"jump")
+	if late > 0.0:
+		await frames(4)
+		Input.action_release(&"jump")
+		await frames(int(late * 60.0))
+		Input.action_press(&"jump")
+	while she.is_on_floor() and time < end: await frames(1)
+	if not leap: Input.action_press(&"jump")
+	await frames(6)
+	while not she.is_on_floor() and not game.busy and time < end: _go_to(to); await frames(1)
+	still()
+	await frames(10)
+
+
+## Every way somebody might try it, each from the same place.
+func _simple() -> void:
+	game.shown = true
+	game.gate = 1.0
+	for t: Array in [["ScreenB", 2300.0, 2596.0, 4420.0, 4290.0], ["ScreenE", 7170.0, 7490.0, 10260.0, 9880.0]]:
+		for how: Array in [["one leap and hold", -20.0, true, 0.0], ["leaping early", -110.0, true, 0.0], ["only running off the edge", 0.0, false, 0.0], ["holding half a second late", -20.0, true, 0.5], ["holding very late", -20.0, true, 0.85]]:
+			game.screen(t[0]).set_now(false)
+			if t[0] == "ScreenE": game.screen("ScreenD").set_now(true)
+			game._open_for = 9.0
+			game.gate = 1.0
+			she.place(Vector2(t[1], game.on_land(t[1]) - 4.0))
+			await frames(80)
+			await simply(t[2] + how[1], t[3], how[2], how[3])
+			await check(she.position.x > t[4] and she.is_on_floor(), "%s: %s" % [t[0], how[0]])
+
+
 func turn(n: String, up: bool) -> void:
 	var s: Node2D = game.screen(n)
 	await run(s.position.x + (70.0 if she.position.x > s.position.x else -70.0), [], 5.0)
@@ -199,6 +234,7 @@ func _play() -> void:
 	var part := ""
 	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--from="): part = arg.get_slice("=", 1)
 	var all := ["first", "gap", "canes", "tower", "waves", "last"]
+	if part == "simple": await _simple(); get_tree().quit(); return
 	if part != "": _start_at(part); await frames(30)
 	for p: String in all.slice(maxi(0, all.find(part))): await call("_" + p)
 	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])

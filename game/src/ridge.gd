@@ -2,15 +2,17 @@ extends Chapter
 ## The Ridge of Winds, between Chapters 3 and 4. Above the bamboo there is only grass, and one wind. A woven screen lets it go on or sends it up.
 ## Canes bow in it and are a path; when it lets go they throw her. At the end she lets it into the hollow canes, and they hum.
 
-const EDGE := {near = Color("ffe6a8"), away = Color("7fae9a"), shade = Color(0.92, 0.92, 0.84), sun = Vector2(0.70, 0.26), zoom = 0.86, lift = 0.0}
-const OPEN := {near = Color("ffdf9e"), away = Color("86b7c4"), shade = Color(0.98, 0.95, 0.88), sun = Vector2(0.72, 0.28), zoom = 0.72, lift = 30.0}
-const HIGH := {near = Color("ffd38a"), away = Color("7aa9c4"), shade = Color(1.0, 0.95, 0.88), sun = Vector2(0.74, 0.34), zoom = 0.66, lift = 20.0}
-const FLIGHT := {near = Color("ffc680"), away = Color("7f9fc0"), shade = Color(1.02, 0.94, 0.88), sun = Vector2(0.76, 0.40), zoom = 0.60, lift = -60.0}
-const LATE := {near = Color("ffb06a"), away = Color("8a88b0"), shade = Color(1.02, 0.90, 0.84), sun = Vector2(0.78, 0.48), zoom = 0.72, lift = 20.0}
-const EVENING := {near = Color("ff9c5c"), away = Color("8c78a8"), shade = Color(1.02, 0.88, 0.84), sun = Vector2(0.80, 0.54), zoom = 0.72, lift = 70.0}
-const WAY: Array = [[600, EDGE], [1700, OPEN], [4400, OPEN], [6300, HIGH], [7300, HIGH], [8200, FLIGHT], [9500, FLIGHT], [10300, LATE], [12500, LATE], [13300, EVENING]]
-const PATIENCE := 20.0
-const GATE_WAITS := 7.0                  # seconds the gate stays open once the wheel has stopped, and
+const EDGE := {near = Color("ffdf96"), away = Color("4f8c84"), shade = Color(0.84, 0.82, 0.74), sun = Vector2(0.70, 0.30), zoom = 0.86, lift = 0.0}
+const OPEN := {near = Color("ffd88c"), away = Color("5a94a0"), shade = Color(0.86, 0.80, 0.72), sun = Vector2(0.72, 0.36), zoom = 0.72, lift = 30.0}
+const OVER := {near = Color("ffd488"), away = Color("5a94a0"), shade = Color(0.86, 0.80, 0.72), sun = Vector2(0.73, 0.38), zoom = 0.60, lift = -40.0}
+const HIGH := {near = Color("ffcc7c"), away = Color("5b8ea6"), shade = Color(0.88, 0.80, 0.72), sun = Vector2(0.74, 0.40), zoom = 0.66, lift = 20.0}
+const FLIGHT := {near = Color("ffb868"), away = Color("6a86a4"), shade = Color(0.90, 0.78, 0.72), sun = Vector2(0.76, 0.46), zoom = 0.60, lift = -60.0}
+const LATE := {near = Color("ff9c56"), away = Color("7a6c9a"), shade = Color(0.92, 0.76, 0.72), sun = Vector2(0.78, 0.50), zoom = 0.72, lift = 20.0}
+const EVENING := {near = Color("ff8a4c"), away = Color("74589a"), shade = Color(0.92, 0.74, 0.72), sun = Vector2(0.80, 0.54), zoom = 0.72, lift = 70.0}
+const WAY: Array = [[600, EDGE], [1700, OPEN], [2300, OPEN], [3000, OVER], [4000, OVER], [4500, OPEN], [6300, HIGH], [7300, HIGH], [8200, FLIGHT], [9500, FLIGHT], [10300, LATE], [12500, LATE], [13300, EVENING]]
+const PATIENCE := 12.0
+const BORNE := {"ScreenB": Vector2(4290, 70), "ScreenE": Vector2(9890, -720)}      # up to this x the wind carries her, and never lower than this y, as long as she holds the scarf open
+const GATE_WAITS := 9.0                  # seconds the gate stays open once the wheel has stopped, and
 const GATE_FALLS := 4.0                  # seconds it takes to close
 
 var gate := 0.0                          # 0 shut, 1 open
@@ -21,6 +23,8 @@ var _speed := 0.0
 var _waited := 0.0
 var _open_for := 0.0
 var _seen := {}
+var _saw := false                         # the land from above, for the first time
+var _wide := false                        # dark bars above and below while the wind carries her
 
 
 func _ready() -> void:
@@ -65,6 +69,7 @@ func _cinematic() -> Node: return Story.new()
 
 func _physics_process(delta: float) -> void:
 	if director != null: return
+	_bear_her_up()
 	var e := screen("ScreenE")
 	var blown: float = e.aloft()
 	_speed = move_toward(_speed, 7.0 * blown, delta * 5.0)
@@ -82,6 +87,34 @@ func _physics_process(delta: float) -> void:
 	if blown > 0.6 and not shown and not busy and director == null: _show_the_gate()
 
 
+## She comes up over the edge, and there it all is.
+func _first_sight() -> void:
+	_saw = true
+	if light_index > 1: return
+	_moment(Vector2(2250, -120), 0.70)
+	page.bars(true)
+	_look_slow = 0.9
+	await wait(0.7)
+	Sound.play(&"gust", 0.45, 0.9)
+	focus = Vector2(3150, -330)
+	focus_zoom = 0.46
+	let_go(Vector2(2300, -40), 3)
+	await wait(4.2)
+	_look_slow = 1.3
+	page.bars(false)
+	_moment_over()
+
+
+## The wind over a gap carries whoever holds the scarf open, however late she opened it.
+func _bear_her_up() -> void:
+	if not traveller.gliding: return
+	for n: String in BORNE:
+		var by: Vector2 = BORNE[n]
+		if not traveller.gusts.has(screen(n).lane) or traveller.position.x > by.x: continue
+		traveller.glide_fall = clampf((by.y - traveller.position.y) * 0.6, 40.0, 260.0)            # high up she sinks, lower down she floats
+		if traveller.position.y > by.y: traveller.velocity.y = move_toward(traveller.velocity.y, -300.0, 90.0)
+
+
 ## The first time she sees what the wheel is for, far over there.
 func _show_the_gate() -> void:
 	shown = true
@@ -97,13 +130,18 @@ func _show_the_gate() -> void:
 
 # ------------------------------------------------------------------ every frame
 
-func _picture(_delta: float) -> void: pass
+func _picture(_delta: float) -> void:
+	var c: Vector2 = camera.get_screen_center_position()
+	var m := $Air/Fill.material as ShaderMaterial
+	m.set_shader_parameter(&"late", smoothstep(7600.0, 12600.0, c.x))
+	m.set_shader_parameter(&"shift", Vector2(clampf(c.x / width, 0.0, 1.0), clampf(0.75 + (c.y - 400.0) / 5200.0, 0.0, 1.0)))
 
 
 func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	every_frame(delta)
-	traveller.glide_fall = 320.0 - 16.0 * count("Feathers")                # every feather lets the scarf hold more air
+	_picture(delta)
+	traveller.glide_fall = 230.0 - 10.0 * count("Feathers")
 	var here := 0.0
 	for a in traveller.gusts + traveller.drafts: here = maxf(here, a.call(&"strength"))
 	Sound.bed(&"forest", 0.35 * (1.0 - smoothstep(700.0, 1700.0, traveller.position.x)))
@@ -112,6 +150,9 @@ func _process(delta: float) -> void:
 	Sound.bed(&"canes_sing", 0.9 * humming)
 	for l: Node2D in $Path/Organ.get_children(): l.rotation = 0.004 * humming * sin(Time.get_ticks_msec() * 0.021 + l.position.x)
 	if not busy and not get_tree().paused: _waited += delta
+	if not _saw and not busy and traveller.is_on_floor() and traveller.position.x > 1600.0 and traveller.position.x < 2200.0: _first_sight()
+	var flying: bool = traveller.gliding and (traveller.gusts.has(screen("ScreenB").lane) or traveller.gusts.has(screen("ScreenE").lane))
+	if flying != _wide and not busy: _wide = flying; page.bars(flying)
 	finish_frame(delta)
 
 
