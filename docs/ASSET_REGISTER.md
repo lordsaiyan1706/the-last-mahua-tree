@@ -73,7 +73,7 @@ Sound: 58 files in `game/assets/sound/`, all from `sound.py`: 17 looping beds an
 
 Story between the chapters: `environment/story/` by `story.py` (the unfinished wall, its chalk drawing, river, bamboo and its patterns, moth, three small pictures, grandmother, little girl, boy, brush and bowl).
 
-Voice: 48 lines `voice_*`, the storyteller, cut and otherwise unaltered by `voice.py` from `art/voice/*.mp3`. ElevenLabs, voice "Vedant - Deep, Warm, Expressive". `opening.mp3` and `chapter3.mp3`: free plan, **not cleared for sale**. `chapter2.mp3`, `chapter4.mp3`, `story_a.mp3`, `story_b.mp3`: paid Starter plan.
+Voice: 48 lines `voice_*`, the storyteller, cut and otherwise unaltered by `voice.py` from `art/voice/*.mp3`. ElevenLabs, voice "Vedant - Deep, Warm, Expressive". Since 0.28 every line comes from the paid Starter plan; `opening.mp3` and `chapter3.mp3` are the first takes from the free plan, **not cleared for sale** and no longer in the game. `chapter2.mp3`, `chapter4.mp3`, `story_a.mp3`, `story_b.mp3`: paid Starter plan.
 
 Songs: `theme`, `spirit`, `dance`, `ride`, `hum`, `prologue`, `story_2` to `story_7`, made by `songs.py` from `art/music/*.mp3`. ElevenLabs Music v2.5, paid Starter plan (28 Dec 2026). Confirm the terms before release.
 
@@ -139,7 +139,7 @@ All our own; no outside pictures or recordings.
 | `game/assets/ui/title/*` | put together by `art/studio/title.py`. Only she and the forest behind the words come from the edits; everything else is the lead's picture. The flower in her hands is one of the tree's own, from the same picture |
 
 ## The 17 old voice lines, recorded again, 29 Dec 2026
-`art/voice/opening_paid.mp3` and `chapter3_paid.mp3`: the same voice, model and script as `opening.mp3` and `chapter3.mp3`, made on the paid Starter plan, so cleared for sale. **Not in the game yet: the lead compares them first.** When chosen, use these cuts in `art/studio/voice.py`:
+`art/voice/opening_paid.mp3` and `chapter3_paid.mp3`: the same voice, model and script as `opening.mp3` and `chapter3.mp3`, made on the paid Starter plan, so cleared for sale. **In the game since 0.28, chosen by the lead.** The cuts, also in `art/studio/voice.py`:
 - opening: 0 (0.09 to 5.44), 1 (6.78 to 10.80), 2 (11.75 to 16.37), 3 (17.50 to 21.51), 4 (22.49 to 25.43), 5 (26.43 to 28.38), 6 (29.16 to 32.53), 7 (33.40 to 36.00), 8 (37.02 to 39.15), 9 (40.01 to 43.01)
 - chapter3: 3_0 (0.10 to 5.72), 3_1 (6.96 to 13.10), 3_2 (14.13 to 15.21), 3_3 (16.38 to 23.57), 3_4 (24.66 to 30.05), 3_5 (30.92 to 35.32), 3_6 (36.05 to 39.27)
 

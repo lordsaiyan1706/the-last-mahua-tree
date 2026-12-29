@@ -25,7 +25,7 @@ Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVI
 - `python3 art/studio/voice.py` only cuts the lines at their pauses and turns each recording up by one fixed amount. No filter, echo, speed, pitch or compressor.
 - So that he is heard, the world gives way: music, forest and effects step back by 21 dB from just before he speaks. Measured in a recording of the running game, he stands 8 to 26 dB above the rest. Skipping stops him at once.
 - He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
-- **Licence: half of it is not cleared for sale.** The opening's first ten lines (`opening.mp3`) and Chapter 3's seven (`chapter3.mp3`) were made on ElevenLabs' free plan on 27 Dec 2026, which allows no commercial use. The others were made on the paid Starter plan. Before the game earns money, record those 17 again on the paid plan with the same voice and script. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
+- **Licence:** every line in the game was made on the paid Starter plan. (Until 0.27 the opening and Chapter 3 used first takes from the free plan, which may not be sold.) The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.

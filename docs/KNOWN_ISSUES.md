@@ -17,7 +17,6 @@
 - **Open: Godot can crash (sound thread, signal 11)** if the volume of a playing sound is changed while another sound begins or ends. Seen four times in fast automatic runs, never yet by a player. The cure is written and tested (each background sound turned through its own channel) in commit e06ea2c, `game/src/sound.gd` and `game/tests/sound.gd`; it went out with the painted loading walls when those were taken back.
 - Graphics settings: window modes were tried on Linux and Wine only, never on a Mac, a Windows PC or a phone.
 - The Lamp Road and The Ridge of Winds have been played only by the automated players, and seen only in film stills. Nobody has listened to their sounds.
-- 17 of the 47 spoken lines (opening, Chapter 3) come from a free ElevenLabs plan: record them again on the paid plan before any sale.
 - One line, "She already knew it.", is a very soft whisper; it may be lost on a phone speaker. Left as it is on purpose.
 - ElevenLabs songs and voice: confirm their licence before a commercial release.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.
