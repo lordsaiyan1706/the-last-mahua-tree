@@ -120,3 +120,11 @@ All our own; no outside pictures or recordings.
 |---|---|
 | `icon.png`, `icon_android.png` | two pictures supplied by the project lead (`art/concepts/icon`), cut by `icon.py`. They replace the deer of light. **To confirm by the lead:** how they were made and that they may be used commercially; stores can ask |
 | `icon_android_mono.png` | outline of the Traveller, our own (`icon.py`) |
+
+## The Lamp Road and The Ridge of Winds, 29 Dec 2026
+| What | Where from |
+|---|---|
+| `game/assets/environment/lamps`, `ridge` | painted by `art/studio/lamp_road.py` and `ridge_of_winds.py`, our own code and patterns |
+| Effects `root_up_*`, `root_down`, `lid_*`, `post_light`, `briar`, `ridge_wind`, `gust`, `screen`, `canes_bow`, `canes_sing`, `grass_*`, `wood_*` | ElevenLabs sound effects v3, paid Starter plan; recordings in `art/sfx`, prepared by `art/studio/sfx.py` |
+| Voice `voice_l_*`, `voice_r_*` | the same storyteller, paid Starter plan, only cut: `art/voice/lamp_road.mp3`, `ridge.mp3` |
+| Music `story_l`, `story_l_end`, `story_r`, `story_r_end` | cut from the lead's own songs (`art/studio/songs.py`), nothing new generated |

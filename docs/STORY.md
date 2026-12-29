@@ -18,8 +18,10 @@ No line, title, hint or menu says who the petal is. There are only habits:
 | Chapter | Its scene | What can be noticed |
 |---|---|---|
 | 1 | the old woman, her empty corner, the morning it stopped | on that morning a petal lies on the rim of her bowl. The teller says *"The tree's last petal went looking for her."* He is wrong, and does not know it |
+| Lamp Road | she lit a road of lamps every evening, so that no one had to come home in the dark; one by one they went out | *"And no one went to look."* The girl lights them all: *"But it was not the dark."* |
 | 2 | the river still holds her from when she was young | the petal stays by the reflection when the picture wants to go on |
 | 3 | the teller was a boy that night, and looked back | *"And she was talking to someone."* |
+| Ridge of Winds | long before she was old she danced up there, in a red cloth | the wind knows the girl's red scarf *"at once"*. At the end it lifts the petal away, and she reaches out and closes her hand on it, while he says *"You can only open your hands."* |
 | 4 | all of them had told her: let go. Then humming in the dark, and chalk lines in the empty corner | *"She knew the tune."* |
 | 5 | the light is smaller; she holds it tighter | it knocks twice. The third does not come |
 | 5, in play | remembering near the last wall (x 23290), a woman is painting there. She knocks her brush, stops, and turns round to the girl | only who remembers just there meets her. Nothing points to it |

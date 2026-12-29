@@ -39,6 +39,7 @@ BOTTOM, DEEPEST = 2300, 2140
 SOIL = BARK_RED
 DEEP_EARTH = (30, 17, 12)                        # what the ground sinks into; the scenes' Deep polygons carry the same colour
 VAULT = (15500, 16200, 17700, 18300)              # where the ground is dark and damp: fades in, in, out, out
+HANG, FADE = 640, (330, 600)                     # how far down the ground is painted, and where it sinks into the dark
 LOG_AT = 110                                     # the golden forest's log, moved along
 
 
@@ -154,7 +155,7 @@ def tiles():
     lines = [top_line(k) for k in range(len(LAND))]
     for i in range(math.ceil(WORLD / TILE)):
         ys = np.concatenate([S[(S[:, 0] > i * TILE - 30) & (S[:, 0] < (i + 1) * TILE + 30), 1] for S in lines + [rock(k) for k in range(len(ROCKS))]])
-        if len(ys): out.append((i, int(ys.min()) - 70, int(min(ys.max() + 640, DEEPEST))))
+        if len(ys): out.append((i, int(ys.min()) - 70, int(min(ys.max() + HANG, DEEPEST))))
     return out
 
 
@@ -184,7 +185,7 @@ def ground(i, y0, y1):
     level = np.full(w, 1e9)
     for k_ in range(len(LAND)):
         S_ = top_line(k_); near = np.interp(X, S_[:, 0], S_[:, 1]); near[(X < S_[0, 0] - 120) | (X > S_[-1, 0] + 120)] = 1e9; level = np.minimum(level, near)
-    dark = step(330, 600, (np.arange(h) + y0)[:, None] - level[None])[..., None]
+    dark = step(*FADE, (np.arange(h) + y0)[:, None] - level[None])[..., None]
     a.px[..., :3] = (a.px[..., :3] * (1 - dark) + np.array(DEEP_EARTH) * (a.px[..., 3:4] / 255.0) * dark).astype(np.uint8)
     for kk, line in enumerate(edges()):                                             # the living edge
         S = resample(line, 13)

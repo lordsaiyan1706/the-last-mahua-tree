@@ -29,7 +29,7 @@ Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVI
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.
-All nine chapters are open to everyone while the game is in development.
+All eleven levels are open to everyone while the game is in development.
 
 ## Pause (Esc, or Start on a gamepad)
 Continue, Return to the last light, What the forest taught (everything she has learned), Restart chapter (asks first), Settings (sound, graphics, help, controls), Main menu.

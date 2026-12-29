@@ -567,6 +567,7 @@ func _remembered(piece: String, at: Vector2, size: float) -> Sprite2D:
 	s.modulate = Color(1.25, 1.05, 0.82, 0.0)
 	world.add_child(s)
 	world.move_child(s, world.traveller.get_index())
+	_ghosts.append(s)
 	return s
 
 
@@ -649,7 +650,92 @@ func _lamps() -> void:
 	_lead_on(3, 0.8)
 
 
-func _ridge() -> void: _lead_on()
+# ------------------------------------------------------------------ The Ridge of Winds: someone danced here once
+
+var _ghosts: Array[Node] = []            # who is only remembered: gone when the scene is over, however it ends
+var _cloth: Line2D
+var _cloth_edge: Line2D
+var _cloth_from := Vector2.ZERO
+var _cloth_wild := 1.0
+var _dancer: Sprite2D
+
+
+func _ridge() -> void:
+	Sound.play(&"story_r", 0.62)
+	for s: Node2D in world.get_node(^"Screens").get_children(): s.world = world
+	_shot(Vector2.ZERO, Vector2(560, 700), 0.94)
+	world.page.fade(0.0, 2.2)
+	_move(Vector2(2300, -40), 0.60, 11.0)
+	await _until(1.6)
+	if _over: return
+	_tell("r_0", "Above the bamboo, the forest ends. There is only grass up there, and the wind.", 7.2)
+	await _until(5.0)
+	if _over: return
+	Sound.play(&"gust", 0.4)
+	await _until(9.4)
+	if _over: return
+	# long ago, and only for a moment
+	_dancer = _remembered("young", Vector2(1930, 206), 0.96)
+	_cloth_edge = Line2D.new()
+	_cloth = Line2D.new()
+	for l: Line2D in [_cloth_edge, _cloth]:
+		l.width = 40.0 if l == _cloth_edge else 31.0
+		l.default_color = Color(0.98, 0.90, 0.74, 0.0) if l == _cloth_edge else Color(0.80, 0.16, 0.10, 0.0)
+		l.joint_mode = Line2D.LINE_JOINT_ROUND
+		l.end_cap_mode = Line2D.LINE_CAP_ROUND
+		var c := Curve.new()
+		c.add_point(Vector2(0, 0.55))
+		c.add_point(Vector2(0.35, 1.0))
+		c.add_point(Vector2(1, 0.75))
+		l.width_curve = c
+		world.add_child(l)
+		world.move_child(l, _dancer.get_index())
+		_ghosts.append(l)
+		_tween(l, ^"default_color:a", 0.95, 2.4)
+	_tween(_dancer, ^"modulate:a", 0.95, 2.4)
+	_move(Vector2(2010, 40), 1.06, 5.4)
+	await _until(11.0)
+	if _over: return
+	_tell("r_1", "They say the old woman danced on that ridge once, long before she was old.", 5.0)
+	Sound.play(&"memory", 0.35, 0.9)
+	await _until(16.4)
+	if _over: return
+	_tell("r_2", "In a red cloth, that the wind could not get enough of.", 4.0)
+	_tween(self, ^"_cloth_wild", 2.3, 2.6)
+	_move(Vector2(2120, -10), 0.86, 5.0)
+	Sound.play(&"gust", 0.5, 1.1)
+	await _until(20.6)
+	if _over: return
+	# she is gone, and the cloth goes on with the wind
+	_tween(_dancer, ^"modulate:a", 0.0, 1.2)
+	_tween(self, ^"_cloth_from", Vector2(3300, -420), 2.4)
+	for l: Line2D in [_cloth_edge, _cloth]: _tween(l, ^"default_color:a", 0.0, 2.2)
+	await _wash(Color(1.0, 0.90, 0.66), 22.8)
+	if _over: return
+	_cloth.queue_free()
+	_cloth_edge.queue_free()
+	_cloth = null
+	Sound.play(&"gust", 0.6)
+	_lead_on()
+	await _until(23.6)
+	if not _over: _tell("r_3", "It knew the red at once.", 2.6)
+
+
+## The dancer turns, and the cloth from her raised hand lies on the wind.
+func _dance(_delta: float) -> void:
+	var turn := int(_time / 1.35) % 2 == 0
+	_dancer.flip_h = turn
+	_dancer.offset.x = -130.0 if turn else -110.0
+	_dancer.frame = 1 if fmod(_time, 1.35) > 0.35 else 0
+	_dancer.position.y = 206.0 - 9.0 * absf(sin(_time * TAU / 1.35))
+	_dancer.rotation = 0.05 * sin(_time * TAU / 2.7)
+	if _dancer.modulate.a > 0.5 and _time < 20.6: _cloth_from = _dancer.position + Vector2(-74.0 if turn else 66.0, -206.0)
+	var points := PackedVector2Array()
+	for i in 22:
+		var u := i / 21.0
+		points.append(_cloth_from + Vector2(u * 330.0 * (0.8 + 0.2 * _cloth_wild), u * (60.0 - 50.0 * _cloth_wild) + sin(_time * 5.2 - u * 7.0) * 44.0 * u * _cloth_wild + sin(_time * 8.3 - u * 13.0) * 13.0 * u))
+	_cloth.points = points
+	_cloth_edge.points = points
 
 
 # ------------------------------------------------------------------ after the last chapter
@@ -720,6 +806,7 @@ func frame(delta: float) -> void:
 	_time += delta
 	world.page.hint = &""
 	world._picture(delta)
+	if _cloth != null: _dance(delta)
 	if _petal_free: _petal_at(VILLAGE + village.girl.position + Vector2(78.0, -150.0 + 10.0 * sin(_time * 2.0)))
 	elif _petal_home != Vector2.ZERO: _petal_at(_petal_home + Vector2(sin(_time * 1.3) * 12.0, sin(_time * 2.1) * 9.0))
 	if set_at == WALL and _away: _light_wall(delta)
@@ -755,6 +842,8 @@ func _skip() -> void:
 
 func _finish() -> void:
 	_reveal()
+	_cloth = null
+	for g in _ghosts: if is_instance_valid(g): g.queue_free()
 	if world.key == "lamps": for p: Dictionary in world._road + world._posts: p["on"] = false
 	Sound.night = 0.0
 	for n: String in ["Foes", "PaleMoth", "Choked"]:

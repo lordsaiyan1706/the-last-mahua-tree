@@ -264,7 +264,7 @@ func _the_mahua() -> void:
 	t.tween_method(_tree_life, 0.42, 0.0, 3.6).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(1.6)
 	await t.finished
-	_the_end("The Fading Bloom", "End of Chapter One", "chapter2")
+	_the_end("The Fading Bloom", "End of Chapter One", "lamps")
 
 
 func _tree_life(v: float) -> void:
