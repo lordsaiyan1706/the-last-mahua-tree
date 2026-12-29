@@ -24,7 +24,7 @@ _OLD = [(15240, 826), (15600, 850), (15880, 950), (16160, 1060), (16460, 1098), 
 LAND = [
     # woodland, a gully to glide over, the wall, the high ground, the hollow, the fading grove
     [(-300, 1350), (420, 1346), (820, 1362), (1010, 1400), (1190, 1530), (1390, 1566), (1570, 1536), (1760, 1420), (1930, 1352), (2200, 1334), (2470, 1330, 1), (2484, 1234, 1), (2700, 1222), (2900, 1220, 1), (2916, 1074, 1), (3040, 1064), (3180, 1062, 1), (3200, 1330, 1), (3330, 1396), (3520, 1408), (3740, 1398), (3880, 1370, 1), (3900, 1056, 1), (4100, 1052), (4500, 1078), (4896, 1084, 1),
-     (4912, 566, 1), (5150, 552), (5400, 560), (5560, 574, 1), (5580, 1210, 1), (5900, 1262), (6400, 1270), (6900, 1246), (7184, 1242, 1), (7200, 646, 1), (7520, 650), (7880, 716), (8200, 800), (8480, 832), (8620, 832, 1)],
+     (4912, 566, 1), (5150, 552), (5400, 560), (5560, 574, 1), (5580, 1210, 1), (5900, 1262), (6400, 1270), (6900, 1246), (7184, 1242, 1), (7200, 118, 1), (7300, 112), (7430, 116, 1), (7444, 330, 1), (7540, 326), (7650, 332, 1), (7664, 676, 1), (7880, 716), (8200, 800), (8480, 832), (8620, 832, 1)],
     # the chase
     [(9240, 646, 1), (9500, 640), (9900, 636), (10150, 640, 1)],
     [(10790, 660, 1), (11000, 666), (11300, 760), (11620, 880), (11760, 884, 1)],
@@ -334,6 +334,20 @@ def bridge():
     return a, dict(walk=np.round(top[::6], 1).tolist())
 
 
+def mouth():
+    """Where the hollow breathes: a ring of old root and stone round a dark hole. A boulder fits it."""
+    L = Layer(300, 120)
+    L.tube([(34, 74), (90, 44), (150, 36), (210, 44), (266, 74)], [18, 26, 24, 26, 18], BARK_GREY, 61, 6, .5, plates=1.0)
+    back = L.brushed(length=14, width=5)
+    a = Art(300, 120); a.over(back)
+    a.fill(spline([(64, 76), (100, 56), (150, 50), (200, 56), (236, 76), (200, 96), (150, 102), (100, 96)]), (20, 11, 8))
+    F = Layer(300, 120)
+    F.tube([(20, 78), (64, 98), (120, 108)], [16, 26, 18], BARK, 63, 6, .5, plates=.7); F.tube([(280, 78), (236, 98), (176, 108)], [16, 26, 18], BARK, 64, 6, .5, plates=.7)
+    a.over(F.brushed(length=14, width=5))
+    for x in (30, 58, 244, 270): blades(a, x, 100, 26, 5, x, LEAF_GREEN)
+    return a, dict(foot=98)
+
+
 def gate():
     """Woven living roots that close the way. The game draws them down into the earth when they open."""
     L = Layer(260, 460)
@@ -456,7 +470,7 @@ def birds():
     return a, dict(frames=["perch", "up", "mid", "down"])
 
 
-JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "spring": (spring,), "scarf": (scarf_stone,), "pattern": (pattern_stone,),
+JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "mouth": (mouth,), "spring": (spring,), "scarf": (scarf_stone,), "pattern": (pattern_stone,),
         "bridge": (bridge,), "gate": (gate,), "crook": (crook,), "flower": (flower,), "feather": (feather,), "deer": (deer,), "birds": (birds,)}
 
 

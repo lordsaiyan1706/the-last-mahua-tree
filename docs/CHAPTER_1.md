@@ -13,14 +13,30 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 |---|---|---|
 | 0 to 2480 | Golden woodland | crosses the log, startles a deer, **wakes her scarf** at a small standing stone |
 | 2480 to 4900 | Steps and gully | **first glide**, over warm air; a mushroom rescues a fall, another throws her up the wall |
-| 4900 to 7200 | The high boughs | leaps, a hidden feather, a long rise on warm air |
-| 7200 to 8620 | The fading grove | wakes the patterned stone; the bridge grows, and something far behind answers |
+| 4900 to 7200 | The high boughs and **the breathing hollow** (0.37) | leaps, a hidden feather, and a cliff she cannot reach: see below |
+| 7200 to 7650 | **The crest** (0.37) | the near wood falls away; the forest greys towards the bare Mahua, far off |
+| 7650 to 8620 | The fading grove | wakes the patterned stone; the bridge grows, and something far behind answers |
 | 9240 to 15400 | **The chase** | the Fade comes: leap, slide downhill, two boughs that break, a mushroom over a cliff, one great glide to the light |
 | 15400 to 17990 | The old vault | quiet again: two lamps, a stone, a gate |
 | 17990 to 19320 | The great chasm | the longest leaps, with warm air at the end |
 | 19320 to 22500 | The bare Mahua | colour returns for a breath, one petal falls |
 
-35 Mahua flowers, 3 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
+41 Mahua flowers, 3 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
+
+## The breathing hollow (0.37)
+The pit under the boughs has one breath and three mouths. The breath leaves by the first one that is open.
+
+| Step | What she works out |
+|---|---|
+| Asked | from the boughs the crest is out of reach. She falls short and comes down into the hollow |
+| Safe | the first mouth breathes and lifts her out again. The others only shiver |
+| Harder | a boulder fits a mouth. The breath moves to the next one, and lifts her to the boughs |
+| Turned round | the boulder up there has to fall into the very breath that carried her |
+| Joined | from the bough she glides into the last breath, and it carries her to the crest |
+
+- Any order works, and one mouth always breathes: she can never be shut in. `-- --other` plays it the other way round.
+- The two rescue mushrooms down there are gone; the breath does their work.
+- What she sees from the crest is drawn from this game's own forest and Mahua. Nothing is explained.
 
 ## The Fade
 - A front of grey smoke that drains colour and light. Trees and boughs die as it arrives.
@@ -71,4 +87,4 @@ godot --headless --fixed-fps 60 --path game res://tests/chapter1.tscn
 ```bash
 godot --headless --path game -s res://tests/saving.gd
 ```
-The test plays about two and a half minutes of game time, close to the shortest route. A person will take longer; how long is unmeasured.
+`-- --hollow` plays only the breathing hollow. The test plays about three and a half minutes of game time, close to the shortest route. A person will take longer; how long is unmeasured.

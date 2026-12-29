@@ -99,3 +99,6 @@ Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fu
 
 ## 0.36, 29 Dec 2026: the morning under the tree
 [CHAPTER_6.md](CHAPTER_6.md): the view over the land is out. The animals come, Baghdev comes, she rests for the whole title song. Next: the lead watches it.
+
+## 0.37, 29 Dec 2026: Chapter 1 begins to grow
+[EVOLUTION.md](EVOLUTION.md) is the plan. First step: the breathing hollow and the first sight of the Mahua. The last bridge of the Lamp Road holds 6 s in the dark, not 4.6: the test found it let go too early. Next: the lead plays it, then the chase and the deer's glade.

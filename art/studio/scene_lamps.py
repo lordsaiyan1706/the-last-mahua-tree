@@ -74,7 +74,7 @@ def briar(x, reach):
     a = node("Briar", "StaticBody2D", G, position=f"Vector2({x}, {ground(x) + 10 if ground(x) is not None else 250:.0f})", script=S.script("grower"), metadata__kind='"briar"', metadata__reach=reach, metadata__hold=.15, metadata__size=.92)
     put("briar_0", a, 0, 0, .92, False, mat("depth", toned=1.0), name="Asleep"); put("briar_1", a, 0, 0, .92, False, mat("depth", toned=1.0), name="Picture", modulate="Color(1, 1, 1, 0)"); S.solid("Shape", a, [(-40, 0), (-40, -480), (40, -480), (40, 0)])
 for i in range(14): span(2350 + i * 100, 540, i, 1.2)
-for i in range(8): span(10950 + i * 100, 240, i + 1, 4.6)
+for i in range(8): span(10950 + i * 100, 240, i + 1, 6.0)
 for x, y, k in ((2150, 350, 0), (1880, 210, 1), (6330, 430, 0), (6440, 240, 1)): bough(x, y, k)
 for i, (x, y) in enumerate(((7790, 330), (8050, 400), (8310, 330), (8560, 410), (8810, 340), (9060, 260), (9340, 400), (9600, 330), (9860, 390))): bough(x, y, i, .9)
 for x, r in ((4330, 270.0), (4740, 270.0), (7010, 300.0), (11300, 240.0)): briar(x, r)

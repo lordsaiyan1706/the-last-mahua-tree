@@ -67,7 +67,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
-[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Chapter 5](docs/CHAPTER_5.md) · [Chapter 6](docs/CHAPTER_6.md) · [Towards a longer game](docs/LONGER_GAME.md) · [Android](docs/ANDROID.md) · [**Art direction**](docs/ART_DIRECTION.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
+[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Chapter 5](docs/CHAPTER_5.md) · [Chapter 6](docs/CHAPTER_6.md) · [Growing the game](docs/EVOLUTION.md) · [Towards a longer game](docs/LONGER_GAME.md) · [Android](docs/ANDROID.md) · [**Art direction**](docs/ART_DIRECTION.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
 [Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·

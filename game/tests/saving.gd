@@ -113,6 +113,22 @@ func _go() -> void:
 	var well: bool = w.light_index == 5 and w.tended == &"b" and w.high and w.gate_open and w.lit[&"west"] and not w.lit[&"east"] and absf(w.get_node(^"KeptEast").position.x - 9750.0) < 6.0 and absf(w.get_node(^"KeptHigh").position.x - 6900.0) < 6.0
 	print("the well comes back as it was left: ", well)
 	back = back and well
+	# the breathing hollow of Chapter 1: half done, and a journey saved before there was one
+	j = root.get_node(^"Journey")
+	j.write("chapter1", {version = 2, light = 1, scarf = true, wisdom = ["wind"], hollow = [true, false]})
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	var one := current_scene
+	var half: bool = one.blowing() == 1 and one.get_node(^"StoneLow").stuck and not one.get_node(^"StoneHigh").stuck
+	j.write("chapter1", {version = 2, light = 3, scarf = true, bridge = true, wisdom = ["wind"]})
+	j.go("lamps")
+	await _arrive("Lamps")
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	one = current_scene
+	var old: bool = one.light_index == 3 and one.blowing() == 2
+	print("the hollow comes back half done: ", half, ", and an older journey is past it: ", old)
+	back = back and half and old
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("saving ok" if fresh and back and again else "SAVING FAILED fresh %s back %s again %s" % [fresh, back, again])

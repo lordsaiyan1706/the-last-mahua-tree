@@ -21,6 +21,9 @@ var awake := {&"First": false, &"Second": false}
 var gate_open := false
 var bloom_air := 0.0                     # the opening: the glade as it was before the fading
 var pall := 0.0                          # 0..1 of it
+var plugged := [false, false, false]     # the mouths of the breathing hollow, from left to right; the last one is never plugged
+var _breath: Array[Area2D] = []          # what blows out of each
+var _fluff: Array[CPUParticles2D] = []
 var _seeds := {}
 var _dread: Dictionary = {}              # the voice of the Fade: it comes from where the Fade is
 var _dread_leaves: Dictionary = {}
@@ -62,10 +65,11 @@ func _ready() -> void:
 	fade.caught.connect(_fallen.bind(true))
 	for n in $Deer.get_children() + $Birds.get_children() + $Springs.get_children() + get_tree().get_nodes_in_group(&"crumble"): n.set(&"traveller", traveller)
 	MahuaTree.show_life($Path/Mahua, 0.0)
+	_make_the_hollow()
 	_set_the_place()
 	begin("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
 	traveller.opened.connect(_first_flight)
-	_glimpse(7100.0, 9000.0)
+	_glimpse(7850.0, 9000.0)
 
 
 ## What this road sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
@@ -85,11 +89,12 @@ func _set_the_place() -> void:
 		{from = 19350.0, to = 26000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
 	place.frames = [
 		{from = 2950.0, to = 3850.0, ease = 700.0, zoom = 0.94, look = Vector2(60, -30)},          # the gully: both banks and the light in it
+		{from = 5700.0, to = 7050.0, ease = 500.0, zoom = 0.86},                                    # the hollow, and all its mouths
 		{from = 8420.0, to = 9200.0, ease = 700.0, zoom = 0.92, look = Vector2(90, 0)},            # the bridge
 		{from = 16950.0, to = 17850.0, ease = 700.0, zoom = 0.95, look = Vector2(110, -30)},       # the gate
 		{from = 17950.0, to = 19300.0, ease = 600.0, zoom = 0.90, look = Vector2(40, 30)}]         # the chasm, with its depth
 	place.arrivals = [
-		{at = 7230.0, zoom = 0.88, seconds = 5.0},                                                  # out of the high boughs: the colour thins
+		{at = 7205.0, zoom = 0.72, seconds = 8.0, look = Vector2(7900, -60)},                                                  # out of the high boughs: the colour thins
 		{at = 15980.0, zoom = 0.84, seconds = 5.5},                                                 # under the old roots
 		{at = 19900.0, zoom = 0.80, seconds = 6.5, look = Vector2(21560, 420)}]                     # the tree, for the first time
 
@@ -108,6 +113,8 @@ func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	every_frame(delta)
 	_chase()
+	_hollow(delta)
+	_high_view()
 	_quiet_places()
 	if fade.running: bloom.drain(fade.x + 80.0, delta)
 	_beds()
@@ -215,10 +222,151 @@ func _beds() -> void:
 	for it: Dictionary in [_dread, _dread_leaves]:
 		it.at = Vector2(fade.x, traveller.position.y)
 		it.loud = fade.power * (0.8 if it == _dread else 0.45)
+	for i in _drafts.size(): if $WarmAir.get_child(i) in _breath: _drafts[i].loud = 0.7 if _breath.find($WarmAir.get_child(i)) == blowing() else 0.0
 	for i in _drafts.size(): _drafts[i].at.y = clampf(traveller.position.y, $WarmAir.get_child(i).position.y - 500.0, $WarmAir.get_child(i).position.y + 500.0)
 	Sound.bed(&"breath", 0.0 if traveller.drafts.is_empty() else 0.6)
 	Sound.bed(&"chase", 0.55 if fade.running else 0.0)
 	Sound.bed(&"rolling", 0.8 if ($Stone as PushStone).sliding else 0.0)
+
+
+# ------------------------------------------------------------------ the breathing hollow
+
+const MOUTHS := [5650.0, 6530.0, 7100.0]
+const HOLLOW_LIGHT := 2                  # the light on the crest: who has woken it has been through
+
+
+## The hollow has one breath. It leaves by the first mouth that is open. So one of them always lifts her: nobody is ever shut in.
+func blowing() -> int: return plugged.find(false)
+
+
+func _make_the_hollow() -> void:
+	for i in MOUTHS.size():
+		for d: Area2D in $WarmAir.get_children(): if absf(d.position.x - MOUTHS[i]) < 5.0: _breath.append(d)
+		var f := CPUParticles2D.new()                        # seed fluff: thick where the breath is, a shiver at the others
+		f.texture = load("res://assets/environment/golden/petal.webp")
+		f.amount = 26
+		f.lifetime = 3.4
+		f.position = Vector2(MOUTHS[i], on_land(MOUTHS[i]) - 8.0)
+		f.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		f.emission_rect_extents = Vector2(44, 4)
+		f.direction = Vector2(0, -1)
+		f.spread = 9.0
+		f.gravity = Vector2.ZERO
+		f.initial_velocity_min = 170.0
+		f.initial_velocity_max = 330.0
+		f.angle_max = 360.0
+		f.angular_velocity_max = 90.0
+		f.scale_amount_min = 0.16
+		f.scale_amount_max = 0.40
+		f.color = Color(1.7, 1.55, 1.15, 0.95)
+		f.color_ramp = $Pollen.color_ramp
+		add_child(f)
+		move_child(f, traveller.get_index())
+		_fluff.append(f)
+	_blow()
+
+
+## Sets everything to where the breath is now.
+func _blow() -> void:
+	for i in MOUTHS.size():
+		var on := i == blowing()
+		_breath[i].set_deferred(&"monitoring", on)
+		if not on: traveller.drafts.erase(_breath[i])
+		_fluff[i].speed_scale = 1.0 if on else 0.35
+		_fluff[i].lifetime = 3.4 if on else 0.8
+		_fluff[i].amount = 54 if on else 4
+		_fluff[i].emitting = not plugged[i]
+
+
+func _hollow(delta: float) -> void:
+	for i in MOUTHS.size():
+		var threads := _breath[i].get_node(^"Threads") as CanvasItem
+		threads.modulate.a = move_toward(threads.modulate.a, 1.0 if i == blowing() else 0.0, delta * 1.2)
+	if absf(traveller.position.x - 6400.0) > 2400.0: return
+	place.look.y -= 150.0 * smoothstep(900.0, 1150.0, traveller.position.y) * smoothstep(5500.0, 5800.0, traveller.position.x) * (1.0 - smoothstep(7100.0, 7250.0, traveller.position.x))          # down there the way out is above her
+	for s: PushStone in [$StoneLow, $StoneHigh]:
+		if s.stuck: continue
+		if s == $StoneHigh and s.position.y > 520.0 and not s.is_on_floor(): s.position.x = move_toward(s.position.x, MOUTHS[1], 160.0 * delta)          # pushed off the bough it falls straight into the mouth below
+		if not s.is_on_floor() or s.position.y < 1000.0: continue
+		for i in 2: if not plugged[i] and absf(s.position.x - MOUTHS[i]) < 18.0: _plug(s, i); break
+
+
+## A boulder sinks into a mouth. The breath finds another way, and the picture goes to see which.
+func _plug(s: PushStone, i: int) -> void:
+	var before := blowing()
+	plugged[i] = true
+	s.stuck = true
+	_no_more_word()
+	_sink(s, i, 0.5)
+	Sound.play(&"land_stone", 0.9, 0.7, 3, 2)
+	shake(6.0, 0.5)
+	for k: float in [-1.0, 1.0]: _puff(Vector2(MOUTHS[i] + 50.0 * k, on_land(MOUTHS[i]) - 4.0), k, 1.0)
+	_blow()
+	_save()
+	await wait(0.7)
+	var now := blowing()
+	Sound.play_at(&"openair", Vector2(MOUTHS[now], 1200.0), 0.9, 0.55, 0, 2600.0)
+	if now == before:                                        # that one was not breathing: the other only sighs harder
+		_sigh(now, 14)
+		return
+	place.glance(Vector2(MOUTHS[now], 900.0), 0.80, 4.0)
+	_sigh(now, 34)
+	if now < 2: return
+	place.gust(1.0)                                          # there is only one way left for it, and it is up
+	shake(4.0, 1.4)
+	bloom.wave(MOUTHS[2], 2600.0, 1500.0)
+	bloom.flow = 1.0
+	Sound.play(&"memory", 0.40, 0.9, 0, 2)
+	for k in 2: _sigh(k, 24)
+
+
+## On the crest the near wood is below her: what stood behind and before her melts away, and she looks out over all of it.
+func _high_view() -> void:
+	var high := (1.0 - smoothstep(20.0, 200.0, camera.position.y)) * smoothstep(6500.0, 6900.0, camera.position.x) * (1.0 - smoothstep(8300.0, 8800.0, camera.position.x))
+	for n: String in ["Distance", "Far", "Near", "Front"]: get_node(n).modulate.a = 1.0 - high
+	for n: String in ["ViewFar", "ViewNear"]:
+		get_node(n).visible = high > 0.003
+		get_node(n).modulate.a = high
+
+
+func _no_more_word() -> void:
+	for h: Marker2D in $Hints.get_children(): if h.position.y > 1100.0 and absf(h.position.x - 6060.0) < 5.0: h.queue_free()
+
+
+func _sink(s: PushStone, i: int, seconds: float) -> void:
+	s.set_physics_process(false)
+	var to := Vector2(MOUTHS[i], on_land(MOUTHS[i]) - 6.0)
+	if seconds <= 0.0: s.position = to
+	else: create_tween().tween_property(s, ^"position", to, seconds).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+## All the seed that lay in a mouth goes up at once.
+func _sigh(i: int, many: int) -> void:
+	var f := _fluff[i].duplicate() as CPUParticles2D
+	f.amount = many
+	f.lifetime = 4.2
+	f.speed_scale = 1.0
+	f.one_shot = true
+	f.explosiveness = 0.75
+	f.emission_rect_extents = Vector2(70, 30)
+	f.initial_velocity_max = 420.0
+	f.scale_amount_max = 0.46
+	add_child(f)
+	move_child(f, traveller.get_index())
+	f.restart()
+	get_tree().create_timer(5.0, false, true).timeout.connect(f.queue_free)
+
+
+## i: which mouths were plugged when she left. Who has the light on the crest has solved it, whatever an older save knows.
+func _restore_hollow(from: Array) -> void:
+	for i in 2:
+		if not (i < from.size() and from[i]) and light_index < HOLLOW_LIGHT: continue
+		var s: PushStone = $StoneLow if i == 0 else $StoneHigh
+		plugged[i] = true
+		s.stuck = true
+		_sink(s, i, 0.0)
+		_no_more_word()
+	_blow()
 
 
 # ------------------------------------------------------------------ touching
@@ -404,11 +552,12 @@ func _tree_life(v: float) -> void:
 
 # ------------------------------------------------------------------ saving
 
-func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"]}
+func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]]}
 
 
 func _restore(from: Dictionary) -> void:
 	if from.get("scarf", false): _restore_scarf()
+	_restore_hollow(from.get("hollow", []))
 	if from.get("bridge", false): _restore_bridge()
 	awake[&"First"] = from.get("first", false)
 	awake[&"Second"] = from.get("second", false)

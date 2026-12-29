@@ -16,6 +16,7 @@ func _ready() -> void:
 	var luck := 1
 	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--luck="): luck = arg.get_slice("=", 1).to_int()
 	seed(luck)
+	get_tree().root.size = Vector2i(1280, 720)
 	game = (load("res://scenes/chapter1.tscn") as PackedScene).instantiate()
 	add_child(game)
 	she = game.get_node(^"Traveller")
@@ -94,6 +95,86 @@ func chase(slow: float) -> void:
 var nearest := 1e6
 
 
+## Into the breath that rises at x, up with it until she is above y, and then off it to to.
+func rise(x: float, y: float, to: float) -> void:
+	var end := time + 14.0
+	if she.is_on_floor(): await run(x)
+	Input.action_press(&"jump")
+	while she.position.y > y and time < end:
+		var gap := x - she.position.x
+		Input.action_release(&"move_left"); Input.action_release(&"move_right")
+		if absf(gap) > 16.0: Input.action_press(&"move_right" if gap > 0.0 else &"move_left")
+		await frames(1)
+	var way := &"move_right" if to > she.position.x else &"move_left"
+	Input.action_release(&"move_left"); Input.action_release(&"move_right")
+	Input.action_press(way)
+	while absf(she.position.x - to) > 14.0 and time < end: await frames(1)
+	Input.action_release(way)
+	Input.action_release(&"jump")
+	await frames(40)
+
+
+## The breathing hollow. Two boulders, three mouths, and no order in which she could shut herself in.
+func hollow(other: bool) -> void:
+	var low: PushStone = game.get_node(^"StoneLow")
+	var high: PushStone = game.get_node(^"StoneHigh")
+	she.place(Vector2(6680, 480))
+	await frames(20)
+	await run(6945, [6715])
+	await check(she.position.y < 530.0, "over the boulder on the bough")
+	await glide(6990, 7185, 6.0)
+	await frames(90)
+	await check(she.position.y > 1000.0, "the crest is out of reach: she comes down into the hollow")
+	await check(game.blowing() == 0, "the first mouth breathes")
+	await run(5880, [6200])
+	await rise(5650, 500.0, 5490)
+	await check(she.position.y < 590.0, "its breath lifts her out again")
+	if other: await _push_high(high)
+	else: await _push_low(low)
+	if other:
+		await check(game.plugged[1] and game.blowing() == 0, "the other way round: the second mouth is shut, the first still breathes")
+		await _push_low(low)
+	else:
+		await check(game.plugged[0] and game.blowing() == 1, "shut, and the breath goes to the second mouth")
+		await frames(120)
+		await rise(6530, 440.0, 6680)
+		await check(she.position.y < 510.0, "it lifts her onto the bough with the boulder")
+		await _push_high(high)
+	await check(game.plugged == [true, true, false] and game.blowing() == 2, "both shut: the last mouth breathes")
+	await frames(90)
+	if she.position.y < 700.0: await run(7010)
+	else: await run(7010, [6400])
+	await rise(7100, 60.0, 7290)
+	await frames(60)
+	await check(she.position.y < 130.0 and she.is_on_floor(), "and lifts her onto the crest")
+	await run(7400)
+	await check(game.light_index == 2, "third light woke")
+	await frames(120)
+	print("        the eye is at %d" % game.camera.position.y)
+	await check(game.get_node(^"ViewFar").modulate.a > 0.9 and game.get_node(^"Near").modulate.a < 0.1, "from there she sees the Mahua, far away")
+
+
+func _push_low(stone: PushStone) -> void:
+	if she.position.y < 1000.0:
+		she.place(Vector2(5700, 1190))
+		await frames(20)
+	await run(6250, [5960])
+	await run(5700, [], 9.0)
+	await frames(60)
+
+
+func _push_high(stone: PushStone) -> void:
+	if she.position.x < 6500.0:
+		await run(6220, [5530])
+		await run(6700, [6300])
+	await run(6945, [stone.position.x - 130.0])
+	Input.action_press(&"move_left")
+	var end := time + 9.0
+	while stone.position.y < 480.0 and time < end: await frames(1)
+	Input.action_release(&"move_left")
+	await frames(110)
+
+
 func climb() -> void:
 	Input.action_press(&"move_up")
 	var end := time + 9.0
@@ -159,6 +240,14 @@ func _play() -> void:
 		await songs()
 		get_tree().quit()
 		return
+	if "--hollow" in OS.get_cmdline_user_args():                 # only the breathing hollow, for looking at it
+		game._restore_scarf()
+		game.light_index = 1
+		await frames(30)
+		await hollow("--other" in OS.get_cmdline_user_args())
+		await frames(200)
+		get_tree().quit()
+		return
 	await frames(50)
 	await run(2120)
 	await check(she.position.y < 1345, "crossed the log")
@@ -186,24 +275,15 @@ func _play() -> void:
 	await check(she.position.y < 350, "found the hidden bough")
 	await run(6300)
 	await check(game.count("Feathers") == 1, "took its feather")
-	# whatever happened up there, falling must cost only height
-	she.place(Vector2(5700, 1200))
-	await run(5850)
-	await frames(60)
-	await check(she.position.y < 575, "a mushroom threw her back up to the boughs")
-	she.place(Vector2(6700, 480))
-	await glide(6870, 7260)
-	await frames(50)
-	await check(she.position.y < 660 and she.is_on_floor(), "glided to the grove through warm air")
-	await run(7430)
-	await check(game.light_index == 2, "third light woke")
-	await run(7850, [7660])
+	await hollow("--other" in OS.get_cmdline_user_args())
+	await run(7560)
+	await run(7850, [7630])
 	await run(7900)
 	await check(game.count("Feathers") == 2, "took the second feather")
 	await run(8500)
 	await glide(8600, 9300)
 	await frames(200)
-	await check(absf(she.position.x - 7420) < 30, "could not glide past the chasm, woke at the light")
+	await check(absf(she.position.x - 7335) < 30, "could not glide past the chasm, woke at the light")
 	await run(8300)
 	await touch()
 	await check(game.bridge_grown, "the pattern grew a bridge")

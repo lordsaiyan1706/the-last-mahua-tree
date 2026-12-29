@@ -3938,7 +3938,7 @@ one_way_collision_margin = 6.0
 position = Vector2(10950, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span15"]
@@ -3964,7 +3964,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11050, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span16"]
@@ -3990,7 +3990,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11150, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span17"]
@@ -4016,7 +4016,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11250, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span18"]
@@ -4042,7 +4042,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11350, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span19"]
@@ -4068,7 +4068,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11450, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span20"]
@@ -4094,7 +4094,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11550, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span21"]
@@ -4120,7 +4120,7 @@ one_way_collision_margin = 6.0
 position = Vector2(11650, 240)
 script = ExtResource("g_grower")
 metadata/kind = "bough"
-metadata/hold = 4.6
+metadata/hold = 6.0
 metadata/reach = 330.0
 
 [node name="Asleep" type="Sprite2D" parent="Growth/Span22"]
