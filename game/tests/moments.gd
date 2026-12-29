@@ -119,9 +119,10 @@ func chapter6() -> void:
 	g._argument("--lit")
 	await put(g, 10500.0)
 	await wait(200)
+	var begun: int = s._begun
 	g._open_heart()
 	await wait(130)
-	check(air() < 0.15 and not s._voices.any(func(v: AudioStreamPlayer) -> bool: return v.playing), "before the heart opens it is still (%.2f) %s" % [air(), who()])
+	check(air() < 0.15 and s._begun == begun, "before the heart opens it is still (%.2f) %s, and nothing has begun (%d)" % [air(), who(), s._begun - begun])          # not: is anything still ringing. Without a screen the game runs faster than the sound
 	await wait(60 * 12)
 	check(g.heart_open and not g.busy, "it opens")
 	g.light_index = g.TOP_LIGHT

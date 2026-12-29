@@ -219,6 +219,8 @@ func frame(delta: float) -> void:
 func _exit_tree() -> void:
 	Sound.spare = false
 	Sound.hurry = 0.0
+	for b in _used: Sound.bed(b, 0.0)                              # what belonged to this place goes with it
+	Sound.room(0.0)
 	RenderingServer.global_shader_parameter_set(&"gust", Vector2(1e9, 0.0))
 
 
