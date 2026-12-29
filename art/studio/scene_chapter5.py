@@ -6,7 +6,14 @@ BOOK, ONE = J_("chapter5"), J_("chapter1"); LAND = BOOK["land"]; W, MID = 25600,
 WAY = [(-900, 700), (5000, 690), (6100, 440), (7000, 420), (7500, -200), (8300, -240), (11000, 220), (21300, 244), (22000, 310), (27500, 320)]
 
 
-def ground(x, gap=None):
+# 0.33: from CUT on, the way is LONGER by this much. Everything is still placed by the old numbers and moved at the end (see "the Watcher comes back"), so that nothing older looks different
+CUT, LONGER = 15350, 5120
+
+
+def ground(x, gap=None): return land_(x + LONGER if x > CUT else x, gap)
+
+
+def land_(x, gap=None):
     for line in LAND:
         if line[0][0] <= x <= line[-1][0]:
             for (a, b), (c, d) in zip(line, line[1:]):
@@ -22,7 +29,7 @@ node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
 S.forest(W, MID, way, bare=lambda c: .3, dark=lambda c: 8400 < c < 11000, clear=lambda c: 5000 < c < 6100 or 8400 < c < 11000 or 23000 < c < 24700)
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 for k, line in enumerate(LAND):
-    lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
+    lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(land_(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
     node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
 # what is left of the place, standing behind the way
 for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (12050, 0, .95, .16, 1), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
@@ -101,4 +108,69 @@ S.dust("Pollen", 0, 0, 1300, 700, 70, 10.0, -3, 18, .03, .11, "1.0, 0.95, 0.8, 0
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.0\nglow_hdr_threshold = 1.0\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 500)", zoom="Vector2(1.08, 1.08)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+
+# ------------------------------------------------------------------ the Watcher comes back: 15350 to 20470
+DEPTHS = {re.match(r'\[node name="([^"]+)"', n)[1]: float(re.search(r"metadata/depth = (-?[\d.]+)", n)[1]) for n in S.nodes if "metadata/depth" in n}
+HEAD = re.compile(r'\[node name="([^"]+)"[^\]]*parent="([^"]+)"'); AT = re.compile(r"^position = Vector2\((-?[\d.]+), ", re.M); SIDE = re.compile(r"^offset_(left|right) = (-?[\d.]+)", re.M)
+moved, more = [], []
+for n in S.nodes:
+    name, parent = HEAD.search(n).groups(); d = DEPTHS.get(parent, 0.0); by = LONGER * (1 - d); from_c = lambda x: (x - MID * d) / (1 - d); q, side = AT.search(n), SIDE.findall(n)
+    if parent == "Path" and name.startswith("Ground"): moved.append(n); continue                       # painted for the longer land already
+    if q:
+        x = float(q[1]); c = from_c(x); put_ = lambda v: AT.sub(f"position = Vector2({v:.0f}, ", n)
+        if d > 0 and CUT + 850 < c <= CUT + 850 + LONGER: more.append(re.sub(r'name="([^"]+)"', r'name="\1_b"', put_(x - 850 * (1 - d)), count=1))          # the forest behind it: trees from further on
+        moved.append(put_(x + by) if c > CUT else n)
+    elif side and name.startswith(("Mist", "Rays")):
+        x = float(side[0][1]); c = from_c(x); go = lambda v: SIDE.sub(lambda m: f"offset_{m[1]} = {float(m[2]) + v}", n)
+        if CUT < c <= CUT + LONGER: more.append(re.sub(r'name="([^"]+)"', r'name="\1_b"', n, count=1))
+        moved.append(go(by) if c > CUT else n)
+    else: moved.append(n)
+S.nodes[:] = moved; ground = S.ground = land_
+for n in more:                                                                                         # each into its own plane, right after its like
+    parent = HEAD.search(n)[2]; k = max(i for i, m in enumerate(S.nodes) if HEAD.search(m)[2] == parent); S.nodes.insert(k + 1, n)
+R.seed(330); inside = lambda parent, kind=None: max(i for i, m in enumerate(S.nodes) if HEAD.search(m)[2] == parent) + 1
+
+
+def among(parent, build):
+    """Nodes that build() makes are put among the children of parent, where they are drawn in their turn."""
+    k = len(S.nodes); build(); new = S.nodes[k:]; del S.nodes[k:]; i = inside(parent); S.nodes[i:i] = new
+
+
+def behind():
+    for x, k, s, h, f in ((15980, 1, .86, .15, 0), (17560, 0, .90, .16, 1), (18800, 1, .88, .17, 1)): put(f"hut_{k}", P, x, None, s, bool(f), mat("depth", haze=h), name="Hut")
+    for x, k, s in ((15420, "c", .78), (16840, "a", .80), (18330, "b", .76)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08))
+    x = 15390
+    while x < 20450: put(R.choice(["tuft_0", "tuft_1", "tuft_1", "fern_0", "tuft_2"]), P, x + R.uniform(-44, 44), None, R.uniform(.4, .85), flip(), soft); x += 84
+
+
+among("Path", behind)
+S.folk([(20230, 20440)], ["pots"], ["finch"], (1, 0, 2), 41); F2 = [n for n in S.nodes if 'name="Folk2"' in n or 'parent="Folk2"' in n]; S.nodes[:] = [n for n in S.nodes if n not in F2]                      # nobody lives where it walks
+def times():
+    y = ground(17200) + 8; thing("Barred", True, 17200, y, "gateway_then", (-380, -870), (620, 880), (0, -440)); node("Leaf", "Sprite2D", "Times/Barred", texture=S.tex("door"), centered="false", offset="Vector2(-110, -590)", scale="Vector2(1.3, 0.66)", material=D())
+    thing("Trodden", False, 17200, y, "keep_2", (-310, -900), s=1.32)                                    # it has been here before
+    y = ground(19700) + 10; thing("KeepThen", True, 19700, y, "keep_0", (-310, -900), (420, 880), (0, -440)); thing("KeepNow", False, 19700, y, "keep_1", (-310, -900), (420, 880), (0, -440), until='"wall"'); thing("KeepBroken", False, 19700, y, "keep_2", (-310, -900), after='"wall"')
+
+
+among("Times", times)
+for x, k in ((15740, 0), (17900, 1)): put(f"seen_{k}", ".", x, None, .74, False, D(), name="Told")
+Y = node("Lamps", "Node2D"); S.where.update({"post_0": "lamps", "post_1": "lamps"}); S.book.update({k: v for k, v in J_("lamps").items() if k in ("post_0", "post_1")})
+for x in (16100, 18130, 19440): a = node("Lamp", "Node2D", Y, position=f"Vector2({x}, {ground(x) + 6:.0f})"); put("post_0", a, 0, 0, .74, False, D(), name="Asleep"); put("post_1", a, 0, 0, .74, name="Awake", modulate="Color(1, 1, 1, 0)")
+def lights():
+    for x in (17640, 20160): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, D(), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
+
+
+k_ = len(S.nodes); lights(); new_ = S.nodes[k_:]; del S.nodes[k_:]; i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Crook8" and HEAD.search(n)[2] == "Lights"); S.nodes[i:i] = new_          # in the order she meets them
+def flowers():
+    for x, y in ((15560, 100), (16330, 100), (17200, 70), (18360, 100), (18780, 60), (19220, 100), (19700, 70), (20040, 100)): put("flower", F, x, y, .62, name="Flower")
+
+
+among("Flowers", flowers)
+def cover():
+    for i, x in enumerate((16580, 18560, 19000)): put(f"pillar_{(i + 1) % 3}", K, x, ground(x) + 14, 1.0, bool(i % 2), mat("depth"), name="Pillar")
+    for x in range(15520, 19990, 72):
+        if min(abs(x - 15740), abs(x - 17900)) > 190: put(R.choice(["tuft_0", "tuft_1", "fern_0"]), K, x + R.uniform(-20, 20), ground(x) + 18, R.uniform(.35, .6), flip(), soft)
+
+
+among("Cover", cover)
+i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Traveller"); late = [n for n in S.nodes if HEAD.search(n)[1] in ("Told", "Told2", "Lamps") or HEAD.search(n)[2].startswith("Lamps")]; rest = [n for n in S.nodes if n not in late]; i = rest.index(next(n for n in rest if HEAD.search(n)[1] == "Traveller")); S.nodes[:] = rest[:i] + late + rest[i:]          # drawn behind her
 print(S.write("chapter5", "Chapter5", "chapter5"), "nodes")

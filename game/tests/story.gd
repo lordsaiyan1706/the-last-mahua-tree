@@ -56,7 +56,7 @@ func _go() -> void:
 	change_scene_to_file("res://scenes/chapter5.tscn")
 	var five := await _until("Chapter5")
 	five._learn_quietly()
-	five.traveller.place(Vector2(23060, five.on_land(23060) - 4.0))
+	five.traveller.place(Vector2(28180, five.on_land(28180) - 4.0))
 	await _frames(120)
 	_say(five._met == 0.0 and five._her.modulate.a < 0.12, "now there is only a trace of her")
 	five._go_back()

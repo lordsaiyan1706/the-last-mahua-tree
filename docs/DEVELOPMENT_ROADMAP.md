@@ -87,3 +87,6 @@ Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fu
 
 ## 0.32, 29 Dec 2026: music in four places, small lives in every level
 [CINEMATIC_LOG.md](CINEMATIC_LOG.md). Next: the lead listens to the four places.
+
+## 0.33, 29 Dec 2026: the Watcher comes back
+[Chapter 5](CHAPTER_5.md) has a new stretch: the Watcher follows light. Played only by the automated player. Next: the lead plays it.

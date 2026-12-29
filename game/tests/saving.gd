@@ -45,6 +45,19 @@ func _go() -> void:
 	home = home and current_scene.name == "Chapter4"                     # and only once
 	print("into the garden %s, and back to the same light %s" % [there, home])
 	back = back and home
+	# Chapter 5 grew in the middle (0.33): a journey saved before goes on at the same light, with its stone where it was
+	j.write("chapter5", {version = 1, light = 7, wisdom = ["memory"], tended = true, door = true, cube = 16520.0})
+	j.go("chapter5")
+	await _arrive("Chapter5")
+	var five := current_scene
+	var older: bool = five.light_index == 9 and five.broken and five.door_open and absf(five.traveller.position.x - 22590.0) < 60.0 and absf(five.get_node(^"Cube").position.x - 21640.0) < 30.0
+	j.write("chapter5", {version = 1, light = 5, wisdom = ["memory"], tended = true, door = false, cube = 15650.0})
+	j.go("chapter5")
+	for i in 90: await process_frame
+	five = current_scene
+	older = older and five.light_index == 5 and not five.broken and absf(five.get_node(^"Cube").position.x - 20770.0) < 30.0
+	print("older journeys in chapter 5 go on where they were %s" % older)
+	back = back and older
 	# the Water Stairs lie in the middle of Chapter 2 in the same way
 	j.write("chapter2", {version = 3, light = 3, wisdom = ["wind", "root", "river", "light"], first = true, second = true, root = true, lotus = true})
 	j.write("stairs", {})
