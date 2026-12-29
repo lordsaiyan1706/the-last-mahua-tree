@@ -2,9 +2,9 @@ extends Node
 ## All sound goes through here: short sounds by name, and beds that fade in and out as places change.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride"]
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing"]
 const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
-const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
+const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7", &"story_l", &"story_l_end", &"story_r", &"story_r_end"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
 const LINGER := 13.0                     # seconds
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]

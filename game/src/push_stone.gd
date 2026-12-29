@@ -7,6 +7,7 @@ var _drive := 0.0
 var _home: Vector2
 var sliding := false
 var leaned := 0.0                       # which way she last leaned on it; whoever asks, clears it
+var pace := 1.0                          # what rolls goes faster than what slides
 var stuck := false                       # grown fast: leaning on it does nothing
 
 

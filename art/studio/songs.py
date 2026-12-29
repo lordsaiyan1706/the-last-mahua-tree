@@ -56,3 +56,8 @@ save("story_4", lay(55.0, (spirits, 0, 0, 23, .8, 1.0, 5), (theme, 0, 38.5, 16.5
 save("story_5", lay(23.0, (spirits, 12, 0, 23, 1.0, 1.0, 5)), -24)
 save("story_6", lay(28.0, (theme, 0, 0, 28, 1.0, 1.0, 6)), -23)
 save("story_7", lay(36.0, (theme, 22, 0, 33, 1.0, 2.0, 4)), -20)
+# The Lamp Road and The Ridge of Winds: before, and at their ends
+save("story_l", lay(38.0, (theme, 9, 0, 38, 1.0, 1.5, 6)), -23)
+save("story_l_end", lay(30.0, (theme, 30, 0, 30, 1.0, 2.0, 6)), -22)
+save("story_r", lay(34.0, (spirits, 6, 0, 20, .8, 1.0, 5), (theme, 4, 13, 21, .9, 4, 5)), -23)
+save("story_r_end", lay(30.0, (theme, 18, 0, 30, 1.0, 1.5, 6)), -21)

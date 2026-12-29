@@ -4,7 +4,7 @@ extends "res://src/wall_set.gd"
 
 const VILLAGE := Vector2(40000, 0)
 const MORNING := {near = Color("ffd68c"), away = Color("7d7a4a"), shade = Color(0.86, 0.80, 0.70), sun = Vector2(0.74, 0.20), zoom = 1.0, lift = 0.0}
-const CARD := {"chapter2": ["The River's Memory", "Chapter Two"], "chapter3": ["The Bamboo Realm", "Chapter Three"], "chapter4": ["The Spirit Woods", "Chapter Four"], "chapter5": ["The Lost Patterns", "Chapter Five"], "chapter6": ["The Heart of the Mahua", "Chapter Six"]}
+const CARD := {"lamps": ["The Lamp Road", "So that no one had to come home in the dark"], "ridge": ["The Ridge of Winds", "There is nothing up here to hold on to"], "chapter2": ["The River's Memory", "Chapter Two"], "chapter3": ["The Bamboo Realm", "Chapter Three"], "chapter4": ["The Spirit Woods", "Chapter Four"], "chapter5": ["The Lost Patterns", "Chapter Five"], "chapter6": ["The Heart of the Mahua", "Chapter Six"]}
 const MURAL := "res://assets/environment/village/"
 
 var ending := false                      # after the last chapter
@@ -36,6 +36,8 @@ func play(chapter: Node) -> void:
 		"chapter4": _night()
 		"chapter5": _smaller()
 		"chapter6": _why()
+		"lamps": _lamps()
+		"ridge": _ridge()
 
 
 func waking() -> float: return _petal.position.x if not _away and _trail.emitting else -1e6
@@ -551,6 +553,105 @@ func _why() -> void:
 	_lead_on(2, 0.4)
 
 
+# ------------------------------------------------------------------ The Lamp Road: who lit it
+
+## Someone of long ago, standing in the place itself: she is there and not there.
+func _remembered(piece: String, at: Vector2, size: float) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(ART + piece + ".webp")
+	s.hframes = 3
+	s.centered = false
+	s.offset = Vector2(-110, -326)
+	s.position = at
+	s.scale = Vector2.ONE * size
+	s.modulate = Color(1.25, 1.05, 0.82, 0.0)
+	world.add_child(s)
+	world.move_child(s, world.traveller.get_index())
+	return s
+
+
+func _lamps() -> void:
+	var tree := _paint("mural_tree", 0, 1.0, MURAL)
+	_put(tree, &"drain", WALL.x - 900.0)
+	_place_girl(780, 1.0)
+	lamp = Vector4(960, 620, 700, 0.30)
+	night = 0.90
+	Sound.play(&"story_l", 0.62)
+	_petal_home = WALL + Vector2(900, 790)
+	_show_petal(true, 0.6)
+	_shot(WALL, _low(940, 0.98), 0.98, NIGHT)
+	world.page.fade(0.0, 2.0)
+	_move(_low(900, 1.34), 1.34, 11.0)
+	_girl.feeling = &"wonder"
+	await _until(1.4)
+	if _over: return
+	_tell("l_0", "The tree had woken for one breath. Then it slept again.", 5.0)
+	_turn(tree, &"shine", 0.0, 0.8, 1.9)
+	_lamp_to(0.72, 1.9)
+	await _until(4.3)
+	if _over: return
+	_turn(tree, &"shine", 0.8, 0.0, 2.6)
+	_lamp_to(0.20, 2.8)
+	_girl.feeling = &"tired"
+	await _until(8.0)
+	if _over: return
+	_tell("l_1", "Perhaps it is only the dark, the girl thought.", 3.4)
+	await _wash(Color(0.02, 0.025, 0.05), 12.8)
+	if _over: return
+	# the road, as it was: every lamp burning, and the one who lit them
+	_show_petal(false, 0.05)
+	var her: Vector2 = world._posts[0].node.position
+	var old := _remembered("grandmother", Vector2(her.x - 150.0, her.y - 2.0), 0.94)
+	_moving.append(old)
+	old.set_meta(&"beat", 0.0)
+	var all: Array = world._road + world._posts.slice(1)
+	_shot(Vector2.ZERO, Vector2(900, 620), 0.74)
+	_move(Vector2(1720, 420), 0.86, 9.6)
+	for p: Dictionary in all: p["on"] = p.node.position.x < 700.0
+	await _until(13.4)
+	if _over: return
+	_tell("l_2", "There used to be a road of lamps, from the village to the tree.", 4.4)
+	for i in 5:
+		await _until(13.6 + 0.62 * i)
+		if _over: return
+		for p: Dictionary in all: if p.node.position.x < 1100.0 + 900.0 * i: p["on"] = true
+		Sound.play(&"post_light", 0.34, 1.1 + 0.04 * i)
+	_tween(old, ^"modulate:a", 0.92, 2.2)
+	await _until(18.6)
+	if _over: return
+	_tell("l_3", "The old woman lit them, every evening, so that no one had to come home in the dark.", 5.6)
+	await _until(20.0)
+	if _over: return
+	old.frame = 1                                              # her hand goes up
+	await _until(20.7)
+	if _over: return
+	world._posts[0]["on"] = true
+	Sound.play(&"post_light", 0.7)
+	await _until(22.4)
+	if _over: return
+	old.frame = 2
+	_move(Vector2(2500, 380), 0.62, 6.0)
+	await _until(24.8)
+	if _over: return
+	# and then they go out: the furthest first, and she with them
+	_tell("l_4", "One by one, they had gone out. And no one went to look.", 5.0)
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.node.position.x > b.node.position.x)
+	_tween(old, ^"modulate:a", 0.0, 3.6)
+	_move(Vector2(980, 640), 0.92, 6.6)
+	for i in all.size():
+		await _until(25.0 + 4.6 * i / all.size())
+		if _over: return
+		all[i]["on"] = false
+		if i % 3 == 0: Sound.play(&"lid_close", 0.16, 0.8)
+	world._posts[0]["on"] = false
+	await _until(32.4)
+	if _over: return
+	_lead_on(3, 0.8)
+
+
+func _ridge() -> void: _lead_on()
+
+
 # ------------------------------------------------------------------ after the last chapter
 
 func _ending() -> void:
@@ -654,6 +755,7 @@ func _skip() -> void:
 
 func _finish() -> void:
 	_reveal()
+	if world.key == "lamps": for p: Dictionary in world._road + world._posts: p["on"] = false
 	Sound.night = 0.0
 	for n: String in ["Foes", "PaleMoth", "Choked"]:
 		var foe := world.get_node_or_null(n) as Node
