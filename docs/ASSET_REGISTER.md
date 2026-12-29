@@ -151,7 +151,7 @@ All our own; no outside pictures or recordings.
 ## The view from the crown and the hollow root, 0.35, 29 Dec 2026
 | What | Where from |
 |---|---|
-| `environment/view/*` | put together by `art/studio/view.py` from this game's own paintings |
+| `environment/view/crowns_*` | painted by `art/studio/view.py`, our own code (the seven small places were taken out in 0.36) |
 | `environment/chapter6/pipe_*`, `knot`, `seed_*` | painted by `art/studio/chapter6.py`, our own code |
 
 ## The title screen, 29 Dec 2026

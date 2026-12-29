@@ -406,9 +406,10 @@ func move_camera(delta: float) -> void:
 	place.frame(delta)
 	var slow := focus != Vector2.INF
 	_shake = move_toward(_shake, 0.0, _shake_fade * delta)
+	var step := minf(delta, 0.05) * 0.5                       # a spring thrown by one long frame would throw the whole picture
 	for i in 2:
-		_dip.y += (-_dip.x * 210.0 - _dip.y * 19.0) * delta * 0.5
-		_dip.x += _dip.y * delta * 0.5
+		_dip.y += (-_dip.x * 210.0 - _dip.y * 19.0) * step
+		_dip.x += _dip.y * step
 	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake + Vector2(0.0, _dip.x)
 	_thump.z += delta
 	RenderingServer.global_shader_parameter_set(&"thump", _thump)

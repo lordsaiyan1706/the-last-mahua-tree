@@ -22,6 +22,11 @@ func _tween(what: Object, property: NodePath, to: Variant, seconds: float) -> Tw
 	return t
 
 
+func _move(look: Vector2, zoom: float, seconds: float) -> void:
+	_tween(self, ^"_look", look, seconds)
+	_tween(self, ^"_zoom", zoom, seconds)
+
+
 func _until(second: float) -> void:
 	while _time < second and not _over: await get_tree().process_frame
 

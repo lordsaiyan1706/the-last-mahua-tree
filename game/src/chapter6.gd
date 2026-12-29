@@ -76,6 +76,7 @@ func _ready() -> void:
 	_kept_from = 13400.0
 	start_remembering()
 	_settle()
+	if finished and _saves and director == null: _morning.call_deferred()          # left after the bloom: it goes on from there
 
 
 ## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
@@ -102,7 +103,7 @@ func _aloft() -> float: return smoothstep(-2600.0, -3300.0, traveller.position.y
 
 func _argument(arg: String) -> void:
 	match arg:
-		"--sit": _sit()
+		"--morning": finished = true; heart_open = true; _settle(); _morning.call_deferred()
 		"--lit": for k: StringName in lit: lit[k] = true; _settle()
 		"--veins": for k: StringName in lit: lit[k] = true; _settle(); seed_is = 1
 		"--open": for k: StringName in lit: lit[k] = true; heart_open = true; _settle()
@@ -124,11 +125,10 @@ func _restore(from: Dictionary) -> void:
 func _settle() -> void:
 	for k: StringName in lit: if lit[k]: _buds[k].power = 0.95; (_veins[k] as Line2D).default_color = Color(1.5, 0.95, 0.45, 0.8); ($Buds.get_node(String(k).capitalize()) as Sprite2D).modulate = Color(1.2, 1.1, 0.95)
 	$Heart/Awake.modulate.a = 1.0 if heart_open else 0.0
-	if finished:                                                 # the day has come: she may still look, and sit down
+	if finished:                                                 # the day has come
 		dawn = 1.0
 		_kept = 1.0
 		wave = 8200.0
-		looking = true
 		MahuaTree.show_life($Path/Mahua, 1.0)
 		($Buds/Day as Sprite2D).modulate = Color(1.5, 1.35, 1.1)
 		$Petals.emitting = true
@@ -385,7 +385,7 @@ func _own_feeling() -> StringName:
 
 
 func _beds() -> void:
-	Sound.bed(&"theme", 1.0 * dawn)
+	Sound.bed(&"spirit", 0.55 * dawn if director == null and dawn > 0.0 and dawn < 1.0 else 0.0)          # those of light are on their way
 	Sound.bed(&"chase", 0.5 if climbing_out else 0.0)
 	if _airs.is_empty():
 		for d: Array in DRAFTS: _airs.append(Sound.thing(&"breath", Vector2(d[0], 0.0), 0.0, 620.0))
@@ -406,7 +406,6 @@ func _touchable() -> StringName:
 		if seed_is == 0 and near(Vector2(HOLLOW_X, on_land(HOLLOW_X)), 190.0): return &"seed"
 		if seed_is == 2 and (traveller.position + Vector2(0, -90)).distance_to(Vector2(HOLLOW_X, _seed_y)) < 320.0: return &"seed"
 	if not finished and traveller.position.y < -3000.0 and absf(traveller.position.x - 14250.0) < 170.0: return &"day"
-	if looking and traveller.position.y < -3300.0 and traveller.position.x < TIP + 70.0: return &"sit"
 	return &""
 
 
@@ -414,7 +413,6 @@ func _touch(what: StringName) -> void:
 	match what:
 		&"seed": _touch_seed()
 		&"day": _day()
-		&"sit": _sit()
 		&"": pass
 		_: _light_bud(what)
 
@@ -507,16 +505,10 @@ func _hold(hand: Vector2, least: float) -> void:
 
 # ------------------------------------------------------------------ the day: the tree blooms, and from it the whole land
 
-const TIP := 12620.0                     # the end of the great branch, the way she came from
-const EYE := Vector2(11150, -3560)
-const PLACES := [["ViewNear/Well", &"drip_1", 0.55, 1.0], ["ViewNear/Wall", &"dust", 0.7, 1.0], ["ViewMiddle/Night", &"lotus", 0.35, 1.2], ["ViewNear/Bamboo", &"clack_1", 0.45, 0.9], ["ViewMiddle/River", &"wade_2", 0.45, 0.8], ["ViewNear/Lamps", &"post_light", 0.4, 1.0], ["ViewMiddle/Home", &"call_1", 0.35, 1.0]]
 var wave := 15400.0                      # how far the blossom has come, from right to left
-var looking := false                     # the day is hers: she may walk to the end of the branch, and sit down
+var silent := false                      # Baghdev is near: nothing sounds, and the small lives keep away
 var _view: Array[ShaderMaterial] = []
 var _inside_top: Array[Node2D] = []
-var _seen := 0
-var _next := 1.2
-var _idle := 0.0
 
 
 func _it_blooms() -> void:
@@ -538,21 +530,33 @@ func _it_blooms() -> void:
 	place.gust(1.0)
 	create_tween().tween_property(self, ^"wave", 8200.0, 8.5).set_trans(Tween.TRANS_SINE)
 	await wait(1.2)
-	focus = Vector2(12100, -3600)
-	focus_zoom = 0.50
+	focus = Vector2(12500, -3640)
+	focus_zoom = 0.52
 	var birds := Node2D.new()                                      # and then all of them, out of the crown and over it
 	birds.set_script(load("res://src/flock.gd"))
 	birds.z_index = 1
 	add_child(birds)
 	birds.call(&"rise", Vector2(13300, TOP - 260.0), Vector2(-330, -95), 11, 900.0, 0.22)
-	await wait(7.4)
-	_look_slow = 0.9
-	looking = true
-	_moment_over()
-	_look_slow = 0.9
+	await wait(7.0)
+	_save()
+	_morning()
 
 
-func _hour(delta: float) -> void:
+## Everybody comes, and he; and she rests under the tree for as long as its song lasts (morning.gd). Then the last scene.
+func _morning() -> void:
+	director = (load("res://src/morning.gd") as GDScript).new()
+	add_child(director)
+	director.play(self)
+
+
+func morning_over() -> void:
+	director = null
+	silent = false
+	if _saves: return after_all()
+	await _the_end("The Last Mahua Tree", "It blooms.", "")
+
+
+func _hour(_delta: float) -> void:
 	var up := dawn > 0.004
 	for n: String in ["ViewFar", "ViewMiddle", "ViewNear"]:
 		var v := get_node(n) as Node2D
@@ -564,48 +568,6 @@ func _hour(delta: float) -> void:
 	if _inside_top.is_empty(): for n in $Path.get_children(): if n is Sprite2D and n.position.y < -2400.0 and (n.name.begins_with("Wall") or n.name.begins_with("Side") or n.name.begins_with("Perch")): _inside_top.append(n)
 	if _inside_top.size() < 40: for n in $Times.get_children() + $Flowers.get_children(): if n.position.y < -2400.0 and n.position.y > -3400.0 and n not in _inside_top: _inside_top.append(n)
 	for n in _inside_top: n.modulate.a = 1.0 - smoothstep(0.0, 0.35, dawn)          # out here in the light the inside of the trunk is not seen any more
-	if not looking or busy: return
-	# the nearer the end of the branch, the further she sees
-	var far := 1.0 - smoothstep(TIP + 60.0, 13900.0, traveller.position.x)
-	if traveller.position.y > TOP + 200.0: focus = Vector2.INF; return
-	focus = (traveller.position + Vector2(-120, -230)).lerp(EYE, far)
-	focus_zoom = lerpf(0.60, 0.47, far)
-	_idle = 0.0 if far > 0.6 else _idle + delta
-	if far < 0.75 or _seen >= PLACES.size(): return
-	_next -= delta
-	if _next > 0.0: return
-	_next = 1.7
-	var p: Array = PLACES[_seen]                                   # one after another, the last first, with one sound of its own each
-	_seen += 1
-	var there := get_node(NodePath(p[0])) as Sprite2D
-	var m := there.material as ShaderMaterial
-	create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"lit", v), 0.0, 1.0, 1.4).set_trans(Tween.TRANS_SINE)
-	Sound.play_at(p[1], there.global_position + Vector2(320, 240), p[2], p[3], 0, 5200.0)
-
-
-## She sits down at the end of the branch, and looks. Then the last scene.
-func _sit() -> void:
-	busy = true
-	traveller.held = true
-	traveller.facing = -1.0
-	traveller.peaceful = true
-	await wait(0.4)
-	traveller.seated = true
-	create_tween().tween_property(traveller.puppet, ^"position:y", traveller.puppet.position.y + SEAT, 0.7).set_trans(Tween.TRANS_SINE)
-	_look_slow = 0.35
-	focus = EYE + Vector2(40, 30)
-	focus_zoom = 0.52
-	await wait(7.5)
-	_look_slow = 1.5
-	if not _saves:
-		await _the_end("The Last Mahua Tree", "It blooms.", "")
-		return
-	_save()
-	await page.fade(1.0, 1.8)
-	after_all()
-
-
-const SEAT := 74.0
 
 
 ## The scene after the last chapter (story.gd), then the title screen.
@@ -628,12 +590,8 @@ func _knock(petal: Sprite2D) -> void:
 		t.tween_property(petal, ^"offset:y", 0.0, 0.13)
 
 
-func _word(what: StringName) -> StringName: return &"sit" if what == &"sit" else super(what)
-
-
 func _own_hint() -> StringName:
 	var x := traveller.position.x
-	if looking: return &"look_back" if _idle > 14.0 else &""
 	if x > 3620.0 and x < 3900.0: return &"lung"
 	if x > 5800.0 and x < 6100.0 and not lit[&"weight"]: return &"weigh"
 	if x > 8260.0 and x < 9440.0 and traveller.position.y > 1200.0 and past < 0.3: return &"dry"

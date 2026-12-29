@@ -194,6 +194,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | story_l_end | 30.00 | -22.0 | -7.3 | 529 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
 | story_r | 34.00 | -23.0 | -8.9 | 590 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
 | story_r_end | 30.00 | -21.0 | -5.6 | 503 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| whole | 76.18 | -18.0 | | | scene | the lead's title song, whole, once (`art/studio/songs.py`) | she rests under the tree |
 | story_w | 44.00 | -22.0 | -8.6 | 764 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 406 ms late |
 | stroke | 0.50 | -18.3 | -1.2 | 7 | short | our own code (`art/studio/sound.py`) |  |
 | surface | 0.50 | -15.7 | -1.0 | 8 | short | our own code (`art/studio/sound.py`) |  |

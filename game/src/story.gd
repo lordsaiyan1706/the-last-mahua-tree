@@ -67,11 +67,6 @@ func _reveal() -> void:
 	_hidden.clear()
 
 
-func _move(look: Vector2, zoom: float, seconds: float) -> void:
-	_tween(self, ^"_look", look, seconds)
-	_tween(self, ^"_zoom", zoom, seconds)
-
-
 ## The end of every scene: the chapter, the girl, and the light beside her. It goes ahead, waits, calls her on. knocks: how strong it still is.
 func _lead_on(knocks := 3, power := 1.0) -> void:
 	var her: Vector2 = world.traveller.position

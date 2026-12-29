@@ -24,21 +24,18 @@ S.nodes[:] = [n for n in S.nodes if not (re.search(r'parent="(Distance|Far|Near)
 # the sky over the crown: banks of cloud in dry brush. The hour colours them: blue-grey before the sun, gold after
 S.where.update({f"cloud_{i}": "chapter6" for i in range(3)}); S.book.update({f"cloud_{i}": BOOK[f"cloud_{i}"] for i in range(3)}); L, at = S.layer("Clouds", .94, MID); lift = lambda y: y - (y - 1080) * .94 * .55
 for i, (cx, y, s, h_) in enumerate(((13300, -3060, 1.5, .36), (14100, -3330, 1.2, .32), (13000, -3560, 1.3, .30), (14300, -3880, 1.5, .34), (13450, -4130, 1.1, .38), (12900, -4350, 1.3, .42))): put(f"cloud_{i % 3}", L, at(cx) + (cx - 13700) * 1.4, lift(y), s, i % 2 == 1, mat("depth", haze=h_, opacity=.85))
-# the land seen from the crown, when the day comes: mountains, three rows of forest, and between them every place she came through. Set out for an eye at LOOK
+# the land seen from the crown, when the day comes: mountains and three rows of forest. No places in it: the lead does not want a map. Set out for an eye at LOOK
 LOOK = (11150, -3560); FAR = json.load(open(f"{ROOT}/game/assets/environment/ridge/pieces.json")); VW = lambda **k: mat("view", True, **k)
 def plane(name, d): L, at = S.layer(name, d, MID); return L, (lambda x: x - (LOOK[0] - MID) * d), (lambda y: y - (LOOK[1] - 1080) * d * .55)
 def row(L, X, Y, k, y, s, haze):
     for f in (0, 1):
         for i in range(int(12500 / (2400 * s)) + 1): node("Flowering" if f else "Crowns", "Sprite2D", L, position=f"Vector2({X(7600 + i * (2400 * s - 6) + k * 700 - 900):.0f}, {Y(y):.0f})", scale=f"Vector2({s}, {s})", texture=S.tex(f"crowns_{k}_{f}", "view"), centered="false", material=VW(haze=haze, blossom="true" if f else "false"))
-def spot_(L, X, Y, n, x, y, s): node(n.capitalize(), "Sprite2D", L, position=f"Vector2({X(x) - 320 * s:.0f}, {Y(y) - 420 * s:.0f})", scale=f"Vector2({s}, {s})", texture=S.tex(n, "view"), centered="false", material=VW(haze=.06))
 L, X, Y = plane("ViewFar", .60)
 for i in range(5): node("Range", "Sprite2D", L, position=f"Vector2({X(7300 + i * 2394):.0f}, {Y(-4010):.0f})", texture=S.tex("range_0", "ridge"), centered="false", material=VW(haze=.55))
 row(L, X, Y, 1, -3660, .62, .42)
 L, X, Y = plane("ViewMiddle", .42)
-for n, x, y, s in (("river", 10400, -3330, 1.05), ("night", 11390, -3370, .86), ("home", 9640, -3390, .98)): spot_(L, X, Y, n, x, y, s)
 row(L, X, Y, 0, -3500, .80, .24)
 L, X, Y = plane("ViewNear", .26)
-for n, x, y, s in (("lamps", 9960, -3080, 1.0), ("bamboo", 10930, -3110, 1.0), ("wall", 11760, -3090, .86), ("well", 12270, -2985, .84)): spot_(L, X, Y, n, x, y, s)
 row(L, X, Y, 1, -3270, 1.0, .10)
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown

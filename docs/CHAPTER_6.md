@@ -12,7 +12,7 @@ First version, 28 Dec 2026. `game/scenes/chapter6.tscn`. The last chapter, under
 | The heart, 10800 | opens when she brings it the seed |
 | **The climb**, 12100 to 14100, up to y -3420 | the inside of the trunk. The grey rises under her. Shelves of now and then, and the tree's own breath |
 | The crown | the last bud. She lets the petal go, the Mahua blooms, and the whole land after it |
-| The end of the branch, 12620 | every place she came through. She sits down |
+| Under the tree | the animals come, Baghdev comes and sees it, she rests (0.36) |
 
 35 flowers, 3 feathers, 7 lights. No fighting.
 
@@ -34,10 +34,14 @@ A seed of light lies in a hollow root. It rises when the tree breathes out and s
 ## The ending (0.35)
 1. **The player lets go.** While the button is held the petal lies in her hand, and the bud answers. Released, it flies, comes back once more, knocks; held and released again, it goes. Nothing says "let go", nothing hurries; if she holds on for long it leans towards the bud. A tap is not enough, but four taps are, for hands that cannot hold.
 2. **The blossom** goes through the tree and then in a wave over the forest, from the tree back along the way she came.
-3. **She walks** to the end of the great branch, and the picture opens: the well, the painted wall, the night garden, the bamboo and the ridge, the river, the road of lamps, home. Each lights up once with one small sound.
-4. **She sits down** when the player wants. Then the last scene.
+3. **They come (0.36, asked for by the lead).** The peacock, the moth, the old fish and the stag come as light and settle in their own colours.
+4. **Baghdev comes and sees it.** Their music has gone first; nothing sounds while he is there. He walks to the open bud, looks, closes his eyes once, turns and leaves. She stays on the other side of the tree: his rules hold ([BAGHDEV.md](characters/BAGHDEV.md), section 11).
+5. **She sits down** as on the title picture, and rests for the whole title song, 76 s, once. The camera goes in, stays, and goes out again. With "Music: off" it lasts 24 s. It can be skipped by holding.
+6. The last scene.
 
-Pictures: `art/studio/view.py` (the game's own places, made small). Set pieces 17 and 18 of the research, and V20 of [CINEMATIC_RESEARCH.md](CINEMATIC_RESEARCH.md).
+Steps 3 to 5 are `game/src/morning.gd`. The view over the seven places of 0.35 is taken out: the lead did not like it, it was a map again.
+
+The forest behind: `art/studio/view.py`. Set piece 17 of the research, and V20 of [CINEMATIC_RESEARCH.md](CINEMATIC_RESEARCH.md).
 
 ## For you to decide **[REVIEW]**
 The ending is told in pictures: she lets the petal go into the last bud, the tree blooms, and one scene follows. See [STORY.md](STORY.md).

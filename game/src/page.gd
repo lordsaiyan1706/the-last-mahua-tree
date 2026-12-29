@@ -29,7 +29,7 @@ const WORDS := {   # keyboard, gamepad
 	&"screen": ["The screen can be turned. Where should the wind go?", "The screen can be turned. Where should the wind go?"], &"wind_up": ["Leap into the rising wind and hold Space", "Leap into the rising wind and hold A"], &"wind_along": ["Leap out, and hold Space: the wind will carry you", "Leap out, and hold A: the wind will carry you"], &"thrown": ["When the wind lets go, the canes spring up. Stay on them", "When the wind lets go, the canes spring up. Stay on them"], &"wheel_first": ["The wheel holds a gate open, far over there", "The wheel holds a gate open, far over there"], &"then_fly": ["Turn the wind again, and fly before the gate closes", "Turn the wind again, and fly before the gate closes"], &"wave": ["Run with the wind, from cane to cane", "Run with the wind, from cane to cane"],
 	&"skip": ["Hold Space to skip", "Hold A to skip", "Hold the screen to skip"],
 	&"no_light": ["It is awake. But it has no light of its own", "It is awake. But it has no light of its own"], &"seed_up": ["What its light opens stays open only while it is near", "What its light opens stays open only while it is near"], &"seed_down": ["It is up there now, and its light with it", "It is up there now, and its light with it"], &"knot": ["This root was thin once", "This root was thin once"],
-	&"touch": ["E   to touch", "X   to touch"], &"hold_it": ["Hold  E", "Hold  X"], &"sit": ["E   to sit down", "X   to sit down"], &"look_back": ["The way she came lies behind her", "The way she came lies behind her"],
+	&"touch": ["E   to touch", "X   to touch"], &"hold_it": ["Hold  E", "Hold  X"],
 }
 var dark: ColorRect
 var hint := &""

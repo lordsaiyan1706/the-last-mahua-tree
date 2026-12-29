@@ -140,4 +140,12 @@ func chapter6() -> void:
 	await wait(90)
 	Input.action_release(&"interact")
 	await wait(60 * 25)
-	check(g.dawn > 0.9 and s._loud[&"theme"] > 0.5, "then it blooms, with the song")
+	check(g.dawn > 0.9, "then it blooms, and it is morning")
+	for i in 60 * 70:
+		await wait(1)
+		if g.silent and g.director.baghdev != null: check(s._loud[&"spirit"] < 0.05 and s._music == null, "no music when he comes"); break
+	for i in 60 * 40:
+		await wait(1)
+		if g.traveller.resting: break
+	await wait(180)
+	check(s._music != null and s._song.stream.resource_path.ends_with("whole.ogg"), "she rests, with the whole song")

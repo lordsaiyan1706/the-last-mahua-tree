@@ -97,6 +97,8 @@ Proposed to the project lead and approved with "Build Baghdev's scene", 27 Dec 2
 | He guards by being there | the loose dark keeps away while he is near |
 | He leaves without explanation | he passes behind the last trees. Beyond them is the morning |
 
+**His second scene, asked for by the lead on 29 Dec 2026** (`game/src/morning.gd`, end of Chapter 6): after the Mahua blooms he comes, sees it and leaves. The same rules: no sound, no music, no light of his own, and she stays where she is.
+
 **Questions you did not answer, so I took the most restrained choice. Correct any of them:**
 
 | Question | Chosen |

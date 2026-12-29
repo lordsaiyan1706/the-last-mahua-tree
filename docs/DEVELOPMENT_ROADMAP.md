@@ -96,3 +96,6 @@ Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fu
 
 ## 0.35, 29 Dec 2026: the ending is the player's
 [CHAPTER_6.md](CHAPTER_6.md): letting go by hand, the wave of blossom, the view, and one last puzzle of breath, light and memory. Played only by the automated player. Next: people play it.
+
+## 0.36, 29 Dec 2026: the morning under the tree
+[CHAPTER_6.md](CHAPTER_6.md): the view over the land is out. The animals come, Baghdev comes, she rests for the whole title song. Next: the lead watches it.

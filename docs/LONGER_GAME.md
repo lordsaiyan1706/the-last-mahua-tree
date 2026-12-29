@@ -15,7 +15,7 @@ Source: [LONGER_GAME_RESEARCH.md](LONGER_GAME_RESEARCH.md). Goal of the lead: 3 
 | 8, 9, 25, set piece 6 bamboo as a tool, wind she changes, a tall place, canes that bow as one | [The Ridge of Winds](THE_RIDGE_OF_WINDS.md), between Chapters 3 and 4 |
 | Part 2: D5 1 and 6 first sight of a place, canes as one; D6 sounds made for what they belong to, steps by surface | in the two new levels only: nothing in the older ones was changed |
 | 16 the Watcher follows light, and is led to break a wall | [Chapter 5](CHAPTER_5.md), since 0.33 |
-| 18, 20 breath that carries things, a mixed finale; set pieces 17 and 18: letting go, morning from the crown | [Chapter 6](CHAPTER_6.md), since 0.35 |
+| 18, 20 breath that carries things, a mixed finale; set pieces 17 and 18: letting go, morning in the crown | [Chapter 6](CHAPTER_6.md), since 0.35 |
 | 35, 36 patient hints, assist options | Settings > Help: Gentle journey; Words of help |
 | 40 a play log | Settings > Help > How long it took. On the device only |
 
