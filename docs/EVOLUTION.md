@@ -18,7 +18,7 @@ The document was written before 0.33. Each idea is checked here against the game
 | Idea | Verdict | Why |
 |---|---|---|
 | P1 breathing hollow | **built, 0.37** | the empty pit under the high boughs became the centre of the chapter: no land had to move |
-| C7 first sight of the Mahua | **built, 0.37** | from the crest over the hollow. One tree on the horizon, not a map: the lead does not want maps |
+| C7 the far Mahua | **no**, tried in 0.37 | the lead did not want the picture to change from forest to open land. A place stays one place |
 | C1 chase in three movements | next, Chapter 1 | 14 s is too short for the fear it has built up |
 | S1 the deer's glade | next, Chapter 1 | teaches the stillness Baghdev asks for later |
 | C3 lean into the great leap | soon | one input; it still cannot fail |
@@ -36,4 +36,3 @@ The document was written before 0.33. Each idea is checked here against the game
 
 ## Risks
 - Difficulty and length are guesses until people play. The automated player's time is close to the shortest possible.
-- Chapter 1 has more to draw on the crest. Measured on the test machine only, never on a phone.

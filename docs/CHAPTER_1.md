@@ -13,9 +13,8 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 |---|---|---|
 | 0 to 2480 | Golden woodland | crosses the log, startles a deer, **wakes her scarf** at a small standing stone |
 | 2480 to 4900 | Steps and gully | **first glide**, over warm air; a mushroom rescues a fall, another throws her up the wall |
-| 4900 to 7200 | The high boughs and **the breathing hollow** (0.37) | leaps, a hidden feather, and a cliff she cannot reach: see below |
-| 7200 to 7650 | **The crest** (0.37) | the near wood falls away; the forest greys towards the bare Mahua, far off |
-| 7650 to 8620 | The fading grove | wakes the patterned stone; the bridge grows, and something far behind answers |
+| 4900 to 7200 | The high boughs and **the breathing hollow** (0.37) | leaps, a hidden feather, and roots across the way: see below |
+| 7200 to 8620 | The fading grove | wakes the patterned stone; the bridge grows, and something far behind answers |
 | 9240 to 15400 | **The chase** | the Fade comes: leap, slide downhill, two boughs that break, a mushroom over a cliff, one great glide to the light |
 | 15400 to 17990 | The old vault | quiet again: two lamps, a stone, a gate |
 | 17990 to 19320 | The great chasm | the longest leaps, with warm air at the end |
@@ -28,15 +27,15 @@ The pit under the boughs has one breath and three mouths. The breath leaves by t
 
 | Step | What she works out |
 |---|---|
-| Asked | from the boughs the crest is out of reach. She falls short and comes down into the hollow |
+| Asked | living roots close the way to the grove. Below her the hollow breathes |
 | Safe | the first mouth breathes and lifts her out again. The others only shiver |
 | Harder | a boulder fits a mouth. The breath moves to the next one, and lifts her to the boughs |
 | Turned round | the boulder up there has to fall into the very breath that carried her |
-| Joined | from the bough she glides into the last breath, and it carries her to the crest |
+| Joined | the last breath goes through the roots, and they give way. It lifts her too, if she is down there |
 
 - Any order works, and one mouth always breathes: she can never be shut in. `-- --other` plays it the other way round.
 - The two rescue mushrooms down there are gone; the breath does their work.
-- What she sees from the crest is drawn from this game's own forest and Mahua. Nothing is explained.
+- 0.37 had a cliff here with a view of the bare Mahua, and the forest melted away for it. The lead found the change of picture random: both are gone since 0.38. The Mahua is first seen at the end of the chapter, as before.
 
 ## The Fade
 - A front of grey smoke that drains colour and light. Trees and boughs die as it arrives.

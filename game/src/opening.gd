@@ -13,7 +13,7 @@ const EMPTY_AT := 66.2
 const FLIGHT_AT := 92.2
 const TREE := Vector2(21700, 724)
 const PATH := [Vector2(21560, 40), Vector2(20900, 330), Vector2(20000, 400), Vector2(19000, 380), Vector2(17900, 470), Vector2(16500, 700), Vector2(15400, 560), Vector2(14450, 360), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
-	Vector2(8300, 480), Vector2(7300, -60), Vector2(6200, 260), Vector2(5200, 320), Vector2(4400, 660), Vector2(3500, 780), Vector2(2400, 940), Vector2(1500, 1000), Vector2(780, 1060)]
+	Vector2(8300, 520), Vector2(7200, 380), Vector2(6200, 260), Vector2(5200, 320), Vector2(4400, 660), Vector2(3500, 780), Vector2(2400, 940), Vector2(1500, 1000), Vector2(780, 1060)]
 const FLIGHT := 15.6                     # seconds
 var _way := Curve2D.new()
 var _running := false

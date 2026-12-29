@@ -69,7 +69,7 @@ func _ready() -> void:
 	_set_the_place()
 	begin("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
 	traveller.opened.connect(_first_flight)
-	_glimpse(7850.0, 9000.0)
+	_glimpse(7100.0, 9000.0)
 
 
 ## What this road sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
@@ -94,7 +94,7 @@ func _set_the_place() -> void:
 		{from = 16950.0, to = 17850.0, ease = 700.0, zoom = 0.95, look = Vector2(110, -30)},       # the gate
 		{from = 17950.0, to = 19300.0, ease = 600.0, zoom = 0.90, look = Vector2(40, 30)}]         # the chasm, with its depth
 	place.arrivals = [
-		{at = 7205.0, zoom = 0.72, seconds = 8.0, look = Vector2(7900, -60)},                                                  # out of the high boughs: the colour thins
+		{at = 7380.0, zoom = 0.88, seconds = 5.0},                                                  # out of the high boughs: the colour thins
 		{at = 15980.0, zoom = 0.84, seconds = 5.5},                                                 # under the old roots
 		{at = 19900.0, zoom = 0.80, seconds = 6.5, look = Vector2(21560, 420)}]                     # the tree, for the first time
 
@@ -114,7 +114,6 @@ func _process(delta: float) -> void:
 	every_frame(delta)
 	_chase()
 	_hollow(delta)
-	_high_view()
 	_quiet_places()
 	if fade.running: bloom.drain(fade.x + 80.0, delta)
 	_beds()
@@ -232,7 +231,7 @@ func _beds() -> void:
 # ------------------------------------------------------------------ the breathing hollow
 
 const MOUTHS := [5650.0, 6530.0, 7100.0]
-const HOLLOW_LIGHT := 2                  # the light on the crest: who has woken it has been through
+const HOLLOW_LIGHT := 2                  # the light beyond the gate of roots: who has woken it has been through
 
 
 ## The hollow has one breath. It leaves by the first mouth that is open. So one of them always lifts her: nobody is ever shut in.
@@ -309,10 +308,11 @@ func _plug(s: PushStone, i: int) -> void:
 	if now == before:                                        # that one was not breathing: the other only sighs harder
 		_sigh(now, 14)
 		return
-	place.glance(Vector2(MOUTHS[now], 900.0), 0.80, 4.0)
+	place.glance(Vector2(MOUTHS[now] + (160.0 if now == 2 else 0.0), 900.0 if now < 2 else 560.0), 0.80 if now < 2 else 0.96, 4.0)
 	_sigh(now, 34)
 	if now < 2: return
-	place.gust(1.0)                                          # there is only one way left for it, and it is up
+	_open_hollow(2.4)
+	place.gust(1.0)
 	shake(4.0, 1.4)
 	bloom.wave(MOUTHS[2], 2600.0, 1500.0)
 	bloom.flow = 1.0
@@ -320,13 +320,16 @@ func _plug(s: PushStone, i: int) -> void:
 	for k in 2: _sigh(k, 24)
 
 
-## On the crest the near wood is below her: what stood behind and before her melts away, and she looks out over all of it.
-func _high_view() -> void:
-	var high := (1.0 - smoothstep(20.0, 200.0, camera.position.y)) * smoothstep(6500.0, 6900.0, camera.position.x) * (1.0 - smoothstep(8300.0, 8800.0, camera.position.x))
-	for n: String in ["Distance", "Far", "Near", "Front"]: get_node(n).modulate.a = 1.0 - high
-	for n: String in ["ViewFar", "ViewNear"]:
-		get_node(n).visible = high > 0.003
-		get_node(n).modulate.a = high
+## The breath goes through the roots across the way, and they give way to it.
+func _open_hollow(seconds: float) -> void:
+	var shut: Node2D = $Path/HollowGate
+	($HollowGateBody/Shape as CollisionShape2D).set_deferred(&"disabled", true)
+	if seconds <= 0.0:
+		shut.position.y += 470.0
+		return
+	Sound.play_at(&"gate_sink", Vector2(7300, 500), 0.8, 1.05, 0, 2600.0)
+	for i in 6: get_tree().create_timer(0.3 + 0.3 * i, false, true).timeout.connect(func() -> void: _puff(Vector2(7300 + randf_range(-60, 60), on_land(7300) - 6.0), [-1.0, 1.0][i % 2], 0.7))
+	create_tween().tween_property(shut, ^"position:y", shut.position.y + 470.0, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 func _no_more_word() -> void:
@@ -366,6 +369,7 @@ func _restore_hollow(from: Array) -> void:
 		s.stuck = true
 		_sink(s, i, 0.0)
 		_no_more_word()
+	if blowing() == 2: _open_hollow(0.0)
 	_blow()
 
 

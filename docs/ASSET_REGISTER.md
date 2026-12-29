@@ -149,7 +149,7 @@ All our own; no outside pictures or recordings.
 | Music `story_w` | cut from the lead's own songs |
 
 ## The breathing hollow, 0.37, 29 Dec 2026
-`environment/chapter1/mouth` and the ground of the crest: `art/studio/chapter1.py`. The far view: `environment/view/crowns_*` and the Mahua, both already ours.
+`environment/chapter1/mouth`: `art/studio/chapter1.py`. The roots across the way are the gate of the old vault.
 
 ## The view from the crown and the hollow root, 0.35, 29 Dec 2026
 | What | Where from |

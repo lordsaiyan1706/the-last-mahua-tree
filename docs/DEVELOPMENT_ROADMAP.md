@@ -102,3 +102,6 @@ Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fu
 
 ## 0.37, 29 Dec 2026: Chapter 1 begins to grow
 [EVOLUTION.md](EVOLUTION.md) is the plan. First step: the breathing hollow and the first sight of the Mahua. The last bridge of the Lamp Road holds 6 s in the dark, not 4.6: the test found it let go too early. Next: the lead plays it, then the chase and the deer's glade.
+
+## 0.38, 29 Dec 2026: the hollow without the cliff
+The crest and its view are out; roots close the way, and the last breath opens them. The boulder on the bough has room behind it now.
