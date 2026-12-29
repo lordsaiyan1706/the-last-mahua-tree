@@ -137,3 +137,10 @@ All our own; no outside pictures or recordings.
 | `art/reference/title_screen.png` | the lead's own picture. **Its origin must be recorded here before a sale (who or what made it, and under which terms)** |
 | `art/reference/title_pose.png`, `title_plate.png` | two edits of it, ElevenLabs image editing (GPT Image 2.5 Sunburst), paid Starter plan: the girl at the roots with a flower; the picture without words |
 | `game/assets/ui/title/*` | put together by `art/studio/title.py`. Only she and the forest behind the words come from the edits; everything else is the lead's picture. The flower in her hands is one of the tree's own, from the same picture |
+
+## The 17 old voice lines, recorded again, 29 Dec 2026
+`art/voice/opening_paid.mp3` and `chapter3_paid.mp3`: the same voice, model and script as `opening.mp3` and `chapter3.mp3`, made on the paid Starter plan, so cleared for sale. **Not in the game yet: the lead compares them first.** When chosen, use these cuts in `art/studio/voice.py`:
+- opening: 0 (0.09 to 5.44), 1 (6.78 to 10.80), 2 (11.75 to 16.37), 3 (17.50 to 21.51), 4 (22.49 to 25.43), 5 (26.43 to 28.38), 6 (29.16 to 32.53), 7 (33.40 to 36.00), 8 (37.02 to 39.15), 9 (40.01 to 43.01)
+- chapter3: 3_0 (0.10 to 5.72), 3_1 (6.96 to 13.10), 3_2 (14.13 to 15.21), 3_3 (16.38 to 23.57), 3_4 (24.66 to 30.05), 3_5 (30.92 to 35.32), 3_6 (36.05 to 39.27)
+
+ElevenLabs' help page (read 29 Dec 2026): what was made outside a paid subscription cannot be sold, also not after upgrading. Its music terms (9 Oct 2026) allow Starter music in an "Indie Game": under $500,000 revenue in all, made or published by somebody with under $1,000,000 from games in the last financial year; not on streaming services. Read both again before release.
