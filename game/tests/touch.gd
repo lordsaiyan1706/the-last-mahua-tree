@@ -88,5 +88,6 @@ func _initialize() -> void:
 	finger(0, Vector2(700, 500), false)
 	await frames(60)
 	check(w.director == null and not w.busy, "a finger held on the screen does")
+	check(w.page._skip.modulate.a < 0.01, "and its sign is gone")
 	check(not Input.is_action_pressed(&"jump"), "and nothing stays pressed")
 	quit(failed)

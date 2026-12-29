@@ -110,7 +110,7 @@ func _hand_over() -> void:
 	world.traveller.held = false
 	world.page.may_pause = true
 	world.page.bars(false)
-	world.page.may_skip(false)
+	world.page.skip_gone()
 	world._title_up = true
 	world.director = null
 	world._save()

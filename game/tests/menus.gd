@@ -96,6 +96,7 @@ func _gamepad() -> void:
 	await hold(a, 80)
 	await frames(60)
 	check(current_scene.director == null and not current_scene.busy, "A held does")
+	check(current_scene.page._skip.modulate.a < 0.01, "and its sign is gone")
 
 
 ## Finds a word in whatever menu is showing and presses it.
@@ -142,6 +143,8 @@ func _go() -> void:
 	var from := she.position.x
 	await frames(60 * 116)
 	check(current_scene.director == null and not current_scene.busy, "the opening ends by itself and hands over")
+	await frames(40)
+	check(current_scene.page._skip.modulate.a < 0.01, "and the words about skipping are gone")
 	Input.action_press(&"move_right")
 	await frames(60)
 	Input.action_release(&"move_right")
@@ -194,6 +197,7 @@ func _go() -> void:
 	await hold(space, 80)
 	await frames(60)
 	check(current_scene.name == "Chapter1" and current_scene.director == null and not current_scene.busy, "Space held skips it")
+	check(current_scene.page._skip.modulate.a < 0.01, "and nothing about skipping stays while she plays")
 	await _gamepad()
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)

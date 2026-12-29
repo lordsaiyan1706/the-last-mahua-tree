@@ -203,6 +203,16 @@ func may_skip(on: bool) -> void:
 	_how_to_skip()
 
 
+## The scene is over, skipped or not: nothing of it stays on the page.
+func skip_gone() -> void:
+	if _skip == null: return
+	_skip_on = false
+	_skip_left = 0.0
+	_skip_full = 0.0
+	_skip_ring.queue_redraw()
+	create_tween().tween_property(_skip, ^"modulate:a", 0.0, 0.3)
+
+
 func _how_to_skip() -> void: _skip.text = WORDS[&"skip"][1 if Controls.pad else (2 if Controls.touch else 0)]
 
 

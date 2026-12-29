@@ -71,3 +71,5 @@ The lead's picture is the title screen, with the girl at the roots and a flower 
 Nobody can be trapped at a lift any more. Lesson from two levels in a row: the automated player knew where to stop and what to press. Every new thing now also gets a test that uses it clumsily.
 
 ## 0.26, 29 Dec 2026: gamepad in the menus, hold to skip
+
+## 0.27, 29 Dec 2026: the skip sign goes when the scene is over

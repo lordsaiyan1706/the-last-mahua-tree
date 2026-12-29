@@ -51,6 +51,7 @@ func _go() -> void:
 	await frames(900)
 	check(a.director._flames.size() == 6 and a.director._flames[0].on > 0.9, "the lamps of the painted road are lit")
 	await skip()
+	check(a.page._skip.modulate.a < 0.01, "no sign of skipping is left on the page")
 	check(a.director == null and not a.busy and ghosts() == 0, "skipped: nothing of it is left")
 	check(a._road.all(func(p: Dictionary) -> bool: return not p.get("on", false)), "and every lamp is out again")
 	a.light_index = 3
