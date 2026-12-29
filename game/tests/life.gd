@@ -118,6 +118,7 @@ func music() -> void:
 
 ## The sun over the ridge: its rays lie behind the land and go out where the land hides it.
 func rays() -> void:
+	root.size = Vector2i(2000, 900)                    # a phone; without a screen the window is square, and the sun stands over the cliff
 	var g := await open("ridge")
 	var how := func() -> float: return (g.get_node(^"Beams").material as ShaderMaterial).get_shader_parameter(&"strength")
 	check(g.get_node(^"Beams").get_index() < g.get_node(^"Path").get_index(), "the rays are behind the land")
