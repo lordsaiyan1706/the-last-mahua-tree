@@ -396,6 +396,8 @@ func move_camera(delta: float) -> void:
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
 	var y := traveller.position.y
 	Sound.under_water = traveller.head_under
+	Sound.ear = camera.position
+	Sound.ear_wide = get_viewport_rect().size.x * 0.5 / camera.zoom.x
 	_breath_bubbles()
 	if traveller.gliding or traveller.swimming: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
 	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))

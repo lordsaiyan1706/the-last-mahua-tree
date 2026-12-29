@@ -65,7 +65,10 @@ func _ready() -> void:
 	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.add_child(_dark)
 	create_tween().tween_property(_dark, ^"color:a", 0.0, 1.8)
-	Graphics.dress(self)
+	for n: String in ["FallingLeaves", "Pollen"]:                    # "Leaves and dust in the air" counts here too
+		var p := _forest.get_node(n) as CPUParticles2D
+		p.amount = maxi(1, int(p.amount * [0.0, 0.45, 1.0][Graphics.now.specks]))
+		p.visible = Graphics.now.specks > 0
 	Sound.bed(&"theme", 1.25)
 	Sound.bed(&"forest", 0.22)
 	for arg in OS.get_cmdline_user_args():

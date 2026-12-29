@@ -1,0 +1,189 @@
+# Sound register
+
+Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
+
+181 files, 23.8 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+
+| Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
+|---|---|---|---|---|---|---|---|
+| battle | 20.00 | -17.5 | 0.1 | 285 | loop | our own code (`art/studio/sound.py`) | peak at the limit |
+| bloom | 2.60 | -9.8 | 0.1 | 30 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| boing | 0.70 | -18.6 | -1.0 | 6 | short | our own code (`art/studio/sound.py`) |  |
+| breath | 6.50 | -15.3 | -6.0 | 96 | loop | our own code (`art/studio/sound.py`) |  |
+| briar | 1.33 | -17.6 | 0.8 | 30 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| bubble | 0.70 | -10.5 | -0.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| canes_bow | 2.98 | -18.1 | -7.1 | 59 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| canes_sing | 12.00 | -22.9 | -10.5 | 181 | loop | ElevenLabs Sound Effects v3, paid plan |  |
+| caught | 1.20 | -17.1 | -1.1 | 13 | short | our own code (`art/studio/sound.py`) |  |
+| chase | 18.00 | -14.5 | -0.8 | 262 | loop | our own code (`art/studio/sound.py`) |  |
+| cloth | 3.50 | -17.7 | -1.5 | 33 | loop | our own code (`art/studio/sound.py`) |  |
+| crack | 2.30 | -15.4 | 1.0 | 24 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| creak | 1.20 | -13.3 | 1.0 | 17 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| dance | 44.43 | -20.0 | -1.0 | 844 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| dark | 46.00 | -17.4 | -3.8 | 458 | loop | our own code (`art/studio/sound.py`) |  |
+| deep | 21.00 | -17.5 | -1.6 | 271 | loop | our own code (`art/studio/sound.py`) |  |
+| fade | 10.50 | -18.2 | -6.0 | 150 | loop | our own code (`art/studio/sound.py`) |  |
+| fall | 4.00 | -15.5 | 1.7 | 49 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| falls | 8.50 | -13.2 | -3.6 | 127 | loop | our own code (`art/studio/sound.py`) |  |
+| far_0 | 9.20 | -12.4 | 0.8 | 89 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| far_1 | 9.40 | -13.1 | -2.0 | 88 | scene | our own code (`art/studio/sound.py`) |  |
+| far_2 | 9.60 | -13.4 | -2.4 | 83 | scene | our own code (`art/studio/sound.py`) |  |
+| far_3 | 9.00 | -14.7 | -2.4 | 107 | scene | our own code (`art/studio/sound.py`) |  |
+| far_4 | 10.00 | -13.0 | -2.3 | 78 | scene | our own code (`art/studio/sound.py`) |  |
+| feather | 4.20 | -9.7 | -0.1 | 43 | short | our own code (`art/studio/sound.py`) |  |
+| flood | 5.60 | -11.0 | 0.8 | 74 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 307 ms late |
+| flower | 1.60 | -14.4 | 1.2 | 17 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| forest | 26.00 | -14.7 | -2.8 | 375 | loop | our own code (`art/studio/sound.py`) |  |
+| free | 4.40 | -13.0 | 0.8 | 56 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| gallop | 14.00 | -17.0 | 0.9 | 153 | loop | our own code (`art/studio/sound.py`) | peak at the limit, seam 16 dB apart |
+| grass_0 | 0.29 | -30.4 | -7.5 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_1 | 0.29 | -24.5 | -7.0 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_2 | 0.29 | -28.4 | -7.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_3 | 0.29 | -29.9 | -9.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_4 | 0.29 | -25.2 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grow | 4.50 | -13.9 | 1.6 | 61 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| gust | 2.90 | -14.4 | -3.4 | 61 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| held | 5.00 | -11.2 | 0.0 | 63 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 501 ms late |
+| hit | 0.34 | -22.9 | -1.3 | 6 | short | our own code (`art/studio/sound.py`) |  |
+| hooves | 2.40 | -15.8 | 1.2 | 33 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| hop | 0.28 | -17.6 | -0.9 | 6 | short | our own code (`art/studio/sound.py`) |  |
+| hum | 13.90 | -21.0 | -10.9 | 216 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| hurt | 0.50 | -18.9 | -0.9 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| insects | 27.00 | -15.5 | -3.3 | 375 | loop | our own code (`art/studio/sound.py`) |  |
+| knock | 0.40 | -20.0 | -1.2 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| lamp | 3.30 | -19.5 | 1.6 | 47 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| land | 0.40 | -22.7 | -0.7 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| leaves | 25.00 | -15.8 | -3.5 | 374 | loop | our own code (`art/studio/sound.py`) |  |
+| lid_close | 0.89 | -19.0 | 0.1 | 17 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| lid_open | 0.72 | -18.1 | 0.3 | 15 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| lonely | 19.00 | -16.2 | -4.2 | 269 | loop | our own code (`art/studio/sound.py`) |  |
+| memory | 15.00 | -13.1 | -3.0 | 177 | scene | our own code (`art/studio/sound.py`) | starts 468 ms late |
+| mist | 48.00 | -16.9 | -3.8 | 670 | loop | our own code (`art/studio/sound.py`) |  |
+| morning | 44.00 | -16.0 | -3.4 | 365 | loop | our own code (`art/studio/sound.py`) |  |
+| openair | 0.50 | -15.7 | -1.3 | 8 | short | our own code (`art/studio/sound.py`) |  |
+| opening | 51.00 | -14.0 | 1.3 | 438 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 110 ms late |
+| pat | 0.80 | -20.0 | 2.2 | 13 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| pick | 1.30 | -18.9 | 1.6 | 14 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| post_light | 2.81 | -26.1 | 2.2 | 52 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| prologue | 126.00 | -21.1 | -2.2 | 1996 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 698 ms late |
+| rapids | 8.50 | -14.6 | -6.4 | 127 | loop | our own code (`art/studio/sound.py`) |  |
+| reach_0 | 2.40 | -14.8 | 1.5 | 29 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| reach_1 | 2.40 | -15.8 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| reach_2 | 2.40 | -13.9 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| ride | 44.52 | -20.0 | -3.9 | 868 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| ridge_wind | 13.00 | -24.5 | -12.9 | 240 | loop | ElevenLabs Sound Effects v3, paid plan |  |
+| river | 12.50 | -15.3 | -4.0 | 182 | loop | our own code (`art/studio/sound.py`) |  |
+| roar | 5.00 | -13.1 | 0.5 | 61 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| rolling | 4.20 | -20.2 | -5.9 | 35 | loop | our own code (`art/studio/sound.py`) |  |
+| root_down | 1.48 | -19.3 | -3.1 | 27 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| root_up_0 | 1.69 | -15.0 | 2.0 | 40 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| root_up_1 | 1.89 | -15.1 | -1.0 | 41 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| rush | 0.42 | -15.5 | -1.3 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| rustle_0 | 0.24 | -17.4 | -1.7 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| rustle_1 | 0.24 | -17.9 | -1.7 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| rustle_2 | 0.24 | -16.3 | -0.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| screen | 1.35 | -16.3 | 3.2 | 26 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| sing | 8.50 | -11.5 | 0.0 | 76 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 138 ms late |
+| spirit | 41.99 | -20.1 | -7.5 | 759 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| splash | 0.80 | -20.3 | -1.6 | 10 | short | our own code (`art/studio/sound.py`) |  |
+| step_0 | 0.17 | -19.9 | -1.1 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_1 | 0.17 | -19.9 | -2.3 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_2 | 0.17 | -20.9 | -1.3 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_3 | 0.17 | -21.7 | -2.3 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_4 | 0.17 | -22.4 | -1.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| storm | 14.00 | -12.8 | -3.8 | 213 | loop | our own code (`art/studio/sound.py`) |  |
+| story_2 | 47.00 | -22.0 | -9.6 | 517 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 406 ms late |
+| story_3 | 67.00 | -22.0 | -8.5 | 1157 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 306 ms late |
+| story_4 | 55.00 | -22.1 | -8.5 | 691 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 405 ms late |
+| story_5 | 23.00 | -24.0 | -12.0 | 413 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_6 | 28.00 | -23.0 | -9.9 | 464 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 284 ms late |
+| story_7 | 36.00 | -20.0 | -4.9 | 568 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 78 ms late |
+| story_l | 38.00 | -23.0 | -7.3 | 632 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 65 ms late |
+| story_l_end | 30.00 | -22.0 | -7.3 | 529 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_r | 34.00 | -23.0 | -8.9 | 590 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_r_end | 30.00 | -21.0 | -5.6 | 503 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| stroke | 0.50 | -18.3 | -1.2 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| surface | 0.50 | -15.7 | -1.0 | 8 | short | our own code (`art/studio/sound.py`) |  |
+| swing | 0.26 | -17.4 | -0.8 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| tap | 0.92 | -18.8 | 1.8 | 10 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| theme | 72.18 | -20.0 | -5.3 | 1252 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| thunder | 6.60 | -15.8 | 1.1 | 81 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_0 | 8.90 | -14.9 | -1.6 | 91 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_1 | 8.90 | -11.6 | 0.1 | 86 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_2 | 8.90 | -12.6 | -2.4 | 91 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_3 | 8.90 | -11.7 | 0.7 | 87 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_4 | 8.90 | -9.7 | -2.6 | 83 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_5 | 8.90 | -8.6 | 0.3 | 84 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_6 | 8.90 | -11.0 | -2.6 | 77 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_7 | 8.90 | -10.0 | -0.7 | 84 | scene | our own code (`art/studio/sound.py`) |  |
+| touched | 4.60 | -11.6 | 0.3 | 49 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| twang | 0.92 | -19.3 | -0.9 | 9 | short | our own code (`art/studio/sound.py`) |  |
+| under | 18.00 | -17.0 | -4.0 | 234 | loop | our own code (`art/studio/sound.py`) |  |
+| voice_0 | 5.35 | -21.3 | -2.4 | 70 | short | ElevenLabs voice, paid plan | starts 62 ms late |
+| voice_1 | 4.02 | -19.4 | -2.7 | 62 | short | ElevenLabs voice, paid plan | starts 61 ms late |
+| voice_10 | 4.40 | -21.3 | -3.1 | 62 | short | ElevenLabs voice, paid plan |  |
+| voice_11 | 7.57 | -21.6 | -4.2 | 105 | short | ElevenLabs voice, paid plan |  |
+| voice_12 | 4.95 | -21.2 | -5.0 | 68 | short | ElevenLabs voice, paid plan | starts 79 ms late |
+| voice_2 | 4.62 | -21.4 | -1.0 | 69 | short | ElevenLabs voice, paid plan | starts 77 ms late |
+| voice_2_0 | 3.90 | -19.5 | -3.7 | 59 | short | ElevenLabs voice, paid plan |  |
+| voice_2_1 | 4.52 | -24.2 | -7.7 | 74 | short | ElevenLabs voice, paid plan |  |
+| voice_2_2 | 2.53 | -23.5 | -4.0 | 36 | short | ElevenLabs voice, paid plan |  |
+| voice_2_3 | 4.25 | -21.7 | -6.0 | 63 | short | ElevenLabs voice, paid plan |  |
+| voice_2_4 | 6.73 | -22.1 | -6.1 | 94 | short | ElevenLabs voice, paid plan |  |
+| voice_2_5 | 4.02 | -19.3 | -1.0 | 71 | short | ElevenLabs voice, paid plan |  |
+| voice_2_6 | 2.19 | -23.9 | -6.0 | 36 | short | ElevenLabs voice, paid plan |  |
+| voice_2_7 | 5.37 | -23.2 | -7.8 | 69 | short | ElevenLabs voice, paid plan |  |
+| voice_2_8 | 3.48 | -18.7 | -3.8 | 53 | short | ElevenLabs voice, paid plan |  |
+| voice_3 | 4.01 | -21.6 | -4.9 | 61 | short | ElevenLabs voice, paid plan |  |
+| voice_3_0 | 5.62 | -21.6 | -3.0 | 80 | short | ElevenLabs voice, paid plan | starts 73 ms late |
+| voice_3_1 | 6.14 | -22.9 | -5.9 | 88 | short | ElevenLabs voice, paid plan | starts 65 ms late |
+| voice_3_2 | 1.08 | -27.3 | -7.1 | 19 | short | ElevenLabs voice, paid plan | starts 63 ms late |
+| voice_3_3 | 7.19 | -21.6 | -1.0 | 114 | short | ElevenLabs voice, paid plan | starts 67 ms late |
+| voice_3_4 | 5.39 | -22.9 | -1.3 | 94 | short | ElevenLabs voice, paid plan | starts 68 ms late |
+| voice_3_5 | 4.40 | -23.8 | -6.7 | 71 | short | ElevenLabs voice, paid plan | starts 63 ms late |
+| voice_3_6 | 3.22 | -28.5 | -4.4 | 43 | short | ElevenLabs voice, paid plan | starts 63 ms late |
+| voice_3_7 | 2.73 | -26.1 | -6.5 | 36 | short | ElevenLabs voice, paid plan | starts 71 ms late |
+| voice_4 | 2.94 | -22.1 | -5.0 | 41 | short | ElevenLabs voice, paid plan |  |
+| voice_4_0 | 7.85 | -20.0 | -1.0 | 110 | short | ElevenLabs voice, paid plan |  |
+| voice_4_1 | 6.46 | -20.9 | -3.9 | 95 | short | ElevenLabs voice, paid plan |  |
+| voice_4_10 | 3.49 | -19.1 | -1.0 | 55 | short | ElevenLabs voice, paid plan |  |
+| voice_4_2 | 2.68 | -21.3 | -3.1 | 37 | short | ElevenLabs voice, paid plan |  |
+| voice_4_3 | 4.18 | -21.5 | -6.4 | 57 | short | ElevenLabs voice, paid plan |  |
+| voice_4_4 | 2.54 | -32.8 | -11.5 | 31 | short | ElevenLabs voice, paid plan |  |
+| voice_4_5 | 6.38 | -20.0 | -1.9 | 104 | short | ElevenLabs voice, paid plan |  |
+| voice_4_6 | 2.69 | -21.4 | -7.4 | 37 | short | ElevenLabs voice, paid plan |  |
+| voice_4_7 | 4.22 | -21.2 | -6.9 | 70 | short | ElevenLabs voice, paid plan |  |
+| voice_4_8 | 2.83 | -27.6 | -1.0 | 37 | short | ElevenLabs voice, paid plan |  |
+| voice_4_9 | 1.52 | -20.8 | -8.0 | 23 | short | ElevenLabs voice, paid plan |  |
+| voice_5 | 1.95 | -21.6 | -6.6 | 31 | short | ElevenLabs voice, paid plan | starts 65 ms late |
+| voice_5_0 | 3.25 | -20.3 | -2.8 | 43 | short | ElevenLabs voice, paid plan |  |
+| voice_5_1 | 1.80 | -25.7 | -9.6 | 26 | short | ElevenLabs voice, paid plan |  |
+| voice_6 | 3.37 | -22.1 | -1.8 | 56 | short | ElevenLabs voice, paid plan | starts 70 ms late |
+| voice_6_0 | 3.87 | -21.9 | -6.1 | 51 | short | ElevenLabs voice, paid plan | starts 88 ms late |
+| voice_6_1 | 1.92 | -17.0 | -0.9 | 31 | short | ElevenLabs voice, paid plan |  |
+| voice_6_2 | 2.98 | -20.7 | -1.5 | 44 | short | ElevenLabs voice, paid plan |  |
+| voice_6_3 | 4.97 | -20.7 | -4.7 | 70 | short | ElevenLabs voice, paid plan |  |
+| voice_6_4 | 2.16 | -26.8 | -2.8 | 28 | short | ElevenLabs voice, paid plan | starts 122 ms late |
+| voice_7 | 2.60 | -22.2 | -5.4 | 40 | short | ElevenLabs voice, paid plan | starts 68 ms late |
+| voice_8 | 2.13 | -20.3 | -4.1 | 33 | short | ElevenLabs voice, paid plan | starts 69 ms late |
+| voice_9 | 3.00 | -28.5 | -8.0 | 43 | short | ElevenLabs voice, paid plan | starts 64 ms late |
+| voice_l_0 | 5.85 | -21.8 | -3.3 | 74 | short | ElevenLabs voice, paid plan | starts 185 ms late |
+| voice_l_1 | 3.43 | -24.5 | -7.8 | 48 | short | ElevenLabs voice, paid plan | starts 183 ms late |
+| voice_l_2 | 3.95 | -17.8 | -1.0 | 63 | short | ElevenLabs voice, paid plan | starts 169 ms late |
+| voice_l_3 | 5.40 | -18.2 | -2.0 | 86 | short | ElevenLabs voice, paid plan | starts 208 ms late |
+| voice_l_4 | 4.85 | -20.9 | -3.9 | 63 | short | ElevenLabs voice, paid plan | starts 210 ms late |
+| voice_l_5 | 4.10 | -20.5 | -1.7 | 64 | short | ElevenLabs voice, paid plan | starts 223 ms late |
+| voice_l_6 | 1.98 | -27.2 | -3.2 | 30 | short | ElevenLabs voice, paid plan | starts 197 ms late |
+| voice_r_0 | 7.40 | -21.3 | -0.9 | 96 | short | ElevenLabs voice, paid plan | starts 166 ms late |
+| voice_r_1 | 4.75 | -18.9 | -2.7 | 71 | short | ElevenLabs voice, paid plan | starts 213 ms late |
+| voice_r_2 | 3.75 | -20.2 | -4.2 | 57 | short | ElevenLabs voice, paid plan | starts 215 ms late |
+| voice_r_3 | 2.65 | -31.8 | -11.7 | 35 | short | ElevenLabs voice, paid plan | starts 208 ms late |
+| voice_r_4 | 2.20 | -20.7 | -3.4 | 31 | short | ElevenLabs voice, paid plan | starts 203 ms late |
+| voice_r_5 | 2.53 | -24.7 | -8.0 | 38 | short | ElevenLabs voice, paid plan | starts 202 ms late |
+| wake | 6.00 | -11.5 | 0.1 | 75 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 158 ms late |
+| wings | 0.80 | -15.5 | -1.9 | 10 | short | our own code (`art/studio/sound.py`) |  |
+| wood_0 | 0.29 | -30.3 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_1 | 0.29 | -29.4 | -6.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_2 | 0.29 | -31.8 | -6.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_3 | 0.29 | -28.4 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_4 | 0.29 | -30.2 | -7.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan |  |

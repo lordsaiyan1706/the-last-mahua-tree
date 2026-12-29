@@ -152,7 +152,16 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 
 # ------------------------------------------------------------------ pages every menu shares
 
-func settings() -> Array: return [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+func settings() -> Array: return [["Settings"], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+
+
+func sound() -> Array:
+	return [["Sound"], ["All sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], _louder("Music", &"Music"), _louder("The forest", &"Forest"), _louder("Effects", &"Effects"), _louder("The storyteller", &"Voice"), ["Back", back]]
+
+
+## Pressed or right: louder. Left: softer.
+func _louder(name: String, group: StringName) -> Array:
+	return ["%s:  ‹  %d  ›" % [name, Sound.volumes[group]], func() -> void: Sound.turn(group, 1 if Sound.volumes[group] < 10 else -10), true, func() -> void: Sound.turn(group, -1)]
 
 
 ## One thing to choose about the picture (graphics.gd): pressed it goes on to the next, left and right go both ways.
