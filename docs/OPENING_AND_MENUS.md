@@ -93,3 +93,6 @@ Studied: Roderic Knight's notes to *The Muria and Maria Gonds of Madhya Pradesh*
 **Not taken:** any real melody or words; the opening word *relo*, which may call a totem tree, so the voices only hum; the flute music of the Anga; the bana.
 
 **Know this [REVIEW]:** those recordings are of the Muria and Maria of Bastar. Your family's songs may be different. A recording from your own people, or a Gond singer, paid and credited, would be worth more than any of this.
+
+## The title screen since 0.24
+The lead's picture, full screen: the girl sits against the roots of the Mahua and looks at one of its flowers. Lettering, ornament and brush stroke are cut from the picture and stand where they stood; the words of the menu are live, in the same letters. The stroke lies under whichever word is chosen, on every page of the title screen. Petals and dust come down through the light, which breathes slowly ("Leaves and dust in the air" in Graphics thins or stops them). On a narrower screen the right side of the picture is cut, never the girl or the title (`game/src/title.gd`).

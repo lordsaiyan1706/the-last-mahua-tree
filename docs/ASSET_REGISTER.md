@@ -130,3 +130,10 @@ All our own; no outside pictures or recordings.
 | Music `story_l`, `story_l_end`, `story_r`, `story_r_end` | cut from the lead's own songs (`art/studio/songs.py`), nothing new generated |
 | `game/assets/environment/ridge/sky_*`, `range_*`, `forest_*`, `slope_*`, `knoll_*`, `lens_*` | painted by `art/studio/highland.py`, our own code |
 | `game/assets/environment/story/road`, `homes`, `flame`, `high`, `wind_rows`, `dancer`, `cloth` | painted by `art/studio/story_more.py`, our own code and marks |
+
+## The title screen, 29 Dec 2026
+| What | Where from |
+|---|---|
+| `art/reference/title_screen.png` | the lead's own picture. **Its origin must be recorded here before a sale (who or what made it, and under which terms)** |
+| `art/reference/title_pose.png`, `title_plate.png` | two edits of it, ElevenLabs image editing (GPT Image 2.5 Sunburst), paid Starter plan: the girl at the roots with a flower; the picture without words |
+| `game/assets/ui/title/*` | put together by `art/studio/title.py`. Only she and the forest behind the words come from the edits; everything else is the lead's picture. The flower in her hands is one of the tree's own, from the same picture |

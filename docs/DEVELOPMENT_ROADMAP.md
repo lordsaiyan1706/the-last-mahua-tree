@@ -63,3 +63,6 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 
 ## 0.23, 29 Dec 2026: after the first play on a phone
 The wide gap on the ridge can be crossed as its hint says; the ridge has a new painted land; both new levels open on the grandmother's wall like the chapters.
+
+## 0.24, 29 Dec 2026: the title screen
+The lead's picture is the title screen, with the girl at the roots and a flower in her hands.
