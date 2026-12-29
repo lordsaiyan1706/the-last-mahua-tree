@@ -6,6 +6,7 @@ extends Node
 ##   surfaces   [[from, to, &"moss"], ...]          what the open ground is made of (first that fits; bodies called Bough, Log, Bridge are wood)
 ##   zones      [{from, to, ease, beds = {air_dawn = 0.6}, room = Vector2(wet, size), details = [{sound, of, every = Vector2(min, max), loud}]}, ...]
 ##   frames     [{from, to, ease, zoom, look = Vector2}, ...]      how the picture is composed there: zoom multiplies, look moves it (px)
+##   spare      true: few sounds, one at a time, and rests between them. Everything that would only decorate keeps silent
 ##   arrivals   [{at, zoom, seconds}, ...]                        the picture opens for a moment when she first comes there
 
 const STEPS := {&"moss": [6, 0.95], &"leaf": [6, 0.75], &"stone": [6, 0.95], &"wood": [5, 0.80], &"grass": [5, 0.65], &"earth": [5, 0.36]}      # how many takes, how loud
@@ -18,6 +19,11 @@ var surfaces: Array = []
 var zones: Array[Dictionary] = []
 var frames: Array[Dictionary] = []
 var arrivals: Array[Dictionary] = []
+var spare := false
+var rest := 0.0                          # 0 the place sounds, 1 it holds its breath: it does so by itself now and then, and when she stands still
+var _tide := 34.0                        # seconds until the next rest; below 0 it is resting
+var _stood := 0.0                        # seconds she has stood still
+var _last_word := -100000
 var windy := false                       # does the wind come and go here?
 var wild := false                        # do the animals have voices here?
 var life := 1.0                          # how much of the living sound is left: the first silence takes it away
@@ -58,14 +64,14 @@ func surface() -> StringName:
 
 func step(strength: float) -> void:
 	var s := surface()
-	Sound.play(FILE.get(s, s), (0.30 + 0.62 * strength) * float(STEPS[s][1]), randf_range(0.93, 1.08), STEPS[s][0], 0)
+	Sound.play(FILE.get(s, s), (0.30 + 0.62 * strength) * float(STEPS[s][1]) * (0.55 if spare else 1.0), randf_range(0.93, 1.08), STEPS[s][0], 0)
 
 
 func land(impact: float, hard: float) -> void:
 	var s := surface()
 	Sound.play(LANDS[s], clampf(impact / 1000.0, 0.14, 0.8), lerpf(1.14, 0.90, hard) * randf_range(0.96, 1.04), 3)
 	if s == &"leaf": Sound.play(&"leaf", 0.3 + 0.5 * hard, 0.85, 6)
-	if hard > 0.25: Sound.play(&"basket", 0.25 + 0.4 * hard, randf_range(0.9, 1.05), 5, 0)
+	if hard > (0.6 if spare else 0.25): Sound.play(&"basket", 0.25 + 0.4 * hard, randf_range(0.9, 1.05), 5, 0)
 
 
 func dust() -> Color: return DUST.get(surface(), Color(0.72, 0.56, 0.30))
@@ -104,6 +110,7 @@ func _frame(delta: float) -> void:
 			var to: Vector2 = (_glance.at as Vector2) - (world.traveller.position as Vector2)
 			l += Vector2(clampf(to.x * 0.4, -230.0, 230.0), clampf(to.y * 0.35, -120.0, 120.0)) * w
 		if t >= 1.0: _glance = {}
+	if spare: z *= lerpf(1.0, 0.90, smoothstep(5.0, 15.0, _stood))          # she stands: the forest grows round her, slowly
 	zoom = z
 	look = l
 
@@ -119,7 +126,7 @@ func gust(force := 1.0) -> void:
 func _wind(delta: float) -> void:
 	if not windy: return
 	_next_gust -= delta
-	if _next_gust <= 0.0: _next_gust = randf_range(11.0, 26.0); gust(randf_range(0.45, 1.0))
+	if _next_gust <= 0.0 and rest < 0.1: _next_gust = randf_range(11.0, 26.0); gust(randf_range(0.45, 1.0))
 	if _front < 1e8: _front += 1500.0 * delta
 	if _front > world.camera.position.x + 4200.0: _front = 1e9
 	var d: float = (_front - world.traveller.position.x) / 1100.0
@@ -132,6 +139,7 @@ func _wind(delta: float) -> void:
 
 func _hear(delta: float) -> void:
 	life = move_toward(life, life_wish, delta * life_speed)
+	if spare: _breathe(delta)
 	if zones.is_empty(): return
 	var x: float = world.traveller.position.x
 	var beds := {}
@@ -148,16 +156,37 @@ func _hear(delta: float) -> void:
 	_used.clear()
 	for b: StringName in beds:
 		_used.append(b)
-		Sound.bed(b, beds[b] * life * (1.0 + 0.8 * breeze))
+		Sound.bed(b, beds[b] * life * lerpf(1.0, 0.22, rest) * (1.0 + 0.8 * breeze))
 	Sound.room(walls.x, walls.y)
 	_next_detail -= delta
-	if _next_detail > 0.0 or here.is_empty() or most < 0.6 or life < 0.7: return
+	if _next_detail > 0.0 or here.is_empty() or most < 0.6 or life < 0.7 or rest > 0.05: return
 	var things: Array = here.get("details", [])
 	if things.is_empty(): return
 	var t: Dictionary = things.pick_random()
+	if t.get("living", false) and randf() > Sound.alive + 0.12: return            # grey is wind, colour is birds
+	if t.sound == &"ting" and not Sound.music_on: return                          # who wants no music gets no notes either
+	if spare and not may_speak(5.0): return
 	_next_detail = randf_range(t.every.x, t.every.y)                       # never closer than a breath: nothing here may fall into the rhythm of the brush
 	var away := Vector2([-1.0, 1.0].pick_random() * randf_range(0.35, 1.25) * Sound.ear_wide, t.get("up", -200.0) * randf_range(0.4, 1.2))
 	Sound.play_at(t.sound, Sound.ear + away, t.get("loud", 0.4) * randf_range(0.7, 1.0), randf_range(0.95, 1.05), t.get("of", 0), t.get("reach", 1500.0))
+
+
+## Sound, then rest. The rests are not marked by anything: there is simply nothing for a while.
+func _breathe(delta: float) -> void:
+	var she: Traveller = world.traveller
+	_stood = minf(15.0, _stood + delta) if she.is_on_floor() and absf(she.velocity.x) < 8.0 and not world.busy and life_wish >= 1.0 else maxf(0.0, _stood - delta * 6.0)
+	_tide -= delta
+	if _tide < -13.0: _tide = randf_range(30.0, 52.0)
+	var wish := 1.0 if _tide < 0.0 else 0.75 * smoothstep(5.0, 12.0, _stood)
+	rest = move_toward(rest, wish, delta * (0.28 if wish > rest else 0.24))
+
+
+## May something speak now? Only one at a time, and never right after another.
+func may_speak(gap: float) -> bool:
+	var now := Time.get_ticks_msec()
+	if now - _last_word < gap * 1000.0 or rest > 0.05: return false
+	_last_word = now
+	return true
 
 
 ## The living sound goes (0) or comes back (1), over so many seconds.

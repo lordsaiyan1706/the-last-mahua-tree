@@ -54,7 +54,7 @@ func _live(place: Node, she: Node2D, gap: float) -> void:
 	if close and not _met:
 		_met = true
 		var now := Time.get_ticks_msec()
-		if not _voice.is_empty() and place.life > 0.7 and now - _spoke > 9000:
+		if not _voice.is_empty() and place.life > 0.7 and now - _spoke > (26000 if place.spare else 9000) and (not place.spare or place.may_speak(7.0)):
 			_spoke = now
 			Sound.play_at(_voice[0], position + Vector2(0, -80), _voice[2], _voice[3] * randf_range(0.96, 1.04), _voice[1])
 	elif absf(gap) > 1500.0: _met = false

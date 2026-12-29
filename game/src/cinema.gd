@@ -83,6 +83,9 @@ func _process(delta: float) -> void:
 	if _held >= HOLD: _holding = false; _skip()
 
 
+func _exit_tree() -> void: _over = true                   # the player has left: nothing of it goes on
+
+
 func _skip() -> void:
 	_over = true
 	world.page.quiet()

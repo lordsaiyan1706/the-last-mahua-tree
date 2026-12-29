@@ -152,11 +152,11 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 
 # ------------------------------------------------------------------ pages every menu shares
 
-func settings() -> Array: return [["Settings"], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.music_on else "off"), Sound.turn_music, true], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
 
 
 func sound() -> Array:
-	return [["Sound"], ["All sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], _louder("Music", &"Music"), _louder("The forest", &"Forest"), _louder("Effects", &"Effects"), _louder("The storyteller", &"Voice"), ["Back", back]]
+	return [["Sound"], ["All sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true]] + ([_louder("Music", &"Music")] if Sound.music_on else []) + [_louder("The forest", &"Forest"), _louder("Effects", &"Effects"), _louder("The storyteller", &"Voice"), ["Back", back]]
 
 
 ## Pressed or right: louder. Left: softer.

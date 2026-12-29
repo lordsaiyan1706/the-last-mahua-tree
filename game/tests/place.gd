@@ -40,6 +40,19 @@ func _go() -> void:
 	for i in 200: await process_frame; most = maxf(most, g.place.breeze)
 	check(most > 0.8, "a gust passes over her (%.2f)" % most)
 	await wait(300)
+	# few sounds, and rests
+	var sounding: Array = sound.BEDS.filter(func(b: StringName) -> bool: return sound._loud[b] > 0.02)
+	check(sounding.size() <= 2, "no more than two layers of air sound at once: %s" % [sounding])
+	g.place._tide = 0.1
+	await wait(420)
+	check(g.place.rest > 0.95 and sound._loud[&"air_dawn"] < 0.3 and not g.place.may_speak(0.0), "the forest rests by itself (%.2f), and nothing speaks into it" % sound._loud[&"air_dawn"])
+	g.place._tide = 40.0
+	await wait(60 * 9)
+	check(g.place.zoom < 0.96 and g.place.rest > 0.4, "she stands still: it grows quiet and the picture opens (%.2f)" % g.place.zoom)
+	Input.action_press(&"move_right")
+	await wait(200)
+	Input.action_release(&"move_right")
+	check(g.place.rest < 0.3 and g.place.zoom > 0.97, "she walks: it comes back (%.2f, %.2f)" % [g.place.rest, g.place.zoom])
 	# the scarf over the gully
 	g._restore_scarf()
 	she.place(Vector2(3130.0, g.on_land(3130.0) - 4.0))
@@ -56,7 +69,7 @@ func _go() -> void:
 	she.place(Vector2(7960.0, g.on_land(7960.0) - 4.0))
 	await wait(480)
 	check(g._silenced and g.place.life < 0.03 and not she.held, "the grove falls silent (%.2f), and she stays free" % g.place.life)
-	check(sound._loud[&"mist"] < 0.1 and sound._loud[&"air_pale"] < 0.1, "nothing sounds: %.2f %.2f" % [sound._loud[&"mist"], sound._loud[&"air_pale"]])
+	check(sound._loud[&"mist"] < 0.01 and sound._loud[&"air_pale"] < 0.1, "nothing sounds: %.2f %.2f" % [sound._loud[&"mist"], sound._loud[&"air_pale"]])
 	check(g.pall > 0.7 and g._pool(7560.0).power < 0.05, "and the light goes out of it")
 	await wait(900)
 	check(g.place.life > 0.9 and g.pall < 0.4, "then it breathes again")

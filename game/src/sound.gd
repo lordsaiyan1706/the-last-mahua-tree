@@ -27,6 +27,7 @@ var _ting_in := 5.0
 var _far_in := 14.0
 var _last_ting := 3
 var level := 0
+var music_on := true                     # the player may want no music at all: then none is played, not even in the scenes
 var under_water := false                 # everything sounds far away with her head under
 var alive := 1.0                         # how much of the forest around her has its colour back: grey is wind, colour is birds
 var stir := 0.0                          # how well she moves: the leaves answer
@@ -58,6 +59,8 @@ var _beds := {}
 var _loud := {}                          # how loud each bed is now, 0..1
 var _tap := {}                           # bed, or "Song" -> what turns its channel up and down
 var _want := {}
+var _step_back: AudioEffectAmplify       # the air of the place makes room for what matters
+var _room_for := 0.0                     # seconds
 var _cache := {}
 
 
@@ -72,6 +75,8 @@ func _ready() -> void:
 	_bus(&"World", &"Master")                        # everything but the storyteller, so that all of it can step back for him
 	_world = AudioServer.get_bus_index(&"World")
 	for g in GROUPS: _bus(g, &"Master" if g == &"Voice" else &"World")
+	_step_back = AudioEffectAmplify.new()
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Forest"), _step_back)
 	_room = AudioEffectReverb.new()                  # the walls of the place she is in
 	_room.wet = 0.0
 	_room.dry = 1.0
@@ -101,6 +106,7 @@ func _ready() -> void:
 	var f := ConfigFile.new()
 	if f.load("user://settings.cfg") == OK: 
 		level = clampi(f.get_value("sound", "level", 0), 0, 2)
+		music_on = f.get_value("sound", "music_on", true)
 		for g in GROUPS: volumes[g] = clampi(f.get_value("sound", String(g), 10), 0, 10)
 	_apply()
 
@@ -162,13 +168,16 @@ func _take(sound: StringName, of: int) -> StringName:
 ## of: how many numbered versions exist (step_0, step_1, ...); one is picked. weight: 0 a detail, 1 as usual, 2 must be heard.
 func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0, weight := 1) -> void:
 	if sound in MUSIC:
+		if not music_on: return
 		if _song_fade != null: _song_fade.kill()
 		_song.stop()
 		_tap[&"Song"].volume_db = 0.0
 		_music = _song
 		return _begin(_song, sound, volume, pitch)
 	var v := _free_voice(sound, weight)
-	if v != null: _begin(v, _take(sound, of), volume, pitch)
+	if v == null: return
+	_begin(v, _take(sound, of), volume, pitch)
+	if weight >= 2 and v.stream != null: _room_for = maxf(_room_for, v.stream.get_length() / pitch * 0.6)
 
 
 func _begin(v: AudioStreamPlayer, sound: StringName, volume: float, pitch: float) -> void:
@@ -336,13 +345,15 @@ func _process(delta: float) -> void:
 	_company(delta)
 	_small_hours(delta)
 	_sound_places(delta)
+	_room_for = maxf(0.0, _room_for - delta)
+	_step_back.volume_db = move_toward(_step_back.volume_db, -8.0 if _room_for > 0.0 else 0.0, delta * (14.0 if _room_for > 0.0 else 3.0))
 	_room.wet = move_toward(_room.wet, _room_wish.x, delta * 0.35)
 	_room.room_size = move_toward(_room.room_size, _room_wish.y, delta * 0.5)
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
 		var now: float = _loud[b] if p.playing else 0.0
 		var quick := 5.0 if b in QUICK else 0.42      # places melt into one another
-		var goal := _wish(b)
+		var goal := _wish(b) if music_on or b not in OF_MUSIC else 0.0
 		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))
 		if p.stream == null: continue
 		if now > 0.002:
@@ -356,7 +367,7 @@ func _process(delta: float) -> void:
 func _company(delta: float) -> void:
 	if company > 0.05: _stays = LINGER
 	elif not get_tree().paused: _stays = maxf(0.0, _stays - delta)
-	if company < 0.0 or _music != null or _teller.playing or _want[&"battle"] + _want[&"chase"] + _want[&"gallop"] + _singing() > 0.05: _stays = 0.0
+	if not music_on or company < 0.0 or _music != null or _teller.playing or _want[&"battle"] + _want[&"chase"] + _want[&"gallop"] + _singing() > 0.05: _stays = 0.0
 	_with = maxf(company, 0.75) if _stays > 0.0 else 0.0
 
 
@@ -400,6 +411,16 @@ func next_level() -> String:
 	f.set_value("sound", "level", level)
 	f.save("user://settings.cfg")
 	return NAMES[level]
+
+
+## No music at all, or music again. What is playing stops; the next scene that has music begins with it.
+func turn_music() -> void:
+	music_on = not music_on
+	if not music_on and _song.playing: _song.stop(); _music = null
+	var f := ConfigFile.new()
+	f.load("user://settings.cfg")
+	f.set_value("sound", "music_on", music_on)
+	f.save("user://settings.cfg")
 
 
 ## One of the four, up or down by one.

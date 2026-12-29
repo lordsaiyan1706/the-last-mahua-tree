@@ -86,6 +86,7 @@ func _gamepad() -> void:
 	await button(JOY_BUTTON_A)
 	await opened(90)
 	check(current_scene.name == "Chapter1" and current_scene.director != null, "A begins a new journey, with its opening")
+	await headphones()
 	var a := InputEventJoypadButton.new()
 	a.button_index = JOY_BUTTON_A
 	a.device = 2
@@ -141,6 +142,7 @@ func _go() -> void:
 	check(current_scene.name == "Chapter1" and current_scene.director != null, "New Journey plays the opening")
 	var she: Node2D = current_scene.get_node(^"Traveller")
 	var from := she.position.x
+	await headphones()
 	await frames(60 * 116)
 	check(current_scene.director == null and not current_scene.busy, "the opening ends by itself and hands over")
 	await frames(40)
@@ -188,6 +190,7 @@ func _go() -> void:
 	await choose("New Journey")
 	await choose("Begin anew")
 	await opened(90)
+	await headphones()
 	var space := InputEventKey.new()
 	space.physical_keycode = KEY_SPACE
 	space.keycode = KEY_SPACE
@@ -203,6 +206,14 @@ func _go() -> void:
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("menus ok" if _bad == 0 else "MENUS FAILED %d" % _bad)
 	quit(_bad)
+
+
+## The word about headphones comes first; the scene's own clock starts after it.
+func headphones() -> void:
+	for i in 900:
+		if current_scene.director == null or not current_scene.director._waiting: break
+		await process_frame
+	await frames(50)
 
 
 func Journey_title() -> void: root.get_node(^"Journey").title()

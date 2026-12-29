@@ -72,16 +72,18 @@ func _ready() -> void:
 func _set_the_place() -> void:
 	place.windy = true
 	place.wild = true
+	place.spare = true
 	place.surfaces = [[-900, 7180, &"moss"], [7180, 15240, &"leaf"], [15240, 18100, &"earth"], [18100, 24000, &"leaf"]]
-	var birds := {sound = &"song", of = 3, every = Vector2(6, 15), loud = 0.34, up = -330.0}
-	var twig := {sound = &"twig", of = 3, every = Vector2(7, 17), loud = 0.30, up = 120.0}
-	var drip := {sound = &"drip", of = 5, every = Vector2(2.4, 7.0), loud = 0.55, up = -60.0}
+	var birds := {sound = &"song", of = 3, every = Vector2(9, 22), loud = 0.30, up = -330.0, living = true}
+	var twig := {sound = &"twig", of = 3, every = Vector2(14, 30), loud = 0.24, up = 120.0}
+	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
+	var drip := {sound = &"drip", of = 5, every = Vector2(3.4, 11.0), loud = 0.42, up = -60.0}
 	place.zones = [
-		{from = -2000.0, to = 7500.0, ease = 1500.0, beds = {&"forest": 0.75, &"air_dawn": 0.80}, details = [birds, birds, twig]},
-		{from = 7500.0, to = 15500.0, ease = 1500.0, beds = {&"lonely": 0.55, &"air_pale": 0.70}, details = [twig]},
-		{from = 15450.0, to = 18000.0, ease = 700.0, beds = {&"deep": 0.42, &"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [drip]},
-		{from = 17950.0, to = 19350.0, ease = 700.0, beds = {&"air_chasm": 0.75, &"lonely": 0.20}, room = Vector2(0.14, 0.95), details = []},
-		{from = 19350.0, to = 26000.0, ease = 1100.0, beds = {&"air_pale": 0.50, &"lonely": 0.25}, details = []}]
+		{from = -2000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [birds, birds, twig, ting]},
+		{from = 7500.0, to = 15500.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [twig, ting]},
+		{from = 15450.0, to = 18000.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [drip]},
+		{from = 17950.0, to = 19350.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
+		{from = 19350.0, to = 26000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
 	place.frames = [
 		{from = 2950.0, to = 3850.0, ease = 700.0, zoom = 0.94, look = Vector2(60, -30)},          # the gully: both banks and the light in it
 		{from = 8420.0, to = 9200.0, ease = 700.0, zoom = 0.92, look = Vector2(90, 0)},            # the bridge
@@ -123,7 +125,7 @@ func mood(x: float) -> Dictionary:
 
 
 func _woke(light: int) -> void:
-	if light == SAFE_LIGHT: fade.hold_back(); shake(9.0, 1.2); place.hush(1.0, 6.0); create_tween().tween_property(self, ^"pall", 0.0, 3.0)
+	if light == SAFE_LIGHT: fade.hold_back(); shake(9.0, 1.2); _after_the_fade(); create_tween().tween_property(self, ^"pall", 0.0, 3.0)
 
 
 func _lost() -> bool: return traveller.position.y > (1640.0 if traveller.position.x < 8600.0 else 1400.0)
@@ -186,6 +188,15 @@ func _quiet_places() -> void:
 func _pool(x: float) -> Dictionary: return pools.filter(func(p: Dictionary) -> bool: return p.x == x)[0]
 
 
+## It is over. For a while there is nothing at all: her light, and the ash coming down.
+func _after_the_fade() -> void:
+	place.hush(0.0, 1.5)
+	await wait(1.6)
+	place.glance(Vector2.INF, 0.86, 13.0)
+	await wait(9.0)
+	place.hush(1.0, 8.0)
+
+
 ## The scarf fills for the first time over the gully: the wind comes, and the picture opens with it.
 func _first_flight() -> void:
 	if _flew or traveller.position.x < 2950.0 or traveller.position.x > 3900.0: return
@@ -204,10 +215,10 @@ func _beds() -> void:
 		for d: Node2D in $WarmAir.get_children(): _drafts.append(Sound.thing(&"breath", d.position, 0.7, 520.0))
 	for it: Dictionary in [_dread, _dread_leaves]:
 		it.at = Vector2(fade.x, traveller.position.y)
-		it.loud = fade.power
+		it.loud = fade.power * (0.8 if it == _dread else 0.45)
 	for i in _drafts.size(): _drafts[i].at.y = clampf(traveller.position.y, $WarmAir.get_child(i).position.y - 500.0, $WarmAir.get_child(i).position.y + 500.0)
 	Sound.bed(&"breath", 0.0 if traveller.drafts.is_empty() else 0.6)
-	Sound.bed(&"chase", 0.95 if fade.running else 0.0)
+	Sound.bed(&"chase", 0.55 if fade.running else 0.0)
 	Sound.bed(&"rolling", 0.8 if ($Stone as PushStone).sliding else 0.0)
 
 
@@ -256,6 +267,9 @@ func _wake_scarf() -> void:
 	_restore_scarf()
 	page.wisdom(WISDOM[&"wind"])
 	_moment_over()
+	place.hush(0.15, 2.0)                                          # the words have the forest to themselves
+	await wait(8.0)
+	place.hush(1.0, 7.0)
 
 
 func _restore_scarf() -> void:

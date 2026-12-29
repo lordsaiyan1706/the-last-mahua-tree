@@ -67,5 +67,34 @@ The mix, from film: the forest −21 to −30 dB, the petal scene down to about 
 
 **Not known:** nobody has heard any of this. It was chosen by measurement and by looking at pictures of the sound. No phone, Mac or Windows PC has been measured.
 
+## After the lead had heard it (0.30, 29 Dec 2026)
+
+"Sound clutter, mix it well", "give people time to breathe", "an option to stop music altogether", a word about headphones. Everything else "feels good" and was not touched. Chapter 1 only.
+
+**Why it was cluttered:** the new air had been laid over the old synthetic layers instead of replacing them. On the same walk 4 to 8 layers sounded at once.
+
+| | 0.29 | 0.30 |
+|---|---|---|
+| Layers at once, on average (seven stretches of the chapter) | 4.0 to 8.1 | 1.0 to 2.5 |
+| The wood while she stands | -25 dB | -33 dB |
+| Her steps above the forest | 4 dB | 12 dB |
+
+**The rules now** (`spare` in `place.gd`)
+- One air for one place. The old layers do not play here.
+- One voice at a time: bird, twig, animal or drip, and five to seven seconds before the next.
+- What matters makes the forest step back 8 dB (the scarf, the stones, the gate, the tree).
+- No second sound on top of a first: a flower is only picked, a light only lit.
+
+**Room to breathe**
+- The forest rests by itself: about half a minute to a minute of life, then some thirteen seconds of nearly nothing.
+- When she stands still for a while it grows quiet and the picture slowly opens. When she walks it comes back.
+- After the scarf's words, and after the Fade is held back, nothing sounds for eight to nine seconds.
+
+**Music:** "Music: on / off" stands on the first page of Settings. Off means none: not at the title, not in the scenes, not in the chase, no single notes in the mist; the air carries the scenes instead. The storyteller stays.
+
+**Headphones:** before the opening, `headphones.gd`: black, 1.4 s in, 3 s, 1.3 s out, black; the scene opens out of the same black. A press ends it early. "Hold to skip" now waits for the first picture.
+
+Tests: `tests/opening.gd` (12), `tests/place.gd` (22). It found that a long rest would have kept the forest quiet for long after she walked on; corrected.
+
 ## Chapters 2 to 6
 Wait for the lead's word on Chapter 1, as the task says.

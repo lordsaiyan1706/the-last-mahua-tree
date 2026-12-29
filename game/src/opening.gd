@@ -17,6 +17,7 @@ const PATH := [Vector2(21560, 40), Vector2(20900, 330), Vector2(20000, 400), Vec
 const FLIGHT := 15.6                     # seconds
 var _way := Curve2D.new()
 var _running := false
+var _waiting := true                     # the word about headphones comes first: no time passes, nothing sounds
 
 
 func play(chapter: Node) -> void:
@@ -45,6 +46,12 @@ func play(chapter: Node) -> void:
 	_deer.position = Vector2(21180, world.on_land(21180) + 3.0)
 	add_child(_deer)
 	_place(true, Vector2(13420, 760), 1.24, DAWN)
+	var word := CanvasLayer.new()
+	word.set_script(load("res://src/headphones.gd"))
+	add_child(word)
+	await word.show_it()
+	word.queue_free()                                              # black gives way to black
+	_waiting = false
 	_script()
 
 
@@ -79,12 +86,12 @@ func _script() -> void:
 
 	# ---- a wall is being painted
 	page.fade(0.0, 1.8)
-	page.may_skip(true)
 	_grow(^"Deer", 4.2)
 	_tween(self, ^"_look", Vector2(13100, 566), 9.4)
 	_tween(self, ^"_zoom", 0.80, 9.4)
 	await _until(1.4)
 	if _over: return
+	page.may_skip(true)                                            # not on the black: the first picture comes alone
 	_tell("0", "In the villages at the forest's edge, every wall told a story.", 4.6)
 	_grow(^"Tree", 4.0)
 	await _until(3.6)
@@ -180,7 +187,7 @@ func _script() -> void:
 	(_girl.get_parent() as Node2D).position.x = 470.0
 	_girl.feeling = &"tired"
 	night = 0.50
-	Sound.bed(&"forest", 0.0)
+	Sound.bed(&"air_dawn", 0.0)
 	_petal_home = WALL + Vector2(742, FLOOR - 92.0)            # on the rim of her bowl, not yet alight
 	_petal_at(_petal_home)
 	_petal.modulate = Color(0.80, 0.74, 0.62, 1.0)
@@ -306,7 +313,7 @@ func _set_petal(at: Vector2) -> void: _petal_at(at)
 
 ## Drives the chapter's picture while the opening plays.
 func frame(delta: float) -> void:
-	_time += delta
+	if not _waiting: _time += delta
 	world.page.hint = &""
 	if _running: _deer.frame = 4 + int(_time * 9.0) % 5
 	var goal := _look
@@ -323,8 +330,10 @@ func frame(delta: float) -> void:
 		camera.position = Vector2(clampf(goal.x, half.x, world.width - half.x), minf(goal.y, world.floor_line - half.y))
 	world._shake = move_toward(world._shake, 0.0, world._shake_fade * delta)
 	camera.offset = Vector2(sin(_time * 71.0), sin(_time * 93.0)) * world._shake
-	Sound.bed(&"forest", 0.5 if _time < 57.4 or (not _away and camera.position.x < 7000.0) else 0.0)
-	Sound.bed(&"lonely", 0.35 if _time > 60.0 and camera.position.x > 8000.0 else 0.0)
+	if _waiting: world._follow_air(); world.update_air(); return
+	var alone := 1.0 if Sound.music_on else 1.7                       # without music the air carries the scene
+	Sound.bed(&"air_dawn", alone * 0.36 if _time < 57.4 or (not _away and camera.position.x < 7000.0) else 0.0)
+	Sound.bed(&"air_pale", alone * 0.32 if _time > 60.0 and camera.position.x > 8000.0 else 0.0)
 	world._follow_air()
 	world.update_air()
 
@@ -334,6 +343,7 @@ func _title() -> void: world.page.title("The Last Mahua Tree", "Chapter One:  Th
 
 func _finish() -> void:
 	Sound.bed(&"breath", 0.0)
+	if world.traveller != null: Sound.bed(&"air_pale", 0.0)
 	MahuaTree.show_life(world.get_node(^"Path/Mahua"), 0.0)
 	world.get_node(^"Petal").set(&"emitting", false)
 	world.get_node(^"Petal").set(&"one_shot", true)
