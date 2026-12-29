@@ -33,7 +33,7 @@ for n_, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0,
 L = node("Lifts", "Node2D", P); LIFTS = (("LiftA", 1320, None, 360), ("LiftB", 5120, None, 360), ("LiftC", 6762, None, 460), ("LiftD", 10112, 604, 364))
 top_of = lambda x, y: ground(x) if y is None else y
 for name, x, y, high in LIFTS:
-    a = node(name, "StaticBody2D", L, position=f"Vector2({x}, {top_of(x, y):.1f})", script=S.script("grower"), metadata__kind='"lift"', metadata__high=float(high), metadata__hold=3.0 if name == "LiftC" else 1.4)
+    a = node(name, "StaticBody2D", L, position=f"Vector2({x}, {top_of(x, y):.1f})", script=S.script("grower"), metadata__kind='"lift"', metadata__high=float(high), metadata__hold=4.0)
     node("Picture", "Sprite2D", a, texture=S.tex("lift"), centered="false", offset="Vector2(-210, -26)", material=mat("depth")); S.solid("Shape", a, [(-186, 8), (-160, 0), (186, 0), (188, 20), (-186, 20)], True)
 for n_, v in BOOK.items():
     if n_.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n_), centered="false", material=mat("depth"))

@@ -2223,7 +2223,7 @@ position = Vector2(1320, 901.0)
 script = ExtResource("g_grower")
 metadata/kind = "lift"
 metadata/high = 360.0
-metadata/hold = 1.4
+metadata/hold = 4.0
 
 [node name="Picture" type="Sprite2D" parent="Path/Lifts/LiftA"]
 texture = ExtResource("lift")
@@ -2241,7 +2241,7 @@ position = Vector2(5120, 540.6)
 script = ExtResource("g_grower")
 metadata/kind = "lift"
 metadata/high = 360.0
-metadata/hold = 1.4
+metadata/hold = 4.0
 
 [node name="Picture" type="Sprite2D" parent="Path/Lifts/LiftB"]
 texture = ExtResource("lift")
@@ -2259,7 +2259,7 @@ position = Vector2(6762, 641.3)
 script = ExtResource("g_grower")
 metadata/kind = "lift"
 metadata/high = 460.0
-metadata/hold = 3.0
+metadata/hold = 4.0
 
 [node name="Picture" type="Sprite2D" parent="Path/Lifts/LiftC"]
 texture = ExtResource("lift")
@@ -2277,7 +2277,7 @@ position = Vector2(10112, 604.0)
 script = ExtResource("g_grower")
 metadata/kind = "lift"
 metadata/high = 364.0
-metadata/hold = 1.4
+metadata/hold = 4.0
 
 [node name="Picture" type="Sprite2D" parent="Path/Lifts/LiftD"]
 texture = ExtResource("lift")

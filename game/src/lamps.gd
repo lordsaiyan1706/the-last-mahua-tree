@@ -96,7 +96,14 @@ func light_at(at: Vector2, reach: float, further := true) -> bool:
 	return false
 
 
-func lamp_on(lift: Node2D) -> bool: return lamp.open and not afloat and absf(lamp.position.x - lift.position.x) < 72.0 and absf(lamp.position.y - lift.top) < 34.0
+## Does the open lamp lie on its back? To wake it, the lamp has to be far enough on that she stands on it too; then anywhere on it will do, also against the wall.
+func lamp_on(lift: Node2D) -> bool:
+	var x := lamp.position.x - lift.position.x
+	return lamp.open and not afloat and absf(lamp.position.y - lift.top) < 34.0 and x < 190.0 and x > (-72.0 if lift.up <= 0.0 else -190.0)
+
+
+## Once it is on its way up it takes her all the way, and it does not go down with her.
+func she_on(lift: Node2D) -> bool: return lift.up > 0.0 and lift.carries(traveller)
 
 
 func in_the_way(briar: Node2D) -> bool:
@@ -128,6 +135,13 @@ func _physics_process(delta: float) -> void:
 	# always room to get behind it: from the left wall of a place it rolls on by itself
 	for corner: Vector2 in [Vector2(250, 900), Vector2(6200, 640)]:
 		if lamp.position.x < corner.x and lamp.position.x > corner.x - 200.0 and absf(lamp.position.y - corner.y) < 20.0 and not afloat: lamp.position.x += 150.0 * delta * smoothstep(0.0, 40.0, corner.x - lamp.position.x + 6.0)
+	# lying right at the top of a vine it would bar her way up: it rolls aside for her, on over the ledge, or back along the root it lies on
+	if traveller.climbing and not afloat and traveller.position.y > lamp.position.y + 20.0:
+		for l: Node2D in $Path/Lifts.get_children():
+			var x := lamp.position.x - (l.position.x + 186.0)
+			if absf(traveller.position.x - l.position.x - 186.0) > 120.0 or lamp.position.y > l._home.y - l._high + 30.0: continue
+			if x > -30.0 and x < 170.0: lamp.position.x += 130.0 * delta * smoothstep(0.0, 30.0, 176.0 - x)
+			elif x <= -30.0 and x > -205.0: lamp.position.x -= 130.0 * delta * smoothstep(0.0, 30.0, 211.0 + x)
 	for i in _posts.size():
 		if burning[i] or not lamp.open or afloat or absf(lamp.position.x - _posts[i].node.position.x) > 150.0 or absf(lamp.position.y - _posts[i].node.position.y) > 60.0: continue
 		burning[i] = true

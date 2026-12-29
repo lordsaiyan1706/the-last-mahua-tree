@@ -1,6 +1,7 @@
 extends Node
 ## Plays The Lamp Road from start to finish with the same keys a player has, and checks every step of it.
 ##   godot --headless --fixed-fps 60 --path game res://tests/lamps.tscn        -- --from=bridge|thorns|pit|stream|last  starts at one part
+##   --from=clumsy  every lift, used by somebody who does not know how it works        --from=anywhere  can the lamp always be rolled on?
 
 var game: Node2D
 var she: Traveller
@@ -11,7 +12,7 @@ var time := 0.0
 
 func _physics_process(delta: float) -> void:
 	time += delta
-	if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 30 == 0: print("%.1f she %s lamp %s open %s" % [time, she.position.round(), lamp.position.round(), lamp.open])
+	if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 30 == 0: print("%.1f she %s lamp %s open %s climbing %s lifts %s" % [time, she.position.round(), lamp.position.round(), lamp.open, she.climbing, ["LiftA", "LiftB", "LiftC"].map(func(q: String) -> float: return snappedf(lift(q).up, 0.01))])
 
 
 func _ready() -> void:
@@ -29,7 +30,7 @@ func frames(n: int) -> void: for i in roundi(n / Engine.time_scale): await get_t
 func check(ok: bool, what: String) -> void:
 	log_.append(what)
 	print("ok   " if ok else "FAIL ", what, "   (%d, %d) at %.0f s" % [she.position.x, she.position.y, time])
-	if ok: return
+	if ok or "--all" in OS.get_cmdline_user_args(): return
 	print("CHAPTER FAILED")
 	get_tree().quit(1)
 	set_process(false)
@@ -176,11 +177,142 @@ func lid(open: bool) -> void:
 func lift(n: String) -> Node2D: return game.get_node("Path/Lifts/" + n) as Node2D
 
 
+## Every lift, as somebody uses it who does not know how it works.
+func _clumsy() -> void:
+	game.taught = true
+	for i in 4: game.burning[i] = false
+	for n: String in ["LiftA", "LiftB", "LiftC"].filter(func(q: String) -> bool: return not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--only=") and a.get_slice("=", 1) != q)):
+		var l := lift(n)
+		var wall := l.position.x + 180.0
+		var upper: float = game.on_land(wall + 60.0)
+		var lower: float = game.on_land(wall - 60.0)
+		var begin := func() -> void:
+			still()
+			lamp.open = true
+			lamp.put(Vector2(l.position.x - 250.0, lower))
+			she.place(Vector2(l.position.x - 350.0, lower - 4.0))
+			l.set_now(0.0)
+			await frames(40)
+			game._waited = 0.0
+		# she just keeps pushing
+		await begin.call()
+		Input.action_press(&"move_right")
+		if n == "LiftC":
+			await until(func() -> bool: return l.up >= 1.0, 8.0)
+			still()
+			await frames(300)
+			await lid(false)
+			Input.action_press(&"move_right")
+		await until(func() -> bool: return lamp.position.x > wall + 70.0 and lamp.position.y < upper + 6.0, 12.0)
+		still()
+		await check(lamp.position.x > wall + 60.0 and she.position.y < upper + 20.0, n + ": only pushing, all the way")
+		# she pushes it against the wall and lets go at once
+		await begin.call()
+		Input.action_press(&"move_right")
+		await until(func() -> bool: return lamp.position.x > wall - 66.0, 6.0)
+		still()
+		await frames(420)
+		await check(l.up >= 1.0 and lamp.position.y < upper + 6.0, n + ": against the wall, and let go: it still goes up, and stays")
+		# with the lamp half on the ledge she stands and looks about
+		await roll(wall + 24.0, 4.0)
+		await frames(480)
+		await check(she.position.y < upper + 20.0, n + ": the lamp half on the ledge, she waits: it does not take her down")
+		# she steps off to the left, the root goes down, and the lamp lies right at the edge: up the vine
+		Input.action_press(&"move_left")
+		await until(func() -> bool: return she.position.y > lower - 20.0 and she.is_on_floor(), 6.0)
+		still()
+		await until(func() -> bool: return l.up <= 0.0, 14.0)
+		if n == "LiftC": lamp.open = false
+		await climb(wall)
+		await check(she.position.y < upper + 20.0 and she.position.x > wall, n + ": up the vine, although the lamp lay at its top")
+		await behind()
+		await roll(wall + 330.0, 8.0)
+		await check(lamp.position.x > wall + 320.0, n + ": and the lamp goes on")
+		# the lamp lies on the lifted root, at the wall; she has gone down and comes up the vine
+		await begin.call()
+		Input.action_press(&"move_right")
+		await until(func() -> bool: return lamp.position.x > wall - 66.0 and l.up >= 1.0, 9.0)
+		Input.action_release(&"move_right")
+		Input.action_press(&"move_left")
+		await until(func() -> bool: return she.position.y > lower - 20.0 and she.is_on_floor(), 6.0)
+		still()
+		await climb(wall)
+		await check(she.position.y < upper + 20.0 and she.position.x > wall, n + ": up the vine, although the lamp lay over it on the root")
+		await roll_from_anywhere(wall + 200.0)
+		await check(lamp.position.x > wall + 190.0, n + ": and the lamp goes on from there")
+		# she stands on the lamp when it is lifted
+		await begin.call()
+		await roll(l.position.x - 90.0, 5.0)
+		await hop(lamp.position.x)
+		Input.action_press(&"move_right"); await frames(6); still()
+		await run(lamp.position.x + 130.0, [], 2.0)
+		await behind()
+		lamp.open = false
+		await roll(wall - 60.0, 6.0)
+		await frames(60)
+		await check(l.up <= 0.0, n + ": in the dark it lies still")
+		await lid(true)
+		await hop(lamp.position.x)
+		await until(func() -> bool: return l.up >= 1.0, 8.0)
+		await frames(30)
+		await check(she.position.y < upper + 20.0 and lamp.position.y < upper + 6.0, n + ": lid opened at the wall, she on the lamp: both go up")
+		await roll_from_anywhere(wall + 200.0)
+		await check(lamp.position.x > wall + 190.0, n + ": and on")
+
+
+func roll_from_anywhere(x: float) -> void:
+	await behind()
+	if x > 7000.0: await lid(false)
+	await roll(x, 8.0)
+
+
+func climb(wall: float) -> void:
+	await run(wall - 46.0, [], 4.0)
+	Input.action_press(&"move_up")
+	await until(func() -> bool: return she.climbing, 3.0)
+	await until(func() -> bool: return not she.climbing and she.is_on_floor(), 9.0)
+	still()
+	await frames(30)
+
+
+## The lamp lies anywhere along the road and she stands beyond it: can she always get behind it, and does it roll on?
+func _anywhere() -> void:
+	game.taught = true
+	var which := 0
+	var bad := 0
+	var of := 0
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--third="): which = a.get_slice("=", 1).to_int()
+	var places: Array[float] = []
+	for r: Vector2 in [Vector2(200, 1440), Vector2(1680, 2230), Vector2(3912, 5230), Vector2(5480, 5920), Vector2(6060, 6880), Vector2(7120, 7440), Vector2(10470, 10830), Vector2(11922, 12330)]:
+		var x := r.x
+		while x <= r.y: places.append(x); x += 62.0
+	for i in places.size():
+		if i % 3 != which: continue
+		var x := places[i]
+		still()
+		lamp.open = false
+		lamp.put(Vector2(x, game.on_land(x)))
+		var beyond := x + 130.0 if absf(game.on_land(x + 130.0) - game.on_land(x)) < 30.0 else x                  # no room beyond: on top of it
+		she.place(Vector2(beyond, game.on_land(beyond) - (4.0 if beyond != x else 116.0)))
+		await frames(20)
+		await behind()
+		var wall: bool = absf(game.on_land(x + 150.0) - game.on_land(x)) > 30.0
+		var from: float = lamp.position.x
+		if not wall: await roll(from + 70.0, 3.0)
+		of += 1
+		if she.position.x > lamp.position.x - 50.0 or not wall and lamp.position.x < from + 60.0:
+			bad += 1
+			print("     stuck with the lamp at %d: she %s lamp %s" % [x, she.position.round(), lamp.position.round()])
+	await check(bad == 0, "from %d places the lamp can be rolled on" % of)
+
+
 func _play() -> void:
 	await frames(40)
 	var part := ""
 	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--from="): part = arg.get_slice("=", 1)
 	var all := ["first", "bridge", "thorns", "pit", "stream", "last"]
+	if part == "clumsy": await _clumsy(); get_tree().quit(); return
+	if part == "anywhere": await _anywhere(); get_tree().quit(); return
 	if part != "": _start_at(part); await frames(30)
 	for p: String in all.slice(maxi(0, all.find(part))): await call("_" + p)
 	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])

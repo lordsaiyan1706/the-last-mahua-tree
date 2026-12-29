@@ -33,7 +33,10 @@ func _ready() -> void:
 
 
 func middle() -> Vector2: return Vector2(_home.x, top) if kind == "lift" else _home + Vector2(0, -150.0 if kind == "briar" else 0.0)
-func carries(who: Node2D) -> bool: return absf(who.position.x - position.x) < 190.0 and absf(who.position.y - top) < 26.0
+func carries(who: Node2D) -> bool:
+	if absf(who.position.x - position.x) < 200.0 and absf(who.position.y - top) < 26.0: return true
+	var lamp: Node2D = world.lamp                                         # or standing on the lamp that lies on it
+	return who != lamp and absf(who.position.x - lamp.position.x) < 84.0 and absf(who.position.y - (lamp.position.y - 108.0)) < 22.0 and carries(lamp)
 
 
 func set_now(v: float) -> void:
@@ -47,14 +50,14 @@ func _physics_process(delta: float) -> void:
 	if world == null or world.director != null: return
 	_time += delta
 	var before := lit
-	lit = world.light_at(middle(), _reach, kind != "briar") if kind != "lift" else world.lamp_on(self)
+	lit = world.light_at(middle(), _reach, kind != "briar") if kind != "lift" else (world.lamp_on(self) or world.she_on(self))
 	if lit: _left = _hold
 	else: _left = maxf(0.0, _left - delta)
 	var goal := 1.0 if _left > 0.0 else 0.0
 	if kind == "briar" and goal > up and world.in_the_way(self): goal = up                # it never closes on her, nor on the lamp
 	var was := up
 	match kind:
-		"lift": up = move_toward(up, goal, delta * (215.0 if goal > up else 170.0) / _high)
+		"lift": up = move_toward(up, goal, delta * (215.0 if goal > up else 80.0) / _high)
 		"bough": up = move_toward(up, goal, delta * (3.4 if goal > up else 2.4))
 		"briar": up = move_toward(up, goal, delta * (2.6 if goal > up else 2.2))
 	if lit and not before and was < 0.05: _sound(true)
@@ -63,8 +66,7 @@ func _physics_process(delta: float) -> void:
 		var y := _home.y - _high * smoothstep(0.0, 1.0, up) if up < 1.0 else _home.y - _high
 		var dy := y - top
 		if dy != 0.0:
-			for who: Node2D in [world.traveller, world.lamp]:
-				if not carries(who): continue
+			for who: Node2D in [world.traveller, world.lamp].filter(carries):
 				if who is Traveller: who.position.y += dy
 				else: who.position.y = y - 0.5; (who as PushStone).velocity.y = 0.0
 		top = y

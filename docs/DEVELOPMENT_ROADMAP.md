@@ -66,3 +66,6 @@ The wide gap on the ridge can be crossed as its hint says; the ridge has a new p
 
 ## 0.24, 29 Dec 2026: the title screen
 The lead's picture is the title screen, with the girl at the roots and a flower in her hands.
+
+## 0.25, 29 Dec 2026: The Lamp Road's lifts
+Nobody can be trapped at a lift any more. Lesson from two levels in a row: the automated player knew where to stop and what to press. Every new thing now also gets a test that uses it clumsily.
