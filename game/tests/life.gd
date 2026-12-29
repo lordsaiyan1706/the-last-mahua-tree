@@ -1,6 +1,6 @@
 extends SceneTree
 ## Small lives: they are there, near her, where they belong; and gone where nothing may move. And the music of 0.32: only in its four places.
-##   godot --headless --fixed-fps 60 --path game --script res://tests/life.gd -- [animals still music]
+##   godot --headless --fixed-fps 60 --path game --script res://tests/life.gd -- [animals still music rays]
 
 var bad := 0
 var s: Node
@@ -29,7 +29,7 @@ func _go() -> void:
 	await process_frame
 	s = root.get_node(^"Sound")
 	var want: Array = Array(OS.get_cmdline_user_args())
-	for part: String in ["animals", "still", "music"]: if want.is_empty() or part in want: await call(part)
+	for part: String in ["animals", "still", "music", "rays"]: if want.is_empty() or part in want: await call(part)
 	print("life: ", "all well" if bad == 0 else "%d FAILED" % bad)
 	quit(bad)
 
@@ -114,3 +114,17 @@ func music() -> void:
 	c.climbing_out = false
 	c._beds()
 	check(s._want[&"chase"] == 0.0, "and nothing after it")
+
+
+## The sun over the ridge: its rays lie behind the land and go out where the land hides it.
+func rays() -> void:
+	var g := await open("ridge")
+	var how := func() -> float: return (g.get_node(^"Beams").material as ShaderMaterial).get_shader_parameter(&"strength")
+	check(g.get_node(^"Beams").get_index() < g.get_node(^"Path").get_index(), "the rays are behind the land")
+	await put(g, 1200.0)
+	await wait(240)
+	check(how.call() < 0.03, "under the cliff no rays (%.2f)" % how.call())
+	g.light_index = 2
+	await put(g, 7200.0)
+	await wait(300)
+	check(how.call() > 0.14, "in the open they shine (%.2f)" % how.call())

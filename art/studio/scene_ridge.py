@@ -35,6 +35,7 @@ L, at, up = plane("Far", .46); lengths("slope", L, at, up, .46, .86, 330, LEVEL(
 for c in range(600, W, 1700):
     if R.random() < .5: put(f"bent_{R.randrange(2)}", L, at(c), 850, R.uniform(.5, .7), False, mat("depth", haze=.26, wind=5.0))
 for c in range(-2600, W + 1000, 3400): S.rect("Mist", L, at(c), 830, 3400 * .54 + 400, 520, mat("mist", strength=.50, cloud=CLOUD))
+S.rect("Beams", ".", -2000, -2000, 6000, 5000, mat("sun_rays"))          # over the far land, behind everything near: ridge.gd keeps it in the picture and dims it when something hides the sun
 L, at, up = plane("Near", .22)
 for c, s, dy in ((250, 1.15, 90), (1750, .95, 330), (6500, 1.0, 420), (13500, 1.15, 130), (15300, 1.1, 90)): put(f"knoll_{int(c) % 2}", L, at(c), up(c) - 330 * s + dy, s, False, mat("depth", haze=.07, wind=6.0))
 for c, k, s, dy in ((760, 1, .95, 70), (2060, 0, .72, 90), (6900, 0, .72, 370), (12950, 1, .95, 100), (14600, 0, 1.0, 90)): put(f"bent_{k}", L, at(c), up(c) + dy, s, False, mat("depth", haze=.08, wind=5.0))
@@ -97,5 +98,5 @@ for c, k in ((60, 0), (1750, 1), (14150, 1)): put("bough_soft", L, at(c), up(c) 
 S.dust("Pollen", 0, 0, 1300, 700, 70, 7.0, -3, 60, .04, .13, "1.4, 1.1, 0.6, 0.7"); S.dust("FallingLeaves", 0, -300, 1300, 260, 14, 7.0, 10, 150, .16, .34, "1, 0.84, 0.5, 1", S.tex("leaf"), 160, False, 20)
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.03\nglow_hdr_threshold = 0.95\nadjustment_enabled = true\nadjustment_contrast = 1.10\nadjustment_saturation = 1.12\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 700)", zoom="Vector2(1.25, 1.25)")
-node("Sun", "CanvasLayer", layer=3); S.full("Beams", "Sun", mat("sun_rays")); node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette")); node("Page", "CanvasLayer", layer=10, script=S.script("page"))
 print(S.write("ridge", "Ridge", "ridge"), "nodes")

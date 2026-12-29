@@ -145,11 +145,31 @@ func _show_the_gate() -> void:
 
 # ------------------------------------------------------------------ every frame
 
-func _picture(_delta: float) -> void:
+func _picture(delta: float) -> void:
 	var c: Vector2 = camera.get_screen_center_position()
 	var m := $Air/Fill.material as ShaderMaterial
 	m.set_shader_parameter(&"late", smoothstep(7600.0, 12600.0, c.x))
 	m.set_shader_parameter(&"shift", Vector2(clampf(c.x / width, 0.0, 1.0), clampf(0.75 + (c.y - 400.0) / 5200.0, 0.0, 1.0)))
+	_sun_rays(c, delta)
+
+
+## The rays lie over the far land and behind the near: earth, canes and she herself stand in front of them. Where something hides the sun they go out.
+var _sun_seen := -1.0
+var _spot := PhysicsPointQueryParameters2D.new()
+
+func _sun_rays(c: Vector2, delta: float) -> void:
+	var beams := $Beams as ColorRect
+	var view := get_viewport_rect().size / camera.zoom
+	beams.size = view * 1.3
+	beams.position = c - beams.size * 0.5
+	var sun := c + ((mood(camera.position.x).sun as Vector2) - Vector2(0.5, 0.5)) * view
+	var open := 0
+	for by: Vector2 in [Vector2.ZERO, Vector2(-0.05, 0), Vector2(0.05, 0), Vector2(0, -0.09), Vector2(0, 0.09)]:
+		_spot.position = sun + by * view
+		if get_world_2d().direct_space_state.intersect_point(_spot, 1).is_empty(): open += 1
+	var goal := smoothstep(0.0, 1.0, open / 5.0)
+	_sun_seen = goal if _sun_seen < 0.0 else lerpf(_sun_seen, goal, 1.0 - exp(-2.2 * delta))
+	(beams.material as ShaderMaterial).set_shader_parameter(&"strength", 0.17 * _sun_seen)
 
 
 func _process(delta: float) -> void:

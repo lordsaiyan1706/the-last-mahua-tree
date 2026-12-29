@@ -154,3 +154,6 @@ The drums are 2 to 4 dB quieter than the loops they replace. "Music: off" silenc
 
 **Measured:** frame time the same as 0.31 on the same machine (Chapter 2 278 against 288 ms, Chapter 3 176 against 181, software renderer). **Tests:** 25 groups, no failures; new: `tests/life.gd`.
 **Not known:** nobody has heard this music in the game or played this version; the takes were chosen by measurement, not by ear.
+
+## 0.32.1: the sun's rays on the Ridge
+Found by the lead on the phone: the rays lay on a sheet over the whole picture, so they shone across earth, leaves and her, also where a cliff stood before the sun. They now lie over the far land and behind everything near, and go out when land hides the sun (`ridge.gd`, `_sun_rays`).
