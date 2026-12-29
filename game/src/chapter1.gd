@@ -74,14 +74,11 @@ func _set_the_place() -> void:
 	place.wild = true
 	place.spare = true
 	place.surfaces = [[-900, 7180, &"moss"], [7180, 15240, &"leaf"], [15240, 18100, &"earth"], [18100, 24000, &"leaf"]]
-	var birds := {sound = &"song", of = 3, every = Vector2(9, 22), loud = 0.30, up = -330.0, living = true}
-	var twig := {sound = &"twig", of = 3, every = Vector2(14, 30), loud = 0.24, up = 120.0}
 	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
-	var drip := {sound = &"drip", of = 5, every = Vector2(3.4, 11.0), loud = 0.42, up = -60.0}
 	place.zones = [
-		{from = -2000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [birds, birds, twig, ting]},
-		{from = 7500.0, to = 15500.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [twig, ting]},
-		{from = 15450.0, to = 18000.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [drip]},
+		{from = -2000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
+		{from = 7500.0, to = 15500.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [place.TWIG, ting]},
+		{from = 15450.0, to = 18000.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [place.DRIP]},
 		{from = 17950.0, to = 19350.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
 		{from = 19350.0, to = 26000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
 	place.frames = [

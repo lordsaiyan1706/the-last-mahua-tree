@@ -34,6 +34,7 @@ var _shine := 0.0                        # the flower on the wall
 var _wide := 0.0                         # the great one
 var _late := 0.0
 var _waited := 0.0
+var _bowl: Dictionary = {}
 var _night: ShaderMaterial
 var _halo_wall: Sprite2D
 var _halo_great: Sprite2D
@@ -76,8 +77,22 @@ func _ready() -> void:
 	traveller.glide_fall = 420.0
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night"]
 	traveller.bloomed.connect(func() -> void: _flash = 2.8; _flash_at = traveller.position + Vector2(0, -90))
+	_set_the_place()
 	begin("The Night Garden", "A light held close shows only your own feet")
 	glow = 1.0 if light_index >= 0 else 0.0
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.wild = true
+	scene_air = &"air_night"
+	place.surfaces = [[-900, 18600, &"moss"]]
+	place.zones = [
+		{from = -2000.0, to = 7400.0, ease = 800.0, beds = {&"air_night": 0.80}, details = [place.OWL, place.TWIG]},
+		{from = 7400.0, to = 14900.0, ease = 800.0, beds = {&"air_night": 0.45, &"air_cave": 0.35}, room = Vector2(0.16, 0.80), details = [place.DRIP, place.OWL]},
+		{from = 14900.0, to = 20000.0, ease = 800.0, beds = {&"air_high": 0.45}, details = []}]          # she has no light here, and hardly a sound
+	place.arrivals = [{at = 7480.0, zoom = 0.88, seconds = 5.0}, {at = 15100.0, zoom = 0.88, seconds = 5.0}]
 
 
 func _argument(arg: String) -> void:
@@ -237,7 +252,7 @@ func _moon(delta: float) -> void:
 		for s in _far: if Vector2(s.x, s.y).distance_to(at) < s.z * (0.92 if s.z < 700.0 else 1.0) and (kept >= 0 or _wide > 0.1): goal[b] = 1.0
 		_buds[b] = move_toward(_buds[b], goal[b], delta * 2.2)
 		(get_node(NodePath(String(b))) as Sprite2D).modulate = Color(0.34, 0.38, 0.5).lerp(Color(1.5, 1.4, 1.2), _buds[b])
-	if wall != (_shine > 0.5) and (_shine <= 0.0 or _shine >= 1.0): Sound.play(&"wake" if wall else &"openair", 0.4, 1.2)
+	if wall != (_shine > 0.5) and (_shine <= 0.0 or _shine >= 1.0): Sound.play(&"lotus" if wall else &"openair", 0.8 if wall else 0.3, 0.8)
 	_shine = move_toward(_shine, 1.0 if wall else 0.0, delta * 2.4)
 	($LampFlower as Sprite2D).frame = 1 if _shine > 0.5 else 0
 	_halo_wall.modulate.a = 0.16 * _shine
@@ -299,8 +314,9 @@ func _process(delta: float) -> void:
 	_shine_all(delta)
 	every_frame(delta)
 	Sound.night = 1.0
-	Sound.bed(&"forest", 0.60)
-	Sound.bed(&"deep", 0.25 if traveller.position.x > 7400.0 and traveller.position.x < 12600.0 else 0.0)
+	if _bowl.is_empty(): _bowl = Sound.thing(&"air_high", Vector2.ZERO, 0.0, 1000.0)          # the light she left behind can be heard, very softly
+	if kept >= 0: _bowl.at = _bowls[kept]
+	_bowl.loud = 0.55 if kept >= 0 else 0.0
 	if not busy and not get_tree().paused: _waited += delta
 	_halo_great.modulate.a = 0.30 * _wide
 	$Awake.modulate.a = _wide
@@ -321,7 +337,7 @@ func _physics_process(delta: float) -> void:
 		var body := get_node(NodePath(String(g))) as StaticBody2D
 		var on: bool = _buds[[&"BudA", &"BudB", &"BudC", &"BudD"][i]] > 0.5
 		if not on and _under(body.position.x): on = true                         # it never closes on anything
-		if on and _open[g] <= 0.0: Sound.play(&"grow", 0.6, 0.9); _waited = 0.0
+		if on and _open[g] <= 0.0: Sound.play_at(&"gate_sink", body.position, 0.6, 1.3); _waited = 0.0
 		elif not on and _open[g] >= 1.0: Sound.play(&"creak", 0.5, 0.8)
 		_open[g] = move_toward(_open[g], 1.0 if on else 0.0, delta * 1.1)
 		var ground := on_land(body.position.x)
@@ -356,8 +372,7 @@ func _touch(what: StringName) -> void:
 		&"CartA", &"CartB":
 			turned[what] = (turned[what] + 1) % LOOKS[what].size()
 			_waited = 0.0
-			Sound.play(&"grow", 0.35, 1.6)
-			Sound.play(&"creak", 0.35, 1.3)
+			Sound.play(&"lotus", 0.75, 1.25)
 		&"great": _wake()
 
 
@@ -366,9 +381,11 @@ func _wake() -> void:
 	finished = true
 	_moment(GREAT + Vector2(-60, -330), 0.62)
 	_look_slow = 0.8
-	Sound.play(&"wake", 0.7, 0.9)
-	await wait(1.4)
-	Sound.play(&"sing", 0.7)
+	place.hush(0.0, 1.0)
+	await wait(1.8)
+	Sound.play(&"lotus", 1.0, 0.62, 0, 2)
+	Sound.play(&"sing", 0.45, 1.0, 0, 2)
+	place.hush(1.0, 6.0)
 	let_go(GREAT + Vector2(0, -260), 7)
 	_joy = 6.0
 	bloom.flow = 1.0

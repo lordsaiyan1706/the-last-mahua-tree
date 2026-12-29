@@ -20,6 +20,9 @@ var door_open := false
 var watcher: Watcher
 var fade: Fade
 var _stone: Dictionary
+var _dread: Dictionary = {}
+const NOW: Array = [[-900, 4300, &"leaf"], [4300, 6300, &"earth"], [6300, 27000, &"leaf"]]
+const THEN_GROUND: Array = [[-900, 27000, &"earth"]]                 # then it was swept
 
 
 func _ready() -> void:
@@ -50,11 +53,30 @@ func _ready() -> void:
 	traveller.scarf_awake = true
 	traveller.glide_fall = 520.0                          # the air in the ruins hardly holds her
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night"]
+	_set_the_place()
 	begin("The Lost Patterns", "Chapter Five")
 	_kept_from = 23800.0
 	_make_her()
 	start_remembering()
 	_settle()
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	scene_air = &"air_ruin"
+	place.surfaces = NOW
+	var now := func() -> float: return 1.0 - past
+	place.zones = [
+		{from = -2000.0, to = 11200.0, ease = 700.0, beds = {&"air_ruin": 0.80}, details = [place.TWIG, place.BIRDS], when = now},
+		{from = 11200.0, to = 15100.0, ease = 700.0, beds = {&"air_ruin": 0.38}, details = [], when = now},             # where the Watcher walks, little else is heard
+		{from = 15100.0, to = 27000.0, ease = 700.0, beds = {&"air_ruin": 0.75}, details = [place.TWIG], when = func() -> float: return (1.0 - past) * (0.4 if fade.running else 1.0)},
+		{from = -2000.0, to = 27000.0, ease = 100.0, beds = {&"air_village": 0.75}, details = [], when = func() -> float: return past * (0.4 if fade.running else 1.0)},
+		{from = 4350.0, to = 6250.0, ease = 400.0, beds = {}, room = Vector2(0.30, 0.70), details = [place.DRIP], when = now}]
+	place.frames = [{from = 4800.0, to = 6200.0, ease = 700.0, zoom = 0.95}]
+	place.arrivals = [{at = 4450.0, zoom = 0.88, seconds = 5.0}, {at = 11150.0, zoom = 0.90, seconds = 5.0}, {at = 22700.0, zoom = 0.88, seconds = 6.0, look = Vector2(23800, 60)}]
 
 
 func _argument(arg: String) -> void:
@@ -156,8 +178,7 @@ func _stone_and_door(_delta: float) -> void:
 
 func _open_door() -> void:
 	door_open = true
-	Sound.play(&"rolling", 0.8, 0.7)
-	Sound.answer(0.4)
+	Sound.play(&"stone_drag", 0.7, 0.9, 0, 2)
 	_moment(Vector2(17000, 0), 0.80)
 	var t := create_tween()
 	t.tween_property($Door, ^"position:y", $Door.position.y - 520.0, 2.6).set_trans(Tween.TRANS_SINE)
@@ -199,12 +220,13 @@ func _own_feeling() -> StringName:
 func _beds() -> void:
 	var hunted := 1.0 if fade.running else 0.0
 	var watched := 1.0 if watcher.visible and watcher.awake and past < 0.5 else 0.0
-	Sound.bed(&"forest", 0.60 * (1.0 - 0.75 * watched) * (1.0 - hunted))
-	Sound.bed(&"deep", 0.55 * watched)
-	Sound.bed(&"chase", 0.8 * hunted)
-	Sound.bed(&"fade", (0.75 * hunted * clampf(1.4 - (traveller.position.x - fade.x) / 900.0, 0.2, 1.0)) + 0.5 * watcher.alarm)
-	Sound.bed(&"breath", 0.4 if remembering else 0.0)
-	Sound.bed(&"dance", 0.55 if remembering and hunted < 0.05 else 0.0)          # the village as it was, from far away
+	place.surfaces = THEN_GROUND if past > 0.5 else NOW
+	if _dread.is_empty(): _dread = Sound.thing(&"air_fade", Vector2.ZERO, 0.0, 1600.0)
+	_dread.at = Vector2(fade.x, traveller.position.y)
+	_dread.loud = 0.7 * fade.power
+	Sound.bed(&"chase", 0.55 * hunted)
+	Sound.bed(&"fade", 0.5 * watcher.alarm * watched)
+	Sound.bed(&"dance", 0.26 if remembering and hunted < 0.05 else 0.0)          # somewhere behind it, they dance
 
 
 # ------------------------------------------------------------------ touching
@@ -229,14 +251,14 @@ func _touch(what: StringName) -> void:
 			_moment_over()
 		&"sapling":
 			tended = true
-			Sound.play(&"grow", 0.6, 1.1)
+			Sound.play(&"roots_grow", 0.28, 1.5)
 			let_go($Times/Sapling.position + Vector2(0, -120), 3)
 			_joy = 3.0
 			held_breath = maxf(held_breath, 0.35)
 			_save()
 			await wait(0.8)
 			_let_go()
-			Sound.play(&"grow", 0.8, 0.7)
+			Sound.play(&"roots_grow", 0.55, 0.9, 0, 2)
 			shake(5.0, 1.0)
 		&"patterns": _patterns()
 
@@ -246,14 +268,15 @@ func _patterns() -> void:
 	finished = true
 	_moment(Vector2(23820, -60), 0.86)
 	_look_slow = 0.7
-	Sound.play(&"wake", 0.7)
-	await wait(1.0)
+	place.hush(0.0, 1.5)
+	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
+	await wait(1.8)
 	for k: String in ["Tree", "Deer", "People", "Birds"]:
 		var m := ($Patterns.get_node(k) as Sprite2D).material as ShaderMaterial
 		create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 3.4).set_trans(Tween.TRANS_SINE)
-		Sound.answer(0.4)
-		await wait(1.1)
-	Sound.play(&"sing", 0.7)
+		Sound.play(&"dust", 0.9, randf_range(0.94, 1.04))             # the brush, on the wall again
+		await wait(2.6)
+	place.hush(1.0, 6.0)
 	create_tween().tween_property(self, ^"_kept", 1.0, 6.0)
 	await wait(6.0)
 	_look_slow = 1.5

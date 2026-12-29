@@ -81,3 +81,6 @@ The sound crash is cured, four volumes, ground underfoot, places, wind, animals 
 
 ## 0.30, 29 Dec 2026: fewer sounds, and rests
 Chapter 1 mixed again, music can be switched off, a word about headphones before the opening. [CINEMATIC_LOG.md](CINEMATIC_LOG.md).
+
+## 0.31, 29 Dec 2026: the clean mix, places and moments in all levels
+Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fuller mix is kept in [SOUND_MIX_FULL.md](SOUND_MIX_FULL.md). Next: people playing it with headphones.

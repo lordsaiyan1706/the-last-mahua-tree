@@ -126,8 +126,9 @@ All our own; no outside pictures or recordings.
 |---|---|
 | `game/assets/environment/lamps`, `ridge` | painted by `art/studio/lamp_road.py` and `ridge_of_winds.py`, our own code and patterns |
 | Effects `root_up_*`, `root_down`, `lid_*`, `post_light`, `briar`, `ridge_wind`, `gust`, `screen`, `canes_bow`, `canes_sing`, `grass_*`, `wood_*` | ElevenLabs sound effects v3, paid Starter plan; recordings in `art/sfx`, prepared by `art/studio/sfx.py` |
-| The forest library: `moss_*`, `leaf_*`, `stone_*`, `land_*`, `drip_*`, `twig_*`, `basket_*`, `flock_*`, `langur_*`, `peafowl_*`, `snort_*`, `song_*`, `scarf_open`, `roots_grow`, `gate_sink`, `dust`, `air_*` | ElevenLabs sound effects v3, paid Starter plan, 29 Dec 2026; every prompt in `art/sfx/prompts.json`, recordings in `art/sfx`, prepared by `art/studio/sfx_forest.py`. All sounds, measured: [SOUND_REGISTER.md](SOUND_REGISTER.md) |
+| The forest library: `moss_*`, `leaf_*`, `stone_*`, `land_*`, `drip_*`, `twig_*`, `basket_*`, `flock_*`, `langur_*`, `peafowl_*`, `snort_*`, `song_*`, `scarf_open`, `roots_grow`, `gate_sink`, `dust`, `wade_*`, `clack_*`, `owl_*`, `call_*`, `lotus`, `stone_drag`, `near_thunder_*`, `far_thunder_*`, `joint_*`, `heart_open`, `remember_in`, `remember_out`, `air_*` | ElevenLabs sound effects v3, paid Starter plan, 29 Dec 2026; every prompt in `art/sfx/prompts.json`, recordings in `art/sfx`, prepared by `art/studio/sfx_forest.py`. All sounds, measured: [SOUND_REGISTER.md](SOUND_REGISTER.md) |
 | `environment/front/*` | our own, `art/studio/front.py` |
+| `village/mural_worn` | our own, `village.py`; `chapter6/cloud_*`, `heart_*`: our own, `chapter6.py` |
 | Voice `voice_l_*`, `voice_r_*` | the same storyteller, paid Starter plan, only cut: `art/voice/lamp_road.mp3`, `ridge.mp3` |
 | Music `story_l`, `story_l_end`, `story_r`, `story_r_end` | cut from the lead's own songs (`art/studio/songs.py`), nothing new generated |
 | `game/assets/environment/ridge/sky_*`, `range_*`, `forest_*`, `slope_*`, `knoll_*`, `lens_*` | painted by `art/studio/highland.py`, our own code |

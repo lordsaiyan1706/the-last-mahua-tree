@@ -9,6 +9,7 @@ var past := 0.0                          # 0 now, 1 then
 var remembering := false
 var held_breath := 1.0
 var _ring := 0.0
+var _remembered := false
 var _kept := 0.0                         # how far the colours have come back for good
 var _kept_from := 0.0
 var _motes: Array[Sprite2D] = []
@@ -67,8 +68,10 @@ func _go_back() -> void:
 	if _inside(true): Sound.play(&"knock", 0.4); return          # something stood here then
 	remembering = true
 	_ring = 60.0
-	Sound.play(&"wake", 0.34, 1.25)
-	Sound.answer(0.34)
+	Sound.play(&"remember_in", 0.8, 1.0, 0, 2)
+	if not _remembered:
+		_remembered = true
+		place.glance(Vector2.INF, 0.86, 5.0)                       # the first time, the picture opens on what was here
 	if not traveller.is_on_floor(): _slow = 0.22
 	shake(3.0, 0.3)
 
@@ -76,7 +79,7 @@ func _go_back() -> void:
 func _let_go() -> void:
 	if _inside(false): return
 	remembering = false
-	Sound.play(&"openair", 0.45, 0.6)
+	Sound.play(&"remember_out", 0.8)
 	if not traveller.is_on_floor(): _slow = 0.22
 
 

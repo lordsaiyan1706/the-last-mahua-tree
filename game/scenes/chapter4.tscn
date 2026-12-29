@@ -97,7 +97,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/gond/langur.webp" id="langur"]
 [ext_resource type="Texture2D" path="res://assets/environment/gond/leafy_1.webp" id="leafy_1"]
 [ext_resource type="PackedScene" path="res://scenes/traveller.tscn" id="p_traveller"]
-[ext_resource type="Texture2D" path="res://assets/environment/golden/bough_soft.webp" id="bough_soft"]
+[ext_resource type="Texture2D" path="res://assets/environment/front/twigs_1.webp" id="twigs_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/front/twigs_0.webp" id="twigs_0"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/leaf.webp" id="leaf"]
 [ext_resource type="Shader" path="res://shaders/dark.gdshader" id="s_dark"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="s_vignette"]
@@ -6805,116 +6806,108 @@ position = Vector2(240, 646)
 [node name="Front" type="Node2D" parent="."]
 metadata/depth = -0.32
 
-[node name="bough_soft" type="Sprite2D" parent="Front"]
-position = Vector2(-3903, -520)
-scale = Vector2(2.668, 2.668)
-texture = ExtResource("bough_soft")
+[node name="twigs_1" type="Sprite2D" parent="Front"]
+position = Vector2(-3903, -665)
+scale = Vector2(3.021, 3.021)
+texture = ExtResource("twigs_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft2" type="Sprite2D" parent="Front"]
-position = Vector2(-1984, -531)
-scale = Vector2(2.994, 2.994)
-texture = ExtResource("bough_soft")
+[node name="twigs_0" type="Sprite2D" parent="Front"]
+position = Vector2(-2018, -609)
+scale = Vector2(3.194, 3.194)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft3" type="Sprite2D" parent="Front"]
-position = Vector2(165, -581)
-scale = Vector2(-2.910, 2.910)
-texture = ExtResource("bough_soft")
+[node name="twigs_12" type="Sprite2D" parent="Front"]
+position = Vector2(14, -698)
+scale = Vector2(3.021, 3.021)
+texture = ExtResource("twigs_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft4" type="Sprite2D" parent="Front"]
-position = Vector2(1783, -723)
-scale = Vector2(2.799, 2.799)
-texture = ExtResource("bough_soft")
+[node name="twigs_02" type="Sprite2D" parent="Front"]
+position = Vector2(2015, -872)
+scale = Vector2(3.096, 3.096)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft5" type="Sprite2D" parent="Front"]
-position = Vector2(3847, -679)
-scale = Vector2(-2.878, 2.878)
-texture = ExtResource("bough_soft")
+[node name="twigs_03" type="Sprite2D" parent="Front"]
+position = Vector2(3821, -800)
+scale = Vector2(-2.875, 2.875)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft6" type="Sprite2D" parent="Front"]
-position = Vector2(5603, -689)
-scale = Vector2(2.794, 2.794)
-texture = ExtResource("bough_soft")
+[node name="twigs_04" type="Sprite2D" parent="Front"]
+position = Vector2(5622, -804)
+scale = Vector2(3.045, 3.045)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft7" type="Sprite2D" parent="Front"]
-position = Vector2(7860, -724)
-scale = Vector2(2.745, 2.745)
-texture = ExtResource("bough_soft")
+[node name="twigs_13" type="Sprite2D" parent="Front"]
+position = Vector2(7832, -866)
+scale = Vector2(-2.864, 2.864)
+texture = ExtResource("twigs_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft8" type="Sprite2D" parent="Front"]
-position = Vector2(13743, -516)
-scale = Vector2(2.960, 2.960)
-texture = ExtResource("bough_soft")
+[node name="twigs_14" type="Sprite2D" parent="Front"]
+position = Vector2(15685, -671)
+scale = Vector2(-3.272, 3.272)
+texture = ExtResource("twigs_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft9" type="Sprite2D" parent="Front"]
-position = Vector2(15442, -523)
-scale = Vector2(2.640, 2.640)
-texture = ExtResource("bough_soft")
+[node name="twigs_05" type="Sprite2D" parent="Front"]
+position = Vector2(24800, -709)
+scale = Vector2(-3.165, 3.165)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft10" type="Sprite2D" parent="Front"]
-position = Vector2(25073, -559)
-scale = Vector2(2.603, 2.603)
-texture = ExtResource("bough_soft")
+[node name="twigs_15" type="Sprite2D" parent="Front"]
+position = Vector2(26896, -702)
+scale = Vector2(-3.041, 3.041)
+texture = ExtResource("twigs_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft11" type="Sprite2D" parent="Front"]
-position = Vector2(26681, -543)
-scale = Vector2(-2.752, 2.752)
-texture = ExtResource("bough_soft")
+[node name="twigs_06" type="Sprite2D" parent="Front"]
+position = Vector2(28745, -647)
+scale = Vector2(-2.954, 2.954)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft12" type="Sprite2D" parent="Front"]
-position = Vector2(28765, -561)
-scale = Vector2(-2.877, 2.877)
-texture = ExtResource("bough_soft")
+[node name="twigs_07" type="Sprite2D" parent="Front"]
+position = Vector2(30974, -650)
+scale = Vector2(-3.063, 3.063)
+texture = ExtResource("twigs_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
-[node name="bough_soft13" type="Sprite2D" parent="Front"]
-position = Vector2(30929, -561)
-scale = Vector2(2.833, 2.833)
-texture = ExtResource("bough_soft")
+[node name="twigs_16" type="Sprite2D" parent="Front"]
+position = Vector2(32747, -668)
+scale = Vector2(3.078, 3.078)
+texture = ExtResource("twigs_1")
 centered = false
-offset = Vector2(-324, -24)
-material = SubResource("m27")
-
-[node name="bough_soft14" type="Sprite2D" parent="Front"]
-position = Vector2(32892, -513)
-scale = Vector2(2.638, 2.638)
-texture = ExtResource("bough_soft")
-centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-307, -24)
 material = SubResource("m27")
 
 [node name="Pollen" type="CPUParticles2D" parent="."]

@@ -27,6 +27,8 @@ var _lotus_speed := 0.0
 var _lotus_rest := 0.0
 var _sunk := {}
 var _waited := 0.0
+var _pool: Dictionary = {}                # the one water, heard from where it is
+var _fall: Dictionary = {}
 
 
 func _ready() -> void:
@@ -49,8 +51,19 @@ func _ready() -> void:
 	traveller.glide_fall = 420.0                          # wet with spray, the scarf holds little air
 	traveller.wisdom = [&"wind", &"root", &"river", &"light"]
 	traveller.out_of_air.connect(_fallen.bind(true))
+	_set_the_place()
 	begin("The Water Stairs", "There is only one water")
 	_settle()
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	place.surfaces = [[-900, 14600, &"moss"]]
+	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_dawn": 0.70}, details = [place.BIRDS, place.BIRDS, place.TWIG, place.DRIP]}]
+	place.arrivals = [{at = 2150.0, zoom = 0.88, seconds = 5.0}, {at = 10150.0, zoom = 0.88, seconds = 6.0}]
 
 
 func _argument(arg: String) -> void:
@@ -85,6 +98,7 @@ func _settle() -> void:
 
 func _cinematic() -> Node: return null
 func _leaf(n: StringName) -> Drifter: return get_node("Afloat/" + String(n)) as Drifter
+func _middle(i: int) -> float: return (float(POOLS[i][0]) + float(POOLS[i][1])) * 0.5
 func _dry(i: int) -> float: return float(POOLS[i][2]) + 8.0
 func _wants(i: int) -> bool: return everywhere or at == i
 func _brimming(i: int) -> bool: return _level[i] < float(POOLS[i][3]) + 4.0
@@ -214,7 +228,7 @@ func _open_gate() -> void:
 	gate_open = true
 	_waited = 0.0
 	_moment(Vector2(6100, 430), 0.82)
-	Sound.play(&"grow", 0.9, 0.85)
+	Sound.play(&"gate_sink", 0.7, 1.05, 0, 2)
 	Sound.answer(0.4)
 	shake(5.0, 2.0)
 	var t := create_tween()
@@ -237,9 +251,9 @@ func _float_lotus(delta: float) -> void:
 	if not bloomed:
 		var before := _sun
 		_sun = clampf(_sun + (delta if afloat and absf(l.position.x - SUN) < 180.0 else -delta * 0.3), 0.0, 2.4)
-		if int(_sun / 2.4 * 4.0) > int(before / 2.4 * 4.0): Sound.play(&"flower", 0.35, 0.6 + 0.2 * _sun); let_go(l.position + Vector2(0, -60), 0)
+		if int(_sun / 2.4 * 4.0) > int(before / 2.4 * 4.0): Sound.play(&"lotus", 0.7, 0.9 + 0.08 * _sun); let_go(l.position + Vector2(0, -60), 0)
 		l.frame = mini(3, int(_sun / 2.4 * 4.0))
-		if _sun >= 2.4: bloomed = true; _waited = 0.0; Sound.play(&"wake", 0.6, 1.1); Sound.answer(0.4); let_go(l.position + Vector2(0, -70), 4); _joy = 3.0; _save()
+		if _sun >= 2.4: bloomed = true; _waited = 0.0; Sound.play(&"lotus", 1.0, 0.8, 0, 2); Sound.answer(0.4); let_go(l.position + Vector2(0, -70), 4); _joy = 3.0; _save()
 		return
 	l.frame = 4
 	_lotus_rest -= delta
@@ -260,12 +274,16 @@ func _process(delta: float) -> void:
 	traveller.swim_speed = 335.0 + 30.0 * count("Feathers")                        # every feather here makes her surer in the water
 	traveller.air_supply = 17.0 + 4.0 * count("Feathers")
 	page.breath(traveller.breath if traveller.head_under or traveller.breath < 0.98 else -1.0)
-	var near_water := 0.0
-	for i in POOLS.size(): if _level[i] < _dry(i) - 60.0: near_water = maxf(near_water, 1.0 - smoothstep(300.0, 1500.0, maxf(float(POOLS[i][0]) - traveller.position.x, traveller.position.x - float(POOLS[i][1]))))
-	Sound.bed(&"forest", 0.55)
-	Sound.bed(&"river", 0.40 * near_water)
-	Sound.bed(&"rapids", 0.30 if not _still() else (0.18 if everywhere else 0.0))
-	Sound.bed(&"under", 0.9 if traveller.head_under else 0.0)
+	if _pool.is_empty(): _pool = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1300.0); _fall = Sound.thing(&"air_falls", Vector2.ZERO, 0.0, 1700.0)
+	var nearest := at
+	if everywhere: for i in POOLS.size(): if absf(_middle(i) - traveller.position.x) < absf(_middle(nearest) - traveller.position.x): nearest = i
+	place.along(_pool, POOLS[nearest][0], POOLS[nearest][1], _level[nearest], 0.0 if traveller.head_under else 0.80)
+	var pours := 0
+	for i in POOLS.size(): if _pour[i] > _pour[pours]: pours = i
+	if everywhere: pours = nearest
+	_fall.at = Vector2(float(POOLS[pours][0]) + 70.0, float(POOLS[pours][3]))
+	_fall.loud = _pour[pours] * (0.40 if everywhere else 0.75)
+	Sound.bed(&"under", 0.75 if traveller.head_under else 0.0)
 	if not busy and not get_tree().paused: _waited += delta
 	finish_frame(delta)
 
@@ -296,8 +314,8 @@ func _call(i: int) -> void:
 	_last = at
 	at = i
 	_waited = 0.0
-	Sound.play(&"rolling", 0.6, 0.9)
-	Sound.play(&"flood", 0.5, 1.1)
+	Sound.play(&"rolling", 0.45, 0.9)
+	Sound.play(&"flood", 0.32, 1.1)
 	shake(3.0, 1.2)
 	if _shown: return _save()
 	# the first time she sees both ends of it
@@ -314,11 +332,12 @@ func _let_it_go() -> void:
 	finished = true
 	_moment(Vector2(13300, -330), 0.72)
 	_look_slow = 0.9
-	Sound.play(&"wake", 0.7, 0.9)
-	await wait(1.5)
+	place.hush(0.0, 0.9)
+	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
+	await wait(2.6)                                                # she waits, and so does the water
+	place.hush(1.0, 4.0)
 	everywhere = true
-	Sound.play(&"flood", 1.0, 0.8)
-	Sound.play(&"sing", 0.5)
+	Sound.play(&"flood", 0.85, 0.8, 0, 2)
 	shake(10.0, 5.0)
 	bloom.flow = 1.0
 	_joy = 6.0

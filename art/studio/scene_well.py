@@ -14,7 +14,7 @@ def ground(x, gap=None):
 
 way = lambda c: 900 if c > 2500 else 500
 S = Stage(["golden", "chapter1", "chapter5", "well"], ground, 41); S.where.update({k: "chapter5" for k in OLD}); S.where.update({k: "well" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5
-S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "platform_0", "platform_1", "platform_2")}); S.where.update({k: "village" for k in ("gatherer", "gatherer_b", "child", "boy", "elder", "painter", "waiting", "carrier", "mural_wall", "mural_tree", "mural_deer", "mural_birds", "mural_people")})
+S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "platform_0", "platform_1", "platform_2")}); S.where.update({k: "village" for k in ("gatherer", "gatherer_b", "child", "boy", "elder", "painter", "waiting", "carrier", "mural_worn", "mural_tree", "mural_deer", "mural_birds", "mural_people")})
 V_ = J_("village"); S.book.update({k: V_[k] for k in ("gatherer", "gatherer_b", "child", "boy", "elder", "painter", "waiting", "carrier")})
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
 S.forest(W, MID, way, bare=lambda c: .25, clear=lambda c: 5600 < c < 9100)
@@ -47,7 +47,7 @@ put("pillar_0", ".", 7430, 1916, 1.62, False, D(), name="Island"); ledge(7292, 7
 for x, p_, q in ((7330, "bush_0", .30), (7575, "bush_1", .30), (7390, "tuft_0", .8), (7520, "tuft_1", .8), (7460, "tuft_2", .8), (7300, "tuft_1", .7), (7600, "tuft_0", .7)): put(p_, ".", x, 976, q, flip(), mat("depth", wind=5.0, bend=16.0), name="IslandGreen")
 for x, y in ((5080, 236), (9560, 330), (6450, 560)):                                   # nooks, each with a feather
     node("Nook", "Sprite2D", ".", position=f"Vector2({x - 200}, {y - 28})", texture=S.tex("slab_now"), centered="false", material=D()); ledge(x - 176, x + 176, y, 24)
-Z = node("Patterns", "Node2D", position="Vector2(6330, -2700)", scale="Vector2(0.72, 0.64)"); node("Stone", "Sprite2D", Z, texture=S.tex("mural_wall"), centered="false", modulate="Color(0.30, 0.30, 0.31, 1)")
+Z = node("Patterns", "Node2D", position="Vector2(6330, -2700)", scale="Vector2(0.72, 0.64)"); node("Stone", "Sprite2D", Z, texture=S.tex("mural_worn"), centered="false", modulate="Color(0.66, 0.66, 0.68, 1)")
 for q in ("deer", "people", "tree", "birds"): node(q.capitalize(), "Sprite2D", Z, texture=S.tex(f"mural_{q}"), centered="false", modulate="Color(0.80, 0.76, 0.70, 1)", material=mat("grow", True, grown=0.0))
 for i, x in enumerate(range(6360, 7960, 330)): put(("bough", "canopy_b", "canopy_a")[i % 3], ".", x, -2700 + 60 + 20 * (i % 2), .34, i % 2 == 0, mat("depth", haze=.05, wind=3.0), name="Overgrown")
 for x, k, f in ((6320, 0, 0), (7920, 2, 1)): put(f"pillar_{k}", ".", x, -2006, 1.15, bool(f), D(), name="Post")

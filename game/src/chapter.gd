@@ -36,6 +36,7 @@ var _full := false
 const Bloom := preload("res://src/bloom.gd")
 const Song := preload("res://src/song.gd")
 const Story := preload("res://src/story.gd")
+var scene_air := &"air_dawn"             # what is heard of the place while a scene plays
 var bloom: Bloom
 var songs: Array[Song] = []
 var _songs_done: Array = []

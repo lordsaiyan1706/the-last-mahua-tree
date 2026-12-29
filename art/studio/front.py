@@ -43,8 +43,27 @@ def dry(k):                                                             # the gr
     return finish(f"dry_{k}", a, 606)
 
 
+def canes(k):                                                          # the bamboo: a few near stems, never a wall of them
+    r = np.random.default_rng(100 + k); a = Art(900, 1900)
+    for x, w, lean in ((290, 74, -40), (520, 50, 60), (640, 34, 20))[:3 - k]:
+        Q = spline([(x, 1900), (x + lean * .4, 950), (x + lean, 0)], False); a.brush(Q, [w, w * .94, w * .86], INK)
+        for y in range(120, 1880, 290): q = x + lean * (1 - y / 1900); a.brush(np.array([[q - w * .62, y], [q + w * .62, y - 3]]), [10, 12, 10], INK)
+        for z in range(4):
+            y = r.uniform(80, 900); q = x + lean * (1 - y / 1900); s = r.choice((-1, 1))
+            for m in range(5): t_ = r.uniform(.1, 1.1); n = r.uniform(110, 210); a.brush(np.array([[q, y], [q + s * n * .5 * math.cos(t_), y + n * .5 * math.sin(t_)], [q + s * n * math.cos(t_), y + n * math.sin(t_)]]), [3, 20, 1.5], INK)
+    return finish(f"canes_{k}", a)
+
+
+def strands(k):                                                        # over the water: long hanging shoots with narrow leaves
+    r = np.random.default_rng(120 + k); a = Art(1500, 900)
+    for x in np.linspace(90, 1410, 13):
+        n = r.uniform(180, 820) * (.4 + .6 * abs(math.sin(x * .0052 + k * 1.3))); s = r.normal(0, 26); Q = spline([(x, -30), (x + s * .4, n * .5), (x + s, n)], False); a.brush(Q, [9, 6, 2], INK)
+        for q in Q[3::2]: w = r.choice((-1, 1)); a.brush(np.array([[q[0], q[1]], [q[0] + w * 13, q[1] + 20], [q[0] + w * 17, q[1] + r.uniform(38, 62)]]), [3, 12, 1.5], INK)
+    return finish(f"strands_{k}", a)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); book = {}
-    for f in (twigs, roots, dry):
+    for f in (twigs, roots, dry, canes, strands):
         for k in (0, 1): book.update(f(k))
     json.dump(book, open(f"{OUT}/pieces.json", "w")); print(book)

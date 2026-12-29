@@ -28,6 +28,7 @@ var _alone := 0.0
 var _night: ShaderMaterial
 var _all := 0.0                          # the end: every lamp burns
 var _waited := 0.0
+var _brook: Dictionary = {}
 
 
 func _ready() -> void:
@@ -54,8 +55,23 @@ func _ready() -> void:
 	_home = lamp.position
 	traveller.scarf_awake = true
 	traveller.wisdom = [&"wind"]
+	_set_the_place()
 	begin("The Lamp Road", "So that no one had to come home in the dark")
 	_settle()
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	scene_air = &"air_night"
+	place.surfaces = [[-900, 14600, &"moss"]]
+	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_night": 0.85}, details = [place.OWL, place.TWIG, place.TWIG]}]
+	place.frames = [
+		{from = 5550.0, to = 7050.0, ease = 700.0, zoom = 0.95, look = Vector2(40, 30)},
+		{from = 7550.0, to = 10250.0, ease = 800.0, zoom = 0.94, look = Vector2(90, 0)}]             # the stream, with the lamp ahead of her on it
+	place.arrivals = [{at = 5500.0, zoom = 0.88, seconds = 5.0}, {at = 7320.0, zoom = 0.86, seconds = 5.0, look = Vector2(8900, 560)}]
 
 
 func _argument(arg: String) -> void:
@@ -216,9 +232,9 @@ func _process(delta: float) -> void:
 	_shine(delta)
 	every_frame(delta)
 	Sound.night = 1.0
-	Sound.bed(&"forest", 0.55)
-	Sound.bed(&"rolling", 0.5 if lamp.sliding and not afloat else 0.0)
-	Sound.bed(&"river", 0.55 * (1.0 - smoothstep(200.0, 1500.0, maxf(BANKS.x - traveller.position.x, traveller.position.x - BANKS.y))))
+	if _brook.is_empty(): _brook = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1500.0)
+	place.along(_brook, BANKS.x, BANKS.y, SURFACE, 0.85)
+	Sound.bed(&"rolling", 0.45 if lamp.sliding and not afloat else 0.0)
 	if not busy and not get_tree().paused: _waited += delta
 	finish_frame(delta)
 	_draw_night()
@@ -228,7 +244,7 @@ func _process(delta: float) -> void:
 ## Roots under her feet are wood.
 func _step(foot: int, strength: float) -> void:
 	for g in $Growth.get_children() + $Path/Lifts.get_children():
-		if g.kind != "briar" and absf(traveller.position.x - g.position.x) < 190.0 and absf(traveller.position.y - (g.top if g.kind == "lift" else g.position.y)) < 14.0: return Sound.play(&"wood", 0.45 + 0.5 * strength, randf_range(0.92, 1.1), 5)
+		if g.kind != "briar" and absf(traveller.position.x - g.position.x) < 190.0 and absf(traveller.position.y - (g.top if g.kind == "lift" else g.position.y)) < 14.0: return Sound.play(&"wood", 0.28 + 0.3 * strength, randf_range(0.92, 1.1), 5, 0)
 	super(foot, strength)
 
 

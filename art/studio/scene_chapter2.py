@@ -20,7 +20,7 @@ def ground(x, gap=None):
 def way(c): return next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WALK, WALK[1:]) if a <= c <= e), 900)
 
 
-S = Stage(["golden", "chapter1", "chapter2"], ground, 5); R, mat, put, node = S.R, S.mat, S.put, S.node
+S = Stage(["golden", "chapter1", "front", "chapter2"], ground, 5); R, mat, put, node = S.R, S.mat, S.put, S.node
 flip = lambda: R.random() < .5
 CLOUD = 'SubResource("cloud")'
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
@@ -136,7 +136,7 @@ c = 100
 while c < W:
     q = c + R.uniform(-200, 200); c += 1350
     if 6700 < q < 8900 or 18900 < q < 22600 or 23300 < q < 25500: continue
-    put("bough_soft", L, at(q), up(q) - 1000 + R.uniform(-60, 0), R.uniform(.85, 1.0), flip(), dark(1.5, 7.0, 0.0), R.uniform(-.05, .05))
+    put(f"strands_{R.randrange(2)}", L, at(q), up(q) - 960 + R.uniform(-60, 0), R.uniform(.9, 1.1), flip(), dark(1.5, 7.0, 0.0))
 for q in (500, 2900, 6000, 8300, 11200, 23000): put(R.choice(["fern_0", "tuft_0", "tuft_1"]) + "_soft", L, at(q), up(q) + 545, R.uniform(1.4, 1.8), flip(), dark())
 
 S.dust("Pollen", 0, 0, 1300, 700, 90, 10.0, -3, 20, .04, .16, "1.3, 1.35, 0.8, 0.7"); S.dust("FallingLeaves", 0, -300, 1300, 260, 12, 11.0, 16, 34, .26, .46, "1, 0.9, 0.62, 1", S.tex("leaf"), 90, False, 14)

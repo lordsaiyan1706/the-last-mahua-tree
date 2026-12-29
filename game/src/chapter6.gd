@@ -27,6 +27,7 @@ var _buds := {}
 var _veins := {}
 var _smoke: ColorRect
 var _threads: Array[ColorRect] = []
+var _airs: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -68,10 +69,31 @@ func _ready() -> void:
 	MahuaTree.show_life($Path/Mahua, 0.0)
 	traveller.scarf_awake = true
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night", &"memory"]
+	_set_the_place()
 	begin("The Heart of the Mahua", "Chapter Six")
 	_kept_from = 13400.0
 	start_remembering()
 	_settle()
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.wild = true
+	scene_air = &"air_night"
+	place.surfaces = [[-900, 3300, &"moss"], [3300, 11900, &"earth"], [11900, 15200, &"wood"]]
+	var below := func() -> float: return (1.0 - _aloft()) * (0.5 if climbing_out else 1.0)
+	place.zones = [
+		{from = -2000.0, to = 3700.0, ease = 800.0, beds = {&"air_night": 0.80}, details = [place.OWL, place.TWIG]},
+		{from = 3700.0, to = 17000.0, ease = 800.0, beds = {&"air_cave": 0.85}, room = Vector2(0.32, 0.80), details = [place.CREAK, place.DRIP], when = below},
+		{from = 11000.0, to = 17000.0, ease = 100.0, beds = {&"air_high": 0.55}, details = [], when = func() -> float: return _aloft() * (1.0 - dawn)},
+		{from = 11000.0, to = 17000.0, ease = 100.0, beds = {&"air_dawn": 0.70}, details = [], when = func() -> float: return dawn}]
+	place.frames = [{from = 10250.0, to = 11400.0, ease = 700.0, zoom = 0.94, look = Vector2(0, -30)}]
+	place.arrivals = [{at = 3850.0, zoom = 0.86, seconds = 6.0}, {at = 10150.0, zoom = 0.86, seconds = 6.0, look = HEART_AT}]
+
+
+## Out of the trunk, in the crown: 0..1.
+func _aloft() -> float: return smoothstep(-2600.0, -3300.0, traveller.position.y)
 
 
 func _argument(arg: String) -> void:
@@ -158,8 +180,7 @@ func _glow_of_things(delta: float) -> void:
 func _light_bud(k: StringName) -> void:
 	lit[k] = true
 	var b := $Buds.get_node(String(k).capitalize()) as Sprite2D
-	Sound.play(&"wake", 0.6, 1.15)
-	Sound.answer(0.4)
+	Sound.play(&"lotus", 1.0, 0.75, 0, 2)
 	let_go(BUDS[k], 4)
 	create_tween().tween_property(b, ^"modulate", Color(1.2, 1.1, 0.95), 1.2)
 	create_tween().tween_method(func(p: float) -> void: _buds[k].power = p, 0.0, 0.95, 1.4)
@@ -168,7 +189,7 @@ func _light_bud(k: StringName) -> void:
 	_moment(HEART_AT + Vector2(-60, -60), 0.80)
 	_look_slow = 1.0
 	await wait(2.6)
-	Sound.play(&"memory", 0.4)
+	Sound.play(&"joint", 0.4, 0.8, 4)                            # far in the wood, something moves
 	await wait(2.2)
 	_look_slow = 1.5
 	_moment_over()
@@ -180,15 +201,17 @@ func _open_heart() -> void:
 	heart_open = true
 	_moment(HEART_AT + Vector2(200, 60), 0.72)
 	_look_slow = 0.8
-	Sound.play(&"wake", 0.9, 0.8)
+	place.hush(0.0, 0.8)
+	await wait(2.4)                                                # silence, one breath of wood, and light up the trunk
+	Sound.play(&"heart_open", 0.8, 1.0, 0, 2)
 	shake(6.0, 3.0)
 	await wait(2.4)
 	let_go(HEART_AT, 7)
-	Sound.play(&"grow", 0.9, 0.7)
 	create_tween().tween_property($Bark, ^"position:y", $Bark.position.y - 700.0, 3.2).set_trans(Tween.TRANS_SINE)
 	create_tween().tween_property($Bark/Art, ^"modulate:a", 0.0, 1.6).set_delay(1.6)          # it goes back into the wall
 	await wait(3.4)
-	Sound.play(&"roar", 0.6, 0.7)
+	Sound.play(&"roar", 0.5, 0.7)
+	place.hush(1.0, 3.0)
 	shake(12.0, 1.6)
 	await wait(1.0)
 	_look_slow = 1.5
@@ -237,13 +260,15 @@ func _own_feeling() -> StringName:
 
 
 func _beds() -> void:
-	var inside := smoothstep(3400.0, 4200.0, traveller.position.x) * (1.0 - smoothstep(-2600.0, -3300.0, traveller.position.y))
-	Sound.night = (1.0 - inside) * (1.0 - dawn)
-	Sound.bed(&"forest", 0.55 * (1.0 - 0.7 * inside) + 0.25 * dawn)
-	Sound.bed(&"theme", 1.1 * dawn)
-	Sound.bed(&"deep", 0.62 * inside * (0.4 if climbing_out else 1.0))
-	Sound.bed(&"breath", 0.5 * draught(clampi(roundi((traveller.position.x - 4150.0) / 570.0), 0, 2)) if traveller.position.x > 3700.0 and traveller.position.x < 5750.0 else (0.35 if remembering else 0.0))
-	Sound.bed(&"fade", 0.8 * clampf(1.5 - (grey - traveller.position.y) / 900.0, 0.25, 1.0) if climbing_out else 0.0)
+	Sound.bed(&"theme", 1.0 * dawn)
+	if _airs.is_empty():
+		for d: Array in DRAFTS: _airs.append(Sound.thing(&"breath", Vector2(d[0], 0.0), 0.0, 620.0))
+		_airs.append(Sound.thing(&"air_fade", Vector2.ZERO, 0.0, 1200.0))
+	for i in DRAFTS.size():
+		_airs[i].at.y = traveller.position.y
+		_airs[i].loud = 0.75 * draught(i)
+	_airs[3].at = Vector2(traveller.position.x, minf(grey, traveller.position.y + 1500.0))          # the grey, from below
+	_airs[3].loud = 0.8 if climbing_out else 0.0
 
 
 # ------------------------------------------------------------------ touching
@@ -271,6 +296,7 @@ func _day() -> void:
 	var bud := ($Buds/Day as Node2D).position + Vector2(0, -26)
 	var hand := traveller.position + Vector2(48.0 * traveller.facing, -128)
 	var near_her := traveller.position + Vector2(40.0 * traveller.facing, -196)
+	place.hush(0.10, 1.4)                                          # her hum and the knock have the whole tree to themselves
 	_moment((bud + traveller.position) * 0.5 + Vector2(0, -90), 1.16)
 	_look_slow = 0.8
 	traveller.reach()
@@ -311,17 +337,15 @@ func _day() -> void:
 	focus_zoom = 0.62
 	_look_slow = 0.45
 	await wait(1.2)
-	Sound.play(&"wake", 0.8)
-	Sound.answer(0.5)
+	place.hush(1.0, 9.0)
 	create_tween().tween_property($Buds/Day, ^"modulate", Color(1.3, 1.2, 1.0), 1.6)
 	create_tween().tween_property(self, ^"dawn", 1.0, 11.0).set_trans(Tween.TRANS_SINE)
 	await wait(2.0)
 	create_tween().tween_property(self, ^"_kept", 1.0, 9.0)
 	create_tween().tween_method(func(v: float) -> void: MahuaTree.show_life($Path/Mahua, v), 0.0, 1.0, 9.0)
-	for i in 5:
-		Sound.answer(0.42)
-		await wait(1.5)
-	Sound.play(&"sing", 0.8)
+	for i in 3:                                                    # the birds come back, one kind after another
+		Sound.play_at(StringName("song_%d" % i), camera.position + Vector2([-620.0, 540.0, -180.0][i], -260.0), 0.34)
+		await wait(2.5)
 	$Petals.emitting = true
 	let_go(traveller.position + Vector2(0, -140), 9)
 	await wait(7.0)

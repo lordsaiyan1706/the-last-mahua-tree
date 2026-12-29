@@ -9,7 +9,7 @@ extends Node
 ## instead (an AudioEffectAmplify): that is safe, and as smooth. tests/sound.gd watches over it, tests/sound_storm.gd tries to break it.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade"]
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village"]
 const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
 const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7", &"story_l", &"story_l_end", &"story_r", &"story_r_end"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
 const LINGER := 13.0                     # seconds
@@ -17,7 +17,8 @@ const GROUPS: Array[StringName] = [&"Music", &"Forest", &"Effects", &"Voice"]   
 const OF_MUSIC: Array[StringName] = [&"theme", &"spirit", &"dance", &"ride", &"chase", &"battle"]
 const OF_EFFECTS: Array[StringName] = [&"cloth", &"rolling", &"breath", &"gallop", &"fade"]      # beds that belong to something that happens. All others are the forest
 const QUICK: Array[StringName] = [&"cloth", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"]
-const AT_ONCE := {&"step": 3, &"ting": 4, &"far": 1, &"wings": 3, &"rustle": 3, &"drip": 3}        # how many of a kind may sound together; one more would only be noise
+const TIMES: Array[StringName] = [&"air_ruin", &"air_village"]       # now and then: a memory lasts only a few breaths
+const AT_ONCE := {&"step": 3, &"ting": 4, &"far": 1, &"wings": 3, &"rustle": 3, &"drip": 3, &"wade": 3, &"moss": 3, &"leaf": 3, &"grass": 3, &"wood": 3, &"joint": 1}        # how many of a kind may sound together; one more would only be noise
 const LEVELS := [0.6, 0.25, 0.0]
 const NAMES := ["on", "quiet", "off"]
 
@@ -27,6 +28,8 @@ var _ting_in := 5.0
 var _far_in := 14.0
 var _last_ting := 3
 var level := 0
+var hurry := 0.0                         # a place that falls silent falls silent now, however slowly places melt into one another
+var spare := false                       # the place wants few sounds (place.gd): no tings in answer
 var music_on := true                     # the player may want no music at all: then none is played, not even in the scenes
 var under_water := false                 # everything sounds far away with her head under
 var alive := 1.0                         # how much of the forest around her has its colour back: grey is wind, colour is birds
@@ -352,7 +355,8 @@ func _process(delta: float) -> void:
 	for b in BEDS:
 		var p: AudioStreamPlayer = _beds[b]
 		var now: float = _loud[b] if p.playing else 0.0
-		var quick := 5.0 if b in QUICK else 0.42      # places melt into one another
+		var quick := 5.0 if b in QUICK else (1.5 if b in TIMES else 0.42)
+		if _want[b] < 0.02: quick = maxf(quick, hurry)      # places melt into one another
 		var goal := _wish(b) if music_on or b not in OF_MUSIC else 0.0
 		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))
 		if p.stream == null: continue
@@ -400,7 +404,7 @@ func _tings(n: int, volume: float) -> void:
 
 
 ## Something gave way to her: a flower let go, a light took. The fog answers.
-func answer(volume := 0.26) -> void: _tings(2, volume)
+func answer(volume := 0.26) -> void: if not spare: _tings(2, volume)
 
 
 func next_level() -> String:

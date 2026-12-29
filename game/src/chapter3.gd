@@ -20,10 +20,12 @@ var storm := 0.0                         # 0 clear, 1 the full storm
 var dawn := 0.0
 var moth: PaleMoth
 var ridden := false
+var _joined := 0
 var _stone: Dictionary
 var _thunder := 5.0
 var _gait := 0.0
 var _leaping := false
+var _dread: Dictionary = {}
 
 
 func _ready() -> void:
@@ -48,7 +50,25 @@ func _ready() -> void:
 	fade.caught.connect(_fallen.bind(true))
 	traveller.scarf_awake = true
 	traveller.wisdom = [&"wind", &"root", &"river", &"light"]
+	_set_the_place()
 	begin("The Bamboo Realm", "Chapter Three")
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	scene_air = &"air_bamboo"
+	place.surfaces = [[-900, 9800, &"moss"], [9800, 21500, &"earth"], [21500, 26600, &"moss"]]
+	var dry := func() -> float: return 1.0 - storm
+	place.zones = [
+		{from = -2000.0, to = 9800.0, ease = 1200.0, beds = {&"air_bamboo": 0.95}, details = [place.CLACK, place.CLACK, place.BIRDS, place.TWIG], when = dry},
+		{from = 6000.0, to = 28000.0, ease = 800.0, beds = {&"air_rain": 0.50}, when = func() -> float: return storm * (0.6 if traveller.mounted else 1.0)},
+		{from = 21400.0, to = 28000.0, ease = 800.0, beds = {&"air_bamboo": 0.60}, details = [place.CLACK], when = func() -> float: return (1.0 - storm) * (1.0 - dawn)},
+		{from = 21400.0, to = 28000.0, ease = 800.0, beds = {&"air_dawn": 0.80}, details = [], when = func() -> float: return dawn}]
+	place.frames = [{from = 3000.0, to = 5500.0, ease = 800.0, zoom = 0.95, look = Vector2(50, 0)}]
+	place.arrivals = [{at = 2950.0, zoom = 0.86, seconds = 5.0}, {at = 22000.0, zoom = 0.88, seconds = 5.0}]
 
 
 func _argument(arg: String) -> void:
@@ -104,19 +124,20 @@ func _weather(delta: float) -> void:
 	_thunder = randf_range(2.6, 6.0) if traveller.mounted else randf_range(5.0, 10.0)
 	flash.color.a = 0.0 if Journey.soft_light else 0.13      # never a full white screen; settings can turn it off
 	get_tree().create_timer(0.12, false, true).timeout.connect(func() -> void: if not Journey.soft_light: flash.color.a = maxf(flash.color.a, 0.08))
-	get_tree().create_timer(randf_range(0.15, 0.9), false, true).timeout.connect(func() -> void: Sound.play(&"thunder", 0.55 + 0.35 * storm, randf_range(0.85, 1.15)); shake(4.0, 0.8))
+	get_tree().create_timer(randf_range(0.15, 0.9), false, true).timeout.connect(func() -> void: Sound.play(&"near_thunder" if storm > 0.7 and randf() < 0.4 else &"far_thunder", 0.38 + 0.22 * storm, randf_range(0.88, 1.1), 2, 2); shake(4.0, 0.8))
 
 
 func _beds() -> void:
 	var x := traveller.position.x
 	var riding := 1.0 if traveller.mounted else 0.0
 	var battle := 1.0 if moth.awake and not moth.gone else 0.0
-	Sound.bed(&"forest", maxf(0.55 * (1.0 - smoothstep(5600.0, 7600.0, x)), 0.7 * dawn))
-	Sound.bed(&"storm", 0.85 * storm)
-	Sound.bed(&"gallop", 0.95 * riding)
-	Sound.bed(&"ride", 1.0 * riding)
-	Sound.bed(&"battle", 0.95 * battle)
-	Sound.bed(&"fade", clampf(1.25 - (x - fade.x) / 1400.0, 0.25, 0.9) * fade.power)
+	var down := 0.0 if _leaping and not traveller.is_on_floor() else 1.0          # over the gorge there are no hooves, only air
+	Sound.bed(&"gallop", 0.62 * riding * down)
+	Sound.bed(&"ride", 0.9 * riding)
+	Sound.bed(&"battle", 0.8 * battle)
+	if _dread.is_empty(): _dread = Sound.thing(&"air_fade", Vector2.ZERO, 0.0, 2000.0)
+	_dread.at = Vector2(fade.x, traveller.position.y)
+	_dread.loud = fade.power * 0.7 * down
 	Sound.bed(&"breath", 0.0 if traveller.gusts.is_empty() else 0.8 * (traveller.gusts[0] as Gust).strength())
 
 
@@ -159,9 +180,9 @@ func flash_now() -> void: _thunder = 0.0
 func _the_leap() -> void:
 	_leaping = true
 	traveller.great_leap()
-	Sound.play(&"openair", 0.9, 0.6)
-	Sound.play(&"feather", 0.6, 0.7)
-	flash_now()
+	Sound.play(&"openair", 0.8, 0.6, 0, 2)
+	place.hush(0.0, 0.25)
+	get_tree().create_timer(1.9, true, false, true).timeout.connect(func() -> void: if is_instance_valid(place): place.hush(1.0, 1.0))
 	let_go(traveller.position, 0)
 	Engine.time_scale = 0.55
 	focus_zoom = 0.50
@@ -285,8 +306,8 @@ func patterns_back(won: int) -> void:
 ## It gives back what it ate: its colours first, then the bamboo's, then the sky's.
 func freed_the_moth() -> void:
 	_moment(moth.position + Vector2(0, 40), 0.86)
-	Sound.play(&"free", 1.0, 0.7)
-	Sound.play(&"bloom", 0.7, 0.8)
+	Sound.play(&"free", 0.85, 0.7, 0, 2)
+	place.hush(0.0, 2.0)
 	shake(12.0, 1.6)
 	moth.restore()
 	for i in 4:
@@ -294,14 +315,14 @@ func freed_the_moth() -> void:
 		await wait(0.34)
 	focus = Vector2(23160, 120)
 	focus_zoom = 0.60
-	Sound.play(&"wake", 0.9)
 	moth.soar(6.5)
+	place.hush(1.0, 6.0)
 	create_tween().tween_property(self, ^"dawn", 1.0, 5.0).set_trans(Tween.TRANS_SINE)
 	for c: Sprite2D in $Path.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Painted")):
 		create_tween().tween_property(c, ^"modulate", Color(1.25, 1.2, 1.05), 1.4)
 		let_go(Vector2(c.position.x, 300.0), 2)
-		Sound.play(&"flower", 0.5, 0.8 + 0.1 * (c.position.x - 22260.0) / 300.0)
-		await wait(0.42)
+		if _joined < 3: Sound.play_at(StringName("song_%d" % _joined), Vector2(c.position.x, -200.0), 0.34); _joined += 1            # cane by cane, and with each a bird
+		await wait(0.42 if _joined > 2 else 1.3)
 	await wait(2.4)
 	finished = true
 	_the_end("The Bamboo Realm", "End of Chapter Three", "ridge")

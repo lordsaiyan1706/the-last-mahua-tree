@@ -15,7 +15,7 @@ def ground(x, gap=None):
 
 way = lambda c: next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WAY, WAY[1:]) if a <= c <= e), 640)
 sky = lambda c: 15500 < c < 20900
-S = Stage(["golden", "chapter1", "chapter2", "chapter4"], ground, 17); S.where.update({k: "chapter4" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
+S = Stage(["golden", "chapter1", "chapter2", "front", "chapter4"], ground, 17); S.where.update({k: "chapter4" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
 S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "scarf_asleep", "scarf_awake", "gate", "platform_0", "platform_1", "platform_2")}); S.book.update({k: v for k, v in ONE.items() if k in S.where and S.where[k] == "chapter1"})
 S.where["sprouts"] = "bloom"
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air")); S.full("Stars", "Air", mat("stars", True, cloud=CLOUD))
@@ -84,7 +84,7 @@ L, at = S.layer("Front", -.32, MID); up = lambda c: way(c) - (way(c) - 1310) * -
 while c < W:
     q = c + R.uniform(-200, 200); c += 1450
     if 9700 < q < 13300 or 14800 < q < 21300: continue
-    put("bough_soft", L, at(q), up(q) - 1010 + R.uniform(-60, 0), R.uniform(.85, 1.0), flip(), mat("depth", wind=6.0, anchor=0.0, tint="Color(0.03, 0.05, 0.09, 1)"))
+    put(f"twigs_{R.randrange(2)}", L, at(q), up(q) - 1130 + R.uniform(-60, 0), R.uniform(.95, 1.1), flip(), mat("depth", wind=6.0, anchor=0.0, tint="Color(0.03, 0.05, 0.09, 1)"))
 S.dust("Pollen", 0, 0, 1300, 700, 60, 10.0, -3, 20, .04, .14, "0.6, 0.8, 1.4, 0.7"); S.dust("FallingLeaves", 0, -300, 1300, 260, 8, 11.0, 16, 30, .22, .40, "0.6, 0.7, 0.9, 1", S.tex("leaf"), 90, False, 14)
 S.dust("Fireflies", 0, 0, 1300, 420, 34, 6.0, -4, 34, .06, .16, "1.3, 1.6, 0.6, 0.8", sway=30)
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.80\nglow_bloom = 0.06\nglow_hdr_threshold = 0.80\nadjustment_enabled = true\nadjustment_contrast = 1.05\nadjustment_saturation = 1.10\n')

@@ -21,6 +21,9 @@ node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
 S.forest(W, MID, way, bare=lambda c: .5, dark=lambda c: True, clear=lambda c: c > 3500)
 # the forest ends at the great tree: from there on only its own walls stand behind her, however high she climbs
 S.nodes[:] = [n for n in S.nodes if not (re.search(r'parent="(Distance|Far|Near)"', n) and (m := re.search(r"^position = Vector2\(([-\d.]+)", n, re.M)) and float(m.group(1)) > dict(Distance=2300, Far=2900, Near=3500)[re.search(r'parent="(\w+)"', n).group(1)])]
+# the sky over the crown: banks of cloud in dry brush. The hour colours them: blue-grey before the sun, gold after
+S.where.update({f"cloud_{i}": "chapter6" for i in range(3)}); S.book.update({f"cloud_{i}": BOOK[f"cloud_{i}"] for i in range(3)}); L, at = S.layer("Clouds", .94, MID); lift = lambda y: y - (y - 1080) * .94 * .55
+for i, (cx, y, s, h_) in enumerate(((13300, -3060, 1.5, .36), (14100, -3330, 1.2, .32), (13000, -3560, 1.3, .30), (14300, -3880, 1.5, .34), (13450, -4130, 1.1, .38), (12900, -4350, 1.3, .42))): put(f"cloud_{i % 3}", L, at(cx) + (cx - 13700) * 1.4, lift(y), s, i % 2 == 1, mat("depth", haze=h_, opacity=.85))
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown
 for x, top in [(x, top) for top in (-820, -2560) for x in range(3700, 12000, 640)]: put(f"inner_{x // 640 % 2}", P, x, top + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0), name="Hall")

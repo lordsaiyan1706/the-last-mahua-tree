@@ -40,11 +40,24 @@ func _ready() -> void:
 	read_land("res://assets/environment/ridge/pieces.json")
 	traveller.scarf_awake = true
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo"]
+	_set_the_place()
 	begin("The Ridge of Winds", "There is nothing up here to hold on to")
 	for s in $Screens.get_children():
 		s.world = self
 		s.dress($Winds.get_node(NodePath(s.name + "Along")), $Winds.get_node(NodePath(s.name + "Up")))
 	for r in $Path/Rows.get_children(): r.world = self
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	scene_air = &"ridge_wind"
+	place.surfaces = [[-900, 700, &"moss"], [700, 15000, &"grass"]]
+	place.zones = [
+		{from = -2000.0, to = 1000.0, ease = 1000.0, beds = {&"air_bamboo": 0.70}, details = [place.CLACK, place.BIRDS]},
+		{from = 1000.0, to = 16000.0, ease = 1000.0, beds = {&"ridge_wind": 0.50}, details = []}]
 
 
 func _argument(arg: String) -> void:
@@ -79,7 +92,7 @@ func _physics_process(delta: float) -> void:
 	var goal := 1.0 if _open_for > 0.0 and (blown > 0.6 or gate > 0.0) else 0.0
 	if gate >= 1.0 and goal < 1.0: Sound.play(&"creak", 0.7, 0.7)
 	if goal < gate and absf(traveller.position.x - 9990.0) < 150.0 and traveller.position.y > -1900.0: goal = gate      # never on her
-	if goal > gate and gate < 0.05: Sound.play(&"grow", 0.5, 0.9)
+	if goal > gate and gate < 0.05: Sound.play(&"roots_grow", 0.35, 1.3)
 	var before := gate
 	gate = move_toward(gate, goal, delta * (0.7 if goal > gate else 1.0 / GATE_FALLS))
 	if before > 0.0 and gate <= 0.0: Sound.play(&"land", 0.4, 0.6)
@@ -144,9 +157,7 @@ func _process(delta: float) -> void:
 	traveller.glide_fall = 230.0 - 10.0 * count("Feathers")
 	var here := 0.0
 	for a in traveller.gusts + traveller.drafts: here = maxf(here, a.call(&"strength"))
-	Sound.bed(&"forest", 0.35 * (1.0 - smoothstep(700.0, 1700.0, traveller.position.x)))
-	Sound.bed(&"ridge_wind", 0.34 + 0.30 * smoothstep(900.0, 2000.0, traveller.position.x))
-	Sound.bed(&"breath", 0.7 * here)
+	Sound.bed(&"breath", 0.6 * here)
 	Sound.bed(&"canes_sing", 0.9 * humming)
 	for l: Node2D in $Path/Organ.get_children(): l.rotation = 0.004 * humming * sin(Time.get_ticks_msec() * 0.021 + l.position.x)
 	if not busy and not get_tree().paused: _waited += delta
@@ -158,10 +169,8 @@ func _process(delta: float) -> void:
 
 ## Up here she walks on dry grass; on the canes, on hollow wood.
 func _step(foot: int, strength: float) -> void:
-	for r: Node2D in $Path/Rows.get_children(): if absf(traveller.position.y - r.position.y) < 16.0 and traveller.position.x > r.position.x and traveller.position.x < r.position.x + 1260.0: return Sound.play(&"wood", 0.45 + 0.5 * strength, randf_range(0.98, 1.2), 5)
-	if traveller.position.x < 700.0: return super(foot, strength)
-	Sound.play(&"grass", 0.35 + 0.5 * strength, randf_range(0.92, 1.1), 5)
-	if strength >= 0.7: _dust.position = traveller.puppet.foot_world[foot]; _dust.restart()
+	for r: Node2D in $Path/Rows.get_children(): if absf(traveller.position.y - r.position.y) < 16.0 and traveller.position.x > r.position.x and traveller.position.x < r.position.x + 1260.0: return Sound.play(&"wood", 0.28 + 0.3 * strength, randf_range(0.98, 1.2), 5, 0)
+	super(foot, strength)
 
 
 # ------------------------------------------------------------------ touching

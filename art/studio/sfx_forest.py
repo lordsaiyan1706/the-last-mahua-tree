@@ -55,8 +55,26 @@ WORK = {
     "dust": lambda: save("dust", level(high(ends(load("dust"), .25, .6), 200), -29, .3)),
     "twig": lambda: many("twigs", "twig", 3, .02, .35, .6, .35, lambda s: high(s, 250)),
     "basket": lambda: many("basket", "basket", 5, .05, .3, .35, .22, lambda s: high(s, 250)),
+    "wade": lambda: many("steps_water", "wade", 6, .05, .34, .3, .30, lambda s: high(s, 150)),
+    "clack": lambda: many("clacks", "clack", 4, .02, .4, .8, .32, lambda s: high(s, 200)),
+    "owl": lambda: [part(f"owl_{k}", f"owl_{k}", a, b, -23, .45, lambda s: mono(high(s, 150))) for k, a, b in ((0, .5, 3.2), (1, 1., 3.6))],
+    "call": lambda: [part(f"fish_{k}", f"call_{k}", a, b, -21, .55, lambda s: high(s, 60)) for k, a, b in ((0, .6, 4.9), (1, .4, 4.9))],
+    "lotus": lambda: part("lotus", "lotus", .3, 1.62, -27, .4, lambda s: mono(high(s, 150))),
+    "stone_drag": lambda: part("stone_drag", "stone_drag", .5, 3.4, -20, .75, lambda s: bright(high(s, 45), 400, 1.6)),
+    "far_thunder": lambda: [part(f"far_thunder_{k}", f"far_thunder_{k}", a, 7., -21, .7, lambda s: bright(s, 250, 1.5)) for k, a in ((0, .7), (1, .4))],
+    "near_thunder": lambda: [part(f"near_thunder_{k}", f"near_thunder_{k}", a, 5., -20, .68, lambda s: bright(s, 250, 1.4)) for k, a in ((0, .4), (1, .5))],
+    "joint": lambda: [part(src, f"joint_{k}", a, b, -21, .6, lambda s: mono(bright(high(s, 60), 300, 1.8))) for k, (src, a, b) in enumerate((("trunk_a", 2.75, 5.6), ("trunk_a", 17.1, 20.0), ("trunk_b", 2.0, 4.6), ("trunk_b", 8.8, 11.3)))],
+    "heart_open": lambda: heart(),
+    "remember": lambda: (part("remember", "remember_in", .7, 2.1, -25, .5), save("remember_out", level(ends(load("remember")[int(.7 * SR):int(2.1 * SR)][::-1], .02, .5), -27, .45))),
 }
-AIR = {"air_dawn": ("air_dawn", -31, 90), "air_pale": ("air_pale", -29, 90), "air_cave": ("air_cave", -29, 45), "air_chasm": ("air_chasm", -25, 60), "air_fade": ("air_fade", -25, 120)}
+
+
+def heart():
+    """Deep wood that gives way, and then the air it held."""
+    a = slower(load("trunk_a")[int(2.75 * SR):int(7.4 * SR)], .7); b = load("heart_open"); n = max(len(a), int(1.6 * SR) + len(b)); x = np.zeros((n, 2), np.float32); a = ends(a, .4, 1.2); x[:len(a)] += a / abs(a).max() * .8; b = ends(b, .8, 1.5); x[int(1.6 * SR):int(1.6 * SR) + len(b)] += b / abs(b).max() * .7; save("heart_open", level(high(x, 45), -20, .75))
+
+
+AIR = {"air_dawn": ("air_dawn", -31, 90), "air_pale": ("air_pale", -29, 90), "air_cave": ("air_cave", -29, 45), "air_chasm": ("air_chasm", -25, 60), "air_fade": ("air_fade", -25, 120), "air_bank": ("air_bank", -29, 90), "air_rapids": ("air_rapids", -23, 70), "air_falls": ("air_falls", -21, 60), "air_bamboo": ("air_bamboo", -30, 110), "air_rain": ("air_rain", -25, 120), "air_night": ("air_night", -31, 120), "air_high": ("air_high", -28, 90), "air_ruin": ("air_ruin", -28, 90), "air_village": ("air_village", -26, 110)}
 if __name__ == "__main__":
     want = sys.argv[1:]
     for n, f in WORK.items():

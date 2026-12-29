@@ -28,6 +28,7 @@ var _then := LOW
 var _lamps := {}
 var _echo := {}
 var _waited := 0.0
+var _water: Dictionary = {}
 var _last := ""
 
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	traveller.glide_fall = 520.0
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night", &"memory"]
 	($KeptHigh as PushStone).lost_below = -820.0
+	_set_the_place()
 	begin("The Stepped Well", "What was, is still under what is")
 	_kept_from = 7100.0
 	start_remembering()
@@ -57,6 +59,25 @@ func _ready() -> void:
 
 
 var _people: Array[Sprite2D] = []
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	place.surfaces = [[-900, 5700, &"earth"], [5700, 9250, &"stone"], [9250, 14300, &"earth"]]
+	var high_up := func() -> float: return smoothstep(-200.0, -900.0, traveller.position.y)
+	var deep_down := func() -> float: return smoothstep(1050.0, 1500.0, traveller.position.y)
+	var now := func() -> float: return (1.0 - past) * (1.0 - high_up.call()) * (1.0 - deep_down.call())
+	var echo := func() -> Vector2: return Vector2(0.44 * smoothstep(700.0, 1900.0, traveller.position.y), 0.55 + 0.35 * smoothstep(900.0, 1900.0, traveller.position.y))          # the deeper, the longer
+	place.zones = [
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_ruin": 0.72}, details = [place.TWIG, place.BIRDS], when = now},
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_high": 0.50}, details = [], when = func() -> float: return (1.0 - past) * high_up.call()},
+		{from = 5700.0, to = 9250.0, ease = 300.0, beds = {&"air_cave": 0.80}, details = [place.DRIP], when = func() -> float: return (1.0 - past) * deep_down.call()},
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_village": 0.70}, details = [], when = func() -> float: return past},
+		{from = 5700.0, to = 9250.0, ease = 300.0, beds = {}, room = echo, details = []}]
+	place.arrivals = [{at = 5450.0, zoom = 0.86, seconds = 6.0}]
 
 
 func _argument(arg: String) -> void:
@@ -129,11 +150,10 @@ func _process(delta: float) -> void:
 	for k: StringName in lit: _lamps[k].power = move_toward(_lamps[k].power, 1.0 if lit[k] else 0.0, delta * 0.8)
 	for k: StringName in _echo: _echo[k].power = move_toward(_echo[k].power, 0.8 if lit[k] else 0.0, delta * 0.5)
 	for i in _people.size(): _people[i].frame = int(_time * (2.2 if _people[i].hframes == 4 else 1.1) + i * 0.7) % _people[i].hframes
-	Sound.bed(&"forest", 0.62)
-	Sound.bed(&"deep", 0.35 if traveller.position.y > 1200.0 and not traveller.swimming else 0.0)
-	Sound.bed(&"breath", 0.4 if remembering else 0.0)
-	Sound.bed(&"dance", 0.5 if remembering else 0.0)
-	Sound.bed(&"under", 0.8 if traveller.head_under else 0.0)
+	if _water.is_empty(): _water = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1300.0)
+	place.along(_water, 6200.0, 8700.0, $Waters/Well.position.y, 0.75 if $Waters/Well.visible and not traveller.head_under else 0.0)          # and she hears how high it stands
+	Sound.bed(&"dance", 0.24 if remembering else 0.0)
+	Sound.bed(&"under", 0.75 if traveller.head_under else 0.0)
 	_patience(delta)
 	finish_frame(delta)
 
@@ -194,8 +214,7 @@ func _send_home(s: PushStone) -> void:
 func _open_gate() -> void:
 	gate_open = true
 	_progress()
-	Sound.play(&"rolling", 0.8, 0.7)
-	Sound.answer(0.4)
+	Sound.play(&"stone_drag", 0.7, 0.85, 0, 2)
 	_moment(Vector2(1900, 60), 0.72)
 	var t := create_tween()
 	t.tween_property($Gate, ^"position:y", $Gate.position.y - 820.0, 2.8).set_trans(Tween.TRANS_SINE)
@@ -232,7 +251,6 @@ func _tend(k: StringName) -> void:
 	_progress()
 	var f := $Fallen as PushStone
 	if f.position.y > 700.0 and absf(f.position.x - BEDS[k].x) < 135.0: f.position.x = BEDS[k].x + (140.0 if f.position.x > BEDS[k].x else -140.0)
-	Sound.play(&"grow", 0.6, 1.1)
 	Sound.play(&"splash", 0.3, 1.4)
 	let_go(BEDS[k] + Vector2(0, -90), 3)
 	_joy = 3.0
@@ -240,7 +258,7 @@ func _tend(k: StringName) -> void:
 	_save()
 	await wait(0.8)
 	_let_go()
-	Sound.play(&"grow", 0.8, 0.7)
+	Sound.play(&"roots_grow", 0.55, 0.9, 0, 2)
 	shake(5.0, 1.0)
 
 
@@ -248,8 +266,8 @@ func _turn() -> void:
 	high = true
 	_progress()
 	held_breath = 1.0
-	Sound.play(&"rolling", 0.7, 0.8)
-	Sound.play(&"flood", 0.7)
+	Sound.play(&"rolling", 0.5, 0.8)
+	Sound.play(&"flood", 0.6, 1.0, 0, 2)
 	shake(6.0, 1.6)
 	var art: Sprite2D = $Times/WheelThen.get_node(^"Art")
 	art.create_tween().tween_property(art, ^"modulate:v", 1.3, 0.4)
@@ -259,7 +277,7 @@ func _turn() -> void:
 func _light(k: StringName) -> void:
 	lit[k] = true
 	_progress()
-	Sound.play(&"wake", 0.7, 1.1)
+	Sound.play(&"lotus", 1.0, 0.8, 0, 2)
 	_moment(BUDS[k] + Vector2(0, 60), 0.92)
 	let_go(BUDS[k], 5)
 	_joy = 4.0
@@ -279,9 +297,10 @@ func _water_returns() -> void:
 	high = true
 	focus = Vector2(7420, 1080)
 	focus_zoom = 0.52
-	await wait(1.2)
-	Sound.play(&"flood", 0.9, 0.9)
-	Sound.play(&"sing", 0.5)
+	place.hush(0.0, 1.0)
+	await wait(2.4)
+	Sound.play(&"flood", 0.85, 0.9, 0, 2)
+	place.hush(1.0, 5.0)
 	shake(8.0, 5.0)
 	var t := create_tween()
 	t.tween_property(self, ^"_now", HIGH, 5.5).set_trans(Tween.TRANS_SINE)
@@ -296,13 +315,14 @@ func _patterns() -> void:
 	finished = true
 	_moment(Vector2(7120, -2340), 0.80)
 	_look_slow = 0.7
-	Sound.play(&"wake", 0.7)
-	await wait(1.0)
+	place.hush(0.0, 1.5)
+	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
+	await wait(1.8)
 	for k: String in ["Tree", "Deer", "People", "Birds"]:
 		var m := ($Patterns.get_node(k) as Sprite2D).material as ShaderMaterial
 		create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 3.0).set_trans(Tween.TRANS_SINE)
-		Sound.answer(0.4)
-		await wait(0.9)
+		Sound.play(&"dust", 0.9, randf_range(0.94, 1.04))
+		await wait(2.6)
 	create_tween().tween_property(self, ^"_kept", 1.0, 5.0)
 	focus = Vector2(7120, -900)                                               # the whole place, from its top to its water
 	focus_zoom = 0.40

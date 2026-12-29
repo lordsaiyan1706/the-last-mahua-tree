@@ -967,7 +967,7 @@ func frame(delta: float) -> void:
 	world._shake = move_toward(world._shake, 0.0, world._shake_fade * delta)
 	camera.offset = Vector2(sin(_time * 71.0), sin(_time * 93.0)) * world._shake
 	Sound.night = 1.0 if _away and not ending else 0.0
-	Sound.bed(&"forest", 0.16 if _away else 0.45)
+	Sound.bed(world.scene_air, (0.14 if _away else 0.36) * (1.0 if Sound.music_on else 1.7))
 	world._follow_air()
 	world.update_air()
 
@@ -986,6 +986,7 @@ func _finish() -> void:
 	for g in _ghosts: if is_instance_valid(g): g.queue_free()
 	if world.key == "lamps": for p: Dictionary in world._road + world._posts: p["on"] = false
 	Sound.night = 0.0
+	Sound.bed(world.scene_air, 0.0)
 	for n: String in ["Foes", "PaleMoth", "Choked"]:
 		var foe := world.get_node_or_null(n) as Node
 		if foe != null: foe.process_mode = Node.PROCESS_MODE_INHERIT

@@ -127,10 +127,11 @@
 [ext_resource type="Texture2D" path="res://assets/environment/golden/trunk_b_mid.webp" id="trunk_b_mid"]
 [ext_resource type="Shader" path="res://shaders/mahua_light.gdshader" id="s_mahua_light"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/mahua_leaves_dry.webp" id="mahua_leaves_dry"]
-[ext_resource type="Texture2D" path="res://assets/environment/golden/bough_soft.webp" id="bough_soft"]
+[ext_resource type="Texture2D" path="res://assets/environment/front/strands_1.webp" id="strands_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/front/strands_0.webp" id="strands_0"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/tuft_1_soft.webp" id="tuft_1_soft"]
-[ext_resource type="Texture2D" path="res://assets/environment/golden/fern_0_soft.webp" id="fern_0_soft"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/tuft_0_soft.webp" id="tuft_0_soft"]
+[ext_resource type="Texture2D" path="res://assets/environment/golden/fern_0_soft.webp" id="fern_0_soft"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/leaf.webp" id="leaf"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="s_vignette"]
 [ext_resource type="Script" path="res://src/page.gd" id="g_page"]
@@ -7231,135 +7232,129 @@ scale = Vector2(0, 0)
 [node name="Front" type="Node2D" parent="."]
 metadata/depth = -0.32
 
-[node name="bough_soft" type="Sprite2D" parent="Front"]
-position = Vector2(-3973, -178)
-scale = Vector2(-2.680, 2.680)
-texture = ExtResource("bough_soft")
+[node name="strands_1" type="Sprite2D" parent="Front"]
+position = Vector2(-3973, -128)
+scale = Vector2(2.980, 2.980)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = -0.012
 
-[node name="bough_soft2" type="Sprite2D" parent="Front"]
-position = Vector2(-2104, -173)
-scale = Vector2(-2.579, 2.579)
-texture = ExtResource("bough_soft")
+[node name="strands_0" type="Sprite2D" parent="Front"]
+position = Vector2(-2074, -174)
+scale = Vector2(2.895, 2.895)
+texture = ExtResource("strands_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.042
 
-[node name="bough_soft3" type="Sprite2D" parent="Front"]
-position = Vector2(-576, -207)
-scale = Vector2(2.941, 2.941)
-texture = ExtResource("bough_soft")
+[node name="strands_02" type="Sprite2D" parent="Front"]
+position = Vector2(-576, -145)
+scale = Vector2(-3.079, 3.079)
+texture = ExtResource("strands_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = -0.005
 
-[node name="bough_soft4" type="Sprite2D" parent="Front"]
-position = Vector2(1422, -159)
-scale = Vector2(-2.927, 2.927)
-texture = ExtResource("bough_soft")
+[node name="strands_03" type="Sprite2D" parent="Front"]
+position = Vector2(1491, -152)
+scale = Vector2(3.138, 3.138)
+texture = ExtResource("strands_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.023
 
-[node name="bough_soft5" type="Sprite2D" parent="Front"]
-position = Vector2(3324, -154)
-scale = Vector2(-2.785, 2.785)
-texture = ExtResource("bough_soft")
+[node name="strands_12" type="Sprite2D" parent="Front"]
+position = Vector2(3252, -134)
+scale = Vector2(3.288, 3.288)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.048
 
-[node name="bough_soft6" type="Sprite2D" parent="Front"]
-position = Vector2(8449, -828)
-scale = Vector2(2.943, 2.943)
-texture = ExtResource("bough_soft")
+[node name="strands_13" type="Sprite2D" parent="Front"]
+position = Vector2(8654, -810)
+scale = Vector2(2.779, 2.779)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = -0.037
 
-[node name="bough_soft7" type="Sprite2D" parent="Front"]
-position = Vector2(10287, -856)
-scale = Vector2(2.701, 2.701)
-texture = ExtResource("bough_soft")
+[node name="strands_14" type="Sprite2D" parent="Front"]
+position = Vector2(10035, -828)
+scale = Vector2(3.165, 3.165)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.000
 
-[node name="bough_soft8" type="Sprite2D" parent="Front"]
-position = Vector2(12086, -768)
-scale = Vector2(-2.977, 2.977)
-texture = ExtResource("bough_soft")
+[node name="strands_15" type="Sprite2D" parent="Front"]
+position = Vector2(12271, -721)
+scale = Vector2(3.047, 3.047)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.045
 
-[node name="bough_soft9" type="Sprite2D" parent="Front"]
-position = Vector2(13698, -791)
-scale = Vector2(2.890, 2.890)
-texture = ExtResource("bough_soft")
+[node name="strands_16" type="Sprite2D" parent="Front"]
+position = Vector2(13702, -713)
+scale = Vector2(3.004, 3.004)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.001
 
-[node name="bough_soft10" type="Sprite2D" parent="Front"]
-position = Vector2(15730, -755)
-scale = Vector2(2.692, 2.692)
-texture = ExtResource("bough_soft")
+[node name="strands_17" type="Sprite2D" parent="Front"]
+position = Vector2(15746, -721)
+scale = Vector2(3.013, 3.013)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.044
 
-[node name="bough_soft11" type="Sprite2D" parent="Front"]
-position = Vector2(17103, -793)
-scale = Vector2(2.943, 2.943)
-texture = ExtResource("bough_soft")
+[node name="strands_04" type="Sprite2D" parent="Front"]
+position = Vector2(17301, -725)
+scale = Vector2(2.952, 2.952)
+texture = ExtResource("strands_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = -0.008
 
-[node name="bough_soft12" type="Sprite2D" parent="Front"]
-position = Vector2(19293, -766)
-scale = Vector2(-2.613, 2.613)
-texture = ExtResource("bough_soft")
+[node name="strands_05" type="Sprite2D" parent="Front"]
+position = Vector2(19108, -746)
+scale = Vector2(2.944, 2.944)
+texture = ExtResource("strands_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.026
 
-[node name="bough_soft13" type="Sprite2D" parent="Front"]
-position = Vector2(26528, 396)
-scale = Vector2(2.675, 2.675)
-texture = ExtResource("bough_soft")
+[node name="strands_06" type="Sprite2D" parent="Front"]
+position = Vector2(20749, -703)
+scale = Vector2(2.730, 2.730)
+texture = ExtResource("strands_0")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.044
 
-[node name="bough_soft14" type="Sprite2D" parent="Front"]
-position = Vector2(29768, 436)
-scale = Vector2(2.851, 2.851)
-texture = ExtResource("bough_soft")
+[node name="strands_18" type="Sprite2D" parent="Front"]
+position = Vector2(26178, 465)
+scale = Vector2(3.219, 3.219)
+texture = ExtResource("strands_1")
 centered = false
-offset = Vector2(-324, -24)
+offset = Vector2(-274, -24)
 material = SubResource("m56")
-rotation = 0.029
+
+[node name="strands_19" type="Sprite2D" parent="Front"]
+position = Vector2(29614, 474)
+scale = Vector2(3.020, 3.020)
+texture = ExtResource("strands_1")
+centered = false
+offset = Vector2(-274, -24)
+material = SubResource("m56")
 
 [node name="tuft_1_soft" type="Sprite2D" parent="Front"]
 position = Vector2(-3500, 1381)
-scale = Vector2(5.005, 5.005)
+scale = Vector2(-4.748, 4.748)
 texture = ExtResource("tuft_1_soft")
 centered = false
 offset = Vector2(-61, -76)
@@ -7367,31 +7362,31 @@ material = SubResource("m57")
 
 [node name="tuft_1_soft2" type="Sprite2D" parent="Front"]
 position = Vector2(-332, 1394)
-scale = Vector2(-5.133, 5.133)
+scale = Vector2(-4.431, 4.431)
 texture = ExtResource("tuft_1_soft")
 centered = false
 offset = Vector2(-61, -76)
 material = SubResource("m57")
 
-[node name="fern_0_soft" type="Sprite2D" parent="Front"]
-position = Vector2(3760, 1385)
-scale = Vector2(-5.272, 5.272)
-texture = ExtResource("fern_0_soft")
-centered = false
-offset = Vector2(-94, -119)
-material = SubResource("m57")
-
 [node name="tuft_0_soft" type="Sprite2D" parent="Front"]
-position = Vector2(6796, 711)
-scale = Vector2(-5.250, 5.250)
+position = Vector2(3760, 1385)
+scale = Vector2(-4.907, 4.907)
 texture = ExtResource("tuft_0_soft")
 centered = false
 offset = Vector2(-61, -76)
 material = SubResource("m57")
 
+[node name="fern_0_soft" type="Sprite2D" parent="Front"]
+position = Vector2(6796, 711)
+scale = Vector2(4.436, 4.436)
+texture = ExtResource("fern_0_soft")
+centered = false
+offset = Vector2(-94, -119)
+material = SubResource("m57")
+
 [node name="tuft_0_soft2" type="Sprite2D" parent="Front"]
 position = Vector2(10624, 755)
-scale = Vector2(4.412, 4.412)
+scale = Vector2(-4.379, 4.379)
 texture = ExtResource("tuft_0_soft")
 centered = false
 offset = Vector2(-61, -76)
@@ -7399,7 +7394,7 @@ material = SubResource("m57")
 
 [node name="fern_0_soft2" type="Sprite2D" parent="Front"]
 position = Vector2(26200, 1996)
-scale = Vector2(-4.940, 4.940)
+scale = Vector2(-5.172, 5.172)
 texture = ExtResource("fern_0_soft")
 centered = false
 offset = Vector2(-94, -119)

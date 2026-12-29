@@ -133,7 +133,7 @@ func _draw_it(ground: float, delta: float) -> void:
 		if _step[i] >= 1.0:
 			_step[i] -= 1.0
 			_old[i] = _feet[i]
-			if absf(want - _feet[i].x) > 60.0: Sound.play(&"far", 0.05 + 0.18 * exp(-absf(hip.x - world.traveller.position.x) / 900.0), 0.55, 2)
+			if absf(want - _feet[i].x) > 60.0: _foot(_old[i], hip)
 		var u := smoothstep(0.0, 0.42, _step[i])
 		var x := lerpf(_old[i].x, want + 130.0 * signf(want - _old[i].x) * minf(1.0, absf(want - _old[i].x) / 200.0), u)
 		_feet[i] = Vector2(x, ground - 60.0 - 150.0 * sin(PI * u))
@@ -151,3 +151,9 @@ func _draw_it(ground: float, delta: float) -> void:
 	_pool.modulate = Color(tint, 0.20 + 0.25 * alarm)
 	_beam.polygon = PackedVector2Array([_head + Vector2(-12, 10), _head + Vector2(12, 10), Vector2(beam_x + 215.0, ground + 6.0), Vector2(beam_x - 215.0, ground + 6.0)])
 	_beam.vertex_colors = PackedColorArray([Color(tint, 0.34), Color(tint, 0.34), Color(tint, 0.05 + 0.10 * alarm), Color(tint, 0.05 + 0.10 * alarm)])
+
+
+## One of its legs comes up: old wood, from where the leg is. Far off in the other chapters it is only a sound in the distance.
+func _foot(at: Vector2, hip: Vector2) -> void:
+	if distant: return Sound.play(&"far", 0.05 + 0.18 * exp(-absf(hip.x - world.traveller.position.x) / 900.0), 0.55, 2)
+	Sound.play_at(&"joint", at + Vector2(0, -260), 0.42, randf_range(0.75, 0.9), 4, 1500.0)

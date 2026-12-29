@@ -324,5 +324,247 @@
   "recordings": {
    "gate_sink.mp3": "NCFpEQbFjrekueqGusKw"
   }
+ },
+ "Calm wide river lapping softly against an earthy bank and reeds, small irregular ripples, close, no birds, no wind, no boats, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_bank"
+  ],
+  "recordings": {
+   "air_bank.mp3": "FQ7sZ76MMLetDZNzq4zi"
+  }
+ },
+ "River rapids rushing over rocks, steady broad churning water with some depth, no birds, no voices, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_rapids"
+  ],
+  "recordings": {
+   "air_rapids.mp3": "EtTNkdG3H1nYhOG7UmZR"
+  }
+ },
+ "Large waterfall plunging into a deep pool, steady deep roar with a soft misty hiss on top, heard from nearby, no birds, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_falls"
+  ],
+  "recordings": {
+   "air_falls.mp3": "FtcWa8X71OPagLoRT0ng"
+  }
+ },
+ "Gentle wind in a tall bamboo grove, high papery leaf hiss, now and then a soft low hollow tone from the stems, no birds, no insects, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_bamboo"
+  ],
+  "recordings": {
+   "air_bamboo.mp3": "x0uwjlg6DPdMotqKFz2p"
+  }
+ },
+ "Steady monsoon rain falling on broad forest leaves and wooden boards, soft dense patter, no thunder, no wind gusts, no voices, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_rain"
+  ],
+  "recordings": {
+   "air_rain.mp3": "FT07wDhGYWmVsyzIVuQs"
+  }
+ },
+ "Quiet Indian forest at night, soft even crickets some distance away, a few small frogs far off, warm still air, no birds, no wind, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_night"
+  ],
+  "recordings": {
+   "air_night.mp3": "4p368jVXk4cUT8rJEX2y"
+  }
+ },
+ "Thin high airy wind far above the trees at night, soft and empty, very light, no whistling, no leaves, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_high"
+  ],
+  "recordings": {
+   "air_high.mp3": "P7BTqTM7Bv1j1aXIDHMq"
+  }
+ },
+ "One roll of distant thunder over hills, low and long, slowly dying away, no rain, no crack": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "far_thunder_0",
+   "far_thunder_1"
+  ],
+  "recordings": {
+   "far_thunder_0.mp3": "VUq5NG63YHIIQ4DYedEX",
+   "far_thunder_1.mp3": "ws0w1Zti1oRVwkS6Glfo"
+  }
+ },
+ "One close thunderclap, short dry crack then a deep long rumble rolling away, no rain": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "near_thunder_0",
+   "near_thunder_1"
+  ],
+  "recordings": {
+   "near_thunder_0.mp3": "M0VeLycY99iCK96JDGRD",
+   "near_thunder_1.mp3": "q4cWhBAykxvV3j5qrgsy"
+  }
+ },
+ "Small Indian village at work heard from a distance, a stone hand mill turning slowly, clay pots set down, hens, a goat, people far away without understandable words, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_village"
+  ],
+  "recordings": {
+   "air_village.mp3": "tDnCTeVtYeFkDu6XeXoD"
+  }
+ },
+ "Inside the hollow trunk of a huge old tree, very low slow wooden creaking like long breaths, deep, close, quiet, no knocks, no wind outside, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "heart_open",
+   "joint_0",
+   "joint_1",
+   "joint_2",
+   "joint_3"
+  ],
+  "recordings": {
+   "trunk_b.mp3": "8mmfLnamLHUSZGALTVXx",
+   "trunk_a.mp3": "MoDsS1GCePa2uPOGj0kw"
+  }
+ },
+ "Brown wood owl, one long low hoot, far away in a quiet forest at night, natural field recording, nothing else": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "owl_0",
+   "owl_1"
+  ],
+  "recordings": {
+   "owl_0.mp3": "kSgrXstCWdadSp7Gh2Qa",
+   "owl_1.mp3": "sIE3mYBD3iVn0zo93CuB"
+  }
+ },
+ "Very large gentle old creature calling once under water, one low long soft tone that bends slowly downward, distant, muffled, not a whale song, nothing else": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "call_0",
+   "call_1"
+  ],
+  "recordings": {
+   "fish_0.mp3": "17v1SgOdOltGuVz8mZAI",
+   "fish_1.mp3": "0DjhwlgOKtZWM1jWaFff"
+  }
+ },
+ "Large wet flower petals unfolding slowly, soft rubbery stretching, tiny water drops falling back into a pond, very close, quiet": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "lotus"
+  ],
+  "recordings": {
+   "lotus.mp3": "e83Ccg0P0prroDbqzSGX"
+  }
+ },
+ "Low lonely wind passing through gaps in broken mud walls and an empty doorway, dry, quiet, no whistling, no birds, no voices, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "air_ruin"
+  ],
+  "recordings": {
+   "air_ruin.mp3": "eApKmcYbAseZhaOfeGMI"
+  }
+ },
+ "Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "wade_0",
+   "wade_1",
+   "wade_2",
+   "wade_3",
+   "wade_4",
+   "wade_5"
+  ],
+  "recordings": {
+   "steps_water.mp3": "CqCYmd1PqofHR8DhWh5s"
+  }
+ },
+ "Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "clack_0",
+   "clack_1",
+   "clack_2",
+   "clack_3"
+  ],
+  "recordings": {
+   "clacks.mp3": "hIyIqQFAqPddYhBH9mkv"
+  }
+ },
+ "Heavy stone slab dragged slowly across a stone floor in one long movement, deep grinding, grit, comes softly to rest, no bang": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "stone_drag"
+  ],
+  "recordings": {
+   "stone_drag.mp3": "CcyPg8zM9Uhbl11GncqO"
+  }
+ },
+ "Something very large and wooden opens slowly inside a hollow tree, deep straining timber giving way, then one long soft rush of released air, no impact, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "heart_open"
+  ],
+  "recordings": {
+   "heart_open.mp3": "7EBfgHj5gAtpRbwjsogL"
+  }
+ },
+ "Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-29",
+  "plan": "Starter (paid)",
+  "files": [
+   "remember_in",
+   "remember_out"
+  ],
+  "recordings": {
+   "remember.mp3": "dOjbd1nolamo8fiUaOhn"
+  }
  }
 }

@@ -96,5 +96,39 @@ The mix, from film: the forest −21 to −30 dB, the petal scene down to about 
 
 Tests: `tests/opening.gd` (12), `tests/place.gd` (22). It found that a long rest would have kept the forest quiet for long after she walked on; corrected.
 
-## Chapters 2 to 6
-Wait for the lead's word on Chapter 1, as the task says.
+## All other levels (0.31, 29 Dec 2026)
+
+The lead: "the mix is clean now", "make changes to other levels now". The full mix of 0.29 is written down in [SOUND_MIX_FULL.md](SOUND_MIX_FULL.md).
+
+**The mix.** Ten levels, 46 places, `tests/mix.gd`: 5.2 layers at once on average before, 1.4 now; at most 3. Every level has its own air, ground underfoot, rests and arrivals (`_set_the_place` in each).
+
+| Level | Air | What is new to hear | Moment |
+|---|---|---|---|
+| The Lamp Road | night, soft crickets, a far owl | the stream from its nearest point | the picture opens at the pit and the stream |
+| 2 The River's Memory | bank, gorge, painted well, grey lake, rapids | falls and banks where they are; steps in shallow water; lotus | the old fish calls once in the dark; nothing at all, then the river; the still water in silence |
+| The Water Stairs | morning wood | the one water is heard from the pool it is in, and where it pours | a silence before she lets it go |
+| 3 The Bamboo Realm | wind in bamboo, then rain | canes that touch; thunder near and far, the rain steps back for it | over the gorge no hooves; after the moth birds join cane by cane |
+| The Ridge of Winds | its one wind | dry grass underfoot | none new |
+| 4 The Spirit Woods | night, hollow, high star wind | moonflowers turn, the light goes on from flower to flower | the sky road with only wind |
+| The Night Garden | night, then hardly anything | the bowl that keeps her light can be heard softly | silence before the garden opens |
+| 5 The Lost Patterns | wind through broken walls | remembering turns it into the village at work, and the ground into swept earth; the Watcher's joints from where its legs are | the first memory opens the picture; the brush is heard on the wall again |
+| The Stepped Well | wind, cave, height | an echo that grows with depth; how high the water stands | silence before the water returns |
+| 6 The Heart of the Mahua | hollow wood, high air, morning | creaks far up in the trunk; the grey from below | silence, then the heart; her hum nearly alone; birds one kind after another |
+
+**Baghdev.** Nothing was added. Two old faults were found and corrected: a sound from before his scene still rang as he appeared (he now comes two seconds later, after it has ended), and far-away boughs of light rustled into his silence. `tests/moments.gd` listens for fourteen seconds: no bed, no single sound.
+
+**Picture.** The earth is painted down to where the camera stops in all nine levels that had flat dark fills. The memory wall (Chapter 5, the well) is an old wall now: fallen plaster, cracks, rain, and faint ghosts of the four paintings that come back. The heart has volume. Clouds in dry brush over the crown, blue at night, gold at dawn. Foregrounds: hanging shoots at the river, near canes in the bamboo, bare twigs in the night.
+
+**Sound made:** 21 prompts, 46 takes, 25 recordings kept, about 900 credits. One lotus take was thrown away because it fell into the rhythm of the brush; "breathing of the trunk" came out as loud creaks and is used as single creaks.
+
+**Measured** (software renderer, one machine): time per frame unchanged within the noise; pictures in memory 18 to 50 MB more per level (most: Chapter 5, 283 to 333; highest: Chapter 2, 398).
+
+**Tests:** 24 groups, no failures, among them the clumsy players of The Lamp Road and the Ridge.
+
+**Not done, and why**
+- *Chapter 2, layered flood song; Chapter 3, dawn tones in the bamboo; a wordless hum in Chapter 5:* these are music. New music is the lead's to decide.
+- *Kingfisher, rocking lily pads, rain splashes on decks, soft edges on shades, moths at her light:* new animation for each; left for a next round so that this one can be judged first.
+- *Pitch for each pool of the Water Stairs:* its place is heard instead; a pitch would have been a note.
+- *Real 2D lights:* as before.
+
+**Not known:** no person has played or heard these levels in this version.

@@ -207,6 +207,24 @@ def house(k):
     return {f"house_{k}": a, f"house_{k}_art": b}, dict(foot=g + 4, doors=[float(d - W / 2) for d in doors])
 
 
+def worn_wall():
+    """The same wall, long after: plaster come away in patches, cracks, the green of many rains, and what is left of the pigment."""
+    W, H = 2200, 1100; a, info = None, {}; r = RG(91); a = Art(W, H); plaster(a, [(0, 0), (W, 0), (W, H), (0, H)], (150, 104, 70), 78, .9); digna(a, 0, W, H - 128, 92, 1); digna(a, 0, W, H - 34, 34, 0, (SOOT, WHITE, RAMRAJ, GERU))
+    from PIL import Image
+    for n, k in (("tree", .20), ("deer", .15), ("people", .13), ("birds", .12)):          # a ghost of every painting, nearly washed away
+        g = np.asarray(Image.open(f"{os.path.dirname(os.path.abspath(__file__))}/../../game/assets/environment/village/mural_{n}.webp").convert("RGBA").resize((W, H)), np.float32); m = (g[..., 3:] / 255) * k * np.clip(ndi.zoom(r.random((12, 23)), (H / 12, W / 23), order=1)[:H, :W, None] * 1.9 - .35, 0, 1); a.px[..., :3] = (a.px[..., :3] * (1 - m) + g[..., :3] * m).astype(np.uint8)
+    b = Art(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)                        # where the plaster fell, ragged, the older mud shows, with a pale broken edge
+    f = noise(xx / 330 + 7, yy / 240 + 3, 1) * .60 + noise(xx / 90 + 2, yy / 74 + 9, 2) * .28 + noise(xx / 22, yy / 20, 3) * .12; f += .10 * np.abs(yy / H - .5) + .05 * np.abs(xx / W - .5); cut = float(np.quantile(f, .875)); gone = step(cut, cut + .006, f)[..., None]; rim = (step(cut - .016, cut - .004, f) - step(cut, cut + .006, f))[..., None].clip(0, 1); lit = np.gradient(f, axis=0)[..., None] < 0
+    old = np.array((108, 72, 48)) * (.78 + .44 * noise(xx / 17, yy / 9, 4))[..., None]; hollow = 1 - .35 * (step(cut, cut + .03, f) - step(cut + .03, cut + .07, f)).clip(0, 1)[..., None]; px = a.px[..., :3].astype(np.float32); px = px * (1 - gone) + old * hollow * gone; px = px * (1 - rim * .7) + np.where(lit, np.array((214, 172, 124)), np.array((60, 36, 24))) * rim * .7; a.px[..., :3] = px.clip(0, 255).astype(np.uint8)
+    for _ in range(9):                                                                 # cracks: long, thin, wandering down
+        x, y, t = r.uniform(0, W), r.uniform(0, H * .35), r.uniform(1.2, 1.9); Q = [(x, y)]
+        for q in range(int(r.integers(14, 34))): t = float(np.clip(t + r.normal(0, .28), .7, 2.4)); n = r.uniform(12, 30); x += math.cos(t) * n; y += math.sin(t) * n; Q.append((x, y))
+        b.brush(np.array(Q) + np.array([2, 1.5]), [2, 2, .8], (206, 160, 112), .35); b.brush(np.array(Q), [2.6, 2.2, .7], (48, 28, 18), .7)
+    for _ in range(90): x = r.uniform(0, W); n = r.uniform(60, 420); b.brush(np.array([[x, 0], [x + r.normal(0, 6), n * .5], [x + r.normal(0, 9), n]]), [r.uniform(8, 30), 16, 3], (74, 84, 44) if r.random() < .6 else (52, 38, 30), .17)      # the rains
+    for _ in range(260): x = r.uniform(0, W); y = H - abs(r.normal(0, 90)); b.brush(np.array([[x, y], [x + r.normal(0, 10), y - 18]]), [7, 3], (86, 98, 42), .35)
+    a.over(b); shade(a, [(0, 0), (W, 0), (W, H), (0, H)], .34, .20); return {"mural_worn": a}, {}
+
+
 def mural():
     """The great wall painting the opening starts on. The wall, then four paintings that arrive one after another."""
     W, H = 2200, 1100; wall = Art(W, H); plaster(wall, [(0, 0), (W, 0), (W, H), (0, H)], (196, 126, 74), 77, .9); digna(wall, 0, W, H - 128, 92, 1); digna(wall, 0, W, H - 34, 34, 0, (SOOT, WHITE, RAMRAJ, GERU)); shade(wall, [(0, 0), (W, 0), (W, H), (0, H)], .30, .06)
@@ -362,7 +380,7 @@ def ground():
     return out, info
 
 
-JOBS = {**{f"house_{k}": (house, k) for k in range(3)}, "mural": (mural,), "people": (people,), "cow": (cow,), **{k: (small, k) for k in ("pots", "kothi", "mat", "mat_empty", "fence", "cot", "shed", "lamp", "hen")}, "earth": (ground,)}
+JOBS = {**{f"house_{k}": (house, k) for k in range(3)}, "mural": (mural,), "worn": (worn_wall,), "people": (people,), "cow": (cow,), **{k: (small, k) for k in ("pots", "kothi", "mat", "mat_empty", "fence", "cot", "shed", "lamp", "hen")}, "earth": (ground,)}
 
 
 def run(name):

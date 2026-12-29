@@ -94,8 +94,26 @@ func _ready() -> void:
 	traveller.glide_fall = 420.0                          # the air is still here: the scarf finds little to hold
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo"]
 	traveller.bloomed.connect(func() -> void: _flash = 2.8; _flash_at = traveller.position + Vector2(0, -90))
+	_set_the_place()
 	begin("The Spirit Woods", "Chapter Four")
 	glow = 1.0 if light_index >= 0 else 0.0
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.wild = true
+	scene_air = &"air_night"
+	place.surfaces = [[-900, 15150, &"moss"], [15150, 21150, &"light"], [21150, 28400, &"moss"]]
+	place.zones = [
+		{from = -2000.0, to = 9700.0, ease = 900.0, beds = {&"air_night": 0.85}, details = [place.OWL, place.TWIG, place.TWIG]},
+		{from = 9700.0, to = 13250.0, ease = 700.0, beds = {&"air_cave": 0.45, &"air_night": 0.30}, room = Vector2(0.20, 0.75), details = [place.DRIP]},
+		{from = 13250.0, to = 15100.0, ease = 700.0, beds = {&"air_night": 0.75}, details = [place.OWL]},
+		{from = 15100.0, to = 21200.0, ease = 900.0, beds = {&"air_high": 0.75}, details = []},            # high up there is only wind
+		{from = 21200.0, to = 28600.0, ease = 700.0, beds = {&"air_night": 0.75}, details = [place.OWL], when = func() -> float: return 0.0 if silent or _morning > 0.0 else 1.0},
+		{from = 21200.0, to = 28600.0, ease = 700.0, beds = {&"air_dawn": 0.75}, details = [place.BIRDS], when = func() -> float: return _morning}]
+	place.frames = [{from = 10300.0, to = 12800.0, ease = 800.0, zoom = 0.95}]
+	place.arrivals = [{at = 9750.0, zoom = 0.88, seconds = 5.0}, {at = 15120.0, zoom = 0.86, seconds = 5.0}]
 
 
 func _argument(arg: String) -> void:
@@ -312,7 +330,7 @@ func _send(delta: float) -> void:
 func _open_bud() -> void:
 	bud_open = true
 	_settle()
-	Sound.play(&"wake", 0.8, 1.1)
+	Sound.play_at(&"lotus", FAR_BUD, 1.0, 0.8, 0, 2200.0)
 	let_go(FAR_BUD, 5)
 	bloom.wave(FAR_BUD.x, 1500.0, 1100.0)
 	_joy = 3.0
@@ -328,6 +346,7 @@ func _mirrors() -> void:
 		var deg: float = FLOWERS[i][1][turned[i]]
 		var h := _heads[i]
 		h.rotation = lerp_angle(h.rotation, deg_to_rad(deg), 0.14)
+		if awake and h.frame == 0 and i > 0 and not gate_open: Sound.play_at(&"flower", at, 0.4, 0.7 + 0.2 * i)          # the light goes on from flower to flower
 		h.frame = 1 if awake or gate_open else 0
 		var ray := _rays[i]
 		ray.visible = awake
@@ -346,10 +365,10 @@ func _mirrors() -> void:
 func _open_gate() -> void:
 	gate_open = true
 	_moment(Vector2(12800, 420), 0.82)
-	Sound.play(&"wake", 0.8)
+	Sound.play(&"lotus", 1.0, 0.75, 0, 2)
 	let_go(GATE_BUD, 4)
 	await wait(0.7)
-	Sound.play(&"grow", 0.9, 0.85)
+	Sound.play(&"gate_sink", 0.7, 1.05, 0, 2)
 	shake(5.0, 2.2)
 	var t := create_tween()
 	t.tween_property($Path/Gate, ^"position:y", $Path/Gate.position.y + 520.0, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
@@ -381,7 +400,7 @@ func _sky_road(delta: float) -> void:
 		var s := _steps[i]
 		var st: Array = STEPS[i]
 		if on and her.x > float(st[0]) - 760.0 and s.left > 0.0 and her.x < float(st[1]) + 500.0:
-			if s.up <= 0.0: Sound.play(&"openair", 0.30, randf_range(1.2, 1.6)); let_go(Vector2(st[0] + 60.0, st[2]), 0)
+			if s.up <= 0.0: Sound.play(&"openair", 0.16, randf_range(1.2, 1.6), 0, 0); let_go(Vector2(st[0] + 60.0, st[2]), 0)
 			s.up = minf(1.0, s.up + delta * 3.4)
 		else: s.up = maxf(0.0, s.up - delta * 2.2)
 		if traveller.is_on_floor() and her.x > float(st[0]) - 20.0 and her.x < float(st[1]) + 20.0 and absf(her.y - float(st[2])) < 14.0: s.touched = true
@@ -437,9 +456,9 @@ func _process(delta: float) -> void:
 func _beds() -> void:
 	var on := _running()
 	Sound.night = 1.0 - _morning
-	Sound.bed(&"forest", 0.0 if silent else (0.40 if on else 0.60))                    # when he is near there is no sound at all
-	Sound.bed(&"deep", 0.35 * smoothstep(9700.0, 10400.0, traveller.position.x) * (1.0 - smoothstep(12900.0, 13400.0, traveller.position.x)))
-	Sound.bed(&"breath", 0.7 if _windy(traveller.position.x) else (0.55 * clampf(traveller.velocity.length() / 430.0, 0.3, 1.0) if on else 0.0))          # high up there is only wind
+	place.wild = not silent
+	if silent: place.rest = 0.0; place._stood = 0.0
+	Sound.bed(&"breath", 0.6 if _windy(traveller.position.x) else (0.35 * clampf(traveller.velocity.length() / 430.0, 0.3, 1.0) if on else 0.0))
 
 
 ## She lets her light go, and the woods keep it. Then every sound stops, and he is there.
@@ -450,14 +469,14 @@ func _the_quiet() -> void:
 	await wait(0.8)
 	if _ending <= 0.0:
 		_ending = 1.0
-		Sound.play(&"memory", 0.45)
+		Sound.play(&"memory", 0.45, 1.25)                    # and it is over before he is there
 		for i in 26:
 			var s := spot(Vector2(22080.0 + (i * 211) % 1720, 40.0 + (i * 97) % 500), Vector2(26, 26), Color(1.4, 1.5, 0.7, 0.0))
 			s.create_tween().tween_property(s, ^"modulate:a", 0.75, 0.9)
 			if i % 4 == 0: let_go(s.position, 1)
 			bloom.wave(s.position.x, 500.0, 500.0)
 			await wait(0.17)
-		await wait(3.4)
+		await wait(5.4)
 	baghdev.facing = -1.0
 	baghdev.here = true
 	await wait(1.6)                                      # nothing moves, nothing sounds
@@ -560,7 +579,6 @@ func _first_light() -> void:
 	Sound.play(&"feather", 0.4)
 	await wait(1.4)
 	silent = false
-	Sound.play(&"sing", 0.5)
 	_morning = 1.0
 	bloom.wave(27700.0, 1500.0, 420.0)
 	await wait(4.2)
@@ -598,8 +616,7 @@ func _touch(what: StringName) -> void:
 	elif String(what).begins_with("flower"):
 		var i := String(what).trim_prefix("flower").to_int()
 		turned[i] = (turned[i] + 1) % 3
-		Sound.play(&"grow", 0.35, 1.6)
-		Sound.play(&"creak", 0.35, 1.3)
+		Sound.play(&"lotus", 0.75, 1.25)
 
 
 func _own_hint() -> StringName:

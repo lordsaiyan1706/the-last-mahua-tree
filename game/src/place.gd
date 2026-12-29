@@ -5,13 +5,23 @@ extends Node
 ##
 ##   surfaces   [[from, to, &"moss"], ...]          what the open ground is made of (first that fits; bodies called Bough, Log, Bridge are wood)
 ##   zones      [{from, to, ease, beds = {air_dawn = 0.6}, room = Vector2(wet, size), details = [{sound, of, every = Vector2(min, max), loud}]}, ...]
+##              also: when = a Callable that says how much of it there is now, 0..1; room may be a Callable too
 ##   frames     [{from, to, ease, zoom, look = Vector2}, ...]      how the picture is composed there: zoom multiplies, look moves it (px)
 ##   spare      true: few sounds, one at a time, and rests between them. Everything that would only decorate keeps silent
 ##   arrivals   [{at, zoom, seconds}, ...]                        the picture opens for a moment when she first comes there
 
-const STEPS := {&"moss": [6, 0.95], &"leaf": [6, 0.75], &"stone": [6, 0.95], &"wood": [5, 0.80], &"grass": [5, 0.65], &"earth": [5, 0.36]}      # how many takes, how loud
-const FILE := {&"earth": &"step"}
-const LANDS := {&"moss": &"land_moss", &"leaf": &"land_moss", &"grass": &"land_moss", &"earth": &"land_moss", &"stone": &"land_stone", &"wood": &"land_wood"}
+const STEPS := {&"moss": [6, 0.95], &"leaf": [6, 0.75], &"stone": [6, 0.95], &"wood": [5, 0.80], &"grass": [5, 0.65], &"earth": [5, 0.36], &"water": [6, 0.80], &"light": [6, 0.30]}      # how many takes, how loud
+const FILE := {&"earth": &"step", &"water": &"wade", &"light": &"moss"}
+const WOOD: Array[String] = ["Bough", "Log", "Bridge", "Lift", "Span", "Deck", "Perch", "Limb", "Cart", "Tree", "Passage", "Balance"]
+const STONE: Array[String] = ["Stone", "Rock", "Slab", "Cube", "Rubble", "Broken"]
+# single sounds that any place can use
+const BIRDS := {sound = &"song", of = 3, every = Vector2(9, 22), loud = 0.30, up = -330.0, living = true}
+const TWIG := {sound = &"twig", of = 3, every = Vector2(14, 30), loud = 0.24, up = 120.0}
+const DRIP := {sound = &"drip", of = 5, every = Vector2(3.4, 11.0), loud = 0.42, up = -60.0}
+const CLACK := {sound = &"clack", of = 4, every = Vector2(9, 24), loud = 0.34, up = -160.0}
+const OWL := {sound = &"owl", of = 2, every = Vector2(26, 55), loud = 0.26, up = -380.0, reach = 1900.0}
+const CREAK := {sound = &"joint", of = 4, every = Vector2(16, 38), loud = 0.20, up = -260.0, reach = 1900.0}
+const LANDS := {&"moss": &"land_moss", &"leaf": &"land_moss", &"grass": &"land_moss", &"earth": &"land_moss", &"stone": &"land_stone", &"wood": &"land_wood", &"water": &"land_moss", &"light": &"land_moss"}
 const DUST := {&"moss": Color(0.50, 0.60, 0.26), &"leaf": Color(0.80, 0.54, 0.26), &"stone": Color(0.74, 0.70, 0.62), &"wood": Color(0.60, 0.44, 0.28)}
 
 var world: Node2D
@@ -46,6 +56,7 @@ var _used: Array[StringName] = []
 
 func surface() -> StringName:
 	var she: Traveller = world.traveller
+	if she.water != null and she.position.y > she.water.surface() + 5.0: return &"water"
 	var q := PhysicsRayQueryParameters2D.create(she.position + Vector2(0, -30), she.position + Vector2(0, 60))
 	q.exclude = [she.get_rid()]
 	var hit := world.get_world_2d().direct_space_state.intersect_ray(q)
@@ -55,9 +66,9 @@ func surface() -> StringName:
 		var name_of := String(body.name)
 		if body is CollisionObject2D:
 			var owner_id := (body as CollisionObject2D).shape_find_owner(hit.shape)
-			name_of += " " + String(((body as CollisionObject2D).shape_owner_get_owner(owner_id) as Node).name)
-		for wood: String in ["Bough", "Log", "Bridge", "Lift"]: if name_of.contains(wood): return &"wood"
-		if name_of.contains("Stone"): return &"stone"
+			name_of += " " + String(((body as CollisionObject2D).shape_owner_get_owner(owner_id) as Node).name) + " " + String(body.get_parent().name)
+		for n in WOOD: if name_of.contains(n): return &"wood"
+		for n in STONE: if name_of.contains(n): return &"stone"
 	for s: Array in surfaces: if she.position.x >= s[0] and she.position.x < s[1]: return s[2]
 	return &"earth"
 
@@ -70,6 +81,7 @@ func step(strength: float) -> void:
 func land(impact: float, hard: float) -> void:
 	var s := surface()
 	Sound.play(LANDS[s], clampf(impact / 1000.0, 0.14, 0.8), lerpf(1.14, 0.90, hard) * randf_range(0.96, 1.04), 3)
+	if s == &"water": Sound.play(&"splash", 0.12 + 0.3 * hard, 1.15)
 	if s == &"leaf": Sound.play(&"leaf", 0.3 + 0.5 * hard, 0.85, 6)
 	if hard > (0.6 if spare else 0.25): Sound.play(&"basket", 0.25 + 0.4 * hard, randf_range(0.9, 1.05), 5, 0)
 
@@ -147,18 +159,19 @@ func _hear(delta: float) -> void:
 	var most := 0.0
 	var here := {}
 	for z in zones:
-		var w := within(z, x)
+		var w := within(z, x) * (clampf((z.when as Callable).call(), 0.0, 1.0) if z.has("when") else 1.0)
 		for b: StringName in z.beds: beds[b] = maxf(beds.get(b, 0.0), float(z.beds[b]) * sqrt(w))          # equal power where two places meet
-		var r: Vector2 = z.get("room", Vector2(0.0, 0.5))
+		var r: Vector2 = z.room.call() if z.get("room") is Callable else z.get("room", Vector2(0.0, 0.5))
 		if r.x * w > walls.x: walls = Vector2(r.x * w, r.y)
 		if w > most: most = w; here = z
 	for b in _used: if not beds.has(b): Sound.bed(b, 0.0)
 	_used.clear()
 	for b: StringName in beds:
 		_used.append(b)
-		Sound.bed(b, beds[b] * life * lerpf(1.0, 0.22, rest) * (1.0 + 0.8 * breeze))
+		Sound.bed(b, beds[b] * life * (0.45 if world.traveller.head_under else 1.0) * lerpf(1.0, 0.22, rest) * (1.0 + 0.8 * breeze))
 	Sound.room(walls.x, walls.y)
 	_next_detail -= delta
+	if world.traveller.head_under or world.traveller.mounted: return
 	if _next_detail > 0.0 or here.is_empty() or most < 0.6 or life < 0.7 or rest > 0.05: return
 	var things: Array = here.get("details", [])
 	if things.is_empty(): return
@@ -196,9 +209,27 @@ func hush(to: float, seconds: float) -> void:
 
 
 func frame(delta: float) -> void:
+	Sound.spare = spare
+	Sound.hurry = 3.2 if life_wish < 0.2 else 0.0
 	_frame(delta)
 	_wind(delta)
 	_hear(delta)
 
 
-func _exit_tree() -> void: RenderingServer.global_shader_parameter_set(&"gust", Vector2(1e9, 0.0))
+func _exit_tree() -> void:
+	Sound.spare = false
+	Sound.hurry = 0.0
+	RenderingServer.global_shader_parameter_set(&"gust", Vector2(1e9, 0.0))
+
+
+## Quiet for so long, and then the place again. For after something that matters.
+func breathe_out(seconds: float, down := 1.5, back := 7.0) -> void:
+	hush(0.0, down)
+	await world.get_tree().create_timer(down + seconds, false, true).timeout
+	if life_wish == 0.0: hush(1.0, back)
+
+
+## Water along a stretch sounds from its nearest point.
+func along(it: Dictionary, from: float, to: float, y: float, loud: float) -> void:
+	it.at = Vector2(clampf(world.traveller.position.x, from, to), y)
+	it.loud = loud * life * lerpf(1.0, 0.4, rest)

@@ -66,7 +66,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/well/arcade.webp" id="arcade"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/pillar_0.webp" id="pillar_0"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/slab_now.webp" id="slab_now"]
-[ext_resource type="Texture2D" path="res://assets/environment/village/mural_wall.webp" id="mural_wall"]
+[ext_resource type="Texture2D" path="res://assets/environment/village/mural_worn.webp" id="mural_worn"]
 [ext_resource type="Texture2D" path="res://assets/environment/village/mural_deer.webp" id="mural_deer"]
 [ext_resource type="Shader" path="res://shaders/grow.gdshader" id="s_grow"]
 [ext_resource type="Texture2D" path="res://assets/environment/village/mural_people.webp" id="mural_people"]
@@ -3724,9 +3724,9 @@ position = Vector2(6330, -2700)
 scale = Vector2(0.72, 0.64)
 
 [node name="Stone" type="Sprite2D" parent="Patterns"]
-texture = ExtResource("mural_wall")
+texture = ExtResource("mural_worn")
 centered = false
-modulate = Color(0.30, 0.30, 0.31, 1)
+modulate = Color(0.66, 0.66, 0.68, 1)
 
 [node name="Deer" type="Sprite2D" parent="Patterns"]
 texture = ExtResource("mural_deer")
