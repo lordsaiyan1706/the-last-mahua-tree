@@ -132,9 +132,13 @@ func west() -> void:
 	await check(she.scarf_awake and game._shy != null, "the scarf wakes, and a deer comes")
 	await frames(200)
 	await check(absf(game._shy.position.x - 1700.0) < 40.0, "it stands and looks at her")
+	var s: Node = get_node(^"/root/Sound")
+	await check(s._loud[&"deer_near"] > 0.12, "the music near it has begun (%.2f)" % s._loud[&"deer_near"])
 	if "--bold" in OS.get_cmdline_user_args():                # she runs at it
 		await run(1300)
 		await check(game._shy == null or not game._shy.gentle, "she runs at it, and it bolts")
+		await frames(60)
+		await check(s._loud[&"deer_near"] < 0.05, "and the music is gone (%.2f)" % s._loud[&"deer_near"])
 		await run(700)
 		await frames(120)
 		await check(not is_instance_valid(game._shy) or game._shy.position.x < 100.0, "gone, by the same way")
@@ -143,6 +147,8 @@ func west() -> void:
 	Input.action_press(&"walk")
 	await run(1900, [], 8.0)
 	await frames(80)
+	print("        near it, walking: %.2f" % s._loud[&"deer_near"])
+	await check(s._loud[&"deer_near"] > 0.2, "walking, the music stays with them")
 	await check(game._shy.gentle and game._shy.position.x < 1300.0, "she walks; it goes on ahead, and waits")
 	Input.action_release(&"walk")
 	await run(300)
@@ -156,6 +162,8 @@ func west() -> void:
 	await check(she.position.y < 1245.0 and she.is_on_floor(), "its breath lifts her onto the bank")
 	await run(-2200)
 	await check(game.near_wall and not game.old_wall, "there is something on the wall")
+	print("        air %.2f, morning %.2f, jars %.2f, thrush %.2f, deer %.2f" % [s._loud[&"air_hidden"], s._loud[&"air_dawn"], game._jars.loud, game._thrush.loud, s._loud[&"deer_near"]])
+	await check(s._loud[&"air_hidden"] > 0.5 and s._loud[&"air_dawn"] < 0.1 and s._places.any(func(p: Dictionary) -> bool: return is_same(p.thing, game._thrush)), "another air behind the leaves, and one bird in it")
 	await touch()
 	await frames(200)
 	await check(game.old_wall and game.page._card != null and not she.held and not game.busy, "it wakes under her hand; a card, and she is free to go")
@@ -167,6 +175,8 @@ func west() -> void:
 	await run(700, [-1300])
 	await frames(90)
 	await check(she.position.x > 600.0 and game.west > -900.0, "and back out again")
+	await frames(120)
+	await check(s._loud[&"air_dawn"] > 0.4 and game._thrush.loud < 0.1, "into the morning she knows")
 
 
 const WEST_AIR := -1050.0

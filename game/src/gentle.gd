@@ -10,7 +10,7 @@ var _way := 1.0
 var _tall := 1.0
 var _roam := 0.0
 ## The voice of the one you see: sound, how many takes, how loud, how high. The others keep still, as they do.
-const VOICE := {"langur": [&"langur", 3, 0.42, 1.0], "peacock": [&"peafowl", 2, 0.36, 1.0], "stag": [&"snort", 3, 0.30, 0.9], "fawn": [&"snort", 3, 0.18, 1.3], "finch": [&"song", 3, 0.24, 1.0], "parrot": [&"song", 3, 0.22, 1.12]}
+const VOICE := {"langur": [&"langur", 3, 0.42, 1.0], "peacock": [&"peafowl", 2, 0.36, 1.0], "stag": [&"snort", 3, 0.30, 0.9], "fawn": [&"deer_call", 4, 0.34, 1.12], "finch": [&"song", 3, 0.24, 1.0], "parrot": [&"song", 3, 0.22, 1.12]}
 static var _spoke := -100000             # they do not talk over each other
 var _voice: Array = []
 var _met := false

@@ -21,6 +21,15 @@ func _go() -> void:
 	s.silence()
 	await wait(8)
 	check(not s._beds[&"deep"].playing, "silence ends it")
+	# a fast screen: the steps are small, and a soft bed must still begin
+	Engine.time_scale = 0.4
+	await wait(0.2)                                              # the first step after the change is still a long one
+	s.bed(&"air_dawn", 0.3)
+	await wait(14)
+	check(s._beds[&"air_dawn"].playing and s._loud[&"air_dawn"] > 0.2, "a soft bed begins on a fast screen too: %.2f" % s._loud[&"air_dawn"])
+	Engine.time_scale = 1.0
+	s.silence()
+	await wait(8)
 	s.play(&"story_2", 0.5)
 	await wait(0.5)
 	check(s._music == s._song and s._song.playing and s._tap[&"Song"].volume_db == 0.0, "the music of a scene plays in its own channel")

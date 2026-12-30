@@ -111,3 +111,6 @@ The crest and its view are out; roots close the way, and the last breath opens t
 
 ## 0.40, 30 Dec 2026: the first hidden place
 [CHAPTER_1.md](CHAPTER_1.md): a painted house behind the leaves where the game begins, with one true thing about Gond walls. Next: the lead plays it; then one hidden place for each chapter, if it is liked.
+
+## 0.41, 30 Dec 2026: the deer is heard
+[CHAPTER_1.md](CHAPTER_1.md). Also a fault in the mixer (`sound.gd`): a soft bed could not begin on a screen faster than 60 pictures a second, because its first step was too small to count. At 120 a second everything asked for at 0.5 or less stayed silent. Now it begins (`tests/sound.gd`). Next: the lead listens, on the phone.

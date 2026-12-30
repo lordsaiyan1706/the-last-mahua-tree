@@ -34,6 +34,20 @@ Left of where the game begins. The picture ends at a curtain of leaves; they are
 | The card | one true thing at one side. She is never held; it goes when she walks on. Larger on a phone |
 | Also | a fourth feather behind the jars, eight flowers, a stag and a fawn |
 
+**How it sounds (0.41, asked for by the lead)**
+
+| Moment | What is heard |
+|---|---|
+| The deer moves | small hooves in dry leaves, one by one, its flank against the bushes; all from where it is |
+| It waits | now and then one soft call; sooner when she stays behind, never when it is afraid |
+| She is near it | a warm low tone and single flute notes, far apart. The nearer, the clearer |
+| She moves too fast | the music sinks first, before the deer goes: a quiet warning |
+| It takes fright | the music is gone. It does not come back for that deer |
+| Behind the leaves | a rustle, one breath of nothing, then another air: bees and warm stillness, one whistling thrush behind the house, and the air blowing over the old jars by the door |
+| The wall has woken | bird and jars come a little nearer |
+
+"Music: off" silences the music near the deer; the jars and the bird belong to the forest. Made by `art/studio/sfx_deer.py`. Chosen by measuring, not by ear.
+
 **The fact:** "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."
 Source: [Asia News Network, 9 Jan 2025](https://asianews.network/mud-walls-to-international-galleries-the-evolution-of-gond-art/), read on 30 Dec 2026: "Bhittichitra is painted on the walls of houses, and these paintings include images of animals, plants and trees."
 **[REVIEW]** A Gond person should read the card and see the painting before the game is sold. The painting is ours, inspired by Gond art: plain dots, dashes and triangles, no painter's own marks.

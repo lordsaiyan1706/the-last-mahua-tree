@@ -194,6 +194,13 @@ func _breathe(delta: float) -> void:
 	rest = move_toward(rest, wish, delta * (0.28 if wish > rest else 0.24))
 
 
+## It does not hold its breath now, nor for a while: something new begins.
+func wake() -> void:
+	rest = 0.0
+	_stood = 0.0
+	_tide = maxf(_tide, 38.0)
+
+
 ## May something speak now? Only one at a time, and never right after another.
 func may_speak(gap: float) -> bool:
 	var now := Time.get_ticks_msec()

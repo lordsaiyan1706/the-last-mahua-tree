@@ -94,7 +94,8 @@ func _set_the_place() -> void:
 	place.surfaces = [[-4000, 7180, &"moss"], [7180, 22408, &"leaf"], [22408, 25268, &"earth"], [25268, 32000, &"leaf"]]
 	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
 	place.zones = [
-		{from = -5000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
+		{from = -6000.0, to = -260.0, ease = 760.0, beds = {&"air_hidden": 0.90}, room = Vector2(0.24, 0.58), details = []},          # behind the leaves: another air, close and warm
+		{from = -260.0, to = 7500.0, ease = 760.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
 		{from = 7500.0, to = 22668.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [place.TWIG, ting]},
 		{from = 22618.0, to = 25168.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [place.DRIP]},
 		{from = 25118.0, to = 26518.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
@@ -272,6 +273,9 @@ const MURAL := Vector2(-2280, 860)
 const WEST_MOUTH := -1050.0
 const FACT := ["DID YOU KNOW?", "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."]          # source and check: docs/CHAPTER_1.md
 var _aside := 0.0
+var _jars: Dictionary = {}               # the old jars by the door: the air blows over them
+var _thrush: Dictionary = {}             # one bird, somewhere behind the house
+var _behind := false                     # she is behind the leaves
 var _west_air: Area2D
 var _west_fluff: CPUParticles2D
 
@@ -304,6 +308,21 @@ func _hidden_place(delta: float) -> void:
 	var veil := $Curtain as Node2D
 	veil.modulate.a = move_toward(veil.modulate.a, 0.10 if x < 210.0 and x > -620.0 else 1.0, delta * 1.7)
 	near_wall = false
+	if _jars.is_empty():
+		_jars = Sound.thing(&"jars", Vector2(-3215, 1170), 0.0, 2300.0)
+		_thrush = Sound.thing(&"thrush", Vector2(-3000, 520), 0.0, 3300.0)
+	# another air behind the leaves: for a breath there is nothing, then it opens
+	var inside := x < -40.0
+	if inside != _behind and (x < -40.0 or x > 60.0):
+		_behind = inside
+		if inside and director == null:
+			Sound.play_at(&"deer_leaves", traveller.position, 0.7, 0.9, 3)
+			place.wake()
+			place.hush(0.10, 0.5)
+			get_tree().create_timer(0.9, false, true).timeout.connect(func() -> void: place.hush(1.0, 3.2))
+	var wake := 1.0 if old_wall else 0.62                       # the painting wakes, and the place with it
+	_jars.loud = move_toward(_jars.loud, 0.80 * wake * place.life if _behind else 0.0, delta * 0.35)
+	_thrush.loud = move_toward(_thrush.loud, 0.48 * wake * place.life * lerpf(1.0, 0.45, place.rest) if _behind else 0.0, delta * 0.35)
 	if x > 900.0: page.bubble(Vector2.INF, ""); return
 	var stone := $StoneWest as PushStone
 	var free := absf(stone.position.x - WEST_MOUTH) > 78.0
