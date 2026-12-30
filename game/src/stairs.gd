@@ -70,7 +70,7 @@ func _set_the_place() -> void:
 		for i in POOLS.size(): if _brimming(i): out.append([POOLS[i][0], POOLS[i][1], _level[i]])
 		return out
 	place.surfaces = [[-900, 14600, &"moss"]]
-	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_dawn": 0.70}, details = [place.BIRDS, place.BIRDS, place.TWIG, place.DRIP]}]
+	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"wood_air": 0.50, &"wood_insects": 0.40}, details = [place.BIRDS, place.BIRDS, place.TWIG, place.DRIP]}]
 	place.arrivals = [{at = 2150.0, zoom = 0.88, seconds = 5.0}, {at = 10150.0, zoom = 0.88, seconds = 6.0}]
 
 

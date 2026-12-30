@@ -1,6 +1,6 @@
 # The sound of Chapter 1 (0.43)
 
-Asked for by the lead on 30 Dec 2026 as the standard for the whole game. Only Chapter 1 has it. It replaces, **for this chapter only**, the older rule "no music while walking". The other chapters sound as before.
+Asked for by the lead on 30 Dec 2026 as the standard for the whole game. It replaces the older rule "no music while walking". Since 0.47 the other levels have it too: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md).
 
 *The forest is alive, something is quietly changing, and the Mahua holds a forgotten memory.*
 

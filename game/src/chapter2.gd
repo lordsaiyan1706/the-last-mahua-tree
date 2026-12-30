@@ -107,13 +107,13 @@ func _set_the_place() -> void:
 		return out
 	place.surfaces = [[-900, 6850, &"moss"], [6850, 7900, &"stone"], [7900, 12300, &"leaf"], [12300, 27000, &"moss"]]
 	place.zones = [
-		{from = -2000.0, to = 3350.0, ease = 700.0, beds = {&"air_dawn": 0.70}, details = [place.BIRDS, place.BIRDS, place.TWIG]},
+		{from = -2000.0, to = 3350.0, ease = 700.0, beds = {&"wood_air": 0.52, &"wood_insects": 0.42}, details = [place.BIRDS, place.BIRDS, place.TWIG]},
 		{from = 3350.0, to = 5650.0, ease = 700.0, beds = {&"air_chasm": 0.42}, room = Vector2(0.20, 0.85), details = [place.DRIP]},
-		{from = 5650.0, to = 6900.0, ease = 500.0, beds = {&"air_dawn": 0.60}, details = [place.BIRDS]},
+		{from = 5650.0, to = 6900.0, ease = 500.0, beds = {&"wood_air": 0.46, &"wood_insects": 0.40}, details = [place.BIRDS]},
 		{from = 6900.0, to = 7850.0, ease = 300.0, beds = {&"air_cave": 0.75}, room = Vector2(0.42, 0.72), details = [place.DRIP]},
 		{from = 7850.0, to = 20300.0, ease = 700.0, beds = {&"air_pale": 0.55}, details = [place.TWIG], when = func() -> float: return 0.0 if awake[&"Third"] else 1.0},
 		{from = 10600.0, to = 20300.0, ease = 1100.0, beds = {&"air_rapids": 0.62}, when = func() -> float: return 1.0 if awake[&"Third"] else 0.0},
-		{from = 20300.0, to = 28000.0, ease = 1500.0, beds = {&"air_dawn": 0.55}, details = [place.BIRDS]}]
+		{from = 20300.0, to = 28000.0, ease = 1500.0, beds = {&"wood_air": 0.50, &"wood_insects": 0.45}, details = [place.BIRDS]}]
 	place.frames = [
 		{from = 3500.0, to = 5400.0, ease = 700.0, zoom = 0.94},                                    # room for the old fish
 		{from = 6950.0, to = 7750.0, ease = 300.0, zoom = 0.93, look = Vector2(0, -60)}]
@@ -695,3 +695,8 @@ func _restore(from: Dictionary) -> void:
 	if lotus_open: $Afloat/Lotus.position.x = BEAM
 	if awake[&"Second"]: _after_burst.call_deferred()          # left between the rising and the lesson
 	_show_stones()
+
+
+func hearing() -> StringName:
+	if finished or riding or guardian.awake and not guardian.gone: return &"none"
+	return &"grey" if traveller.position.x > 7850.0 and traveller.position.x < 20300.0 and not awake[&"Third"] else &""

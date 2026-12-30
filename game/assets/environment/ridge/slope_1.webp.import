@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/slope_1.webp-930ff9e9e1d7b5779ccf79ea2088c304
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.93
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

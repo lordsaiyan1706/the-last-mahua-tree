@@ -179,6 +179,7 @@ func _hear(delta: float) -> void:
 	if world.traveller.head_under or world.traveller.mounted: return
 	if _next_detail > 0.0 or here.is_empty() or most < 0.6 or life < 0.7 or rest > 0.05: return
 	var things: Array = here.get("details", [])
+	if world.get(&"_living") != null: things = things.filter(func(d: Dictionary) -> bool: return d.sound not in [&"song", &"owl"])          # there are real ones now
 	if things.is_empty(): return
 	var t: Dictionary = things.pick_random()
 	if t.get("living", false) and randf() > Sound.alive + 0.12: return            # grey is wind, colour is birds

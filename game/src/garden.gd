@@ -91,8 +91,8 @@ func _set_the_place() -> void:
 	small.lights = func() -> Array: return [_bowls[kept]] if kept >= 0 else ([traveller.position + Vector2(0, -110)] if glow > 0.4 else [])
 	place.surfaces = [[-900, 18600, &"moss"]]
 	place.zones = [
-		{from = -2000.0, to = 7400.0, ease = 800.0, beds = {&"air_night": 0.80}, details = [place.OWL, place.TWIG]},
-		{from = 7400.0, to = 14900.0, ease = 800.0, beds = {&"air_night": 0.45, &"air_cave": 0.35}, room = Vector2(0.16, 0.80), details = [place.DRIP, place.OWL]},
+		{from = -2000.0, to = 7400.0, ease = 800.0, beds = {&"air_night": 0.50, &"night_insects": 0.55}, details = [place.OWL, place.TWIG]},
+		{from = 7400.0, to = 14900.0, ease = 800.0, beds = {&"night_insects": 0.36, &"air_cave": 0.35}, room = Vector2(0.16, 0.80), details = [place.DRIP, place.OWL]},
 		{from = 14900.0, to = 20000.0, ease = 800.0, beds = {&"air_high": 0.45}, details = []}]          # she has no light here, and hardly a sound
 	place.arrivals = [{at = 7480.0, zoom = 0.88, seconds = 5.0}, {at = 15100.0, zoom = 0.88, seconds = 5.0}]
 

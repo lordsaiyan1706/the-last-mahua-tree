@@ -89,7 +89,7 @@ func _set_the_place() -> void:
 	place.surfaces = [[-900, 3300, &"moss"], [3300, 11900, &"earth"], [11900, 15200, &"wood"]]
 	var below := func() -> float: return (1.0 - _aloft()) * (0.5 if climbing_out else 1.0)
 	place.zones = [
-		{from = -2000.0, to = 3700.0, ease = 800.0, beds = {&"air_night": 0.80}, details = [place.OWL, place.TWIG]},
+		{from = -2000.0, to = 3700.0, ease = 800.0, beds = {&"air_night": 0.50, &"night_insects": 0.45}, details = [place.OWL, place.TWIG]},
 		{from = 3700.0, to = 17000.0, ease = 800.0, beds = {&"air_cave": 0.85}, room = Vector2(0.32, 0.80), details = [place.CREAK, place.DRIP], when = below},
 		{from = 11000.0, to = 17000.0, ease = 100.0, beds = {&"air_high": 0.55}, details = [], when = func() -> float: return _aloft() * (1.0 - dawn)},
 		{from = 11000.0, to = 17000.0, ease = 100.0, beds = {&"air_dawn": 0.70}, details = [], when = func() -> float: return dawn}]
@@ -607,3 +607,10 @@ func _own_hint() -> StringName:
 ## The three trials are read from below: what she must reach stays in the picture.
 func _nearness() -> float:
 	return minf(super(), sqrt(closer())) if traveller.position.x > 3700.0 and (traveller.position.x < 9500.0 or traveller.position.x < 10700.0 and not heart_open) else super()
+
+
+func hearing() -> StringName:
+	if silent or climbing_out: return &"none"
+	if past > 0.4: return &"then"
+	if finished: return &"dawn" if dawn > 0.5 else &"none"
+	return &"inside" if traveller.position.x > 3700.0 else &"night"

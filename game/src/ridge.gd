@@ -59,7 +59,7 @@ func _set_the_place() -> void:
 	place.surfaces = [[-900, 700, &"moss"], [700, 15000, &"grass"]]
 	place.zones = [
 		{from = -2000.0, to = 1000.0, ease = 1000.0, beds = {&"air_bamboo": 0.70}, details = [place.CLACK, place.BIRDS]},
-		{from = 1000.0, to = 16000.0, ease = 1000.0, beds = {&"ridge_wind": 0.50}, details = []}]
+		{from = 1000.0, to = 16000.0, ease = 1000.0, beds = {&"ridge_wind": 0.46, &"wood_insects": 0.20}, details = []}]
 
 
 func _argument(arg: String) -> void:
@@ -344,3 +344,6 @@ func _own_hint() -> StringName:
 	if x > 7095.0 and x < 7520.0: return &"wheel_first" if gate < 0.5 else &"then_fly"
 	if x > 10200.0 and x < 12600.0: return &"wave"
 	return &""
+
+
+func hearing() -> StringName: return &"none" if finished or humming > 0.2 else &""

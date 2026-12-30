@@ -1,0 +1,40 @@
+# The sound of the other levels (0.47)
+
+Asked for by the lead on 30 Dec 2026: the sound of [Chapter 1](CHAPTER_1_AUDIO.md) for every chapter. Same rules: one animal at a time, then a pause; music that visits and leaves; never more than two or three layers of air; silence is part of it.
+
+**Nobody has listened yet.** All of it was chosen by measuring and by looking at spectra. The lead's ears decide.
+
+## Who lives where, and what plays
+
+| Level | Animals | Music | On her legs, on the ground |
+|---|---|---|---|
+| Lamp Road | dove and cuckoo as it gets dark; then nightjars, scops owl, jungle owlet, frogs at the stream | night | leaves |
+| 2 The River's Memory | kingfisher, waterhen, lapwing, bulbul, coucal, frogs; the whistling thrush in the gorge. Where it is grey: only dove and lapwing, far apart. When the water is back, so are they | river; the deep (from Chapter 1) where it is grey | leaves; fish break the surface |
+| Water Stairs | kingfisher, whistling thrush, waterhen, drongo | river | the same |
+| 3 The Bamboo Realm | puff-throated babbler (three falling notes), jungle babblers, iora, shama, junglefowl. In the rain only toads and frogs. After the night the whole choir | bamboo | canes and thin leaves |
+| Ridge of Winds | crested serpent-eagle, kite, francolin in the grass | bamboo | dry grass |
+| 4 The Spirit Woods | jungle owlet, scops owl, two nightjars | night | leaves |
+| Night Garden | the same, and toads in the hollow | night | leaves; flowers fall |
+| 5 The Lost Patterns | brown rock chat, which really nests in old walls; Indian robin, hoopoe, parakeets, sunbird | ruin | bits of wall trickle down |
+| Stepped Well | the same; when the water returns, kingfisher and bulbul | ruin, then river | the same |
+| 6 The Heart of the Mahua | night birds outside; inside nobody, only the wood settling; at dawn the choir | heart | |
+
+## Where nothing speaks and no music comes
+Baghdev is near · the Watcher is near · every chase, ride and battle · scenes · the sky road · the last wall in Chapter 5, which has silence before it · the climb and the end of Chapter 6, which belong to the lead's title song.
+In a memory (Chapters 5, 6, the well) the animals and the music of now step back, and the village is heard instead.
+
+## The music
+Five pieces of 96 seconds, each made with Chapter 1's piece as its reference. River, bamboo and heart are in its key and hold the same falling call, A F D. Night and ruin came back from the machine with the same tune in major. Kept on purpose: a dream and a memory are lighter than what is there now. The two wordless women of Chapter 1 are laid in, far off. They do not hum: the hum belongs to the old woman.
+A piece plays once, rises over 6 seconds, and is followed by 75 to 115 seconds without music. Say "inspired by the folk music of central India", never "Gondi music".
+
+## The animals
+24 new kinds, 30 recordings from India: [CREDITS.md](CREDITS.md). All can be found in or at the edge of the forests of central India; one frog was left out because it lives only on the west coast. The grey junglefowl and the whistling thrush reach central India only in the Satpura hills **[REVIEW: someone who knows these forests]**.
+
+## In Godot
+- `src/living.gd`: the table `PLACES`, one entry for every level, and the engine. `src/chapter.gd` starts it. Chapter 1 keeps its own, `wildwood.gd`.
+- Each level says how it is there with `hearing()`: "", night, rain, dawn, grey, then, inside, water, or none.
+- `src/place.gd`: the old made-up birds and owls are left out where there are real ones.
+- Making: `art/studio/chapters_audio.py`, `art/studio/wildlife.py`. Prompts and ids: `art/sfx/prompts.json`.
+- Test: `godot --headless --fixed-fps 60 --path game --script res://tests/voices.gd`
+
+Measured in the game's own mix: with music 2 to 4 dB louder than without.

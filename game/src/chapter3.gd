@@ -65,7 +65,7 @@ func _set_the_place() -> void:
 	place.surfaces = [[-900, 9800, &"moss"], [9800, 21500, &"earth"], [21500, 26600, &"moss"]]
 	var dry := func() -> float: return 1.0 - storm
 	place.zones = [
-		{from = -2000.0, to = 9800.0, ease = 1200.0, beds = {&"air_bamboo": 0.95}, details = [place.CLACK, place.CLACK, place.BIRDS, place.TWIG], when = dry},
+		{from = -2000.0, to = 9800.0, ease = 1200.0, beds = {&"air_bamboo": 0.88, &"wood_insects": 0.34}, details = [place.CLACK, place.CLACK, place.BIRDS, place.TWIG], when = dry},
 		{from = 6000.0, to = 28000.0, ease = 800.0, beds = {&"air_rain": 0.50}, when = func() -> float: return storm * (0.6 if traveller.mounted else 1.0)},
 		{from = 21400.0, to = 28000.0, ease = 800.0, beds = {&"air_bamboo": 0.60}, details = [place.CLACK], when = func() -> float: return (1.0 - storm) * (1.0 - dawn)},
 		{from = 21400.0, to = 28000.0, ease = 800.0, beds = {&"air_dawn": 0.80}, details = [], when = func() -> float: return dawn}]
@@ -343,3 +343,10 @@ func _restore(from: Dictionary) -> void:
 	if moth.gone:
 		dawn = 1.0
 		for c: Node in $Path.get_children(): if c.name.begins_with("Painted"): (c as Sprite2D).modulate = Color(1.25, 1.2, 1.05)
+
+
+func hearing() -> StringName:
+	if traveller.mounted or fade.running or moth.awake and not moth.gone: return &"none"
+	if dawn > 0.3: return &"dawn"
+	if storm > 0.35: return &"rain"
+	return &"none" if finished else (&"night" if traveller.position.x > 21000.0 else &"")

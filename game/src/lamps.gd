@@ -72,7 +72,7 @@ func _set_the_place() -> void:
 		for i in _posts.size(): if burning[i]: out.append(_posts[i].lamp.at)
 		return out
 	place.surfaces = [[-900, 14600, &"moss"]]
-	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_night": 0.85}, details = [place.OWL, place.TWIG, place.TWIG]}]
+	place.zones = [{from = -2000.0, to = 16000.0, ease = 800.0, beds = {&"air_night": 0.55, &"night_insects": 0.55}, details = [place.OWL, place.TWIG, place.TWIG]}]
 	place.frames = [
 		{from = 5550.0, to = 7050.0, ease = 700.0, zoom = 0.95, look = Vector2(40, 30)},
 		{from = 7550.0, to = 10250.0, ease = 800.0, zoom = 0.94, look = Vector2(90, 0)}]             # the stream, with the lamp ahead of her on it

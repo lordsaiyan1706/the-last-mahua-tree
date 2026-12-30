@@ -24,6 +24,8 @@ var version := 1                         # saves from another version start over
 var land: Array = []
 var light_index := -1                    # the last crook she woke; -1 is the beginning
 var gathered := {}                       # names of flowers and feathers she has taken
+const Living := preload("res://src/living.gd")
+var _living: Node                        # who lives here and speaks, what she brushes against, and the music (Chapter 1 has its own: wildwood.gd)
 var busy := false                        # a story moment or a fall is playing
 var finished := false
 var _start: Vector2
@@ -137,6 +139,10 @@ func _glimpse(from: float, to: float, bank := NAN) -> void:
 	move_child(w, $Near.get_index())
 
 
+## In which state this place is, for the ear: living.gd.
+func hearing() -> StringName: return &"none" if finished else &""
+
+
 ## The scene this chapter begins with.
 func _cinematic() -> Node: return Story.new()
 func _picture(_delta: float) -> void: pass               ## what must go on moving while it plays
@@ -175,6 +181,11 @@ func _argument(_arg: String) -> void: pass
 
 ## Call every frame, before the chapter's own work.
 func every_frame(delta: float) -> void:
+	if _living == null and director == null and Living.knows(key):
+		_living = Living.new()
+		add_child(_living)
+		_living.call(&"setup", self, key)
+	if _living != null: _living.call(&"frame", delta)
 	if _saves: Journey.count(key, "seconds", delta / Engine.time_scale)
 	player_zoom = clampf(player_zoom + Input.get_axis(&"zoom_out", &"zoom_in") * delta, 0.8, 2.0)
 	if _title_up and absf(traveller.position.x - _start.x) > 170.0:

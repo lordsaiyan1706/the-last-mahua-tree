@@ -76,7 +76,7 @@ func _set_the_place() -> void:
 	var now := func() -> float: return (1.0 - past) * (1.0 - high_up.call()) * (1.0 - deep_down.call())
 	var echo := func() -> Vector2: return Vector2(0.44 * smoothstep(700.0, 1900.0, traveller.position.y), 0.55 + 0.35 * smoothstep(900.0, 1900.0, traveller.position.y))          # the deeper, the longer
 	place.zones = [
-		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_ruin": 0.72}, details = [place.TWIG, place.BIRDS], when = now},
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_ruin": 0.60, &"wood_insects": 0.34}, details = [place.TWIG, place.BIRDS], when = now},
 		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_high": 0.50}, details = [], when = func() -> float: return (1.0 - past) * high_up.call()},
 		{from = 5700.0, to = 9250.0, ease = 300.0, beds = {&"air_cave": 0.80}, details = [place.DRIP], when = func() -> float: return (1.0 - past) * deep_down.call()},
 		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_village": 0.70}, details = [], when = func() -> float: return past},
@@ -409,3 +409,9 @@ func _on_way() -> bool: return $Fallen.position.y > 700.0 and absf($Fallen.posit
 
 
 func _nearness() -> float: return minf(super(), sqrt(closer())) if traveller.position.x > 5600.0 and traveller.position.x < 9000.0 else super()
+
+
+func hearing() -> StringName:
+	if finished: return &"none"
+	if past > 0.4: return &"then"
+	return &"water" if returned else &""

@@ -835,5 +835,177 @@
    "../music/voices.mp3": "XPMGG7gWUI3B9Zi57yg1"
   },
   "note": "laid softly into score_wood, score_deep and score_tree, three semitones higher"
+ },
+ "A brighter, flowing variation of the same slow folk piece, D minor pentatonic, 63 BPM, like a wide forest river in the morning. The same falling bamboo flute melody returns with small changes over gently rippling plucked wooden folk lute, warm bowed low strings and soft finger taps on a clay water pot. Calm, clear, tender, a little longing. Quiet and even from beginning to end, short pauses between the phrases, instrumental, no voices, close natural recording.": {
+  "model": "eleven_music_v2_5",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "score_river"
+  ],
+  "recordings": {
+   "../music/score_river.mp3": "W9msCqrfPVWLaEiQFu4C"
+  },
+  "note": "take 1 of 1, with score_wood as its reference, instrumental; the two women of voices.mp3 laid in"
+ },
+ "A light, airy variation of the same slow folk piece, D minor pentatonic, 66 BPM, for a tall bamboo forest moving in the wind and a high grassy ridge. (...) full of air. Quiet and even, short pauses between the phrases, instrumental, no voices, close natural recording.": {
+  "model": "eleven_music_v2_5",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "score_bamboo"
+  ],
+  "recordings": {
+   "../music/score_bamboo.mp3": "QoxrKPL1nbB3VFdfXcaE"
+  },
+  "note": "take 1 of 1, with score_wood as its reference, instrumental; the two women of voices.mp3 laid in"
+ },
+ "A night variation of the same slow folk piece, D minor pentatonic, 50 BPM, for a dark forest with fireflies and moonlight. (...) Very quiet and even, long pauses between the phrases, instrumental, no voices, no percussion, close natural recording.": {
+  "model": "eleven_music_v2_5",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "score_night"
+  ],
+  "recordings": {
+   "../music/score_night.mp3": "yWxmyXaeFbQ2Ce69eiNA"
+  },
+  "note": "take 1 of 1, with score_wood as its reference, instrumental; the two women of voices.mp3 laid in. Came back in D major; kept"
+ },
+ "An old, half forgotten variation of the same slow folk piece, D minor pentatonic, 54 BPM, for a village in ruins that the forest has taken. (...) Very quiet and even, long pauses between the phrases, instrumental, no voices, close natural recording.": {
+  "model": "eleven_music_v2_5",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "score_ruin"
+  ],
+  "recordings": {
+   "../music/score_ruin.mp3": "FK1Eq7SlgXjeJIaRYhHc"
+  },
+  "note": "take 1 of 1, with score_wood as its reference, instrumental; the two women of voices.mp3 laid in. Came back in D major; kept"
+ },
+ "A deep, warm variation of the same slow folk piece, D minor pentatonic, 52 BPM, inside the roots and the hollow trunk of an ancient living tree. (...) growing very slowly and never loud. Quiet, long pauses between the phrases, instrumental, no voices, no drums, close natural recording.": {
+  "model": "eleven_music_v2_5",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "score_heart"
+  ],
+  "recordings": {
+   "../music/score_heart.mp3": "cdF4c41ZwqxJZhvzC32s"
+  },
+  "note": "take 1 of 1, with score_wood as its reference, instrumental; the two women of voices.mp3 laid in"
+ },
+ "Legs passing through tall dry hill grass, one soft dry swish at a time, stems bending and springing back, close, eight separate swishes with silence between them, no footsteps, no birds, no wind": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "hillgrass_0",
+   "hillgrass_1",
+   "hillgrass_2",
+   "hillgrass_3",
+   "hillgrass_4"
+  ],
+  "recordings": {
+   "brush_grass.mp3": "keT59bJ5piakGGlwb0Bz"
+  }
+ },
+ "Someone small slipping between thin bamboo stems, leaves whispering and one or two hollow canes touching softly, eight separate gentle passes with silence between them, close, no footsteps, no birds, no wind": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "canes_0",
+   "canes_1",
+   "canes_2",
+   "canes_3",
+   "canes_4"
+  ],
+  "recordings": {
+   "brush_canes.mp3": "XINs09JivbIcbiV1QEs8"
+  }
+ },
+ "Tiny bits of an old mud and sandstone wall crumbling by themselves, a little dry sand trickling, one small pebble dropping and rolling, six separate quiet events with silence between them, close, no footsteps, no wind, no echo": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "crumbs_0",
+   "crumbs_1",
+   "crumbs_2",
+   "crumbs_3",
+   "crumbs_4"
+  ],
+  "recordings": {
+   "crumbs.mp3": "pWGXPhW0zSfst0sUGX49"
+  }
+ },
+ "Warm Indian forest at night, soft field crickets close in the grass and a gentle chorus of tree crickets farther away, slowly swelling and fading, calm and even, wide, clean recording, no birds, no owls, no frogs, no wind, no water": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "night_insects"
+  ],
+  "recordings": {
+   "crickets.mp3": "YsIabHVrtBDSJYodwZcN"
+  }
+ },
+ "One soft gust of wind passing through a tall bamboo grove, arriving from far away, thousands of thin leaves hissing gently overhead, hollow canes knocking twice, then fading into the distance, natural, no whistling, no birds": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "cane_gust"
+  ],
+  "recordings": {
+   "cane_gust.mp3": "ugjWqrO5CSZqQ12p5I7Q"
+  }
+ },
+ "One long soft gust of wind running over an open hill of dry grass, arriving from far away, a wave of dry stems rustling as it passes, then fading into the distance, natural, no whistling, no birds, no thunder": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "grass_gust"
+  ],
+  "recordings": {
+   "grass_gust.mp3": "3vQ2OQ2XvMIsdlwhpdwk"
+  }
+ },
+ "One small fish breaking the surface of a still pond, a single soft round plop and a tiny ripple, close, silent background, no stream, no birds": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "plop_0",
+   "plop_1",
+   "plop_2",
+   "plop_3"
+  ],
+  "recordings": {
+   "plop_a.mp3": "zP0drmUJWkmRScJOvVZl",
+   "plop_b.mp3": "auIBfQF5QKkDkq7JCLZZ",
+   "plop_c.mp3": "BS5qMvvrlwJiLNDxeWrE",
+   "plop_d.mp3": "G8aaDVKEKZFR7cqSeFox"
+  }
+ },
+ "One slow soft creak of thick old living wood deep inside a hollow tree trunk, warm and low, a single sound dying away, silent background, not frightening, no wind, no hiss": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "settle_0",
+   "settle_1",
+   "settle_2",
+   "settle_3"
+  ],
+  "recordings": {
+   "settle_a.mp3": "hSplUC0ftOAx9mLtkFZC",
+   "settle_b.mp3": "DdJv2Jba7sVf3gjyx4jF",
+   "settle_c.mp3": "Xw6B5CRs99d2OesgU7t8",
+   "settle_d.mp3": "hCpH0duq3EgD7eCLueB6"
+  }
  }
 }

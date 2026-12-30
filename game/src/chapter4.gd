@@ -108,12 +108,12 @@ func _set_the_place() -> void:
 	small.lights = func() -> Array: return [traveller.position + Vector2(0, -110)] if glow > 0.4 and not _running() else []
 	place.surfaces = [[-900, 15150, &"moss"], [15150, 21150, &"light"], [21150, 28400, &"moss"]]
 	place.zones = [
-		{from = -2000.0, to = 9700.0, ease = 900.0, beds = {&"air_night": 0.85}, details = [place.OWL, place.TWIG, place.TWIG]},
-		{from = 9700.0, to = 13250.0, ease = 700.0, beds = {&"air_cave": 0.45, &"air_night": 0.30}, room = Vector2(0.20, 0.75), details = [place.DRIP]},
-		{from = 13250.0, to = 15100.0, ease = 700.0, beds = {&"air_night": 0.75}, details = [place.OWL]},
+		{from = -2000.0, to = 9700.0, ease = 900.0, beds = {&"air_night": 0.52, &"night_insects": 0.55}, details = [place.OWL, place.TWIG, place.TWIG]},
+		{from = 9700.0, to = 13250.0, ease = 700.0, beds = {&"air_cave": 0.45, &"night_insects": 0.24}, room = Vector2(0.20, 0.75), details = [place.DRIP]},
+		{from = 13250.0, to = 15100.0, ease = 700.0, beds = {&"air_night": 0.48, &"night_insects": 0.46}, details = [place.OWL]},
 		{from = 15100.0, to = 21200.0, ease = 900.0, beds = {&"air_high": 0.75}, details = []},            # high up there is only wind
-		{from = 21200.0, to = 28600.0, ease = 700.0, beds = {&"air_night": 0.75}, details = [place.OWL], when = func() -> float: return 0.0 if silent or _morning > 0.0 else 1.0},
-		{from = 21200.0, to = 28600.0, ease = 700.0, beds = {&"air_dawn": 0.75}, details = [place.BIRDS], when = func() -> float: return _morning}]
+		{from = 21200.0, to = 28600.0, ease = 700.0, beds = {&"air_night": 0.48, &"night_insects": 0.42}, details = [place.OWL], when = func() -> float: return 0.0 if silent or _morning > 0.0 else 1.0},
+		{from = 21200.0, to = 28600.0, ease = 700.0, beds = {&"wood_air": 0.55, &"air_dawn": 0.40}, details = [place.BIRDS], when = func() -> float: return _morning}]
 	place.frames = [{from = 10300.0, to = 12800.0, ease = 800.0, zoom = 0.95}]
 	place.arrivals = [{at = 9750.0, zoom = 0.88, seconds = 5.0}, {at = 15120.0, zoom = 0.86, seconds = 5.0}]
 
@@ -686,3 +686,8 @@ func _restore(from: Dictionary) -> void:
 	crossed = from.get("crossed", false)
 	if traveller.wisdom.has(&"night"): _learn_quietly()
 	_settle()
+
+
+func hearing() -> StringName:
+	if silent or _running(): return &"none"
+	return &"dawn" if _morning > 0.4 else (&"none" if finished else &"night")

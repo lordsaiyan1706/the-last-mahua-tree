@@ -157,7 +157,7 @@ func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.mus
 
 ## The recordings of animals may be used if these names are where players can find them (docs/CREDITS.md).
 func credits() -> Array:
-	return [["The birds and squirrels of Chapter One were recorded in India by"], ["Arbor Chetia,  Ashwin,  Ashwin A,  Firos AK,  JN Prasad"], ["P Jeganathan,  Ram Dayal Vaishnav,  Seema Merchant,  renjus box"], ["shared on iNaturalist under CC BY 4.0"], ["shortened and cleaned for this game"], ["creativecommons.org/licenses/by/4.0"], ["Back", back]]
+	return [["The birds, frogs and squirrels were recorded in India by"], ["Arbor Chetia,  Ashwin,  Ashwin A,  Ben Costamagna"], ["Firos AK,  Jagdish Singh Negi,  JN Prasad,  Jono"], ["Malaika Mathew Chawla,  Nandan Sreejith,  P Jeganathan"], ["Ram Dayal Vaishnav,  renjus box,  Seema Merchant"], ["Siya ul haque,  Smruthi KP,  Stuart Fisher,  Sunny Joseph"], ["shared on iNaturalist under CC BY 4.0"], ["shortened and cleaned for this game"], ["creativecommons.org/licenses/by/4.0"], ["Back", back]]
 
 
 func sound() -> Array:

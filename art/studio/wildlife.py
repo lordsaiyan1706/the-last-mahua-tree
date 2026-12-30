@@ -1,4 +1,4 @@
-"""The animals of Chapter 1 (0.43). Real recordings, made in India, of species that live in central Indian forest; every one confirmed by naturalists on iNaturalist
+"""The animals of Chapter 1 (0.43) and, since 0.47, of all other levels. Real recordings, made in India, of species that live in central Indian forest; every one confirmed by naturalists on iNaturalist
 ("research grade") and free to use in a game that is sold: CC BY (with credit) or CC0. Who recorded what: art/wild/book.json, docs/CREDITS.md.
 Cut, cleaned of wind and traffic (band, and a gate made from the recording's own quiet), one phrase each. Chosen by spectrogram, not by ear.
     python3 art/studio/wildlife.py"""
@@ -22,6 +22,31 @@ CUTS = {
     "tailorbird": [("tailorbird_277962520", .2, 3.1, 2600, 9000)],
     "squirrel": [("squirrel_296693749", 10.2, 13.2, 2200, 12000), ("squirrel_296693749", 15.7, 19.0, 2200, 12000)],
     "flameback": [("flameback_266514703", 3.0, 4.7, 1400, 9000), ("flameback_266514703", 10.2, 11.4, 1400, 9000)],
+    # the other levels (0.47)          docs/SOUND_OF_THE_CHAPTERS.md
+    "kingfisher": [("kingfisher_216312625", 1.25, 2.75, 2000, 9000), ("kingfisher_216312625", 4.55, 6.1, 2000, 9000), ("kingfisher_251963489", 3.55, 4.6, 2000, 9000)],
+    "waterhen": [("waterhen_305737687", 1.3, 4.6, 850, 1500), ("waterhen_305737687", 5.4, 8.9, 850, 1500)],
+    "lapwing": [("lapwing_326637667", 3.7, 4.9, 1700, 9000), ("lapwing_276585943", 4.4, 5.8, 1900, 9000), ("lapwing_276585943", 6.5, 7.9, 1900, 9000)],
+    "skitterfrog": [("skitterfrog_72247095", .62, 1.35, 1300, 4200), ("skitterfrog_72247095", 2.28, 2.8, 1300, 4200)],
+    "toad": [("toad_96372359", 3.1, 6.3, 600, 4300), ("toad_96372359", 5.8, 9.3, 600, 4300)],
+    "babbler": [("babbler_332451721", 3.0, 4.8, 1700, 9000), ("babbler_332451721", 6.0, 7.8, 1700, 9000), ("babbler_332451721", 12.7, 13.8, 1700, 9000)],
+    "coucal": [("coucal_213583090", 7.2, 10.2, 300, 620)],
+    "junglefowl": [("junglefowl_198147157", 4.5, 7.5, 1100, 5200)],
+    "puffthroat": [("puffthroat_224566626", 8.4, 9.5, 1700, 4300), ("puffthroat_224566626", 11.9, 13.1, 1700, 4300)],
+    "iora": [("iora_344624974", .3, 2.3, 2500, 3900), ("iora_344624974", 3.9, 6.0, 2500, 3900), ("iora_344624974", 11.5, 13.5, 2500, 3900)],
+    "francolin": [("francolin_146600087", 1.8, 4.9, 1900, 3200), ("francolin_146600087", 4.9, 7.8, 1900, 3200)],
+    "serpenteagle": [("serpenteagle_339919770", .7, 2.6, 1300, 7000), ("serpenteagle_79166963", 1.0, 2.6, 1300, 7000)],
+    "kite": [("kite_312158765", .5, 2.2, 1500, 8000), ("kite_246099762", .3, 1.8, 1600, 5500)],
+    "owlet": [("owlet_210290739", 4.9, 8.8, 600, 2300), ("owlet_210290739", 8.8, 11.3, 600, 2300)],
+    "spotted_owlet": [("spottedowlet_85258085", 9.6, 12.7, 900, 7000), ("spottedowlet_85258085", 12.9, 14.5, 900, 7000)],
+    "scops": [("scops_340473984", 4.0, 4.7, 500, 2300), ("scops_340473984", 8.1, 8.8, 500, 2300), ("scops_340473984", 12.0, 12.8, 500, 2300)],
+    "nightjar": [("nightjar_83800226", 1.36, 2.33, 1200, 3000)],
+    "jungle_nightjar": [("nightjar2_70615910", 2.0, 5.2, 450, 2300), ("nightjar2_70615910", 8.1, 11.6, 450, 2300)],
+    "rockchat": [("rockchat_272079468", 1.5, 4.5, 2000, 8000), ("rockchat_272079468", 8.1, 10.2, 2000, 8000), ("rockchat_272079468", 13.6, 15.8, 2000, 8000), ("rockchat_272079468b", 20.0, 23.3, 2000, 8000)],
+    "indianrobin": [("indianrobin_147321575", .35, 1.2, 2700, 9000), ("indianrobin_147321575", 3.0, 3.65, 2700, 9000), ("indianrobin_147321575", 4.5, 5.5, 2700, 9000)],
+    "hoopoe": [("hoopoe_209034365", 7.8, 8.7, 420, 760), ("hoopoe_209034365", 13.9, 15.0, 420, 760)],
+    "sunbird": [("sunbird_249907406", 9.0, 11.4, 2700, 9500)],
+    "parakeet": [("parakeet_70436963", 2.4, 4.0, 1100, 9000), ("parakeet_70436963", 9.7, 11.2, 1100, 9000)],
+    "whistlingthrush": [("whistlingthrush_142596394", 2.9, 6.1, 1000, 3300), ("whistlingthrush_208648368", 10.1, 12.0, 1000, 3300), ("whistlingthrush_208648368", 17.4, 19.2, 1000, 3300)],
 }
 
 

@@ -135,7 +135,7 @@ The lead: "the mix is clean now", "make changes to other levels now". The full m
 ## 0.32, 29 Dec 2026: music in four places, and small lives
 The lead asked for more music "only where necessary", in the same vibe, and for more animation.
 
-**Music.** Walking stays without music. It was judged necessary in four places:
+**Music.** (Until 0.47; since then see [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md).) Walking stays without music. It was judged necessary in four places:
 | Where | What | From |
 |---|---|---|
 | The flights: Chapter 1, Chapter 5, and now the climb out of the grey in Chapter 6 | `chase`: barrel drums, clay pots, ankle bells, a loop of 46 s | new, replaces our own synthetic loop |

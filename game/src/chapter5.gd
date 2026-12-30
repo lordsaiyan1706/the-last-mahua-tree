@@ -76,7 +76,7 @@ func _set_the_place() -> void:
 	place.surfaces = NOW
 	var now := func() -> float: return 1.0 - past
 	place.zones = [
-		{from = -2000.0, to = 11200.0, ease = 700.0, beds = {&"air_ruin": 0.80}, details = [place.TWIG, place.BIRDS], when = now},
+		{from = -2000.0, to = 11200.0, ease = 700.0, beds = {&"air_ruin": 0.66, &"wood_insects": 0.36}, details = [place.TWIG, place.BIRDS], when = now},
 		{from = 11200.0, to = 20050.0, ease = 700.0, beds = {&"air_ruin": 0.38}, details = [], when = now},             # where the Watcher walks, little else is heard
 		{from = 20050.0, to = 32000.0, ease = 700.0, beds = {&"air_ruin": 0.75}, details = [place.TWIG], when = func() -> float: return (1.0 - past) * (0.4 if fade.running else 1.0)},
 		{from = -2000.0, to = 32000.0, ease = 100.0, beds = {&"air_village": 0.75}, details = [], when = func() -> float: return past * (0.4 if fade.running else 1.0)},
@@ -563,3 +563,8 @@ func _own_hint() -> StringName:
 ## Where the Watcher walks its whole height must be seen, light and all.
 func _nearness() -> float:
 	return minf(super(), sqrt(closer())) if traveller.position.x > 11000.0 and traveller.position.x < 20000.0 else super()
+
+
+func hearing() -> StringName:
+	if fade.running or finished: return &"none"
+	return &"then" if past > 0.4 else &""

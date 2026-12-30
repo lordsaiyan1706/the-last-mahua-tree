@@ -129,3 +129,6 @@ The lead played 0.44 on a phone: pressing Y again and again got past it. Now it 
 
 ## 0.46, 30 Dec 2026: how she meets the Watcher
 A painting of it among the villagers, a lamp that dies, an eye that opens in the dark ([Chapter 5](CHAPTER_5.md)). The lead's scene. Next: the lead plays it.
+
+## 0.47, 30 Dec 2026: the sound of all chapters
+What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
