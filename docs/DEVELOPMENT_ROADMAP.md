@@ -133,5 +133,10 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.49, 30 Dec 2026: what the hands feel
+- ✅ Controller vibration for the whole game, from one place: [HAPTICS.md](HAPTICS.md). Settings > Vibration: strength 0 to 10, and ground, water and wind by themselves
+- ✅ Tests: `tests/haptics.gd`; recorded through all eleven levels while the automated players played them
+- 🔒 Needs hands: nobody has felt it yet, on any controller
+
 ## 0.48, 30 Dec 2026: her hand
 The bell on E / X is gone. She is heard touching moss, stone, bark, leaves and water ([SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md)). Next: the lead listens.

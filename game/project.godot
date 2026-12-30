@@ -22,6 +22,7 @@ Controls="*res://src/controls.gd"
 Sound="*res://src/sound.gd"
 Graphics="*res://src/graphics.gd"
 Journey="*res://src/journey.gd"
+Haptics="*res://src/haptics.gd"
 
 [display]
 

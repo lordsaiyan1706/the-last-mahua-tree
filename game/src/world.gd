@@ -3,6 +3,8 @@ extends Node2D
 ## Everything a forest scene needs that is not specific to one place: layers, air, light pools, lamps, shadows,
 ## how light falls on the Traveller, and the camera. Scenes extend this and say what the air is like where.
 
+signal shaken(amount: float, seconds: float)      # the ground trembles: haptics.gd feels it
+
 ## The air along the way, by x. near/away: colour toward and away from the sun. shade: light on her out of the sun.
 ## sun: where it stands on screen. zoom: how far the camera steps back (1 = close). lift: raises the view (px).
 var moods: Array[Dictionary] = []
@@ -446,6 +448,7 @@ func _goal() -> Vector2:
 
 ## Trembles the picture. amount: px.
 func shake(amount: float, seconds: float) -> void:
+	shaken.emit(amount, seconds)
 	amount *= Graphics.now.shake
 	_shake = maxf(_shake, amount)
 	_shake_fade = amount / seconds

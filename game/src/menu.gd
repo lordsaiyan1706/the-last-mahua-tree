@@ -152,7 +152,7 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 
 # ------------------------------------------------------------------ pages every menu shares
 
-func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.music_on else "off"), Sound.turn_music, true], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Credits", open.bind(credits)], ["Back", back]]
+func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.music_on else "off"), Sound.turn_music, true], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Vibration", open.bind(vibration)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Credits", open.bind(credits)], ["Back", back]]
 
 
 ## The recordings of animals may be used if these names are where players can find them (docs/CREDITS.md).
@@ -167,6 +167,13 @@ func sound() -> Array:
 ## Pressed or right: louder. Left: softer.
 func _louder(name: String, group: StringName) -> Array:
 	return ["%s:  ‹  %d  ›" % [name, Sound.volumes[group]], func() -> void: Sound.turn(group, 1 if Sound.volumes[group] < 10 else -10), true, func() -> void: Sound.turn(group, -1)]
+
+
+## What is felt in the hands (haptics.gd). Each step is felt at once.
+func vibration() -> Array:
+	var page: Array = [["Vibration"], ["Strength:  ‹  %s  ›" % ("off" if Haptics.level == 0 else str(Haptics.level)), func() -> void: Haptics.turn(1 if Haptics.level < 10 else -10), true, func() -> void: Haptics.turn(-1)]]
+	if not OS.has_feature("mobile"): page += [["Ground, water and wind:  " + ("on" if Haptics.land else "off"), Haptics.toggle_land, true, Haptics.toggle_land], ["off: only what happens is felt, nothing that goes on"]]
+	return page + [[Haptics.said()], ["Back", back]]
 
 
 ## One thing to choose about the picture (graphics.gd): pressed it goes on to the next, left and right go both ways.

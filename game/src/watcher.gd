@@ -345,6 +345,7 @@ func _stands(k: StringName) -> float: return _at + LIMBS[k].wrist.x * _way
 func _down(x: float, ground: float) -> void:
 	if distant: return Sound.play(&"far", 0.05 + 0.18 * exp(-absf(_at - world.traveller.position.x) / 900.0), 0.55, 2)
 	Sound.play_at(&"land_moss", Vector2(x, ground - 40.0), 0.34, randf_range(0.62, 0.74), 3, 1500.0)
+	Haptics.score.its_step(Vector2(x, ground))
 	if randf() < 0.3: Sound.play_at(&"joint", Vector2(x, ground - 260.0), 0.30, randf_range(0.75, 0.9), 4, 1500.0)
 
 

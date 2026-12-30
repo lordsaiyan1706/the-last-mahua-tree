@@ -9,6 +9,8 @@ extends Node
 ## that moment it reads memory that is gone and the whole game falls over (godotengine/godot 124217, docs/KNOWN_ISSUES.md). Turn the tap of its channel
 ## instead (an AudioEffectAmplify): that is safe, and as smooth. tests/sound.gd watches over it, tests/sound_storm.gd tries to break it.
 
+signal began(sound: StringName, volume: float, pitch: float)      # a short sound has begun, as loud as it is heard: the hands follow it (haptics.gd)
+
 const FOLDER := "res://assets/sound/"
 const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village", &"air_hidden", &"deer_near", &"wood_air", &"wood_insects", &"tree_low", &"scarf_air", &"night_insects"]
 const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
@@ -208,6 +210,7 @@ func _begin(v: AudioStreamPlayer, sound: StringName, volume: float, pitch: float
 	v.volume_db = linear_to_db(volume)
 	v.pitch_scale = pitch
 	v.play()
+	began.emit(sound, volume, pitch)
 
 
 ## A voice that has nothing to say; if all are busy the least of them has to stop, but never for something that matters less.
