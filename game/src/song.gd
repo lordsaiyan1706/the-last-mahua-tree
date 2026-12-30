@@ -86,7 +86,7 @@ func _begin() -> void:
 
 func _take(s: Sprite2D) -> void:
 	s.set_meta(&"taken", true)
-	Sound.play(&"pick", 0.65, 0.85 + 0.05 * _taken)
+	Sound.play(&"pluck", 0.60, 0.85 + 0.05 * _taken, 4)
 	_taken += 1
 	world.bloom.add(0.10)
 	world.bloom.wave(s.position.x, 420.0, 1300.0)

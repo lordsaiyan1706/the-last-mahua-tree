@@ -2,7 +2,7 @@
 
 Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
 
-460 files, 53.2 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+483 files, 53.4 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
 
 | Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
 |---|---|---|---|---|---|---|---|
@@ -21,6 +21,9 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | air_rapids | 18.00 | -19.8 | -9.9 | 327 | loop | ElevenLabs Sound Effects v3, paid plan: `River rapids rushing over rocks, steady broad churning water with some depth, no birds, no voices, no music` |  |
 | air_ruin | 20.00 | -26.0 | -12.9 | 346 | loop | ElevenLabs Sound Effects v3, paid plan: `Low lonely wind passing through gaps in broken mud walls and an empty doorway, dry, quiet, no whistling, no birds, no voices, no music` |  |
 | air_village | 18.00 | -23.2 | -2.7 | 250 | loop | ElevenLabs Sound Effects v3, paid plan: `Small Indian village at work heard from a distance, a stone hand mill turning slowly, clay pots set down, hens, a goat, people far away without understandable words, no music` |  |
+| answers_0 | 1.75 | -22.9 | -2.8 | 25 | short | ElevenLabs Sound Effects v3, paid plan: `One single low warm note on a hollow wooden log drum struck softly with a soft cloth mallet, round and dark, short natural wood decay, no metal, no bell, no reverb, silent background` |  |
+| answers_1 | 1.75 | -21.7 | -2.6 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `One single low warm note on a hollow wooden log drum struck softly with a soft cloth mallet, round and dark, short natural wood decay, no metal, no bell, no reverb, silent background` |  |
+| answers_2 | 1.75 | -23.4 | -2.9 | 25 | short | ElevenLabs Sound Effects v3, paid plan: `One single low warm note on a hollow wooden log drum struck softly with a soft cloth mallet, round and dark, short natural wood decay, no metal, no bell, no reverb, silent background` |  |
 | babbler_0 | 1.75 | -15.7 | -2.1 | 24 | short | real recording, India: jungle babbler (CREDITS.md) |  |
 | babbler_1 | 1.74 | -15.0 | -2.1 | 26 | short | real recording, India: jungle babbler (CREDITS.md) |  |
 | babbler_2 | 1.05 | -16.3 | -2.6 | 18 | short | real recording, India: jungle babbler (CREDITS.md) |  |
@@ -110,7 +113,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | far_4 | 10.00 | -13.0 | -2.3 | 78 | scene | our own code (`art/studio/sound.py`) |  |
 | far_thunder_0 | 6.30 | -14.6 | 0.5 | 99 | short | ElevenLabs Sound Effects v3, paid plan: `One roll of distant thunder over hills, low and long, slowly dying away, no rain, no crack` | peak at the limit |
 | far_thunder_1 | 6.60 | -15.6 | -0.5 | 104 | short | ElevenLabs Sound Effects v3, paid plan: `One roll of distant thunder over hills, low and long, slowly dying away, no rain, no crack` |  |
-| feather | 4.20 | -9.7 | -0.1 | 43 | short | our own code (`art/studio/sound.py`) |  |
+| feather | 2.40 | -18.1 | -3.3 | 31 | short | ElevenLabs Sound Effects v3, paid plan: `One large bird feather stroked slowly and moving through the air, a single soft airy flutter, very close, gentle, silent background, no bird calls, no music, no ringing` | starts 220 ms late |
 | flameback_0 | 1.70 | -14.6 | -2.9 | 24 | short | real recording, India: black-rumped flameback (CREDITS.md) |  |
 | flameback_1 | 0.81 | -16.4 | -5.0 | 11 | short | real recording, India: black-rumped flameback (CREDITS.md) |  |
 | flock_0 | 3.60 | -14.7 | 2.7 | 52 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |
@@ -121,7 +124,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | floor_1 | 1.60 | -21.6 | -4.6 | 23 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
 | floor_2 | 1.70 | -20.8 | -6.6 | 24 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
 | floor_3 | 2.00 | -20.5 | -7.1 | 28 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
-| flower | 1.60 | -14.4 | 1.2 | 17 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| flower | 1.75 | -24.3 | -2.7 | 25 | short | ElevenLabs Sound Effects v3, paid plan: `One single low warm note on a hollow wooden log drum struck softly with a soft cloth mallet, round and dark, short natural wood decay, no metal, no bell, no reverb, silent background` |  |
 | flower_fall_0 | 0.36 | -30.7 | -8.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
 | flower_fall_1 | 0.36 | -30.3 | -7.5 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
 | flower_fall_2 | 0.36 | -32.7 | -8.9 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
@@ -142,6 +145,24 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | grass_gust | 9.00 | -17.1 | -5.3 | 169 | scene | ElevenLabs Sound Effects v3, paid plan: `One long soft gust of wind running over an open hill of dry grass, arriving from far away, a wave of dry stems rustling as it passes, then fading into the distance, natural, no whistling, no birds, no thunder` | starts 374 ms late |
 | grow | 4.50 | -13.9 | 1.6 | 61 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | gust | 2.90 | -14.4 | -3.4 | 61 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| hand_bark_0 | 0.36 | -24.9 | -3.8 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm patting the bark of a big old tree once, a single soft hollow woody touch with a faint scrape of bark, very close, silent background, no ringing, no music` |  |
+| hand_bark_1 | 0.36 | -27.4 | -3.5 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm patting the bark of a big old tree once, a single soft hollow woody touch with a faint scrape of bark, very close, silent background, no ringing, no music` |  |
+| hand_bark_2 | 0.36 | -23.8 | -4.4 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm patting the bark of a big old tree once, a single soft hollow woody touch with a faint scrape of bark, very close, silent background, no ringing, no music` |  |
+| hand_leaf_0 | 0.77 | -20.2 | -7.9 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `A hand reaching softly into fresh green leaves, a single gentle rustle of a few broad leaves, very close, silent background, no birds, no wind, no music` |  |
+| hand_leaf_1 | 0.75 | -20.7 | -6.9 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `A hand reaching softly into fresh green leaves, a single gentle rustle of a few broad leaves, very close, silent background, no birds, no wind, no music` | starts 105 ms late |
+| hand_leaf_2 | 0.75 | -20.9 | -6.9 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A hand reaching softly into fresh green leaves, a single gentle rustle of a few broad leaves, very close, silent background, no birds, no wind, no music` |  |
+| hand_leaf_3 | 0.75 | -23.6 | -9.5 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A hand reaching softly into fresh green leaves, a single gentle rustle of a few broad leaves, very close, silent background, no birds, no wind, no music` |  |
+| hand_moss_0 | 0.27 | -29.2 | -7.5 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare hand pressed gently once onto thick soft moss and earth, a single soft muffled pat with a faint rustle, very close, silent background, no ringing, no music` |  |
+| hand_moss_1 | 0.27 | -27.7 | -5.7 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare hand pressed gently once onto thick soft moss and earth, a single soft muffled pat with a faint rustle, very close, silent background, no ringing, no music` |  |
+| hand_moss_2 | 0.27 | -27.8 | -5.1 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare hand pressed gently once onto thick soft moss and earth, a single soft muffled pat with a faint rustle, very close, silent background, no ringing, no music` |  |
+| hand_stone_0 | 0.52 | -21.5 | -7.7 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm laid once on rough old sandstone and sliding a little, dry soft skin on stone, a single quiet touch, very close, silent background, no ringing, no music` |  |
+| hand_stone_1 | 0.52 | -21.6 | -6.0 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm laid once on rough old sandstone and sliding a little, dry soft skin on stone, a single quiet touch, very close, silent background, no ringing, no music` |  |
+| hand_stone_2 | 0.52 | -21.6 | -6.6 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm laid once on rough old sandstone and sliding a little, dry soft skin on stone, a single quiet touch, very close, silent background, no ringing, no music` |  |
+| hand_stone_3 | 0.52 | -20.8 | -6.9 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `A small bare palm laid once on rough old sandstone and sliding a little, dry soft skin on stone, a single quiet touch, very close, silent background, no ringing, no music` |  |
+| hand_water_0 | 0.70 | -24.7 | -4.9 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `Fingertips dipping once into still water, a single tiny soft splash and one drip, very close, silent background, no stream, no music` |  |
+| hand_water_1 | 0.70 | -23.8 | -5.0 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `Fingertips dipping once into still water, a single tiny soft splash and one drip, very close, silent background, no stream, no music` |  |
+| hand_water_2 | 0.68 | -22.9 | -6.1 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `Fingertips dipping once into still water, a single tiny soft splash and one drip, very close, silent background, no stream, no music` |  |
+| hand_water_3 | 0.68 | -23.4 | -5.7 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `Fingertips dipping once into still water, a single tiny soft splash and one drip, very close, silent background, no stream, no music` |  |
 | hawkcuckoo_0 | 5.03 | -13.7 | -3.5 | 45 | short | real recording, India: common hawk-cuckoo (CREDITS.md) |  |
 | hawkcuckoo_1 | 3.05 | -14.1 | -3.2 | 28 | short | real recording, India: common hawk-cuckoo (CREDITS.md) |  |
 | hawkcuckoo_2 | 3.92 | -16.1 | -5.2 | 26 | short | real recording, India: common hawk-cuckoo (CREDITS.md) |  |
@@ -245,7 +266,6 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | owlet_1 | 2.50 | -17.7 | -4.2 | 20 | short | real recording, India: jungle owlet (CREDITS.md) |  |
 | parakeet_0 | 1.60 | -17.8 | -5.2 | 21 | short | real recording, India: rose-ringed parakeet (CREDITS.md) |  |
 | parakeet_1 | 1.50 | -17.3 | -5.6 | 21 | short | real recording, India: rose-ringed parakeet (CREDITS.md) |  |
-| pat | 0.80 | -20.0 | 2.2 | 13 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | peafowl_0 | 3.15 | -9.9 | -0.7 | 41 | short | ElevenLabs Sound Effects v3, paid plan: `Indian peafowl calling once in the distance, across a quiet forest, natural field recording, nothing else` |  |
 | peafowl_1 | 3.60 | -10.7 | -0.5 | 46 | short | ElevenLabs Sound Effects v3, paid plan: `Indian peafowl calling once in the distance, across a quiet forest, natural field recording, nothing else` |  |
 | peafowl_far_0 | 1.07 | -17.3 | -8.5 | 14 | short | real recording, India: Indian peafowl (CREDITS.md) |  |
@@ -253,19 +273,19 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | peafowl_far_2 | 1.21 | -17.0 | -7.6 | 15 | short | real recording, India: Indian peafowl (CREDITS.md) |  |
 | pecker_0 | 1.45 | -17.0 | -2.8 | 22 | short | ElevenLabs Sound Effects v3, paid plan: `A woodpecker drumming on a hollow dead tree some distance away in a forest, two short fast natural drum rolls with a long pause between them, soft woody resonance, light forest echo, no other birds, no voices` |  |
 | pecker_1 | 1.65 | -16.0 | -2.1 | 23 | short | ElevenLabs Sound Effects v3, paid plan: `A woodpecker drumming on a hollow dead tree some distance away in a forest, two short fast natural drum rolls with a long pause between them, soft woody resonance, light forest echo, no other birds, no voices` |  |
-| pick | 1.30 | -18.9 | 1.6 | 14 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | plop_0 | 1.02 | -21.5 | -3.8 | 17 | short | ElevenLabs Sound Effects v3, paid plan: `One small fish breaking the surface of a still pond, a single soft round plop and a tiny ripple, close, silent background, no stream, no birds` | starts 69 ms late |
 | plop_1 | 1.02 | -21.6 | -4.0 | 15 | short | ElevenLabs Sound Effects v3, paid plan: `One small fish breaking the surface of a still pond, a single soft round plop and a tiny ripple, close, silent background, no stream, no birds` |  |
 | plop_2 | 1.02 | -26.0 | -4.0 | 17 | short | ElevenLabs Sound Effects v3, paid plan: `One small fish breaking the surface of a still pond, a single soft round plop and a tiny ripple, close, silent background, no stream, no birds` |  |
 | plop_3 | 1.02 | -22.1 | -4.0 | 15 | short | ElevenLabs Sound Effects v3, paid plan: `One small fish breaking the surface of a still pond, a single soft round plop and a tiny ripple, close, silent background, no stream, no birds` |  |
+| pluck_0 | 0.40 | -25.6 | -5.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Picking one soft fleshy flower from a twig, a tiny moist pluck and a petal brushing the palm, a single quiet sound, very close, silent background, no music, no ringing` |  |
+| pluck_1 | 0.42 | -24.6 | -5.1 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Picking one soft fleshy flower from a twig, a tiny moist pluck and a petal brushing the palm, a single quiet sound, very close, silent background, no music, no ringing` |  |
+| pluck_2 | 0.42 | -25.0 | -6.5 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Picking one soft fleshy flower from a twig, a tiny moist pluck and a petal brushing the palm, a single quiet sound, very close, silent background, no music, no ringing` |  |
+| pluck_3 | 0.40 | -23.5 | -5.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Picking one soft fleshy flower from a twig, a tiny moist pluck and a petal brushing the palm, a single quiet sound, very close, silent background, no music, no ringing` |  |
 | post_light | 2.81 | -26.1 | 2.2 | 52 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
 | prologue | 126.00 | -21.1 | -2.2 | 1996 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 698 ms late |
 | puffthroat_0 | 0.98 | -15.9 | -6.1 | 8 | short | real recording, India: puff-throated babbler (CREDITS.md) |  |
 | puffthroat_1 | 1.00 | -15.7 | -5.8 | 8 | short | real recording, India: puff-throated babbler (CREDITS.md) |  |
 | rapids | 8.50 | -14.6 | -6.4 | 127 | loop | our own code (`art/studio/sound.py`) |  |
-| reach_0 | 2.40 | -14.8 | 1.5 | 29 | short | our own code (`art/studio/sound.py`) | peak at the limit |
-| reach_1 | 2.40 | -15.8 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
-| reach_2 | 2.40 | -13.9 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | remember_in | 1.40 | -18.2 | -6.5 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music` |  |
 | remember_out | 1.40 | -20.2 | -9.4 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music` | starts 63 ms late |
 | returns | 15.20 | -21.1 | -6.4 | 287 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
@@ -312,6 +332,10 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | sing | 8.50 | -11.5 | 0.0 | 76 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 138 ms late |
 | skitterfrog_0 | 0.64 | -16.2 | -2.7 | 11 | short | real recording, India: common skittering frog (CREDITS.md) |  |
 | skitterfrog_1 | 0.50 | -17.4 | -2.4 | 9 | short | real recording, India: common skittering frog (CREDITS.md) |  |
+| sleeve_0 | 0.50 | -26.1 | -12.6 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `A child in light cotton clothes stretches out one arm, a single short soft swish of thin cotton cloth, very close, silent background, no voice, no footsteps, no music` |  |
+| sleeve_1 | 0.50 | -23.7 | -10.2 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `A child in light cotton clothes stretches out one arm, a single short soft swish of thin cotton cloth, very close, silent background, no voice, no footsteps, no music` |  |
+| sleeve_2 | 0.50 | -25.8 | -11.6 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `A child in light cotton clothes stretches out one arm, a single short soft swish of thin cotton cloth, very close, silent background, no voice, no footsteps, no music` | starts 73 ms late |
+| sleeve_3 | 0.50 | -23.4 | -10.6 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `A child in light cotton clothes stretches out one arm, a single short soft swish of thin cotton cloth, very close, silent background, no voice, no footsteps, no music` | starts 75 ms late |
 | snort_0 | 0.50 | -18.2 | -1.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else` |  |
 | snort_1 | 0.73 | -15.6 | -0.7 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else` |  |
 | snort_2 | 0.65 | -14.9 | -1.3 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else` |  |
@@ -368,7 +392,6 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | ting_7 | 8.90 | -10.0 | -0.7 | 84 | scene | our own code (`art/studio/sound.py`) |  |
 | toad_0 | 3.20 | -16.9 | -3.4 | 40 | short | real recording, India: Asian common toad (CREDITS.md) |  |
 | toad_1 | 3.50 | -16.9 | -4.5 | 42 | short | real recording, India: Asian common toad (CREDITS.md) |  |
-| touched | 4.60 | -11.6 | 0.3 | 49 | short | our own code (`art/studio/sound.py`) | peak at the limit |
 | tree_low | 26.60 | -25.3 | -9.4 | 170 | loop | ElevenLabs Sound Effects v3, paid plan: `Inside the stillness near a very old dying tree, a low soft hollow hum of wood and air around two hundred hertz, slowly breathing in and out, sad and calm, almost silent, no birds, no insects, no wind gusts, no music, not frightening` |  |
 | tree_remembers | 11.00 | -12.1 | 0.2 | 131 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 479 ms late |
 | treepie_0 | 1.80 | -19.6 | -6.4 | 13 | short | real recording, India: rufous treepie (CREDITS.md) |  |

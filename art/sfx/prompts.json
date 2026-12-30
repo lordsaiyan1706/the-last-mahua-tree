@@ -1007,5 +1007,153 @@
    "settle_c.mp3": "Xw6B5CRs99d2OesgU7t8",
    "settle_d.mp3": "hCpH0duq3EgD7eCLueB6"
   }
+ },
+ "A small bare hand pressed gently once onto thick soft moss and earth, a single soft muffled pat with a faint rustle, very close, silent background, no ringing, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "hand_moss_0",
+   "hand_moss_1",
+   "hand_moss_2"
+  ],
+  "recordings": {
+   "hand_moss_a.mp3": "kerBWaKBbULhlbutwcBg",
+   "hand_moss_b.mp3": "jYVYO6ZtDdXsvBnvdktK",
+   "hand_moss_c.mp3": "5PJKrzFIE7GJ6ez8s23u",
+   "hand_moss_d.mp3": "sqNI0Ywu3suwRt4Ix7U5"
+  }
+ },
+ "A small bare palm laid once on rough old sandstone and sliding a little, dry soft skin on stone, a single quiet touch, very close, silent background, no ringing, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "hand_stone_0",
+   "hand_stone_1",
+   "hand_stone_2",
+   "hand_stone_3"
+  ],
+  "recordings": {
+   "hand_stone_a.mp3": "pM5q8HP4QnvHu96h5nru",
+   "hand_stone_b.mp3": "QTwwDTwhsplgBWw9oReg",
+   "hand_stone_c.mp3": "p07rElrN35b9wglRstcB",
+   "hand_stone_d.mp3": "Co2PC3tzxHUeCcCzUiQW"
+  }
+ },
+ "A small bare palm patting the bark of a big old tree once, a single soft hollow woody touch with a faint scrape of bark, very close, silent background, no ringing, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "hand_bark_0",
+   "hand_bark_1",
+   "hand_bark_2"
+  ],
+  "recordings": {
+   "hand_bark_a.mp3": "Xm5UDchvRxMmx4aAn981",
+   "hand_bark_b.mp3": "EzEgbH0CPhOFMgS3LBJB",
+   "hand_bark_c.mp3": "kpbJcplcPqStXvk9Ad3j",
+   "hand_bark_d.mp3": "xedPIsTvKR5VhEbNxpLE"
+  }
+ },
+ "A hand reaching softly into fresh green leaves, a single gentle rustle of a few broad leaves, very close, silent background, no birds, no wind, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "hand_leaf_0",
+   "hand_leaf_1",
+   "hand_leaf_2",
+   "hand_leaf_3"
+  ],
+  "recordings": {
+   "hand_leaf_a.mp3": "G8gXewU4kV7Cmn2ZtSFC",
+   "hand_leaf_b.mp3": "eyNqhQtGGEapf1bLcBTE",
+   "hand_leaf_c.mp3": "f7aTVkqebzZ72bpU97vH",
+   "hand_leaf_d.mp3": "qc4TN8bXt7HLnGSnUp61"
+  }
+ },
+ "Fingertips dipping once into still water, a single tiny soft splash and one drip, very close, silent background, no stream, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "hand_water_0",
+   "hand_water_1",
+   "hand_water_2",
+   "hand_water_3"
+  ],
+  "recordings": {
+   "hand_water_a.mp3": "3G7diibXYc0dueqyazrs",
+   "hand_water_b.mp3": "JCYFWiVTD6n15LIbOYQJ",
+   "hand_water_c.mp3": "RcfaFQHgRwyqOp3L9TKD",
+   "hand_water_d.mp3": "2oeZ1SKmI6SwFyWHIjHW"
+  }
+ },
+ "A child in light cotton clothes stretches out one arm, a single short soft swish of thin cotton cloth, very close, silent background, no voice, no footsteps, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "sleeve_0",
+   "sleeve_1",
+   "sleeve_2",
+   "sleeve_3"
+  ],
+  "recordings": {
+   "sleeve_a.mp3": "FJ6sQbvMLsQX3Wo0VuAu",
+   "sleeve_b.mp3": "8yFckdVY6srJzmOTlT2d",
+   "sleeve_c.mp3": "2n5NcivFegbBl7A0Oj3L",
+   "sleeve_d.mp3": "v0d6tjADkCJbBPym2j6m"
+  }
+ },
+ "One single low warm note on a hollow wooden log drum struck softly with a soft cloth mallet, round and dark, short natural wood decay, no metal, no bell, no reverb, silent background": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "answers_0",
+   "answers_1",
+   "answers_2",
+   "flower"
+  ],
+  "recordings": {
+   "wood_note_a.mp3": "fxc9MyFvzQUBTrgV23gI",
+   "wood_note_b.mp3": "9D30PMS4WWAy1K878xZk",
+   "wood_note_c.mp3": "TFgclhlsMaX4nIXB9y7y",
+   "wood_note_d.mp3": "OqHttN2h8az2hBb1w8SI"
+  }
+ },
+ "Picking one soft fleshy flower from a twig, a tiny moist pluck and a petal brushing the palm, a single quiet sound, very close, silent background, no music, no ringing": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "pluck_0",
+   "pluck_1",
+   "pluck_2",
+   "pluck_3"
+  ],
+  "recordings": {
+   "pluck_a.mp3": "PDznvBi9JuxnRD28YSPH",
+   "pluck_b.mp3": "uZsNmHF6nFXSs6oztK5B",
+   "pluck_c.mp3": "hh8Zj3DQH9JGgntAvVMN",
+   "pluck_d.mp3": "rLlyl1Sw62u95TNdFli3"
+  }
+ },
+ "One large bird feather stroked slowly and moving through the air, a single soft airy flutter, very close, gentle, silent background, no bird calls, no music, no ringing": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-30",
+  "plan": "Starter (paid)",
+  "files": [
+   "feather"
+  ],
+  "recordings": {
+   "feather_air_a.mp3": "q6irooOevI4G5YjL9onR",
+   "feather_air_b.mp3": "2Rps8QchNP856v6NepL4",
+   "feather_air_c.mp3": "gX0DThCqlw0zD9HgbgbA",
+   "feather_air_d.mp3": "SYKha14HVAIFTBCWFixC"
+  }
  }
 }

@@ -38,3 +38,16 @@ A piece plays once, rises over 6 seconds, and is followed by 75 to 115 seconds w
 - Test: `godot --headless --fixed-fps 60 --path game --script res://tests/voices.gd`
 
 Measured in the game's own mix: with music 2 to 4 dB louder than without.
+
+## Her hand (0.48)
+The lead, after listening to 0.47: the sound of E / X is "too sharp, that ting cling". It was a bell made by our own code: a pure tone at 440 to 587 Hz that rang for 2.4 seconds, at full loudness, with every press.
+
+| | Before | Now |
+|---|---|---|
+| She reaches out | the bell | her sleeve |
+| Her hand arrives | a chord of bells, or a dull pat | her hand on moss, stone, bark, leaves or water: what she touches decides, or else the ground she stands on |
+| Something answers her | the same chord | one hollow wooden note, A, D or G, the key of the music, half a second long, and leaves that stir |
+| A flower picked | a bright drop | a small pluck and a petal |
+| A feather found | a bird's shrill call | the feather in the air, and one low wooden note |
+
+Rule: **nothing she touches rings.** No metal, no glass, no bells. Code: `_hand_on` in `game/src/chapter.gd`. Making: `art/studio/hands.py`.

@@ -278,8 +278,30 @@ func _tone(m: Dictionary) -> Dictionary: return m if bloom == null else bloom.to
 func _reached() -> void:
 	if busy: return
 	var what := _touchable()
-	if not traveller.peaceful: Sound.play(&"touched" if what != &"" else &"pat", 0.80 if what != &"" else 0.70)
+	if not traveller.peaceful: _hand_on(what)
 	_touch(what)
+
+
+## What her hand is on. Anything not named here is as the ground she stands on.
+const HANDS := {&"memory": &"stone", &"root": &"stone", &"light": &"stone", &"night": &"stone", &"bamboo": &"stone", &"pattern": &"stone", &"patterns": &"stone", &"wall": &"stone", &"corner": &"stone", &"wheel": &"bark",
+	&"mahua": &"bark", &"great": &"bark", &"lamp": &"bark", &"last": &"bark", &"day": &"bark", &"water": &"water", &"stream": &"water", &"pool": &"water", &"root_hand": &"leaf", &"sapling": &"leaf", &"seed": &"leaf", &"bed": &"leaf", &"flower": &"leaf", &"deer": &"moss", &"scarf": &"leaf"}
+const GROUNDS := {&"moss": &"moss", &"leaf": &"leaf", &"grass": &"leaf", &"earth": &"moss", &"stone": &"stone", &"wood": &"bark", &"water": &"water", &"light": &"leaf"}
+const TAKES := {&"moss": 3, &"bark": 3, &"leaf": 4, &"stone": 4, &"water": 4}
+
+
+func _palm(what: StringName) -> StringName:
+	if HANDS.has(what): return HANDS[what]
+	for k: StringName in HANDS: if what != &"" and String(what).begins_with(k): return HANDS[k]          # pool3, lamp_1, bed_west
+	return GROUNDS.get(place.surface(), &"moss")
+
+
+## Her hand, and where something knows her one hollow note of wood after it. Nothing here rings (docs/SOUND_OF_THE_CHAPTERS.md).
+func _hand_on(what: StringName) -> void:
+	var palm := _palm(what)
+	Sound.play(StringName("hand_%s" % palm), 0.62, randf_range(0.92, 1.08), TAKES[palm])
+	if what == &"": return
+	await wait(0.16)
+	Sound.play(&"answers", 0.42, 1.0, 3)
 
 
 ## Is a being of light near? 0..1; below 0 forbids all music. It brings the only music there is in play (sound.gd).
@@ -339,7 +361,7 @@ func _gather() -> void:
 			bloom.wave(f.position.x, 1500.0 if gathered.size() == 1 else 560.0, 1250.0)
 			if gathered.size() == 1: Sound.play(&"sing", 0.32 if place.spare else 0.60, 1.0, 0, 2)          # the first flower of all: the forest wakes
 			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
-			else: Sound.play(&"feather", 0.7); _joy = 3.0
+			else: Sound.play(&"feather", 0.55); _joy = 3.0
 			var t := f.create_tween().set_parallel()
 			t.tween_property(f, ^"position", heart + Vector2(-20, -40), 0.35).set_ease(Tween.EASE_IN)
 			t.tween_property(f, ^"scale", f.scale * 0.35, 0.35)
@@ -352,7 +374,7 @@ func _chime() -> void:
 	var now := Time.get_ticks_msec()
 	_run_of = _run_of + 1 if now - _last_chime < 2600 else 0
 	_last_chime = now
-	Sound.play(&"pick", 0.30, randf_range(0.85, 1.25))
+	Sound.play(&"pluck", 0.42, randf_range(0.88, 1.15), 4)
 	if not place.spare: Sound.play(StringName("ting_%d" % (mini(_run_of, 5) + randi() % 3)), 0.20)
 
 

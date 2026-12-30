@@ -313,7 +313,7 @@ def flower(): out = np.zeros(int(.9 * SR)); add(out, band(N(.22, 501), 1400, 650
 
 
 def pick(): out = np.zeros(int(.7 * SR)); add(out, band(N(.07, 505), 1600, 7000) * env(int(.07 * SR), .002, .016) * .55, 0); add(out, drop(840) * .34, .035); add(out, band(N(.18, 506), 2200, 7000) * np.sin(np.pi * T(.18) / .18) ** 2 * .10, .06); return room(out, .6, .2)
-def reach(k):
+def reach(k):          # since 0.48 not in the game: reach, touched, pat, pick, flower and feather are made by hands.py
     """Her arm goes out: the sleeve, and one small warm note of wood. Three of them, A C D, high enough for the small speaker of a phone."""
     out = np.zeros(int(1.3 * SR)); add(out, band(N(.30, 520 + k), 700, 3600) * np.sin(np.pi * T(.30) / .30) ** 2 * .30, 0); t = T(1.1); f = NOTE((12, 15, 17)[k])
     add(out, (np.sin(2 * np.pi * f * t) * np.exp(-t * 5.5) + .28 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 22) + .10 * band(N(1.1, 524 + k), 600, 2600) * np.exp(-t * 90)) * np.minimum(1, t / .003) * .55, .07); return room(out, 1.1, .3)
@@ -416,7 +416,7 @@ def far(k):
 
 
 LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)          # chase() and battle() are the old loops: songs.py makes the ones in the game
-ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f"reach_{k}": (reach, k) for k in range(3)}, "touched": (touched,), "pat": (pat,), "tap": (tap,), **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, stone_wakes, tree_remembers, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
+ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, "tap": (tap,), **{f.__name__: (f,) for f in (land, hop, openair, boing, lamp, wake, stone_wakes, tree_remembers, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing)}}
 
 
 def run(name):
