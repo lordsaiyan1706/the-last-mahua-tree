@@ -60,7 +60,7 @@ The rules of play are as they were: same light, same hiding places, same times.
 **Left out of the lead's picture on purpose:** the stick people and the hunt on its walls. They look like another people's art (Warli), and a hunt says something this game has not decided to say.
 
 ## For you to decide **[REVIEW]**
-- **Where does the picture of the Watcher come from?** If a painter made it, or it is close to a known painting, we need their yes, and their name in the credits, before the game is sold.
+- **The picture of the Watcher:** the lead made it with AI (said 30 Dec 2026). Still to do before sale: note which AI tool and plan, check that its terms allow selling, and have a Gond painter look whether the creature is too close to someone's known painting.
 
 | | |
 |---|---|

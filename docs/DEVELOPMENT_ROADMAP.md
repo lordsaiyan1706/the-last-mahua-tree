@@ -122,4 +122,4 @@ The lead played 0.41: the hollow could be jumped, a scared deer could be chased,
 [CHAPTER_1_AUDIO.md](CHAPTER_1_AUDIO.md), [CREDITS.md](CREDITS.md). Three related pieces of music, fifteen kinds of real Indian animals with their perches, new air, and the Mahua scene for the ear. Found by recording the real mix: the song of the light ones played through the whole Mahua scene. Next: the lead listens, with headphones and on the phone. Only then the other chapters.
 
 ## 0.44, 30 Dec 2026: the Watcher has a body
-A painted creature in place of the three legs of dead wood, after the lead's picture, and an old hall where it sleeps until it is woken ([Chapter 5](CHAPTER_5.md)). Played only by the automated player. Next: the lead plays it, and says where the picture comes from.
+A painted creature in place of the three legs of dead wood, after the lead's picture, and an old hall where it sleeps until it is woken ([Chapter 5](CHAPTER_5.md)). Played only by the automated player. The picture was made by the lead with AI. Next: the lead plays it.

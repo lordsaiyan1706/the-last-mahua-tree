@@ -183,7 +183,7 @@ Animals of Chapter 1: 21 field recordings from India (iNaturalist, CC BY 4.0 and
 ## Added in 0.44
 | Files | Made by |
 |---|---|
-| `game/assets/environment/watcher/*` | `art/studio/watcher.py`, painted by our own code after a picture the lead gave. The picture itself is not in the game or the repository. **Its origin is not known yet: ask before sale [REVIEW]** |
+| `game/assets/environment/watcher/*` | `art/studio/watcher.py`, painted by our own code after a picture the lead gave. The picture itself is not in the game or the repository. The lead made it with AI (said 30 Dec 2026); which tool and plan is not noted yet. Before sale: check that tool's terms, and that it is not close to a known painting **[REVIEW]** |
 | `game/assets/environment/chapter5/hall.webp`, `seen_0.webp`, `seen_1.webp` | `art/studio/chapter5.py`, our own code |
 
 Taken out: `foes/bark.webp`, the dead bark the old Watcher was made of.
