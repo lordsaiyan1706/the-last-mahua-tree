@@ -265,8 +265,8 @@ func _bamboo() -> void:
 	_walk = -44.0
 	_deer = Sprite2D.new()
 	_deer.texture = load("res://assets/environment/chapter1/deer.webp")
-	_deer.hframes = 3
-	_deer.vframes = 3
+	_deer.hframes = 5
+	_deer.vframes = 5
 	_deer.centered = false
 	_deer.offset = Vector2(-180, -272)
 	_deer.flip_h = true

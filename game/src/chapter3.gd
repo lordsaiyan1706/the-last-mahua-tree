@@ -153,10 +153,10 @@ func _steed(delta: float) -> void:
 		return
 	look_ahead = 380.0
 	follow = 8.0
-	_gait += delta * traveller.velocity.x / 330.0
+	_gait += delta * traveller.velocity.x / (440.0 * deer.scale.x)          # one stride; no hoof slides
 	var up := traveller.velocity.y
 	deer.position = traveller.position + Vector2(-26.0, 4.0)
-	deer.frame = 4 + int(_gait * 5.0) % 5 if traveller.is_on_floor() else (4 if up < 120.0 else 8)
+	deer.frame = 4 + int(_gait * 12.0) % 12 if traveller.is_on_floor() else (8 if up < 120.0 else 9)
 	deer.rotation = lerpf(deer.rotation, clampf(up * 0.00034, -0.34, 0.30) if not traveller.is_on_floor() else atan2(ground_height(traveller.position.x + 60.0) - ground_height(traveller.position.x - 60.0), 120.0) * 0.8, 0.2)
 	deer.modulate = traveller.puppet.modulate
 	if fade.running: shake(clampf(1.0 - (traveller.position.x - fade.x) / 1300.0, 0.0, 1.0) * 5.0 + 1.0, 0.3)
@@ -220,7 +220,7 @@ func _arrive() -> void:
 	deer.offset.x = -179.0
 	t.tween_property(deer, ^"modulate:a", 0.0, 1.6)
 	t.parallel().tween_property(deer, ^"position:x", deer.position.x - 340.0, 1.6)
-	t.parallel().tween_method(func(v: float) -> void: deer.frame = 4 + int(v * 9.0) % 5, 0.0, 1.0, 1.6)
+	t.parallel().tween_method(func(v: float) -> void: deer.frame = 16 + int(v * 1.7 * 8.0) % 8, 0.0, 1.0, 1.6)
 
 
 # ------------------------------------------------------------------ touching

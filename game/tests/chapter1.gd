@@ -117,66 +117,122 @@ func rise(x: float, y: float, to: float) -> void:
 	await frames(40)
 
 
-## The hidden place: seen before the scarf, reached with it, by way of the deer.
+## The hidden place. Nobody gets in alone: not without her scarf, not after a fright. With the deer, over the hollow by air.
 func west() -> void:
+	if "--watch" in OS.get_cmdline_user_args():                 # only the way in, for a film
+		await _watch()
+		return
 	await frames(40)
+	var s: Node = get_node(^"/root/Sound")
+	var bold := "--bold" in OS.get_cmdline_user_args()
 	print("        west %d, eye %d, half %d" % [game.west, game.camera.position.x, get_viewport().get_visible_rect().size.x * 0.5 / game.camera.zoom.x])
 	await check(game.west == 0.0 and game.camera.position.x > 400.0, "at the start the picture ends at the leaves")
-	await run(-900)
-	await check(game.west < -3000.0 and she.position.x < -850.0, "but she can walk through them")
-	await run(-1215, [-960], 4.0)
-	await run(-1230, [-1215], 2.0)
-	await check(she.position.y > 1300.0 and not game._freed, "without her scarf the bank is too high")
-	await run(2230, [-1190])
+	await run(-900, [298, 260, 250], 5.0)
+	await check(not game.led and game.west == 0.0 and she.position.x > 0.0, "alone she does not get through them, nor over them")
+	await run(2230)
 	await touch()
 	await check(she.scarf_awake and game._shy != null, "the scarf wakes, and a deer comes")
-	await frames(200)
-	await check(absf(game._shy.position.x - 1700.0) < 40.0, "it stands and looks at her")
-	var s: Node = get_node(^"/root/Sound")
+	await frames(240)
+	await check(absf(game._shy.position.x - 1700.0) < 40.0 and game._shy.state == &"wait", "it stands and looks at her")
 	await check(s._loud[&"deer_near"] > 0.12, "the music near it has begun (%.2f)" % s._loud[&"deer_near"])
-	if "--bold" in OS.get_cmdline_user_args():                # she runs at it
-		await run(1300)
-		await check(game._shy == null or not game._shy.gentle, "she runs at it, and it bolts")
-		await frames(60)
-		await check(s._loud[&"deer_near"] < 0.05, "and the music is gone (%.2f)" % s._loud[&"deer_near"])
-		await run(700)
-		await frames(120)
-		await check(not is_instance_valid(game._shy) or game._shy.position.x < 100.0, "gone, by the same way")
-		get_tree().quit()
-		return
-	Input.action_press(&"walk")
-	await run(1900, [], 8.0)
-	await frames(80)
-	print("        near it, walking: %.2f" % s._loud[&"deer_near"])
-	await check(s._loud[&"deer_near"] > 0.2, "walking, the music stays with them")
-	await check(game._shy.gentle and game._shy.position.x < 1300.0, "she walks; it goes on ahead, and waits")
-	Input.action_release(&"walk")
-	await run(300)
-	await check(game._shy == null or game._shy.position.x < 0.0, "it has gone through the leaves")
-	await run(-925)
+	if bold: await _scare(s)
+	await soft(1900)
+	await frames(60)
+	if not bold:
+		print("        near it, softly: %.2f" % s._loud[&"deer_near"])
+		await check(s._loud[&"deer_near"] > 0.2 and game._shy.gentle and game._shy.position.x < 1500.0, "softly: it goes on ahead, and the music stays")
+	var end := time + 70.0
+	while is_instance_valid(game._shy) and not game.led and time < end:             # as a person would: run while it is far, go softly when it is near
+		var gap: float = she.position.x - game._shy.position.x
+		if gap > 760.0: await run(she.position.x - 120.0, [], 1.0)
+		elif gap > 440.0: await soft(she.position.x - 40.0, 1.0)
+		else: await frames(10)
+	await check(game.led and game._shy.gentle, "it goes through the leaves, and they open for her")
+	await run(-330)
+	await frames(40)
+	await check(game._shy.position.x < -400.0 and game._shy.position.x > -780.0 and game._shy.state == &"wait", "it waits at the edge of the hollow")
+	await run(-500)
+	end = time + 8.0
+	while game._shy.state != &"home" and time < end: await frames(5)
+	await check(game._shy.state == &"home" and game._shy.position.x < -2700.0, "one bound, and it is over there, with the others")
+	# every way across that is not the breath
+	await run(-2215, [-930], 9.0)
+	await check(she.position.y > 1500.0, "from the stone, jumping: she lands in the hollow")
+	await run(-2215, [-2150], 3.0)
+	await frames(60)
+	await check(she.position.y > 1500.0, "the far bank is too high")
+	await run(-1230, [], 6.0)
+	if not game._freed: await run(-925, [-1230], 5.0)
 	await run(-1200, [], 6.0)
 	await check(game._freed, "the stone is off the mouth: it breathes")
 	var stone: float = game.get_node(^"StoneWest").position.x
-	if she.position.x > WEST_AIR + 30.0 or she.position.x < WEST_AIR - 30.0: await run(WEST_AIR, [she.position.x] if stone > she.position.x and stone < WEST_AIR else [])
-	await rise(WEST_AIR, 1130.0, -1330)
-	await check(she.position.y < 1245.0 and she.is_on_floor(), "its breath lifts her onto the bank")
-	await run(-2200)
+	if absf(she.position.x - WEST_AIR) > 30.0: await run(WEST_AIR, [she.position.x] if stone > she.position.x and stone < WEST_AIR else [])
+	await rise(WEST_AIR, 860.0, -2400)
+	await check(she.position.y < 1245.0 and she.is_on_floor() and she.position.x < -2240.0, "its breath lifts her, and she glides to the far bank")
+	await run(-3200)
 	await check(game.near_wall and not game.old_wall, "there is something on the wall")
 	print("        air %.2f, morning %.2f, jars %.2f, thrush %.2f, deer %.2f" % [s._loud[&"air_hidden"], s._loud[&"air_dawn"], game._jars.loud, game._thrush.loud, s._loud[&"deer_near"]])
 	await check(s._loud[&"air_hidden"] > 0.5 and s._loud[&"air_dawn"] < 0.1 and s._places.any(func(p: Dictionary) -> bool: return is_same(p.thing, game._thrush)), "another air behind the leaves, and one bird in it")
 	await touch()
 	await frames(200)
 	await check(game.old_wall and game.page._card != null and not she.held and not game.busy, "it wakes under her hand; a card, and she is free to go")
-	await run(-2900)
+	await run(-3900)
 	await frames(30)
 	await check(game.page._card == null, "she walks on, and the card goes")
-	await run(-3130)
+	await run(-4130)
 	await check(game.count("Feathers") == 1, "a feather in the last corner")
-	await run(700, [-1300])
+	await run(-4700, [], 3.0)
+	await check(she.position.x > -4560.0 and she.is_on_floor(), "and there the wood ends")
+	await run(700, [-1320], 24.0)
 	await frames(90)
 	await check(she.position.x > 600.0 and game.west > -900.0, "and back out again")
 	await frames(120)
 	await check(s._loud[&"air_dawn"] > 0.4 and game._thrush.loud < 0.1, "into the morning she knows")
+
+
+## She runs at it. It is gone, she cannot follow, and the leaves are shut. Then it comes again.
+func _scare(s: Node) -> void:
+	await run(1300)
+	await check(game._shy.scares == 1 and not game._shy.gentle, "she runs at it, and it bolts")
+	var widest := 0.0
+	Input.action_press(&"move_left")
+	while she.position.x > 260.0 and game._shy.state != &"out":
+		if game._shy.state == &"bolt": widest = maxf(widest, she.position.x - game._shy.position.x)
+		await frames(1)
+	await frames(60)
+	Input.action_release(&"move_left")
+	await check(widest > 700.0 and game._shy.state == &"away" and not game._shy.visible, "she runs after it, and it only gets farther: %d px" % widest)
+	await check(not game.led and she.position.x > 0.0, "and the leaves are shut")
+	await check(s._loud[&"deer_near"] < 0.05, "and the music is gone (%.2f)" % s._loud[&"deer_near"])
+	await frames(420)
+	await check(game._shy.hint == &"room" and game._shy.state == &"away", "while she stands at the leaves it does not come")
+	await run(1000)
+	var end := time + 25.0
+	while game._shy.state != &"wait" and time < end: await frames(5)
+	await check(game._shy.state == &"wait" and game._shy.gentle and she.position.x - game._shy.position.x > 500.0, "she leaves it room, and it looks out again")
+
+
+func _watch() -> void:
+	game._restore_scarf()
+	she.place(Vector2(420, 1340))
+	await run(200, [], 1.6)
+	await frames(20)
+	await run(860)
+	while not is_instance_valid(game._shy) or game._shy.state != &"wait": await frames(5)
+	await check(game._shy.position.x < 400.0 and not game.led, "a journey taken up again: the deer looks out of the leaves by itself")
+	await soft(660, 3.0)
+	while not game.led: await frames(5)
+	await check(game._state().led, "the open leaves are remembered")
+	await run(-500)
+	while game._shy.state != &"home": await frames(5)
+	await frames(30)
+
+
+## Softly, as with the walking button held.
+func soft(to: float, seconds := 12.0) -> void:
+	Input.action_press(&"walk")
+	await run(to, [], seconds)
+	Input.action_release(&"walk")
 
 
 const WEST_AIR := -1050.0

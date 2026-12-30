@@ -41,6 +41,8 @@ var life_wish := 1.0
 var life_speed := 0.3
 var breeze := 0.0                        # the gust that is passing over her now, 0..1
 
+var lean := Vector2.ZERO                 # what a chapter adds to the look, this frame only (zoom and look are made anew every frame)
+var tight := 1.0                         # and to the zoom
 var zoom := 1.0                          # what the frames ask of the camera now
 var look := Vector2.ZERO
 var _seen := {}
@@ -123,8 +125,10 @@ func _frame(delta: float) -> void:
 			l += Vector2(clampf(to.x * 0.4, -230.0, 230.0), clampf(to.y * 0.35, -120.0, 120.0)) * w
 		if t >= 1.0: _glance = {}
 	if spare: z *= lerpf(1.0, 0.90, smoothstep(5.0, 15.0, _stood))          # she stands: the forest grows round her, slowly
-	zoom = z
-	look = l
+	zoom = z * tight
+	look = l + lean
+	lean = Vector2.ZERO
+	tight = 1.0
 
 
 # ------------------------------------------------------------------ wind, and what is heard

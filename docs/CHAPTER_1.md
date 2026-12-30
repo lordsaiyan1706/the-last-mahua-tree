@@ -34,6 +34,14 @@ Left of where the game begins. The picture ends at a curtain of leaves; they are
 | The card | one true thing at one side. She is never held; it goes when she walks on. Larger on a phone |
 | Also | a fourth feather behind the jars, eight flowers, a stag and a fawn |
 
+**Changed in 0.42, after the lead played it**
+
+- **Nobody gets in alone.** The leaves are shut (`LeafWall`). They give a little, rustle, and stay shut. They open for the deer once it trusts her, and then stay open (`led` in the save; older saves that had been inside are open).
+- **A frightened deer is gone.** It gallops at 980 px/s, she runs at 430, and the leaves shut behind it. When she has been calm for seven seconds and stands at least 640 px from the edge of the picture, it looks out again. Nothing is lost for good. Its tail goes up and a hint says "go softly" before it bolts.
+- **The hollow is 1180 px wide** from the breath to the far bank (it was 190) and 380 px deep there; her jump is 250. The breath reaches higher (y 700). Tested: jumping from the stone, and at the foot of the bank, does not get her over. The deer clears it in one bound, and shows the way.
+- **The deer has joints** (`art/studio/deer.py`): 12 pictures of gallop, 8 of trot, a tail that goes up. Light deer gallop with two moments in the air, one stretched and one gathered (A. I. Dagg, *Gaits and Their Development in the Infraorder Pecora*, University of Waterloo); a fleeing chital shows the white of its tail. The picture follows the land, not the clock, so hooves do not slide. The same deer is in the opening, on the first path, and carries her in Chapter 3.
+- Found on the way: what a chapter added to `place.look` and `place.zoom` was overwritten before the camera read it. Now `place.lean` and `place.tight`. So the view makes room for the card at the wall, and looks up in the breathing hollow, as was meant.
+
 **How it sounds (0.41, asked for by the lead)**
 
 | Moment | What is heard |

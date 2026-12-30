@@ -79,7 +79,7 @@ Q = node("Feathers", "Node2D")
 for x, y in ((3500, 480), (6820, 130), (8560, -960)): put("feather", Q, x, y, .66, name="Feather")
 G = node("Birds", "Node2D")
 for x in (420, 2100, 5100, 9450, 24800, 25200): node("Bird", "Sprite2D", G, position=f"Vector2({x}, {ground(x) + 2:.0f})", texture=S.tex("birds"), hframes=4, centered="false", offset="Vector2(-50, -73)", scale="Vector2(0.62, 0.62)", script=S.script("bird"))
-node("Steed", "Sprite2D", position=f"Vector2(10060, {ground(10060) + 4:.0f})", texture=S.tex("deer"), hframes=3, vframes=3, centered="false", offset="Vector2(-180, -272)", scale="Vector2(1.12, 1.12)")
+node("Steed", "Sprite2D", position=f"Vector2(10060, {ground(10060) + 4:.0f})", texture=S.tex("deer"), hframes=5, vframes=5, centered="false", offset="Vector2(-180, -272)", scale="Vector2(1.12, 1.12)")
 Z = node("Foes", "Node2D")
 for x, y, kind, reach, guard in ((640, None, "husk", 90, 0), (860, 660, "moth", 90, 0), (2450, None, "stalk", 0, 0), (4950, None, "husk", 90, 0), (5250, None, "stalk", 0, 0), (5650, None, "husk", 80, 1), (7980, None, "stalk", 0, 0), (8700, None, "husk", 60, 0), (8960, -800, "moth", 90, 0), (9560, None, "husk", 70, 0), (9800, None, "husk", 60, 0), (12150, None, "husk", 40, 0), (16700, None, "husk", 40, 0), (18950, None, "stalk", 0, 0)):
     node("Foe", "Node2D", Z, position=f"Vector2({x}, {ground(x) + 4 if y is None else y:.0f})", script=S.script("foe"), metadata__kind=f'"{kind}"', metadata__reach=float(reach), metadata__guard="true" if guard else "false")

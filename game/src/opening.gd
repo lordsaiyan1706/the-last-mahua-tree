@@ -39,8 +39,8 @@ func play(chapter: Node) -> void:
 	_light.position = PATH[0]
 	_deer = Sprite2D.new()
 	_deer.texture = load("res://assets/environment/chapter1/deer.webp")
-	_deer.hframes = 3
-	_deer.vframes = 3
+	_deer.hframes = 5
+	_deer.vframes = 5
 	_deer.centered = false
 	_deer.offset = Vector2(-180, -272)
 	_deer.position = Vector2(28348, world.on_land(28348) + 3.0)
@@ -315,7 +315,7 @@ func _set_petal(at: Vector2) -> void: _petal_at(at)
 func frame(delta: float) -> void:
 	if not _waiting: _time += delta
 	world.page.hint = &""
-	if _running: _deer.frame = 4 + int(_time * 9.0) % 5
+	if _running: _deer.frame = 4 + int(fposmod(-_deer.position.x / 440.0, 1.0) * 12.0) % 12
 	var goal := _look
 	if _follow: _look = _look.lerp(_petal.position + Vector2(-190, 30), 1.0 - exp(-4.0 * delta)); goal = _look
 	world.focus = goal

@@ -4,7 +4,8 @@ extends Sprite2D
 
 const GRAZE := [0, 1]
 const ALERT := 3
-const RUN := [4, 5, 6, 7, 8]
+const RUN := 4                              # twelve pictures, one stride
+const STRIDE := 440.0                       # px of land under it
 const SPEED := 640.0
 const LIFT := {&"steps": [], &"leap": [8560.0, 9300.0, 210.0, 646.0]}     # where a great leap starts, ends, and its height, and the ground beyond
 
@@ -34,14 +35,14 @@ func _process(delta: float) -> void:
 		return
 	_speed = move_toward(_speed, SPEED, 1500.0 * delta)
 	position.x += _speed * delta
-	_phase += _speed * delta / 420.0
-	frame = RUN[int(_phase * RUN.size()) % RUN.size()]
+	_phase += _speed * delta / STRIDE
+	frame = RUN + int(_phase * 12.0) % 12
 	var leap: Array = LIFT[_way]
 	if not leap.is_empty() and position.x > leap[0] and position.x < leap[1]:
 		var t: float = (position.x - leap[0]) / (leap[1] - leap[0])
 		position.y = lerpf(_height, leap[3], t) - leap[2] * 4.0 * t * (1.0 - t)
 		if t > 0.97: _height = leap[3]
-		frame = RUN[0] if t < 0.62 else RUN[4]
+		frame = RUN + (3 if t < 0.07 else (4 if t < 0.60 else (5 if t < 0.90 else 6)))
 	else:
 		var ground := _ground_ahead()
 		_height = lerpf(_height, ground, 1.0 - exp(-13.0 * delta))

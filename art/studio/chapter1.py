@@ -393,67 +393,7 @@ def feather():
 DEER = (0xC4, 0x5A, 0x2E)
 
 
-def deer_rig():
-    W = {"root": (None, (300, 250)), "neck": ("root", (420, 214)), "head": ("neck", (478, 118)),
-         **{f"{l}{s}": ("root", (x + o, 292)) for l, x in (("h", 190), ("f", 404)) for s, o in (("n", 0), ("d", 22))},
-         **{f"{l}{s}2": (f"{l}{s}", (x + o + b, 372)) for l, x, b in (("h", 190, -10), ("f", 404, 4)) for s, o in (("n", 0), ("d", 22))}}
-    t = lambda far: (lambda c: mix(c, kit.TEAL, .40)) if far else (lambda c: c)
-    def upper(far, x, hind):
-        def f(a, p):
-            P = capsule_(np.array([[x, 276], [x + (-6 if hind else 2), 372]]), [64 if hind else 44, 26]); kit.shape(a, P, t(far)(DEER), kit.rings([(9, None, None, 0, 0), (9, None, "dots", t(far)(kit.CREAM), 3.4)]), volume=20, light=.6, ink=4, seed=3)
-        return f
-    def lower(far, x, b):
-        def f(a, p):
-            P = capsule_(np.array([[x + b, 372], [x + b + 6, 420], [x + b + 2, 470]]), [24, 17, 15]); kit.shape(a, P, t(far)(DEER), lambda l, g: [l.brush(np.array([[x + b - 16, y], [x + b + 22, y]]), [5, 5], t(far)(kit.CREAM)) for y in (398, 412)], volume=10, light=.6, ink=4, seed=4)
-            if a.mode != "ink": a.fill(np.array([[x + b - 7, 466], [x + b + 11, 466], [x + b + 16, 482], [x + b - 8, 482]]), kit.INK)
-        return f
-    from kit import capsule as capsule_
-    def body(a, p):
-        P = spline([(150, 238), (196, 196), (290, 198), (386, 188), (440, 206), (456, 262), (420, 310), (320, 312), (220, 318), (164, 300)])
-        def pat(l, f):
-            l.fill(spline([(170, 306), (300, 292), (430, 296), (420, 340), (200, 340)]), kit.CREAM, .9, blur=6)
-            for x, y, r in ((206, 246, 24), (270, 240, 22), (330, 244, 23), (392, 236, 22), (238, 286, 14), (300, 284, 13), (360, 284, 14)):   # ringed spots
-                for q, c in ((r, kit.RUST), (r * .74, kit.MUSTARD), (r * .46, DEER), (r * .22, kit.CREAM)): l.dot(x, y, q, c)
-                for k in range(10): l.dot(x + (r + 6) * math.cos(k * .628), y + (r + 6) * math.sin(k * .628), 2.2, kit.CREAM)
-        kit.shape(a, P, DEER, pat, volume=60, light=.6, ink=5, seed=2, rim=.4)
-        if a.mode != "ink": a.brush(spline([(152, 240), (128, 226), (118, 250)], False), [16, 16, 4], kit.INK); a.brush(spline([(152, 241), (130, 230), (121, 248)], False), [9, 9, 2], kit.CREAM)
-    def neck(a, p):
-        P = spline([(388, 200), (430, 160), (458, 104), (500, 108), (506, 150), (482, 206), (450, 268), (410, 262)])
-        kit.shape(a, P, DEER, lambda l, f: [kit.dots_on(l, spline([(404 + k * 15, 236), (440 + k * 12, 178), (468 + k * 9, 118)], False), 13, 3.4, c, np.random.default_rng(k)) for k, c in ((0, kit.CREAM), (1, kit.MUSTARD), (2, kit.CREAM))], volume=34, light=.6, ink=5, seed=5, rim=.4)
-    def head(a, p):
-        m, a.mode = a.mode, None
-        if m == "ink": a.mode = m; return
-        for b in ([(470, 84), (452, 44), (400, 26), (366, 34)], [(452, 48), (436, 14), (404, -10)], [(424, 32), (402, 10), (372, 2)], [(478, 82), (476, 40), (442, 4)]):
-            S = spline(b, False); a.brush(S, [15, 12, 6], kit.INK); a.brush(S, [8, 6, 2], kit.MUSTARD)
-        E = spline([(462, 100), (424, 86), (404, 104), (430, 120)]); kit.shape(a, E, DEER, lambda l, f: l.fill(spline([(454, 104), (428, 94), (414, 105), (432, 114)]), kit.CREAM), volume=10, light=.5, ink=4, seed=1)
-        P = spline([(456, 96), (486, 74), (524, 88), (566, 116), (590, 132), (586, 150), (550, 156), (504, 150), (468, 136)])
-        kit.shape(a, P, DEER, lambda l, f: (l.fill(spline([(540, 150), (596, 130), (600, 164), (530, 166)]), kit.CREAM, 1, blur=3), kit.dots_on(l, spline([(496, 88), (532, 104), (566, 124)], False), 10, 2.6, kit.CREAM, np.random.default_rng(1))), volume=26, light=.55, ink=5, seed=6, rim=.4)
-        a.dot(588, 136, 6.5, kit.INK); a.dot(514, 110, 11, kit.CREAM); a.dot(516, 110, 8.6, kit.INK); a.dot(519, 107, 2.6, kit.CREAM); a.brush(spline([(574, 150), (556, 150), (544, 144)], False), [3, 3, 1], kit.INK)
-        a.mode = m
-    G = []
-    for s in ("d", "n"):
-        far = s == "d"; o = 22 if far else 0
-        g = [("h" + s + "2", lower(far, 190 + o, -10)), ("h" + s, upper(far, 190 + o, True)), ("f" + s + "2", lower(far, 404 + o, 4)), ("f" + s, upper(far, 404 + o, False))]
-        G.append(g if far else g + [("neck", neck), ("root", body)])
-    G.append([("head", head)])
-    soles = [(f"{l}{s}2", (x + (22 if s == "d" else 0), 482)) for l, x in (("h", 182), ("f", 410)) for s in "nd"]
-    return Rig(W, G, soles, 482, (780, 620), (60, 110))
-
-
-DEER_POSES = {
-    "graze_0": {"neck": 96, "head": -28, "hd": -8, "fd": 9}, "graze_1": {"neck": 90, "head": -16, "hd": -8, "fd": 9}, "stand": {"hd": -8, "fd": 9}, "alert": {"neck": -7, "head": -6, "hd": -8, "fd": 9},
-    "run_0": {"root": -7, "neck": 16, "head": -6, "hn": 46, "hn2": -14, "hd": 34, "hd2": -8, "fn": -58, "fn2": 10, "fd": -44, "fd2": 14, "air": 46}, "run_1": {"root": 2, "neck": 20, "head": -10, "hn": 24, "hn2": 34, "hd": 8, "hd2": 40, "fn": -30, "fn2": 4, "fd": -14, "fd2": 6, "air": 22},
-    "run_2": {"root": 7, "neck": 14, "head": -12, "hn": -20, "hn2": 50, "hd": -34, "hd2": 46, "fn": 22, "fn2": 34, "fd": 38, "fd2": 40}, "run_3": {"root": 3, "neck": 8, "head": -8, "hn": -44, "hn2": 26, "hd": -54, "hd2": 18, "fn": 40, "fn2": 78, "fd": 20, "fd2": 96, "air": 8}, "run_4": {"root": -6, "neck": 8, "head": -4, "hn": 14, "hn2": -6, "hd": 26, "hd2": -8, "fn": -36, "fn2": 82, "fd": -54, "fd2": 70, "air": 30},
-}
-
-
-def deer():
-    R = deer_rig(); K = .46
-    sheet = Art(780 * 3, 620 * 3); order = list(DEER_POSES)
-    for k, n in enumerate(order): sheet.over(R.draw(DEER_POSES[n], 5), (k % 3) * 780, (k // 3) * 620)
-    small = Art(round(780 * K) * 3, round(620 * K) * 3)
-    small.c.drawImageRect(sheet.image(), skia.Rect.MakeWH(sheet.w, sheet.h), skia.Rect.MakeWH(small.w, small.h), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
-    return small, dict(frames=order, foot=round((482 + 110) * K))
+from deer import deer                             # its own file since 0.42: real joints, gallop and trot
 
 
 def birds():

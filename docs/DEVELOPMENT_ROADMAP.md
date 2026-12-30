@@ -114,3 +114,6 @@ The crest and its view are out; roots close the way, and the last breath opens t
 
 ## 0.41, 30 Dec 2026: the deer is heard
 [CHAPTER_1.md](CHAPTER_1.md). Also a fault in the mixer (`sound.gd`): a soft bed could not begin on a screen faster than 60 pictures a second, because its first step was too small to count. At 120 a second everything asked for at 0.5 or less stayed silent. Now it begins (`tests/sound.gd`). Next: the lead listens, on the phone.
+
+## 0.42, 30 Dec 2026: the deer is the way in
+The lead played 0.41: the hollow could be jumped, a scared deer could be chased, the leaves could be passed without it, and it ran badly. All four changed: [CHAPTER_1.md](CHAPTER_1.md). Next: the lead plays it on the phone.

@@ -31,6 +31,10 @@ var _fluff: Array[CPUParticles2D] = []
 var old_wall := false                    # the painting on the hidden house is awake
 var near_wall := false                   # touch.gd asks: there is something to look at
 var _shy: Node2D
+var led := false                          # the deer has let her come with it: the leaves are open
+var _leaned := 0.0
+var _heard_it := false
+var _after := 0.0
 var _freed := false                      # the stone is off the mouth out there
 var _card_up := false
 var _seeds := {}
@@ -101,6 +105,7 @@ func _set_the_place() -> void:
 		{from = 25118.0, to = 26518.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
 		{from = 26518.0, to = 34000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
 	place.frames = [
+		{from = -2500.0, to = -330.0, ease = 480.0, zoom = 0.72, look = Vector2(-300, -110)},      # the hollow behind the leaves: both banks, and the air between
 		{from = 2950.0, to = 3850.0, ease = 700.0, zoom = 0.94, look = Vector2(60, -30)},          # the gully: both banks and the light in it
 		{from = 5700.0, to = 7050.0, ease = 500.0, zoom = 0.86},                                    # the hollow, and all its mouths
 		{from = 8420.0, to = 9200.0, ease = 700.0, zoom = 0.92, look = Vector2(90, 0)},            # the bridge
@@ -120,7 +125,7 @@ func _cinematic() -> Node: return Opening.new()
 func _argument(arg: String) -> void:
 	match arg:
 		"--scarf": _restore_scarf()
-		"--west": _restore_scarf(); west = -3480.0; $Curtain.modulate.a = 0.0
+		"--west": _restore_scarf(); open_the_leaves(); west = -4480.0; $Curtain.modulate.a = 0.0
 		"--painted": old_wall = true; _wall_awake(4000.0)
 		"--card": page.card(FACT[0], FACT[1])
 		"--chase": _restore_scarf(); _restore_bridge(); light_index = CHASE_LIGHT
@@ -169,7 +174,9 @@ func _songs() -> Array: return [
 func _own_feeling() -> StringName:
 	if fade.running: return &"afraid"
 	return &"wonder" if focus != Vector2.INF or (traveller.position.x > 27968.0 and not finished) else &""
-func _own_hint() -> StringName: return &"run" if fade.running and traveller.position.x < CHASE_FROM + 700.0 else &""
+func _own_hint() -> StringName:
+	if fade.running and traveller.position.x < CHASE_FROM + 700.0: return &"run"
+	return _shy.hint if is_instance_valid(_shy) else &""
 
 
 func _chase() -> void:
@@ -269,7 +276,7 @@ func _beds() -> void:
 
 # ------------------------------------------------------------------ the hidden place, left of where everything begins
 
-const MURAL := Vector2(-2280, 860)
+const MURAL := Vector2(-3280, 860)
 const WEST_MOUTH := -1050.0
 const FACT := ["DID YOU KNOW?", "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."]          # source and check: docs/CHAPTER_1.md
 var _aside := 0.0
@@ -303,14 +310,15 @@ func _west_blows(on: bool) -> void:
 func _hidden_place(delta: float) -> void:
 	var x := traveller.position.x
 	# the leaves are the edge of the world until she walks into them
-	var goal := -3480.0 if x < 190.0 else 0.0
+	var goal := -4480.0 if x < 190.0 and led else 0.0
 	if x < 190.0 or x > 260.0: west = move_toward(west, goal, delta * (1400.0 if x > 260.0 else 2600.0))
 	var veil := $Curtain as Node2D
-	veil.modulate.a = move_toward(veil.modulate.a, 0.10 if x < 210.0 and x > -620.0 else 1.0, delta * 1.7)
+	veil.modulate.a = move_toward(veil.modulate.a, 0.10 if led and x < 210.0 and x > -620.0 else 1.0, delta * 1.7)
+	_shut_leaves(delta, x)
 	near_wall = false
 	if _jars.is_empty():
-		_jars = Sound.thing(&"jars", Vector2(-3215, 1170), 0.0, 2300.0)
-		_thrush = Sound.thing(&"thrush", Vector2(-3000, 520), 0.0, 3300.0)
+		_jars = Sound.thing(&"jars", Vector2(-4215, 1170), 0.0, 2300.0)
+		_thrush = Sound.thing(&"thrush", Vector2(-4000, 520), 0.0, 3300.0)
 	# another air behind the leaves: for a breath there is nothing, then it opens
 	var inside := x < -40.0
 	if inside != _behind and (x < -40.0 or x > 60.0):
@@ -323,6 +331,9 @@ func _hidden_place(delta: float) -> void:
 	var wake := 1.0 if old_wall else 0.62                       # the painting wakes, and the place with it
 	_jars.loud = move_toward(_jars.loud, 0.80 * wake * place.life if _behind else 0.0, delta * 0.35)
 	_thrush.loud = move_toward(_thrush.loud, 0.48 * wake * place.life * lerpf(1.0, 0.45, place.rest) if _behind else 0.0, delta * 0.35)
+	# the picture leans after the deer while it is in the air, and comes back
+	_after = move_toward(_after, 1.0 if is_instance_valid(_shy) and _shy.position.x < -730.0 and _shy.position.x > -2770.0 and x > -1300.0 else 0.0, delta * (1.9 if _after < 1.0 and is_instance_valid(_shy) and _shy.position.x > -2770.0 else 0.7))
+	place.lean.x -= 640.0 * smoothstep(0.0, 1.0, _after)
 	if x > 900.0: page.bubble(Vector2.INF, ""); return
 	var stone := $StoneWest as PushStone
 	var free := absf(stone.position.x - WEST_MOUTH) > 78.0
@@ -341,8 +352,8 @@ func _hidden_place(delta: float) -> void:
 	page.bubble(traveller.position + Vector2(-20, -226) if near and not _card_up and traveller.is_on_floor() and traveller.interacting <= 0.0 else Vector2.INF, "Look closer")
 	_aside = move_toward(_aside, 1.0 if _card_up else 0.0, delta * 0.7)          # room for the card beside the painting
 	var s := smoothstep(0.0, 1.0, _aside)
-	place.look += Vector2(MURAL.x - x + 330.0, -60.0) * s
-	place.zoom *= lerpf(1.0, 0.84, s)
+	place.lean += Vector2(MURAL.x - x + 330.0, -60.0) * s
+	place.tight *= lerpf(1.0, 0.84, s)
 	if _card_up and (absf(x - MURAL.x) > 470.0 or traveller.position.y > 1320.0): _card_up = false; page.card_gone()
 
 
@@ -365,13 +376,35 @@ func _look_at_the_wall() -> void:
 
 
 ## After the scarf: the deer.
-func _deer_comes() -> void:
-	if old_wall or _shy != null: return
+func _deer_comes(first := true) -> void:
+	if led or is_instance_valid(_shy): return
 	_shy = (load("res://src/shy_deer.gd") as GDScript).new()
 	_shy.world = self
 	add_child(_shy)
 	move_child(_shy, traveller.get_index())
-	_shy.come()
+	if first: _shy.come()
+	else: _shy.hide_away()
+
+
+## The leaves at the left edge of the wood. Nobody gets through alone: they give a little, rustle, and stay shut. They open for the deer, once it trusts her, and stay open.
+func _shut_leaves(delta: float, x: float) -> void:
+	if led: return
+	if traveller.scarf_awake and not is_instance_valid(_shy) and x < 2500.0 and not busy: _deer_comes(false)          # a journey taken up again, or she was far away
+	_leaned = maxf(0.0, _leaned - delta)
+	var pressed := x < 270.0 and Input.get_axis(&"move_left", &"move_right") < -0.2
+	if pressed and _leaned <= 0.0:
+		_leaned = 2.4
+		Sound.play_at(&"deer_leaves", Vector2(150, traveller.position.y - 80.0), 0.6, 0.85, 3)
+		if not traveller.scarf_awake and not _heard_it: _heard_it = true; Sound.play_at(&"deer_call", Vector2(-330, 1180), 0.45, 1.0, 4, 2400.0)          # something lives behind them
+	$Curtain.position.x = -9.0 * sin(minf(1.0, (2.4 - _leaned) * 2.2) * PI) * exp(-(2.4 - _leaned) * 1.4) if _leaned > 0.0 else 0.0
+
+
+func open_the_leaves() -> void:
+	if led: return
+	led = true
+	$Curtain.position.x = 0.0
+	($LeafWall/Shape as CollisionShape2D).set_deferred(&"disabled", true)
+	if traveller.scarf_awake and director == null: _save()
 
 
 # ------------------------------------------------------------------ the breathing hollow
@@ -428,7 +461,7 @@ func _hollow(delta: float) -> void:
 		var threads := _breath[i].get_node(^"Threads") as CanvasItem
 		threads.modulate.a = move_toward(threads.modulate.a, 1.0 if i == blowing() else 0.0, delta * 1.2)
 	if absf(traveller.position.x - 6400.0) > 2400.0: return
-	place.look.y -= 150.0 * smoothstep(900.0, 1150.0, traveller.position.y) * smoothstep(5500.0, 5800.0, traveller.position.x) * (1.0 - smoothstep(7100.0, 7250.0, traveller.position.x))          # down there the way out is above her
+	place.lean.y -= 150.0 * smoothstep(900.0, 1150.0, traveller.position.y) * smoothstep(5500.0, 5800.0, traveller.position.x) * (1.0 - smoothstep(7100.0, 7250.0, traveller.position.x))          # down there the way out is above her
 	for s: PushStone in [$StoneLow, $StoneHigh]:
 		if s.stuck: continue
 		if s == $StoneHigh and s.position.y > 520.0 and not s.is_on_floor(): s.position.x = move_toward(s.position.x, MOUTHS[1], 160.0 * delta)          # pushed off the bough it falls straight into the mouth below
@@ -705,12 +738,13 @@ func _tree_life(v: float) -> void:
 
 # ------------------------------------------------------------------ saving
 
-func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]], old_wall = old_wall, old_stone = $StoneWest.position.x if _freed else 0.0}
+func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]], old_wall = old_wall, led = led, old_stone = $StoneWest.position.x if _freed else 0.0}
 
 
 func _restore(from: Dictionary) -> void:
 	if from.get("scarf", false): _restore_scarf()
 	_restore_hollow(from.get("hollow", []))
+	if from.get("led", false) or from.get("old_wall", false) or float(from.get("old_stone", 0.0)) != 0.0: open_the_leaves()
 	if from.get("old_wall", false): old_wall = true; _wall_awake(4000.0)
 	if float(from.get("old_stone", 0.0)) != 0.0: $StoneWest.position.x = from.old_stone; $StoneWest.position.y = on_land(from.old_stone) - 62.0
 	if from.get("bridge", false): _restore_bridge()
