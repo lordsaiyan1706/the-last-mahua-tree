@@ -29,6 +29,7 @@ const WORDS := {   # keyboard, gamepad
 	&"screen": ["The screen can be turned. Where should the wind go?", "The screen can be turned. Where should the wind go?"], &"wind_up": ["Leap into the rising wind and hold Space", "Leap into the rising wind and hold A"], &"wind_along": ["Leap out, and hold Space: the wind will carry you", "Leap out, and hold A: the wind will carry you"], &"thrown": ["When the wind lets go, the canes spring up. Stay on them", "When the wind lets go, the canes spring up. Stay on them"], &"wheel_first": ["The wheel holds a gate open, far over there", "The wheel holds a gate open, far over there"], &"then_fly": ["Turn the wind again, and fly before the gate closes", "Turn the wind again, and fly before the gate closes"], &"wave": ["Run with the wind, from cane to cane", "Run with the wind, from cane to cane"],
 	&"skip": ["Hold Space to skip", "Hold A to skip", "Hold the screen to skip"],
 	&"no_light": ["It is awake. But it has no light of its own", "It is awake. But it has no light of its own"], &"seed_up": ["What its light opens stays open only while it is near", "What its light opens stays open only while it is near"], &"seed_down": ["It is up there now, and its light with it", "It is up there now, and its light with it"], &"knot": ["This root was thin once", "This root was thin once"],
+	&"look": ["E", "X"],
 	&"touch": ["E   to touch", "X   to touch"], &"hold_it": ["Hold  E", "Hold  X"],
 }
 var dark: ColorRect
@@ -349,6 +350,103 @@ func wisdom(of: Array) -> void:
 	t.tween_interval(5.2)
 	t.tween_property(box, ^"modulate:a", 0.0, 1.0)
 	t.tween_callback(box.queue_free)
+
+
+## A card at one side with one true thing on it. Nothing stops for it: it goes when she walks on.
+var _card: Control
+func card(head: String, words: String) -> void:
+	if _card != null: return
+	var k := 1.34 if Controls.touch else 1.0                       # on the glass the words must be larger
+	var wide := (940.0 if Controls.touch else 680.0)
+	_card = Control.new()
+	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ground := TextureRect.new()
+	ground.texture = load("res://assets/environment/old_house/card.webp")
+	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ground.size = Vector2(wide, wide * 640.0 / 1040.0)
+	ground.position = Vector2(-wide - 70.0, -wide * 0.36)
+	_card.add_child(ground)
+	var pill := Panel.new()
+	var paint := StyleBoxFlat.new()
+	paint.bg_color = Color(0.93, 0.74, 0.44)
+	paint.set_corner_radius_all(int(30 * k))
+	pill.add_theme_stylebox_override(&"panel", paint)
+	pill.position = Vector2(wide * 0.085, wide * 0.135)
+	pill.size = Vector2(330.0 * k, 58.0 * k)
+	ground.add_child(pill)
+	var title := _label(head, int(32 * k))
+	title.add_theme_color_override(&"font_color", Color(0.16, 0.09, 0.07))
+	title.add_theme_constant_override(&"shadow_outline_size", 0)
+	title.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0))
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pill.add_child(title)
+	var line := _label(words, int(36 * k))
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.add_theme_constant_override(&"line_spacing", 2)
+	line.position = Vector2(wide * 0.09, wide * 0.135 + 74.0 * k)
+	line.size = Vector2(wide * 0.80, wide * 0.3)
+	ground.add_child(line)
+	_card.modulate.a = 0.0
+	add_child(_card)
+	ground.pivot_offset = Vector2(ground.size.x * 0.5, 0.0)
+	ground.scale = Vector2(1.0, 0.90)
+	var t := _card.create_tween().set_parallel()
+	t.tween_property(_card, ^"modulate:a", 1.0, 0.35)
+	t.tween_property(ground, ^"scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func card_gone() -> void:
+	if _card == null: return
+	var c := _card
+	_card = null
+	var t := c.create_tween()
+	t.tween_property(c, ^"modulate:a", 0.0, 0.25)
+	t.tween_callback(c.queue_free)
+
+
+## A word over her head: the key, and what it does. at: in the world. Vector2.INF: none.
+var _bubble: PanelContainer
+func bubble(at: Vector2, word: String) -> void:
+	if at == Vector2.INF and _bubble == null: return
+	if _bubble == null:
+		_bubble = PanelContainer.new()
+		_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var paper := StyleBoxFlat.new()
+		paper.bg_color = Color(0.96, 0.89, 0.75, 0.96)
+		paper.set_corner_radius_all(14)
+		paper.set_content_margin_all(9.0)
+		paper.content_margin_right = 20.0
+		paper.shadow_color = Color(0, 0, 0, 0.28)
+		paper.shadow_size = 7
+		_bubble.add_theme_stylebox_override(&"panel", paper)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 14)
+		_bubble.add_child(row)
+		var cap := PanelContainer.new()
+		var dark_ := StyleBoxFlat.new()
+		dark_.bg_color = Color(0.18, 0.12, 0.10)
+		dark_.set_corner_radius_all(9)
+		dark_.set_content_margin_all(2.0)
+		dark_.content_margin_left = 15.0
+		dark_.content_margin_right = 15.0
+		cap.add_theme_stylebox_override(&"panel", dark_)
+		cap.add_child(_label("E", 30 if not Controls.touch else 42))
+		row.add_child(cap)
+		var l := _label("", 34 if not Controls.touch else 48)
+		l.add_theme_color_override(&"font_color", Color(0.20, 0.12, 0.09))
+		l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0))
+		row.add_child(l)
+		_bubble.modulate.a = 0.0
+		add_child(_bubble)
+	if at != Vector2.INF:
+		(_bubble.get_child(0).get_child(0).get_child(0) as Label).text = "X" if _pad else "E"
+		(_bubble.get_child(0).get_child(1) as Label).text = word
+		var on_screen: Vector2 = get_viewport().get_canvas_transform() * at
+		_bubble.position = on_screen - Vector2(_bubble.size.x * 0.5, _bubble.size.y)
+	_bubble.modulate.a = move_toward(_bubble.modulate.a, 1.0 if at != Vector2.INF else 0.0, 0.08)
 
 
 func quiet() -> void:

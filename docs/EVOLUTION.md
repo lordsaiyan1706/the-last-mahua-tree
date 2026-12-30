@@ -20,7 +20,8 @@ The document was written before 0.33. Each idea is checked here against the game
 | P1 breathing hollow | **built, 0.37** | the empty pit under the high boughs became the centre of the chapter: no land had to move |
 | C7 the far Mahua | **no**, tried in 0.37 | the lead did not want the picture to change from forest to open land. A place stays one place |
 | C1 chase in three movements | **built, 0.39** | run, treetops, one great glide; a resting bough half way |
-| S1 the deer's glade | next, Chapter 1 | teaches the stillness Baghdev asks for later |
+| S1 the deer's glade | **built, 0.40**, as a hidden place | the deer leads to a painted house behind the first leaves; walking gently keeps it near |
+| Her paintings, 27 cards (document of 30 Dec 2026) | **one built as a trial**, 0.40 | first see whether people like it; every further card needs its source checked and a Gond reader. No journal page yet |
 | C3 lean into the great leap | soon | one input; it still cannot fail |
 | S6 feathers that help | soon | side levels have it, the six chapters do not |
 | P7, P8 lamps kept then, the Watcher | mostly there since 0.33 | the Watcher follows lamps she lit in the past |

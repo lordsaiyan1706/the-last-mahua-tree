@@ -28,6 +28,11 @@ var pall := 0.0                          # 0..1 of it
 var plugged := [false, false, false]     # the mouths of the breathing hollow, from left to right; the last one is never plugged
 var _breath: Array[Area2D] = []          # what blows out of each
 var _fluff: Array[CPUParticles2D] = []
+var old_wall := false                    # the painting on the hidden house is awake
+var near_wall := false                   # touch.gd asks: there is something to look at
+var _shy: Node2D
+var _freed := false                      # the stone is off the mouth out there
+var _card_up := false
 var _seeds := {}
 var _dread: Dictionary = {}              # the voice of the Fade: it comes from where the Fade is
 var _dread_leaves: Dictionary = {}
@@ -45,6 +50,7 @@ func _ready() -> void:
 	version = 2
 	middle = 11500.0
 	width = 30368.0
+	begins = -3500.0
 	ceiling = -900.0
 	floor_line = 1900.0
 	for w: Array in WAY:
@@ -71,6 +77,7 @@ func _ready() -> void:
 	for n in $Deer.get_children() + $Birds.get_children() + $Springs.get_children() + get_tree().get_nodes_in_group(&"crumble"): n.set(&"traveller", traveller)
 	MahuaTree.show_life($Path/Mahua, 0.0)
 	_make_the_hollow()
+	_make_the_hidden_place()
 	_set_the_place()
 	begin("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
 	traveller.opened.connect(_first_flight)
@@ -84,10 +91,10 @@ func _set_the_place() -> void:
 	place.spare = true
 	small.butterflies = 4
 	small.birds = 4
-	place.surfaces = [[-900, 7180, &"moss"], [7180, 22408, &"leaf"], [22408, 25268, &"earth"], [25268, 32000, &"leaf"]]
+	place.surfaces = [[-4000, 7180, &"moss"], [7180, 22408, &"leaf"], [22408, 25268, &"earth"], [25268, 32000, &"leaf"]]
 	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
 	place.zones = [
-		{from = -2000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
+		{from = -5000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
 		{from = 7500.0, to = 22668.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [place.TWIG, ting]},
 		{from = 22618.0, to = 25168.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [place.DRIP]},
 		{from = 25118.0, to = 26518.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
@@ -112,6 +119,9 @@ func _cinematic() -> Node: return Opening.new()
 func _argument(arg: String) -> void:
 	match arg:
 		"--scarf": _restore_scarf()
+		"--west": _restore_scarf(); west = -3480.0; $Curtain.modulate.a = 0.0
+		"--painted": old_wall = true; _wall_awake(4000.0)
+		"--card": page.card(FACT[0], FACT[1])
 		"--chase": _restore_scarf(); _restore_bridge(); light_index = CHASE_LIGHT
 		"--woken": _restore_scarf(); _restore_bridge(); awake[&"First"] = true; awake[&"Second"] = true; _restore_lamps(); _restore_gate()
 
@@ -121,6 +131,7 @@ func _process(delta: float) -> void:
 	every_frame(delta)
 	_chase()
 	_hollow(delta)
+	_hidden_place(delta)
 	_quiet_places()
 	if fade.running: bloom.drain(fade.x + 80.0, delta)
 	_beds()
@@ -253,6 +264,95 @@ func _beds() -> void:
 	Sound.bed(&"breath", 0.0 if traveller.drafts.is_empty() else 0.6)
 	Sound.bed(&"chase", 0.55 if fade.running else 0.0)
 	Sound.bed(&"rolling", 0.8 if ($Stone as PushStone).sliding else 0.0)
+
+
+# ------------------------------------------------------------------ the hidden place, left of where everything begins
+
+const MURAL := Vector2(-2280, 860)
+const WEST_MOUTH := -1050.0
+const FACT := ["DID YOU KNOW?", "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."]          # source and check: docs/CHAPTER_1.md
+var _aside := 0.0
+var _west_air: Area2D
+var _west_fluff: CPUParticles2D
+
+
+func _make_the_hidden_place() -> void:
+	for d: Area2D in $WarmAir.get_children(): if absf(d.position.x - WEST_MOUTH) < 5.0: _west_air = d
+	_west_fluff = _fluff[0].duplicate()
+	_west_fluff.position = Vector2(WEST_MOUTH, on_land(WEST_MOUTH) - 8.0)
+	add_child(_west_fluff)
+	move_child(_west_fluff, traveller.get_index())
+	_west_blows(false)
+	_wall_awake(0.0)
+
+
+func _wall_awake(reach: float) -> void: (($Path/OldMural as Sprite2D).material as ShaderMaterial).set_shader_parameter(&"reach", reach)
+
+
+func _west_blows(on: bool) -> void:
+	_west_air.set_deferred(&"monitoring", on)
+	if not on: traveller.drafts.erase(_west_air)
+	_west_fluff.amount = 54 if on else 5
+	_west_fluff.lifetime = 3.4 if on else 0.8
+
+
+func _hidden_place(delta: float) -> void:
+	var x := traveller.position.x
+	# the leaves are the edge of the world until she walks into them
+	var goal := -3480.0 if x < 190.0 else 0.0
+	if x < 190.0 or x > 260.0: west = move_toward(west, goal, delta * (1400.0 if x > 260.0 else 2600.0))
+	var veil := $Curtain as Node2D
+	veil.modulate.a = move_toward(veil.modulate.a, 0.10 if x < 210.0 and x > -620.0 else 1.0, delta * 1.7)
+	near_wall = false
+	if x > 900.0: page.bubble(Vector2.INF, ""); return
+	var stone := $StoneWest as PushStone
+	var free := absf(stone.position.x - WEST_MOUTH) > 78.0
+	if absf(stone.position.x - WEST_MOUTH) > 135.0: stone.stuck = true          # far enough: it is not rolled all through the wood
+	if free != _freed:
+		_freed = free
+		_west_blows(free)
+		if free:
+			Sound.play_at(&"openair", Vector2(WEST_MOUTH, 1450.0), 0.9, 0.62, 0, 1800.0)
+			_puff(Vector2(WEST_MOUTH, on_land(WEST_MOUTH) - 6.0), 1.0, 1.0)
+			_save()
+	var threads := _west_air.get_node(^"Threads") as CanvasItem
+	threads.modulate.a = move_toward(threads.modulate.a, 1.0 if free else 0.0, delta * 1.2)
+	var near := absf(x - MURAL.x) < 330.0 and traveller.position.y < 1300.0
+	near_wall = near and not _card_up
+	page.bubble(traveller.position + Vector2(-20, -226) if near and not _card_up and traveller.is_on_floor() and traveller.interacting <= 0.0 else Vector2.INF, "Look closer")
+	_aside = move_toward(_aside, 1.0 if _card_up else 0.0, delta * 0.7)          # room for the card beside the painting
+	var s := smoothstep(0.0, 1.0, _aside)
+	place.look += Vector2(MURAL.x - x + 330.0, -60.0) * s
+	place.zoom *= lerpf(1.0, 0.84, s)
+	if _card_up and (absf(x - MURAL.x) > 470.0 or traveller.position.y > 1320.0): _card_up = false; page.card_gone()
+
+
+## Her hand on the old wall. The first time its colours come back; after that it only tells again. She is never held.
+func _look_at_the_wall() -> void:
+	_card_up = true
+	if old_wall: page.card(FACT[0], FACT[1]); return
+	old_wall = true
+	Sound.play(&"pat", 0.7)
+	var stuff := ($Path/OldMural as Sprite2D).material as ShaderMaterial
+	stuff.set_shader_parameter(&"hand", traveller.position + Vector2(traveller.facing * 34.0, -120.0))
+	Sound.play(&"grow", 0.30, 0.8)
+	var t := create_tween()
+	t.tween_method(_wall_awake, 0.0, 1500.0, 3.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	bloom.wave(MURAL.x, 1800.0, 900.0)
+	let_go(MURAL + Vector2(0, -260), 5)
+	_save()
+	await wait(1.5)
+	if _card_up: page.card(FACT[0], FACT[1])
+
+
+## After the scarf: the deer.
+func _deer_comes() -> void:
+	if old_wall or _shy != null: return
+	_shy = (load("res://src/shy_deer.gd") as GDScript).new()
+	_shy.world = self
+	add_child(_shy)
+	move_child(_shy, traveller.get_index())
+	_shy.come()
 
 
 # ------------------------------------------------------------------ the breathing hollow
@@ -405,6 +505,7 @@ func _restore_hollow(from: Array) -> void:
 func _touchable() -> StringName:
 	var p := traveller.position
 	if not traveller.is_on_floor(): return &""
+	if absf(p.x - MURAL.x) < 330.0 and not _card_up and p.y < 1300.0: return &"wall"
 	if not traveller.scarf_awake and absf(p.x - $ScarfStone.position.x) < TOUCH and absf(p.y - $ScarfStone.position.y) < 60.0: return &"scarf"
 	if not bridge_grown and absf(p.x - $Pattern.position.x) < TOUCH and absf(p.y - $Pattern.position.y) < 60.0: return &"pattern"
 	for k: StringName in awake:
@@ -417,6 +518,7 @@ func _touchable() -> StringName:
 func _touch(what: StringName) -> void:
 	match what:
 		&"scarf": _wake_scarf()
+		&"wall": _look_at_the_wall()
 		&"pattern": _wake_pattern()
 		&"First": _wake_lamp(&"First")
 		&"Second": _wake_lamp(&"Second")
@@ -445,6 +547,7 @@ func _wake_scarf() -> void:
 	_restore_scarf()
 	page.wisdom(WISDOM[&"wind"])
 	_moment_over()
+	_deer_comes()
 	place.hush(0.15, 2.0)                                          # the words have the forest to themselves
 	await wait(8.0)
 	place.hush(1.0, 7.0)
@@ -583,12 +686,14 @@ func _tree_life(v: float) -> void:
 
 # ------------------------------------------------------------------ saving
 
-func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]]}
+func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]], old_wall = old_wall, old_stone = $StoneWest.position.x if _freed else 0.0}
 
 
 func _restore(from: Dictionary) -> void:
 	if from.get("scarf", false): _restore_scarf()
 	_restore_hollow(from.get("hollow", []))
+	if from.get("old_wall", false): old_wall = true; _wall_awake(4000.0)
+	if float(from.get("old_stone", 0.0)) != 0.0: $StoneWest.position.x = from.old_stone; $StoneWest.position.y = on_land(from.old_stone) - 62.0
 	if from.get("bridge", false): _restore_bridge()
 	awake[&"First"] = from.get("first", false)
 	awake[&"Second"] = from.get("second", false)

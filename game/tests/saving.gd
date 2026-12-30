@@ -127,6 +127,15 @@ func _go() -> void:
 	await _arrive("Chapter1")
 	one = current_scene
 	var old: bool = one.light_index == 3 and one.blowing() == 2
+	j.write("chapter1", {version = 2, light = 0, scarf = true, wisdom = ["wind"], old_wall = true, old_stone = -1160.0})
+	j.go("lamps")
+	await _arrive("Lamps")
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	one = current_scene
+	var wall: bool = one.old_wall and one.traveller.scarf_awake and absf(one.get_node(^"StoneWest").position.x + 1160.0) < 8.0 and (one.get_node(^"Path/OldMural").material as ShaderMaterial).get_shader_parameter(&"reach") > 3000.0
+	print("the old wall stays awake: ", wall)
+	back = back and wall
 	print("the hollow comes back half done: ", half, ", and an older journey is past it: ", old)
 	back = back and half and old
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)

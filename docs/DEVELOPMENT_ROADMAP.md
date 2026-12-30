@@ -108,3 +108,6 @@ The crest and its view are out; roots close the way, and the last breath opens t
 
 ## 0.39, 30 Dec 2026: the chase in three parts
 [CHAPTER_1.md](CHAPTER_1.md). A mushroom no longer throws its own picture across the screen when the game stutters. Next: the lead plays it; then the deer's glade.
+
+## 0.40, 30 Dec 2026: the first hidden place
+[CHAPTER_1.md](CHAPTER_1.md): a painted house behind the leaves where the game begins, with one true thing about Gond walls. Next: the lead plays it; then one hidden place for each chapter, if it is liked.

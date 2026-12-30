@@ -8,6 +8,8 @@ extends Node2D
 var moods: Array[Dictionary] = []
 var middle := 3000.0                    # layers line up as placed when the camera is here
 var width := 6144.0
+var begins := 0.0                        # where the world begins, for what is counted along it (bloom.gd)
+var west := 0.0                          # how far left the picture may go
 var ceiling := -200.0                   # highest the camera's top edge may go
 var floor_line := 1790.0                # lowest its bottom edge may go
 var follow := 5.0
@@ -437,7 +439,7 @@ func move_camera(delta: float) -> void:
 func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
 	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look
-	return Vector2(clampf(p.x, half.x, maxf(half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
+	return Vector2(clampf(p.x, west + half.x, maxf(west + half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
 
 
 ## Trembles the picture. amount: px.

@@ -117,6 +117,61 @@ func rise(x: float, y: float, to: float) -> void:
 	await frames(40)
 
 
+## The hidden place: seen before the scarf, reached with it, by way of the deer.
+func west() -> void:
+	await frames(40)
+	print("        west %d, eye %d, half %d" % [game.west, game.camera.position.x, get_viewport().get_visible_rect().size.x * 0.5 / game.camera.zoom.x])
+	await check(game.west == 0.0 and game.camera.position.x > 400.0, "at the start the picture ends at the leaves")
+	await run(-900)
+	await check(game.west < -3000.0 and she.position.x < -850.0, "but she can walk through them")
+	await run(-1215, [-960], 4.0)
+	await run(-1230, [-1215], 2.0)
+	await check(she.position.y > 1300.0 and not game._freed, "without her scarf the bank is too high")
+	await run(2230, [-1190])
+	await touch()
+	await check(she.scarf_awake and game._shy != null, "the scarf wakes, and a deer comes")
+	await frames(200)
+	await check(absf(game._shy.position.x - 1700.0) < 40.0, "it stands and looks at her")
+	if "--bold" in OS.get_cmdline_user_args():                # she runs at it
+		await run(1300)
+		await check(game._shy == null or not game._shy.gentle, "she runs at it, and it bolts")
+		await run(700)
+		await frames(120)
+		await check(not is_instance_valid(game._shy) or game._shy.position.x < 100.0, "gone, by the same way")
+		get_tree().quit()
+		return
+	Input.action_press(&"walk")
+	await run(1900, [], 8.0)
+	await frames(80)
+	await check(game._shy.gentle and game._shy.position.x < 1300.0, "she walks; it goes on ahead, and waits")
+	Input.action_release(&"walk")
+	await run(300)
+	await check(game._shy == null or game._shy.position.x < 0.0, "it has gone through the leaves")
+	await run(-925)
+	await run(-1200, [], 6.0)
+	await check(game._freed, "the stone is off the mouth: it breathes")
+	var stone: float = game.get_node(^"StoneWest").position.x
+	if she.position.x > WEST_AIR + 30.0 or she.position.x < WEST_AIR - 30.0: await run(WEST_AIR, [she.position.x] if stone > she.position.x and stone < WEST_AIR else [])
+	await rise(WEST_AIR, 1130.0, -1330)
+	await check(she.position.y < 1245.0 and she.is_on_floor(), "its breath lifts her onto the bank")
+	await run(-2200)
+	await check(game.near_wall and not game.old_wall, "there is something on the wall")
+	await touch()
+	await frames(200)
+	await check(game.old_wall and game.page._card != null and not she.held and not game.busy, "it wakes under her hand; a card, and she is free to go")
+	await run(-2900)
+	await frames(30)
+	await check(game.page._card == null, "she walks on, and the card goes")
+	await run(-3130)
+	await check(game.count("Feathers") == 1, "a feather in the last corner")
+	await run(700, [-1300])
+	await frames(90)
+	await check(she.position.x > 600.0 and game.west > -900.0, "and back out again")
+
+
+const WEST_AIR := -1050.0
+
+
 ## The breathing hollow. Two boulders, three mouths, and no order in which she could shut herself in.
 func hollow(other: bool) -> void:
 	var low: PushStone = game.get_node(^"StoneLow")
@@ -255,6 +310,11 @@ func _play() -> void:
 		await frames(120)
 		get_tree().quit()
 		return
+	if "--hidden" in OS.get_cmdline_user_args():                   # the hidden place
+		await west()
+		await frames(150)
+		get_tree().quit()
+		return
 	if "--hollow" in OS.get_cmdline_user_args():                 # only the breathing hollow, for looking at it
 		game._restore_scarf()
 		game.light_index = 1
@@ -369,5 +429,5 @@ func _play() -> void:
 	await run(28768)
 	await touch()
 	await check(game.finished, "touched the Mahua")
-	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
+	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 4" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
 	get_tree().quit()

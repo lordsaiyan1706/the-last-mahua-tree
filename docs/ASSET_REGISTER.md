@@ -148,6 +148,12 @@ All our own; no outside pictures or recordings.
 | Voice `voice_w_0` to `voice_w_4` | the same storyteller, eleven_v4, paid Starter plan, only cut: `art/voice/well.mp3` |
 | Music `story_w` | cut from the lead's own songs |
 
+## The hidden house, 0.40, 30 Dec 2026
+| What | Where from |
+|---|---|
+| `environment/old_house/old_house`, `old_mural`, `card` | painted by `art/studio/old_house.py`, our own code, after a reference picture of the lead's for composition only |
+| `environment/chapter1/ground_w0` to `w4` | `art/studio/chapter1_west.py` |
+
 ## The breathing hollow, 0.37, 29 Dec 2026
 `environment/chapter1/mouth`: `art/studio/chapter1.py`. The roots across the way are the gate of the old vault.
 

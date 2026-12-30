@@ -356,7 +356,7 @@ func _hints() -> void:
 	page.hint = ask
 	if busy: return
 	if _touchable() != &"":
-		if traveller.interacting <= 0.0: page.hint = _word(_touchable())
+		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable())          # the wall has its own word, over her head
 		return
 	var own := _own_hint()
 	if own != &"": page.hint = own; return

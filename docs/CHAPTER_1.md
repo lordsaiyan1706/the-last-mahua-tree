@@ -20,7 +20,27 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 | 25158 to 26488 | The great chasm | the longest leaps, with warm air at the end |
 | 26488 to 29668 | The bare Mahua | colour returns for a breath, one petal falls |
 
-56 Mahua flowers, 3 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
+64 Mahua flowers, 4 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
+
+## The hidden place (0.40)
+Left of where the game begins. The picture ends at a curtain of leaves; they are only leaves. After a picture and a document of the lead's, 30 Dec 2026.
+
+| Step | |
+|---|---|
+| Found by | walking left at the start; or the deer that comes when her scarf has woken and goes back through the leaves. Walk and it waits for her; run at it and it is gone, but by the same way |
+| Asked | a bank too high to leap. Without her scarf she can only look up at the roof behind it |
+| Puzzle | a stone lies on a mouth of the ground. Pushed off, the ground breathes and lifts her. The hollow later asks for the opposite |
+| Found | a painted house the forest has taken back. Touched, its wall painting gets its colours again, out from her hand, and stays awake |
+| The card | one true thing at one side. She is never held; it goes when she walks on. Larger on a phone |
+| Also | a fourth feather behind the jars, eight flowers, a stag and a fawn |
+
+**The fact:** "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."
+Source: [Asia News Network, 9 Jan 2025](https://asianews.network/mud-walls-to-international-galleries-the-evolution-of-gond-art/), read on 30 Dec 2026: "Bhittichitra is painted on the walls of houses, and these paintings include images of animals, plants and trees."
+**[REVIEW]** A Gond person should read the card and see the painting before the game is sold. The painting is ours, inspired by Gond art: plain dots, dashes and triangles, no painter's own marks.
+
+**Not decided, so not said:** who lived there and who painted it. The document's idea that it was her grandmother is a story decision for the lead.
+
+Made by `art/studio/old_house.py` (house, painting, card), `art/studio/chapter1_west.py` (the ground; run it after `chapter1.py`) and the end of `scene_chapter1.py`. `-- --hidden` plays it.
 
 ## The breathing hollow (0.37)
 The pit under the boughs has one breath and three mouths. The breath leaves by the first one that is open.
