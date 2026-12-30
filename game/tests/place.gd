@@ -24,12 +24,12 @@ func _go() -> void:
 	var she: Node2D = g.traveller
 	var sound := root.get_node(^"Sound")
 	g._silenced = true                       # its turn comes later
-	for want: Array in [[600.0, 0.0, &"moss"], [8000.0, 0.0, &"leaf"], [16500.0, 0.0, &"earth"], [21000.0, 0.0, &"leaf"], [5850.0, 556.0, &"wood"], [18300.0, 722.0, &"wood"]]:
+	for want: Array in [[600.0, 0.0, &"moss"], [8000.0, 0.0, &"leaf"], [23668.0, 0.0, &"earth"], [28168.0, 0.0, &"leaf"], [5850.0, 556.0, &"wood"], [25468.0, 722.0, &"wood"]]:
 		she.place(Vector2(want[0], (g.on_land(want[0]) if want[1] == 0.0 else want[1]) - 4.0))
 		await wait(30)
 		check(g.place.surface() == want[2], "at %d she walks on %s (%s)" % [want[0], want[2], g.place.surface()])
 	# rooms and air
-	she.place(Vector2(16500.0, g.on_land(16500.0) - 4.0))
+	she.place(Vector2(23668.0, g.on_land(23668.0) - 4.0))
 	await wait(260)
 	check(sound._room.wet > 0.25 and sound._loud[&"air_cave"] > 0.3, "under the old roots there are walls to hear (%.2f) and other air (%.2f)" % [sound._room.wet, sound._loud[&"air_cave"]])
 	she.place(Vector2(1000.0, g.on_land(1000.0) - 4.0))

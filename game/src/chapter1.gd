@@ -9,10 +9,14 @@ const PALE := {near = Color("f0cf8c"), away = Color("56705c"), shade = Color(0.7
 const DREAD := {near = Color("d8a468"), away = Color("3c4c48"), shade = Color(0.76, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.80, lift = 20.0}
 const OLD := {near = Color("f0923e"), away = Color("2a3a30"), shade = Color(0.68, 0.72, 0.70), sun = Vector2(0.52, 0.50), zoom = 0.78, lift = 0.0}
 const PALL := {near = Color("aeb09a"), away = Color("38483f"), shade = Color(0.60, 0.64, 0.66)}      # the first silence: the sun goes out of the grove
-const WAY: Array = [[2900, GOLD], [3300, HIGH], [3800, HIGH], [4300, GOLD], [5300, HIGH], [6900, HIGH], [7900, PALE], [9250, PALE], [9700, DREAD], [14900, DREAD], [16000, OLD], [17500, OLD], [18200, PALE], [20300, PALE]]
-const POOLS := [[520, 210, 1.0], [1450, 260, 1.0], [2660, 190, 0.9], [4300, 240, 1.0], [5240, 190, 1.0], [6060, 200, 0.8], [6900, 160, 0.6], [7560, 170, 0.6], [8330, 130, 0.4], [9500, 170, 0.5], [15560, 160, 0.4], [19620, 180, 0.6], [20600, 210, 0.6], [21640, 340, 0.8]]
+const WAY: Array = [[2900, GOLD], [3300, HIGH], [3800, HIGH], [4300, GOLD], [5300, HIGH], [6900, HIGH], [7900, PALE], [9250, PALE], [9700, DREAD], [22068, DREAD], [23168, OLD], [24668, OLD], [25368, PALE], [27468, PALE]]
+const POOLS := [[520, 210, 1.0], [1450, 260, 1.0], [2660, 190, 0.9], [4300, 240, 1.0], [5240, 190, 1.0], [6060, 200, 0.8], [6900, 160, 0.6], [7560, 170, 0.6], [8330, 130, 0.4], [9500, 170, 0.5], [22728, 160, 0.4], [26788, 180, 0.6], [27768, 210, 0.6], [28808, 340, 0.8]]
 const CHASE_FROM := 9600.0               # the Fade comes when she passes here
 const CHASE_LIGHT := 3                   # the light before the chase, and
+const ALOFT := 14000.0                   # here the road leaves the ground and goes up into the trees
+const REST := Vector2(16480, -158)       # the bough half way: who has reached it wakes there again
+const LEAP := 18400.0                    # from here on there is only air
+const LANDS := 22118.0
 const SAFE_LIGHT := 4                    # the one that holds the Fade back
 
 var bridge_grown := false
@@ -29,6 +33,7 @@ var _dread: Dictionary = {}              # the voice of the Fade: it comes from 
 var _dread_leaves: Dictionary = {}
 var _drafts: Array[Dictionary] = []
 var _flew := false                       # the scarf has carried her over the gully
+var _rested := false                     # she has reached the bough half way
 var _silenced := false                   # the first silence has passed
 var _fled := false                       # the birds have gone before the Fade
 var _pattern: Dictionary
@@ -39,14 +44,14 @@ func _ready() -> void:
 	key = "chapter1"
 	version = 2
 	middle = 11500.0
-	width = 23200.0
+	width = 30368.0
 	ceiling = -900.0
 	floor_line = 1900.0
 	for w: Array in WAY:
 		var m: Dictionary = (w[1] as Dictionary).duplicate()
 		m.x = float(w[0])
 		moods.append(m)
-	for at: Array in [[21000.0, 0.50, 120.0], [22300.0, 0.50, 120.0]]:
+	for at: Array in [[28168.0, 0.50, 120.0], [29468.0, 0.50, 120.0]]:
 		var m := PALE.duplicate()
 		m.x = at[0]
 		m.zoom = at[1]
@@ -79,24 +84,26 @@ func _set_the_place() -> void:
 	place.spare = true
 	small.butterflies = 4
 	small.birds = 4
-	place.surfaces = [[-900, 7180, &"moss"], [7180, 15240, &"leaf"], [15240, 18100, &"earth"], [18100, 24000, &"leaf"]]
+	place.surfaces = [[-900, 7180, &"moss"], [7180, 22408, &"leaf"], [22408, 25268, &"earth"], [25268, 32000, &"leaf"]]
 	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
 	place.zones = [
 		{from = -2000.0, to = 7500.0, ease = 1500.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
-		{from = 7500.0, to = 15500.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [place.TWIG, ting]},
-		{from = 15450.0, to = 18000.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [place.DRIP]},
-		{from = 17950.0, to = 19350.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
-		{from = 19350.0, to = 26000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
+		{from = 7500.0, to = 22668.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [place.TWIG, ting]},
+		{from = 22618.0, to = 25168.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [place.DRIP]},
+		{from = 25118.0, to = 26518.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
+		{from = 26518.0, to = 34000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
 	place.frames = [
 		{from = 2950.0, to = 3850.0, ease = 700.0, zoom = 0.94, look = Vector2(60, -30)},          # the gully: both banks and the light in it
 		{from = 5700.0, to = 7050.0, ease = 500.0, zoom = 0.86},                                    # the hollow, and all its mouths
 		{from = 8420.0, to = 9200.0, ease = 700.0, zoom = 0.92, look = Vector2(90, 0)},            # the bridge
-		{from = 16950.0, to = 17850.0, ease = 700.0, zoom = 0.95, look = Vector2(110, -30)},       # the gate
-		{from = 17950.0, to = 19300.0, ease = 600.0, zoom = 0.90, look = Vector2(40, 30)}]         # the chasm, with its depth
+		{from = 14100.0, to = 18300.0, ease = 700.0, zoom = 0.96, look = Vector2(60, 40)},          # up in the trees
+		{from = 18700.0, to = 21700.0, ease = 900.0, zoom = 0.76, look = Vector2(200, 130)},       # the great glide: small in all that air
+		{from = 24118.0, to = 25018.0, ease = 700.0, zoom = 0.95, look = Vector2(110, -30)},       # the gate
+		{from = 25118.0, to = 26468.0, ease = 600.0, zoom = 0.90, look = Vector2(40, 30)}]         # the chasm, with its depth
 	place.arrivals = [
 		{at = 7380.0, zoom = 0.88, seconds = 5.0},                                                  # out of the high boughs: the colour thins
-		{at = 15980.0, zoom = 0.84, seconds = 5.5},                                                 # under the old roots
-		{at = 19900.0, zoom = 0.80, seconds = 6.5, look = Vector2(21560, 420)}]                     # the tree, for the first time
+		{at = 23148.0, zoom = 0.84, seconds = 5.5},                                                 # under the old roots
+		{at = 27068.0, zoom = 0.80, seconds = 6.5, look = Vector2(28728, 420)}]                     # the tree, for the first time
 
 
 func _cinematic() -> Node: return Opening.new()
@@ -129,8 +136,11 @@ func mood(x: float) -> Dictionary:
 	return m
 
 
+func _back_at() -> Vector2: return REST if _rested else super()
+
+
 func _woke(light: int) -> void:
-	if light == SAFE_LIGHT: fade.hold_back(); shake(9.0, 1.2); _after_the_fade(); create_tween().tween_property(self, ^"pall", 0.0, 3.0)
+	if light == SAFE_LIGHT: _rested = false; fade.hold_back(); shake(9.0, 1.2); _after_the_fade(); create_tween().tween_property(self, ^"pall", 0.0, 3.0)
 
 
 func _lost() -> bool: return traveller.position.y > (1640.0 if traveller.position.x < 8600.0 else 1400.0)
@@ -141,27 +151,44 @@ func _calm_down() -> void: fade.reset(); place.hush(1.0, 2.0)
 func _songs() -> Array: return [
 	{key = "wind", at = Vector2(2620, 1234), seconds = 5.0, creature = "bird", seeds = [Vector2(2790, 1115), Vector2(2960, 890), Vector2(3120, 955), Vector2(3325, 712), Vector2(3510, 580), Vector2(3650, 500), Vector2(3840, 545), Vector2(3970, 600)]},
 	{key = "boughs", at = Vector2(6085, 564), seconds = 4.8, creature = "butterfly", seeds = [Vector2(6310, 465), Vector2(6448, 272), Vector2(6541, 228), Vector2(6700, 385), Vector2(6560, 205), Vector2(6440, 145), Vector2(6290, 228)]},
-	{key = "chasm", at = Vector2(17925, 780), seconds = 8.6, creature = "deer", seeds = [Vector2(18091, 480), Vector2(18190, 425), Vector2(18354, 622), Vector2(18593, 385), Vector2(18790, 537), Vector2(18627, 284), Vector2(18530, 325), Vector2(18790, 410), Vector2(19040, 540), Vector2(19222, 361), Vector2(19330, 265), Vector2(19470, 455)]}]
+	{key = "chasm", at = Vector2(25093, 780), seconds = 8.6, creature = "deer", seeds = [Vector2(25259, 480), Vector2(25358, 425), Vector2(25522, 622), Vector2(25761, 385), Vector2(25958, 537), Vector2(25795, 284), Vector2(25698, 325), Vector2(25958, 410), Vector2(26208, 540), Vector2(26390, 361), Vector2(26498, 265), Vector2(26638, 455)]}]
 
 
 func _own_feeling() -> StringName:
 	if fade.running: return &"afraid"
-	return &"wonder" if focus != Vector2.INF or (traveller.position.x > 20800.0 and not finished) else &""
+	return &"wonder" if focus != Vector2.INF or (traveller.position.x > 27968.0 and not finished) else &""
 func _own_hint() -> StringName: return &"run" if fade.running and traveller.position.x < CHASE_FROM + 700.0 else &""
 
 
 func _chase() -> void:
 	if fade.running:
 		look_ahead = 330.0
+		_through_the_trees()
 		shake(clampf(1.0 - (traveller.position.x - fade.x) / 900.0, 0.0, 1.0) * 5.0 + 1.0, 0.4)
 	else:
 		look_ahead = 130.0
-		if light_index == CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 15000.0:
+		if light_index == CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 22168.0:
 			fade.start()
 			shake(14.0, 1.4)
 			place.gust(1.0)
 			place.glance(Vector2.INF, 0.86, 3.4)
 			place.hush(0.3, 1.5)
+
+
+## The middle and the end of the chase. Up in the trees she climbs more than she runs, so it comes on more slowly from behind; but the ground is lost.
+func _through_the_trees() -> void:
+	var she := traveller.position
+	var up := smoothstep(ALOFT - 200.0, ALOFT + 300.0, she.x)
+	fade.swift = lerpf(1.0, 0.86, up) if she.x < REST.x else lerpf(0.88, 1.0, smoothstep(REST.x + 300.0, LEAP, she.x))
+	var goal := INF
+	if she.x > ALOFT - 100.0 and she.x < LANDS - 700.0: goal = 640.0 if she.x < LEAP else 760.0
+	if goal == INF: fade.flood = INF if fade.flood > 1700.0 else fade.flood + 900.0 * get_process_delta_time()
+	else: fade.flood = move_toward(minf(fade.flood, 1500.0), goal, 170.0 * get_process_delta_time())
+	if not _rested and she.x > REST.x - 100.0 and traveller.is_on_floor() and she.y < 0.0:
+		_rested = true                                       # one bough that still has its colour
+		let_go(she + Vector2(0, -120), 5)
+		Sound.play(&"lamp", 0.35, 1.2)
+		bloom.wave(she.x, 700.0, 1000.0)
 
 
 ## The first silence, and the birds that know before she does. She walks on through both.
@@ -383,7 +410,7 @@ func _touchable() -> StringName:
 	for k: StringName in awake:
 		var at: Vector2 = _seeds[k].at
 		if not awake[k] and absf(p.x - at.x) < TOUCH and p.y > at.y and p.y - at.y < 200.0: return k
-	if not finished and absf(p.x - 21620.0) < 150.0: return &"mahua"
+	if not finished and absf(p.x - 28788.0) < 150.0: return &"mahua"
 	return &""
 
 
@@ -473,15 +500,15 @@ func _wake_lamp(k: StringName) -> void:
 	t.tween_method(_lamp_glow.bind(k), 0.0, 1.0, 1.1)
 	await t.finished
 	# then look at the gate, so she (and the player) learn what the lamps are for
-	focus = Vector2(17780, 590)
+	focus = Vector2(24948, 590)
 	focus_zoom = 0.86
 	await get_tree().create_timer(1.8, false, true).timeout
 	if awake[&"First"] and awake[&"Second"]:
 		var g := create_tween()
 		Sound.play(&"gate_sink", 0.75, 1.0, 0, 2)
 		shake(5.0, 2.4)
-		for i in 7: get_tree().create_timer(0.25 + 0.3 * i, false, true).timeout.connect(func() -> void: _puff(Vector2(17800 + randf_range(-70, 70), on_land(17800) - 6.0), [-1.0, 1.0][i % 2], 0.8))
-		var light := spot(Vector2(17860, 520), Vector2(300, 620), Color(1.0, 0.62, 0.26, 0.0))              # what lies behind lets its light in
+		for i in 7: get_tree().create_timer(0.25 + 0.3 * i, false, true).timeout.connect(func() -> void: _puff(Vector2(24968 + randf_range(-70, 70), on_land(24968) - 6.0), [-1.0, 1.0][i % 2], 0.8))
+		var light := spot(Vector2(25028, 520), Vector2(300, 620), Color(1.0, 0.62, 0.26, 0.0))              # what lies behind lets its light in
 		g.set_parallel()
 		g.tween_property(light, ^"modulate:a", 0.42, 2.4)
 		g.tween_property(light, ^"scale", light.scale * 1.8, 3.0)
@@ -506,7 +533,7 @@ func _restore_gate(move := true) -> void:
 func _the_mahua() -> void:
 	finished = true
 	place.hush(0.0, 1.6)
-	_moment(Vector2(21560, 330), 0.46)
+	_moment(Vector2(28728, 330), 0.46)
 	await wait(1.2)
 	# the colour, the light and the one held tone come and go together (tree_remembers in art/studio/sound.py)
 	Sound.play(&"tree_remembers", 0.55, 1.0, 0, 2)
@@ -543,7 +570,7 @@ func _petal_falls() -> void:
 		petal.modulate.a = smoothstep(0.0, 0.08, v)
 		glow.position = petal.position
 		glow.modulate.a = 0.5 * petal.modulate.a
-		focus = Vector2(21560, 330).lerp(to + Vector2(60, -110), smoothstep(0.05, 0.9, v))
+		focus = Vector2(28728, 330).lerp(to + Vector2(60, -110), smoothstep(0.05, 0.9, v))
 		focus_zoom = lerpf(0.46, 0.98, smoothstep(0.05, 0.9, v)), 0.0, 1.0, 5.6)
 	await t.finished
 	await wait(1.8)

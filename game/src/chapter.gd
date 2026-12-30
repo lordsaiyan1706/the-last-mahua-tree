@@ -531,12 +531,16 @@ func _fallen(taken := false) -> void:
 	bloom.fallen()
 	for f in get_tree().get_nodes_in_group(&"foe"): f.call(&"reset")
 	_calm_down()
-	traveller.place(_start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8))
+	traveller.place(_back_at())
 	settle_camera()
 	await wait(0.15)
 	traveller.held = false
 	busy = false
 	page.fade(0.0, 0.45)
+
+
+## Where she wakes after a fall: at the last light.
+func _back_at() -> Vector2: return _start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8)
 
 
 func _save() -> void:

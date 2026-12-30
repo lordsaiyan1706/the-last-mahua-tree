@@ -68,12 +68,14 @@ func glide(from: float, to: float, seconds := 9.0) -> void:
 
 
 ## The whole chase. slow: seconds wasted, standing still at its hardest places, as a person might.
-func chase(slow: float) -> void:
+func chase(slow: float, until_x := 1e9) -> void:
 	Input.action_press(&"move_right")
-	var end := time + 40.0
-	var waits: Array = [10080.0, 11700.0, 13100.0] if slow > 0.0 else []
-	var jumps: Array = [[10125.0, 10800.0], [11735.0, 11960.0], [12215.0, 12450.0], [12700.0, 12910.0], [13085.0, 13170.0], [13970.0, 14960.0]]
-	while time < end and not game.busy and game.light_index < 4:
+	var end := time + 70.0
+	var waits: Array = [10080.0, 11700.0, 13100.0, 16700.0] if slow > 0.0 else []
+	var jumps: Array = [[10125.0, 10800.0], [11735.0, 11960.0], [12215.0, 12450.0], [12700.0, 12910.0], [13085.0, 13170.0], [13970.0, 14700.0], [14880.0, 15160.0], [15360.0, 15660.0], [15840.0, 16480.0], [16880.0, 17190.0], [17380.0, 17660.0], [17850.0, 18150.0], [18400.0, 22128.0]]
+	while not jumps.is_empty() and float(jumps[0][0]) < she.position.x: jumps.pop_front()          # from the bough half way
+	while not waits.is_empty() and float(waits[0]) < she.position.x: waits.pop_front()
+	while time < end and not game.busy and game.light_index < 4 and she.position.x < until_x:
 		var x := she.position.x
 		if not waits.is_empty() and x > waits[0]:
 			waits.pop_front()
@@ -85,6 +87,7 @@ func chase(slow: float) -> void:
 			while she.position.x < jumps[0][1] and time < end and not game.busy: await frames(1)
 			Input.action_release(&"jump")
 			jumps.pop_front()
+		if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 15 == 0 and she.position.x > 13900.0: print("trace %.1f (%d,%d) fade %d behind, flood %d glide %s floor %s" % [time, she.position.x, she.position.y, she.position.x - game.fade.x, 9999 if game.fade.flood == INF else int(game.fade.flood), she.gliding, she.is_on_floor()])
 		nearest = minf(nearest, she.position.x - game.fade.x) if game.fade.running else nearest
 		await frames(1)
 	Input.action_release(&"move_right")
@@ -220,13 +223,13 @@ func songs() -> void:
 				await run(6450, [6690])
 				await run(6290)
 			2:
-				await run(18420, [17960])
-				await run(18900, [18455])
-				await run(18800)
-				await run(18660, [18780])
-				await run(18530)
-				await run(18900)
-				await run(19480, [19085])
+				await run(25588, [25128])
+				await run(26068, [25623])
+				await run(25968)
+				await run(25828, [25948])
+				await run(25698)
+				await run(26068)
+				await run(26648, [26253])
 		await frames(10)
 		await check(song.done, "song %s: %d of %d seeds, %.1f s left" % [song.key, song._taken, song.seeds.size(), song._left])
 		await frames(60)
@@ -238,6 +241,18 @@ func _play() -> void:
 	if "--songs" in OS.get_cmdline_user_args():
 		await frames(30)
 		await songs()
+		get_tree().quit()
+		return
+	if "--chaseonly" in OS.get_cmdline_user_args():              # only the chase
+		game._restore_scarf()
+		game._restore_bridge()
+		game.light_index = 3
+		she.place(Vector2(9420, 636))
+		await frames(30)
+		var from := time
+		await chase(1.8 if "--slow" in OS.get_cmdline_user_args() else 0.0)
+		await check(game.light_index == 4 and not game.fade.running, "outran the Fade in %d s, %d px at the closest" % [time - from, nearest])
+		await frames(120)
 		get_tree().quit()
 		return
 	if "--hollow" in OS.get_cmdline_user_args():                 # only the breathing hollow, for looking at it
@@ -303,43 +318,55 @@ func _play() -> void:
 	await chase(1.8)
 	await check(game.light_index == 4, "outran it again after 1.8 s of hesitating")
 	print("        closest it came: %d px" % nearest)
-	await run(16268)
+	# caught late: she wakes on the bough half way, and it goes on from there
+	game.light_index = 3
+	she.place(Vector2(9420, 636))
+	game.fade.reset()
+	await chase(0.0, 16700.0)
+	var end := time + 12.0
+	while not game.busy and time < end: await frames(1)
+	await check(game.busy, "caught in the trees")
+	while game.busy and time < end: await frames(1)
+	await check(absf(she.position.x - 16480.0) < 60.0 and she.position.y < -100.0, "and woke on the bough half way")
+	await chase(0.0)
+	await check(game.light_index == 4 and not game._rested, "from there to the light")
+	await run(23436)
 	await climb()
 	await check(she.position.y < 600 and she.is_on_floor(), "climbed to the first lamp")
-	await run(16540)
+	await run(23708)
 	await touch()
 	await check(game.awake[&"First"] and not game.gate_open, "first lamp woke, gate still closed")
-	await run(16960, [], 9)
-	await check(game.get_node(^"Stone").position.x > 17000.0 or she.position.x > 16700.0, "met the stone")
-	if game.get_node(^"Stone").position.x < 17020.0:            # dropped down beyond it: hop back over, then push
+	await run(24128, [], 9)
+	await check(game.get_node(^"Stone").position.x > 24168.0 or she.position.x > 23868.0, "met the stone")
+	if game.get_node(^"Stone").position.x < 24188.0:            # dropped down beyond it: hop back over, then push
 		var stone: float = game.get_node(^"Stone").position.x
 		await run(stone - 160.0, [stone + 170.0])
-		await run(16965, [], 9)
-	await check(game.get_node(^"Stone").position.x > 17015.0, "pushed the stone to the wall")
-	await run(16800)
-	await run(17010, [16880])
+		await run(24133, [], 9)
+	await check(game.get_node(^"Stone").position.x > 24183.0, "pushed the stone to the wall")
+	await run(23968)
+	await run(24178, [24048])
 	await check(she.position.y < 1000, "stands on the stone")
-	await run(17180, [17012])
+	await run(24348, [24180])
 	await check(she.position.y < 790, "climbed the ledge")
-	await run(17240)
+	await run(24408)
 	await check(game.light_index == 5, "sixth light woke")
-	await run(17760, [], 3)
-	await check(she.position.x < 17740, "the gate holds")
-	await run(17440)
+	await run(24928, [], 3)
+	await check(she.position.x < 24908, "the gate holds")
+	await run(24608)
 	await touch()
 	await check(game.gate_open, "both lamps opened the gate")
-	await run(18420, [17960])
+	await run(25588, [25128])
 	await check(she.position.y < 745, "first bough over the great chasm")
-	await run(18900, [18455])
+	await run(26068, [25623])
 	await check(she.position.y < 660, "second bough")
-	await run(18800)
-	await run(18660, [18780])
-	await run(18520)
+	await run(25968)
+	await run(25828, [25948])
+	await run(25688)
 	await check(game.count("Feathers") == 3, "took the third feather")
-	await run(18900)
-	await run(19480, [19085])
+	await run(26068)
+	await run(26648, [26253])
 	await check(she.position.y < 580 and game.light_index == 6, "last light woke")
-	await run(21600)
+	await run(28768)
 	await touch()
 	await check(game.finished, "touched the Mahua")
 	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])

@@ -4,10 +4,11 @@ Places Chapter 1 and writes game/scenes/chapter1.tscn.   python3 art/studio/scen
 Everything is an ordinary node: flowers, lights, vines, animals and hints can be moved in the editor and the game follows.
 Running this again overwrites such edits.
 """
-import json
+import json, re, random
 from stage import *
 BOOK = json.load(open(f"{ROOT}/game/assets/environment/chapter1/pieces.json")); GOLD = json.load(open(f"{ROOT}/game/assets/environment/golden/pieces.json"))
-LAND = BOOK["land"]; W, MID, MAHUA_X, LOG_AT = 23000, 11500, 21700, 110
+PUT, CUT = 7168, 14000                                                                # the treetops of the chase (0.39). Everything is placed as if they were not there; what lies behind CUT is moved along at the end (push_along)
+LAND = [[(x - PUT, y) if x > 14500 else (x, y) for x, y in l] for l in BOOK["land"]]; W, MID, MAHUA_X, LOG_AT = 23000, 11500, 21700, 110
 Z = lambda x: x + 6000 if x > 9240 else x                                           # the chase was put in at 9240: older places beyond it moved along
 WALK = [(9240, 646), (10150, 640), (10790, 660), (11760, 884), (12900, 800), (13330, 700), (13574, 250), (14000, 250), (14950, 800), (15300, 826)]
 
@@ -191,4 +192,65 @@ S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\ng
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 1100)", zoom="Vector2(1.25, 1.25)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette"))
 node("Page", "CanvasLayer", layer=10, script=S.script("page"))
+
+
+# ------------------------------------------------------------------ the treetops of the chase
+def push_along():
+    """Moves all that was placed behind CUT by PUT; in a plane that follows the camera, by what the eye sees of it."""
+    depth, open_, out = {".": 0.0}, {"."}, []
+    vec = lambda m, d: f"Vector2({float(m[1]) + PUT * (1 - d):.0f}, {m[2]})" if float(m[1]) > CUT * (1 - d) + MID * d else m[0]
+    for n in S.nodes:
+        name, parent = re.search(r'name="([^"]+)"', n)[1], (re.search(r' parent="([^"]+)"', n) or [0, "."])[1]; path = name if parent == "." else f"{parent}/{name}"
+        if parent in open_ and not name.startswith("Ground"):
+            d = float((re.search(r"metadata/depth = ([-.0-9]+)", n) or [0, depth[parent]])[1]); depth[path] = d; edge = CUT * (1 - d) + MID * d
+            if "\nposition = " in n: n = re.sub(r"(?<=\nposition = )Vector2\(([-.0-9]+), ([-.0-9]+)\)", lambda m: vec(m, d), n)
+            elif "\noffset_left = " in n:
+                if float(re.search(r"offset_left = ([-.0-9]+)", n)[1]) > edge: n = re.sub(r"(offset_(?:left|right) = )([-.0-9]+)", lambda m: f"{m[1]}{float(m[2]) + PUT * (1 - d):.1f}", n)
+            elif "\npolygon = " in n: n = re.sub(r"(?<=[(\s])([-.0-9]+), ([-.0-9]+)(?=[,)])", lambda m: f"{float(m[1]) + PUT:.1f}, {m[2]}" if float(m[1]) > CUT else m[0], n)
+            elif "layer = " not in n: open_.add(path)
+        out.append(n)
+    S.nodes[:] = out
+
+
+push_along()
+R = S.R = random.Random(39); A0, A1 = CUT + 120, CUT + PUT + 60                       # its own luck: nothing else changes when this does
+for name, d, step, kind, haze, size, tall in (("Distance", .80, 860, "_far", .84, (.36, .52), 560), ("Far", .56, 760, "_mid", .60, (.62, .76), 900), ("Near", .26, 900, "", .27, (1.16, 1.28), 1500)):
+    at, up = (lambda c: c * (1 - d) + MID * d), 1000 + 310 * d * .55; D = dict(haze=haze, sink=1.0)
+    tops = []
+    for c in spread(A0, A1, step, step * .24):
+        k, f = R.choice("abc"), flip(); s = R.uniform(*size)
+        for j in range(3 if kind else 2): put(f"trunk_{k if j == 0 else R.choice('abc')}{kind or '_plain'}", name, at(c + 40 * j), up + 60 - tall * j, s, f, mat("depth", **D, **({} if kind else dict(figures=.45))))          # they go on upward, past the top of the picture
+        tops += [(at(c + 40 * j), up + 60 - tall * j - 1750 * s * (1 if not kind else .5 if kind == "_mid" else .5)) for j in range(3 if kind else 2)]
+    leaf = lambda x, y, s: put(R.choice(["canopy_c", "canopy_c", "canopy_b"] if kind != "_far" else ["canopy_a", "canopy_b"]) + kind, name, x, y, s, flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 4.0}[kind]))
+    for x, y in tops: leaf(x + R.uniform(-60, 60), y - 230 + R.uniform(-40, 40), R.uniform(.85, 1.1))                   # a crown over every end of a trunk
+    if kind:
+        for c in spread(A0, A1, 1000, 240): leaf(at(c), up - {"_far": 1130, "_mid": 1290}[kind] * .75 + R.uniform(-80, 80), R.uniform(.85, 1.08))
+    for c in spread(A0, A1, 520 if kind else 330, 110): put(R.choice(["bush_0"] if kind == "_far" else ["bush_0", "bush_1", "fern_0"]) + kind, name, at(c), up + R.uniform(0, 40), R.uniform(1.0, 1.5), flip(), mat("depth", haze=haze, sink=1.0) if kind else mat("depth", haze=haze, wind=5.0))
+    for c in range(A0, A1, 2400):
+        x0, x1 = at(c - 300), at(min(c + 2700, A1 + 300))
+        S.rect("Mist", name, x0 - 400, up - {"_far": 430, "_mid": 370, "": 230}[kind], x1 - x0 + 800, {"_far": 900, "_mid": 800, "": 620}[kind], mat("mist", strength={"_far": .75, "_mid": .70, "": .42}[kind], cloud='SubResource("cloud")'))
+        for lift in (0, 1300): S.rect("Rays", name, x0, up - 1420 - lift, x1 - x0, 1560, mat("rays", strength=(.9 if kind else .7) * .6, count=float(5 + c // 2400 % 3), seed=float(c % 97 + lift)))
+ALOFT = dict(tint="Color(0.92, 0.90, 0.84, 1)")
+def bough(x, y, v):
+    """Holds: its colour is still in it."""
+    w = BOOK[f"platform_{v}"]["walk"][2]; put(f"platform_{v}", P, x - 90 + (w + 160) / 2, y - 60, 1.0, False, mat("depth"), name="Bough")
+    S.solid("Bough", B, [(x, y + 6), (x + 40, y), (x + w / 2, y - 9), (x + w - 60, y + 4), (x + w - 20, y + 14), (x + w - 20, y + 30), (x, y + 26)], True)
+def dying(x, y):
+    w = BOOK["platform_1"]["walk"][2]; h = w / 2; a = node("Bough", "StaticBody2D", J, position=f"Vector2({x + h:.0f}, {y})", script=S.script("crumble"), metadata__half=h)
+    S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["crumble"]]\n', 1); put("platform_1", a, -10, -60, 1.0, False, mat("depth", tint="Color(0.64, 0.62, 0.64, 1)"), name="Picture"); S.solid("Shape", a, [(-h, 6), (-h + 40, 0), (0, -9), (h - 60, 4), (h - 20, 14), (h - 20, 30), (-h, 26)], True)
+for name, d in (("Far", .56), ("Near", .26)):                                         # she comes down to the vault from higher than anyone did before: the old trees there get their crowns too
+    for n in list(S.nodes):
+        if f'name="trunk_' not in n or f'parent="{name}"' not in n: continue
+        x, y = map(float, re.search(r"position = Vector2\(([-.0-9]+), ([-.0-9]+)\)", n).groups()); s = float(re.search(r"scale = Vector2\([-.0-9]+, ([.0-9]+)\)", n)[1]); high = 1724 * s if name == "Near" else 905 * s
+        if CUT + PUT + 60 < (x - MID * d) / (1 - d) < CUT + PUT + 1900: put("canopy_c" + ("_mid" if name == "Far" else ""), name, x, y - high - 200, 1.0, flip(), mat("depth", haze=.20 if name == "Near" else .53, wind=3.5))
+first = next(i for i, n in enumerate(S.nodes) if 'parent="Path"' in n and 'name="Bough' in n); keep = len(S.nodes)
+for x, y, k, s, way in ((14900, 1250, "a", 1.22, 1), (15700, 1240, "c", 1.26, -1), (16630, 1330, "b", 1.28, 1), (17700, 1260, "a", 1.22, 1), (18220, 1300, "c", 1.26, -1)):          # the great trees that carry the boughs; they fall when it reaches them
+    put("trunk_" + k, P, x, y, s, flip(), mat("depth", haze=.12, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0); S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); own = "Path/" + re.search(r'name="([^"]+)"', S.nodes[-1])[1]
+    for dx, dy, q in ((-150, -1990, .62), (170, -1940, .58)): put("canopy_c", own, dx, dy, q, flip(), mat("depth", haze=.08, wind=4.0), name="Leaves")
+S.nodes[first:first] = [S.nodes.pop() for _ in range(len(S.nodes) - keep)][::-1]
+for x, y in ((14600, -90), (15080, -230), (15560, -330), (17110, -60), (17560, -190)): dying(x, y)
+for x, y, v in ((16330, -150, 2), (17990, -90, 0)): bough(x, y, v)
+for x, y0, y1, w in ((14330, -160, 1300, 240), (19150, -260, 1300, 260), (19950, -160, 1300, 260), (20750, -40, 1300, 260)):
+    a = node("Draft", "Area2D", O, position=f"Vector2({x}, {(y0 + y1) / 2:.0f})", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(w, y1 - y0)); S.rect("Threads", a, -w * .65, (y0 - y1) / 2 - 60, w * 1.3, y1 - y0 + 60, mat("warm_air", cloud='SubResource("cloud")'))
+for x, y in ((14330, 60), (14330, -100), (14990, -300), (15470, -410), (16100, -330), (16640, -240), (17480, -300), (18220, -190), (18700, -260), (19150, -200), (19560, -230), (19950, -160), (20360, -150), (20750, -60), (21180, 0)): put("flower", F, x, y, .62, name="Flower")
 print(S.write("chapter1", "Chapter1", "chapter1"), "nodes")

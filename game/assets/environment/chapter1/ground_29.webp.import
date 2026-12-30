@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6qcmnv8enknm"
-path="res://.godot/imported/ground_17.webp-dd7f569fcef68cfb29c64e0e9f6a85ac.ctex"
+uid="uid://nhckoxbai8bm"
+path="res://.godot/imported/ground_29.webp-bb51bb70fadd63cfcc09b763d0939f8a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/chapter1/ground_17.webp"
-dest_files=["res://.godot/imported/ground_17.webp-dd7f569fcef68cfb29c64e0e9f6a85ac.ctex"]
+source_file="res://assets/environment/chapter1/ground_29.webp"
+dest_files=["res://.godot/imported/ground_29.webp-bb51bb70fadd63cfcc09b763d0939f8a.ctex"]
 
 [params]
 

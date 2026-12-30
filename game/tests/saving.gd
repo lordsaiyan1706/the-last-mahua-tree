@@ -136,9 +136,10 @@ func _go() -> void:
 
 
 func _arrive(at: String) -> bool:
-	for i in 1500:
+	var from := Time.get_ticks_msec()                            # loading takes real time, not frames: a busy machine needs longer
+	for i in 200000:
 		await process_frame
-		if current_scene != null and current_scene.name == at and i > 30: break
+		if current_scene != null and current_scene.name == at and i > 30 or Time.get_ticks_msec() - from > 40000: break
 	for i in 40: await process_frame
 	return current_scene.name == at
 

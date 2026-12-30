@@ -24,6 +24,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_speed += (-_squash * 420.0 - _speed * 9.0) * delta
-	_squash += _speed * delta
+	var steps := clampi(ceili(delta * 60.0), 1, 12)           # in one long step a stiff spring throws itself out of the picture
+	for i in steps:
+		_speed += (-_squash * 420.0 - _speed * 9.0) * minf(delta, 0.2) / steps
+		_squash += _speed * minf(delta, 0.2) / steps
 	scale = _size * Vector2(1.0 + _squash * 0.30, 1.0 - _squash * 0.45)

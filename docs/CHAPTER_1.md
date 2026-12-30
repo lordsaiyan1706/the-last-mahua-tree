@@ -15,12 +15,12 @@ Added: a scarf that glides, mushrooms and warm air, the Fade chase, and sound.
 | 2480 to 4900 | Steps and gully | **first glide**, over warm air; a mushroom rescues a fall, another throws her up the wall |
 | 4900 to 7200 | The high boughs and **the breathing hollow** (0.37) | leaps, a hidden feather, and roots across the way: see below |
 | 7200 to 8620 | The fading grove | wakes the patterned stone; the bridge grows, and something far behind answers |
-| 9240 to 15400 | **The chase** | the Fade comes: leap, slide downhill, two boughs that break, a mushroom over a cliff, one great glide to the light |
-| 15400 to 17990 | The old vault | quiet again: two lamps, a stone, a gate |
-| 17990 to 19320 | The great chasm | the longest leaps, with warm air at the end |
-| 19320 to 22500 | The bare Mahua | colour returns for a breath, one petal falls |
+| 9240 to 22568 | **The chase**, in three parts (0.39) | the Fade comes: see below |
+| 22568 to 25158 | The old vault | quiet again: two lamps, a stone, a gate |
+| 25158 to 26488 | The great chasm | the longest leaps, with warm air at the end |
+| 26488 to 29668 | The bare Mahua | colour returns for a breath, one petal falls |
 
-41 Mahua flowers, 3 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
+56 Mahua flowers, 3 feathers, 7 lights that remember her place. Music plays only while a being of light is near.
 
 ## The breathing hollow (0.37)
 The pit under the boughs has one breath and three mouths. The breath leaves by the first one that is open.
@@ -36,6 +36,21 @@ The pit under the boughs has one breath and three mouths. The breath leaves by t
 - Any order works, and one mouth always breathes: she can never be shut in. `-- --other` plays it the other way round.
 - The two rescue mushrooms down there are gone; the breath does their work.
 - 0.37 had a cliff here with a view of the bare Mahua, and the forest melted away for it. The lead found the change of picture random: both are gone since 0.38. The Mahua is first seen at the end of the chapter, as before.
+
+## The chase (0.39)
+It was 14 seconds. A clean run is 29 now; the way is twice as long, and each part asks for something else.
+
+| Part | What she does |
+|---|---|
+| Run, 9600 to 14000 | as before: leaps, a slope, two boughs that break, a mushroom up the wall |
+| Up into the trees, 14000 to 18400 | the breath she knows from the hollow lifts her; pale boughs break, green ones hold; great trees fall behind her; the grey floods the ground below |
+| The great glide, 18400 to 22118 | one flight over four breaths of warm air, and the light at its end |
+
+- **Half way there is one long bough that still has its colour.** Who has stood on it wakes there again.
+- Nothing changes the picture: it is one forest from the first step to the last.
+- Up there the Fade comes on a little more slowly, because she climbs more than she runs (`_through_the_trees` in `chapter1.gd`).
+- The treetops were put in at x 14000 (`PUT` in `art/studio/chapter1.py`). All behind them moved along with their paintings unchanged.
+- `-- --chaseonly` plays only the chase, `--slow` hesitates in it.
 
 ## The Fade
 - A front of grey smoke that drains colour and light. Trees and boughs die as it arrives.

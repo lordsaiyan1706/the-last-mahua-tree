@@ -11,8 +11,8 @@ const DULL := {near = Color("bdb8ac"), away = Color("666b70"), shade = Color(0.7
 const TREE_AT := 47.4
 const EMPTY_AT := 66.2
 const FLIGHT_AT := 92.2
-const TREE := Vector2(21700, 724)
-const PATH := [Vector2(21560, 40), Vector2(20900, 330), Vector2(20000, 400), Vector2(19000, 380), Vector2(17900, 470), Vector2(16500, 700), Vector2(15400, 560), Vector2(14450, 360), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
+const TREE := Vector2(28868, 724)
+const PATH := [Vector2(28728, 40), Vector2(28068, 330), Vector2(27168, 400), Vector2(26168, 380), Vector2(25068, 470), Vector2(23668, 700), Vector2(22568, 560), Vector2(21618, 360), Vector2(19600, 60), Vector2(17600, -200), Vector2(15600, -220), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
 	Vector2(8300, 520), Vector2(7200, 380), Vector2(6200, 260), Vector2(5200, 320), Vector2(4400, 660), Vector2(3500, 780), Vector2(2400, 940), Vector2(1500, 1000), Vector2(780, 1060)]
 const FLIGHT := 15.6                     # seconds
 var _way := Curve2D.new()
@@ -43,7 +43,7 @@ func play(chapter: Node) -> void:
 	_deer.vframes = 3
 	_deer.centered = false
 	_deer.offset = Vector2(-180, -272)
-	_deer.position = Vector2(21180, world.on_land(21180) + 3.0)
+	_deer.position = Vector2(28348, world.on_land(28348) + 3.0)
 	add_child(_deer)
 	_place(true, Vector2(13420, 760), 1.24, DAWN)
 	var word := CanvasLayer.new()
@@ -152,8 +152,8 @@ func _script() -> void:
 	if _over: return
 
 	# ---- the great tree
-	_place(false, Vector2(21560, 20), 1.5)
-	_tween(self, ^"_look", Vector2(21560, 330), 10.0)
+	_place(false, Vector2(28728, 20), 1.5)
+	_tween(self, ^"_look", Vector2(28728, 330), 10.0)
 	_tween(self, ^"_zoom", 0.60, 10.0)
 	world.get_node(^"Petal").set(&"one_shot", false)
 	world.get_node(^"Petal").set(&"emitting", true)
@@ -174,7 +174,7 @@ func _script() -> void:
 	_tell("4", "Then, one morning, it stopped.", 3.2)
 	Sound.play(&"hooves", 0.6)
 	_running = true
-	_tween(_deer, ^"position:x", 19700.0, 2.6)
+	_tween(_deer, ^"position:x", 26868.0, 2.6)
 	_deer.flip_h = true
 	_deer.offset.x = -179.0
 	await _wash(Color(0.42, 0.44, 0.50), 62.4)

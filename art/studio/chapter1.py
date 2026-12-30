@@ -17,7 +17,8 @@ from rig import Rig
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{ROOT}/game/assets/environment/chapter1"
-WORLD, TILE, MAHUA_X = 23000, 1024, 21700
+PUT = 7168                                       # px of treetops put into the chase at x 14000 (0.39): all that lies behind them moved along
+WORLD, TILE, MAHUA_X = 23000 + PUT, 1024, 21700 + PUT
 
 # Stretches of ground, separated by chasms. (x, y) along the top; a third value 1 marks a hard corner (ledges).
 _OLD = [(15240, 826), (15600, 850), (15880, 950), (16160, 1060), (16460, 1098), (16800, 1100), (17084, 1096, 1), (17100, 778, 1), (17400, 764), (17700, 770), (17990, 776, 1)]
@@ -33,12 +34,13 @@ LAND = [
     [(14950, 800, 1), (15100, 812)] + _OLD,
     [(19320, 566, 1), (19560, 570), (19980, 640), (20400, 716), (20860, 744), (21400, 730), (21700, 724), (22100, 732), (22600, 752), (23300, 760)],
 ]
+LAND = [[(q[0] + PUT, *q[1:]) if q[0] > 14500 else q for q in line] for line in LAND]
 # Settings another chapter may change before painting its own ground
 ROCKS = []                                       # free-standing rock: (top edge left to right, underside right to left)
 BOTTOM, DEEPEST = 2300, 2140
 SOIL = BARK_RED
 DEEP_EARTH = (30, 17, 12)                        # what the ground sinks into; the scenes' Deep polygons carry the same colour
-VAULT = (15500, 16200, 17700, 18300)              # where the ground is dark and damp: fades in, in, out, out
+VAULT = (15500 + PUT, 16200 + PUT, 17700 + PUT, 18300 + PUT)              # where the ground is dark and damp: fades in, in, out, out
 HANG, FADE = 640, (330, 600)                     # how far down the ground is painted, and where it sinks into the dark
 if __name__ == "__main__": HANG, FADE, DEEPEST = 1500, (900, 1500), 1910          # here the earth is painted as far down as the camera ever looks (floor_line 1900); other chapters set their own
 LOG_AT = 110                                     # the golden forest's log, moved along
@@ -148,7 +150,7 @@ class Earth:
 
 def life_at(x):
     """How much life the forest has along the journey. Paint and air both follow it."""
-    return float(np.interp(x, [0, 5200, 7200, 8300, 14900, 15300, 18000, 20000, 23000], [1, 1, .8, .38, .34, .5, .5, .42, .36]))
+    return float(np.interp(x, [0, 5200, 7200, 8300, 14900 + PUT, 15300 + PUT, 18000 + PUT, 20000 + PUT, 23000 + PUT], [1, 1, .8, .38, .34, .5, .5, .42, .36]))
 
 
 def tiles():
