@@ -28,6 +28,7 @@ var _then := LOW
 var _lamps := {}
 var _echo := {}
 var _waited := 0.0
+var _water: Dictionary = {}
 var _last := ""
 
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	traveller.glide_fall = 520.0
 	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo", &"night", &"memory"]
 	($KeptHigh as PushStone).lost_below = -820.0
+	_set_the_place()
 	begin("The Stepped Well", "What was, is still under what is")
 	_kept_from = 7100.0
 	start_remembering()
@@ -57,6 +59,29 @@ func _ready() -> void:
 
 
 var _people: Array[Sprite2D] = []
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	scene_air = &"air_ruin"
+	place.windy = true
+	place.wild = true
+	small.butterflies = 3
+	small.dragonflies = 3
+	small.waters = func() -> Array: return [[6200.0, 8700.0, $Waters/Well.position.y]] if $Waters/Well.visible else []
+	place.surfaces = [[-900, 5700, &"earth"], [5700, 9250, &"stone"], [9250, 14300, &"earth"]]
+	var high_up := func() -> float: return smoothstep(-200.0, -900.0, traveller.position.y)
+	var deep_down := func() -> float: return smoothstep(1050.0, 1500.0, traveller.position.y)
+	var now := func() -> float: return (1.0 - past) * (1.0 - high_up.call()) * (1.0 - deep_down.call())
+	var echo := func() -> Vector2: return Vector2(0.44 * smoothstep(700.0, 1900.0, traveller.position.y), 0.55 + 0.35 * smoothstep(900.0, 1900.0, traveller.position.y))          # the deeper, the longer
+	place.zones = [
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_ruin": 0.72}, details = [place.TWIG, place.BIRDS], when = now},
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_high": 0.50}, details = [], when = func() -> float: return (1.0 - past) * high_up.call()},
+		{from = 5700.0, to = 9250.0, ease = 300.0, beds = {&"air_cave": 0.80}, details = [place.DRIP], when = func() -> float: return (1.0 - past) * deep_down.call()},
+		{from = -2000.0, to = 16000.0, ease = 100.0, beds = {&"air_village": 0.70}, details = [], when = func() -> float: return past},
+		{from = 5700.0, to = 9250.0, ease = 300.0, beds = {}, room = echo, details = []}]
+	place.arrivals = [{at = 5450.0, zoom = 0.86, seconds = 6.0}]
 
 
 func _argument(arg: String) -> void:
@@ -89,7 +114,7 @@ func _settle() -> void:
 		if s != null: s.position = s._home
 
 
-func _cinematic() -> Node: return null
+func _cinematic() -> Node: return (load("res://src/story.gd") as GDScript).new()
 func breath_time() -> float: return super() + 0.7 * lit.values().count(true) + 1.0 * count("Feathers")          # every lamp and every feather here lengthens her memory
 
 
@@ -129,11 +154,10 @@ func _process(delta: float) -> void:
 	for k: StringName in lit: _lamps[k].power = move_toward(_lamps[k].power, 1.0 if lit[k] else 0.0, delta * 0.8)
 	for k: StringName in _echo: _echo[k].power = move_toward(_echo[k].power, 0.8 if lit[k] else 0.0, delta * 0.5)
 	for i in _people.size(): _people[i].frame = int(_time * (2.2 if _people[i].hframes == 4 else 1.1) + i * 0.7) % _people[i].hframes
-	Sound.bed(&"forest", 0.62)
-	Sound.bed(&"deep", 0.35 if traveller.position.y > 1200.0 and not traveller.swimming else 0.0)
-	Sound.bed(&"breath", 0.4 if remembering else 0.0)
-	Sound.bed(&"dance", 0.5 if remembering else 0.0)
-	Sound.bed(&"under", 0.8 if traveller.head_under else 0.0)
+	if _water.is_empty(): _water = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1300.0)
+	place.along(_water, 6200.0, 8700.0, $Waters/Well.position.y, 0.75 if $Waters/Well.visible and not traveller.head_under else 0.0)          # and she hears how high it stands
+	Sound.bed(&"dance", 0.24 if remembering else 0.0)
+	Sound.bed(&"under", 0.75 if traveller.head_under else 0.0)
 	_patience(delta)
 	finish_frame(delta)
 
@@ -194,8 +218,7 @@ func _send_home(s: PushStone) -> void:
 func _open_gate() -> void:
 	gate_open = true
 	_progress()
-	Sound.play(&"rolling", 0.8, 0.7)
-	Sound.answer(0.4)
+	Sound.play(&"stone_drag", 0.7, 0.85, 0, 2)
 	_moment(Vector2(1900, 60), 0.72)
 	var t := create_tween()
 	t.tween_property($Gate, ^"position:y", $Gate.position.y - 820.0, 2.8).set_trans(Tween.TRANS_SINE)
@@ -232,7 +255,6 @@ func _tend(k: StringName) -> void:
 	_progress()
 	var f := $Fallen as PushStone
 	if f.position.y > 700.0 and absf(f.position.x - BEDS[k].x) < 135.0: f.position.x = BEDS[k].x + (140.0 if f.position.x > BEDS[k].x else -140.0)
-	Sound.play(&"grow", 0.6, 1.1)
 	Sound.play(&"splash", 0.3, 1.4)
 	let_go(BEDS[k] + Vector2(0, -90), 3)
 	_joy = 3.0
@@ -240,7 +262,7 @@ func _tend(k: StringName) -> void:
 	_save()
 	await wait(0.8)
 	_let_go()
-	Sound.play(&"grow", 0.8, 0.7)
+	Sound.play(&"roots_grow", 0.55, 0.9, 0, 2)
 	shake(5.0, 1.0)
 
 
@@ -248,8 +270,8 @@ func _turn() -> void:
 	high = true
 	_progress()
 	held_breath = 1.0
-	Sound.play(&"rolling", 0.7, 0.8)
-	Sound.play(&"flood", 0.7)
+	Sound.play(&"rolling", 0.5, 0.8)
+	Sound.play(&"flood", 0.6, 1.0, 0, 2)
 	shake(6.0, 1.6)
 	var art: Sprite2D = $Times/WheelThen.get_node(^"Art")
 	art.create_tween().tween_property(art, ^"modulate:v", 1.3, 0.4)
@@ -259,7 +281,7 @@ func _turn() -> void:
 func _light(k: StringName) -> void:
 	lit[k] = true
 	_progress()
-	Sound.play(&"wake", 0.7, 1.1)
+	Sound.play(&"lotus", 1.0, 0.8, 0, 2)
 	_moment(BUDS[k] + Vector2(0, 60), 0.92)
 	let_go(BUDS[k], 5)
 	_joy = 4.0
@@ -279,9 +301,10 @@ func _water_returns() -> void:
 	high = true
 	focus = Vector2(7420, 1080)
 	focus_zoom = 0.52
-	await wait(1.2)
-	Sound.play(&"flood", 0.9, 0.9)
-	Sound.play(&"sing", 0.5)
+	place.hush(0.0, 1.0)
+	await wait(2.4)
+	Sound.play(&"flood", 0.85, 0.9, 0, 2)
+	place.hush(1.0, 5.0)
 	shake(8.0, 5.0)
 	var t := create_tween()
 	t.tween_property(self, ^"_now", HIGH, 5.5).set_trans(Tween.TRANS_SINE)
@@ -292,23 +315,60 @@ func _water_returns() -> void:
 	await wait(3.0)
 
 
+## Up here somebody painted the well as it was. Then she looks down: the water has gone still, and shows her what it is for.
 func _patterns() -> void:
 	finished = true
 	_moment(Vector2(7120, -2340), 0.80)
 	_look_slow = 0.7
-	Sound.play(&"wake", 0.7)
-	await wait(1.0)
-	for k: String in ["Tree", "Deer", "People", "Birds"]:
-		var m := ($Patterns.get_node(k) as Sprite2D).material as ShaderMaterial
-		create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 3.0).set_trans(Tween.TRANS_SINE)
-		Sound.answer(0.4)
-		await wait(0.9)
+	place.hush(0.0, 1.5)
+	Sound.play(&"stone_wakes", 0.5, 0.9, 0, 2)
+	await wait(1.8)
+	Sound.play(&"wall", 0.75)                                     # she hums while it is painted again; then a girl with her
+	var m := ($Patterns/Well as Sprite2D).material as ShaderMaterial
+	create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"grown", v), 0.0, 1.0, 5.6).set_trans(Tween.TRANS_SINE)
+	for i in 3: Sound.play(&"dust", 0.9, randf_range(0.94, 1.04)); await wait(2.0)
 	create_tween().tween_property(self, ^"_kept", 1.0, 5.0)
-	focus = Vector2(7120, -900)                                               # the whole place, from its top to its water
-	focus_zoom = 0.40
-	await wait(6.0)
+	await wait(1.6)
+	# down, past everything she climbed, to the water
+	_look_slow = 0.42
+	focus = Vector2(8110, 1270)
+	focus_zoom = 0.86
+	Sound.music_away(5.0)
+	await wait(5.4)
+	Sound.play(&"tree_remembers", 0.40, 0.92, 0, 2)
+	var dusk := spot(Vector2(8110, 1430), Vector2(1500, 1250), Color(0.01, 0.05, 0.08, 0.0), false)          # the water darkens, so that it can show something
+	move_child(dusk, $Memory.get_index())
+	create_tween().tween_property(dusk, ^"modulate:a", 0.86, 2.6)
+	create_tween().tween_property($Memory, ^"modulate", Color(2.5, 2.2, 1.8, 1.0), 3.2).set_trans(Tween.TRANS_SINE)
+	await wait(3.0)
+	var bud := $Memory/Bud as Sprite2D
+	create_tween().tween_property(bud, ^"modulate", Color(1.7, 1.35, 1.0), 2.2).set_trans(Tween.TRANS_SINE)
+	await _petal_falls(Vector2(8110 + 502 * 0.56, 1010))
 	_look_slow = 1.5
 	_the_end("The Stepped Well", "The water is here again", "chapter6")
+
+
+## The petal comes down to the water over the one bud, and a little of its light goes out.
+func _petal_falls(to: Vector2) -> void:
+	var glow := spot(to, Vector2(150, 150), Color(1.0, 0.66, 0.26, 0.0))
+	var petal := Sprite2D.new()
+	petal.texture = load("res://assets/environment/golden/petal.webp")
+	petal.modulate = Color(1.7, 1.35, 0.9, 0.0)
+	petal.z_index = 3
+	add_child(petal)
+	create_tween().tween_property(petal, ^"modulate:a", 1.0, 0.8)
+	create_tween().tween_property(glow, ^"modulate:a", 0.75, 0.8)
+	var fall := create_tween()
+	fall.tween_method(func(v: float) -> void:
+		petal.position = to + Vector2(sin(v * 9.0) * 90.0 * (1.0 - v), -560.0 * (1.0 - v))
+		petal.rotation = sin(v * 9.0 + 1.2) * 0.8 * (1.0 - v)
+		glow.position = petal.position, 0.0, 1.0, 4.2)
+	await fall.finished
+	small.ring(to)
+	Sound.play_at(&"drip_1", to, 0.5, 0.9, 0, 3000.0)
+	create_tween().tween_property(petal, ^"modulate", Color(1.15, 0.95, 0.68, 0.75), 2.2)
+	create_tween().tween_property(glow, ^"modulate:a", 0.28, 2.2)
+	await wait(2.6)
 
 
 # ------------------------------------------------------------------ falling, help

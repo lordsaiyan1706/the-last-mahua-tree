@@ -6,6 +6,7 @@ extends Control
 const LEAN := 92.0                       # px the thumb moves for full speed
 const DEAD := 0.24
 var page: Page
+var _skipping := -1                      # finger held down while a scene plays
 var _stick := -1                         # finger on the left
 var _from := Vector2.ZERO
 var _at := Vector2.ZERO
@@ -32,7 +33,7 @@ func _of_use(action: StringName) -> bool:
 		&"strike": return she.wisdom.has(&"root") and not she.peaceful
 		&"dash": return she.wisdom.has(&"river")
 		&"bloom": return she.wisdom.has(&"memory") or she.wisdom.has(&"night") and get_tree().current_scene.get(&"glow") != null
-		&"interact": return page.hint in [&"touch", &"mount", &"stream"]
+		&"interact": return page.hint in [&"touch", &"mount", &"stream", &"hold_it"] or get_tree().current_scene.get(&"holding") == true or get_tree().current_scene.get(&"near_wall") == true
 	return true
 
 
@@ -62,13 +63,18 @@ func _draw() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if not t.pressed: _lift(t.index); return
+		if not t.pressed:
+			if t.index == _skipping: _skipping = -1; _release(&"jump")
+			_lift(t.index)
+			return
 		if get_tree().paused: return
 		var corner := get_viewport_rect().size
 		if t.position.x > corner.x - 130.0 and t.position.y < 110.0:
 			_tap(&"pause")
 			return
-		if page.may_pause == false: _tap(&"jump"); return          # a scene is playing: any touch skips it
+		if page.may_pause == false:                                # a scene is playing: a finger held anywhere skips it (cinema.gd)
+			if _skipping < 0: _skipping = t.index; _press(&"jump")
+			return
 		var best := -1
 		var near := 1e9
 		for i in _buttons.size():

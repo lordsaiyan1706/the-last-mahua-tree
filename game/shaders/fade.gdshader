@@ -3,6 +3,7 @@ shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D cloud : repeat_enable, filter_linear_mipmap;
 uniform float edge = -1.0;                  // where the front stands, in screen widths
+uniform float flood = 9.0;                   // and how high it stands from below, in screen heights from the top
 uniform float power : hint_range(0.0, 1.0) = 0.0;
 uniform float scroll = 0.0;                 // camera travel, so the smoke belongs to the world
 
@@ -12,6 +13,7 @@ void fragment() {
 	float b = texture(cloud, at * vec2(1.5, 2.1) + vec2(-TIME * 0.34, -TIME * 0.09)).r;
 	float reach = (a - 0.5) * 0.52 + (b - 0.5) * 0.20;
 	float d = edge + reach - UV.x;                                   // above 0: already taken
+	d = max(d, (UV.y - flood) * 0.9 + reach * 0.7);
 	vec2 pull = vec2((b - 0.5) * 0.03, (a - 0.5) * 0.03) * smoothstep(-0.10, 0.05, d) * power;
 	vec3 c = textureLod(screen, SCREEN_UV + pull, 0.0).rgb;
 	float g = dot(c, vec3(0.3, 0.55, 0.15));

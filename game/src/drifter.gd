@@ -34,6 +34,9 @@ func _breathe(delta: float, on: bool) -> void:
 	_tired += delta
 	var art := $Picture as Sprite2D
 	art.position.x = sin(_time * 55.0) * 2.4 if _tired > patience * 0.45 and _tired < patience else 0.0
+	if _tired > patience * 0.45 and _tired < patience and traveller != null and randf() < delta * 7.0:
+		var w: Node = get_tree().current_scene.get(&"small")
+		if w != null: w.ring(global_position + Vector2(randf_range(-120, 120), 26.0))
 	if _tired > patience and _tired - delta <= patience: Sound.play(&"bubble", 0.6, 0.8)
 	_under = 150.0 * smoothstep(patience, patience + 0.55, _tired) * (1.0 - smoothstep(patience + 2.0, patience + 2.9, _tired))
 	if _tired > patience + 2.9: _tired = 0.0

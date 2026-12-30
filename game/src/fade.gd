@@ -12,6 +12,7 @@ var running := false
 var power := 0.0                         # 0 unseen, 1 fully there
 var world: ForestWorld
 var _speed := 0.0
+var flood := INF                         # world height of what rises from below, where a chapter lets it
 var swift := 1.0                         # how much faster it comes when she rides
 var _front: ColorRect
 var _paint: ShaderMaterial
@@ -69,6 +70,7 @@ func reset() -> void:
 	running = false
 	power = 0.0
 	x = -1e6
+	flood = INF
 	_ash.emitting = false
 	_front.hide()
 	for t: Node2D in _fallen: t.rotation = _fallen[t]
@@ -89,7 +91,7 @@ func _physics_process(delta: float) -> void:
 		var fall := t.create_tween()
 		fall.tween_property(t, ^"rotation", t.rotation + float(t.get_meta(&"way")) * 1.25, 1.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		Sound.play(&"fall", 0.8, randf_range(0.9, 1.1))
-	if gap < 34.0:
+	if gap < 34.0 or world.traveller.position.y > flood + 60.0:
 		running = false
 		caught.emit()
 
@@ -103,4 +105,5 @@ func _process(delta: float) -> void:
 	_ash.position = Vector2(x + 40.0, world.camera.position.y)
 	_paint.set_shader_parameter(&"edge", (x - world.camera.get_screen_center_position().x) * world.camera.zoom.x / wide + 0.5)
 	_paint.set_shader_parameter(&"power", power)
+	_paint.set_shader_parameter(&"flood", 9.0 if flood == INF else (flood - world.camera.get_screen_center_position().y) * world.camera.zoom.y / world.get_viewport_rect().size.y + 0.5)
 	_paint.set_shader_parameter(&"scroll", world.camera.position.x / 1080.0)

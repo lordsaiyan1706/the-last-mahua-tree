@@ -40,6 +40,8 @@ var _snag_homes := {}
 var _in_river := 0.0
 var _gone := {}
 var _warned := {}
+var _waters := {}
+var _met_fish := false
 
 
 func _ready() -> void:
@@ -84,8 +86,38 @@ func _ready() -> void:
 	_settle_well()
 	traveller.out_of_air.connect(_fallen.bind(true))
 	_show_stones()
+	_set_the_place()
 	begin("The River's Memory", "Chapter Two")
 	_glimpse(8800.0, 10900.0)
+
+
+## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).
+func _set_the_place() -> void:
+	place.spare = true
+	place.windy = true
+	place.wild = true
+	small.butterflies = 3
+	small.dragonflies = 4
+	small.birds = 3
+	small.fisher = true
+	small.leaping = true
+	small.waters = func() -> Array:
+		var out: Array = []
+		for w in $Waters.get_children(): if w is Water and w.name != "Well" and w.life > 0.3 and not riding: out.append([w.position.x, w.position.x + w.size.x, w.position.y])
+		return out
+	place.surfaces = [[-900, 6850, &"moss"], [6850, 7900, &"stone"], [7900, 12300, &"leaf"], [12300, 27000, &"moss"]]
+	place.zones = [
+		{from = -2000.0, to = 3350.0, ease = 700.0, beds = {&"air_dawn": 0.70}, details = [place.BIRDS, place.BIRDS, place.TWIG]},
+		{from = 3350.0, to = 5650.0, ease = 700.0, beds = {&"air_chasm": 0.42}, room = Vector2(0.20, 0.85), details = [place.DRIP]},
+		{from = 5650.0, to = 6900.0, ease = 500.0, beds = {&"air_dawn": 0.60}, details = [place.BIRDS]},
+		{from = 6900.0, to = 7850.0, ease = 300.0, beds = {&"air_cave": 0.75}, room = Vector2(0.42, 0.72), details = [place.DRIP]},
+		{from = 7850.0, to = 20300.0, ease = 700.0, beds = {&"air_pale": 0.55}, details = [place.TWIG], when = func() -> float: return 0.0 if awake[&"Third"] else 1.0},
+		{from = 10600.0, to = 20300.0, ease = 1100.0, beds = {&"air_rapids": 0.62}, when = func() -> float: return 1.0 if awake[&"Third"] else 0.0},
+		{from = 20300.0, to = 28000.0, ease = 1500.0, beds = {&"air_dawn": 0.55}, details = [place.BIRDS]}]
+	place.frames = [
+		{from = 3500.0, to = 5400.0, ease = 700.0, zoom = 0.94},                                    # room for the old fish
+		{from = 6950.0, to = 7750.0, ease = 300.0, zoom = 0.93, look = Vector2(0, -60)}]
+	place.arrivals = [{at = 8300.0, zoom = 0.84, seconds = 6.0}, {at = 23000.0, zoom = 0.86, seconds = 6.0, look = Vector2(24330, 1700)}]
 
 
 func _logs() -> Array: return [$Afloat/LogA, $Afloat/LogB, $Afloat/LogC]
@@ -145,7 +177,7 @@ func _well(delta: float) -> void:
 	_sun = clampf(_sun + (delta if sunlit else -delta * 0.35), 0.0, 2.6)
 	var art := lotus.get_node(^"Picture") as Sprite2D
 	var now := mini(3, int(_sun / 2.6 * 4.0))
-	if now > art.frame: Sound.play(&"flower", 0.35, 0.6 + 0.16 * now); let_go(lotus.position + Vector2(0, -60), 0)
+	if now > art.frame: Sound.play(&"lotus", 0.7, 0.9 + 0.06 * now); let_go(lotus.position + Vector2(0, -60), 0)
 	art.frame = now
 	if _sun >= 2.6: _wake_lotus()
 
@@ -156,7 +188,7 @@ func _wake_lotus() -> void:
 	var lotus := $Afloat/Lotus as Drifter
 	lotus.velocity.x = 0.0
 	_moment(lotus.position + Vector2(120, -210), 0.92)
-	Sound.play(&"wake", 0.8, 1.1)
+	Sound.play(&"lotus", 1.0, 0.8, 0, 2)
 	(lotus.get_node(^"Picture") as Sprite2D).frame = 4
 	(lotus.get_node(^"Shape") as CollisionPolygon2D).set_deferred(&"disabled", false)
 	for i in 3: let_go(lotus.position + Vector2(randf_range(-70, 70), -70), 2); await wait(0.3)
@@ -456,20 +488,35 @@ func _own_hint() -> StringName:
 func _beds() -> void:
 	var p := traveller.position
 	var flood := 1.0 if riding else 0.0
-	var clear := 1.0 if awake[&"Third"] else 0.0
-	Sound.bed(&"forest", 0.5 * (1.0 - smoothstep(6700.0, 7100.0, p.x)) + 0.55 * smoothstep(21000.0, 22600.0, p.x))
-	Sound.bed(&"lonely", 0.5 * smoothstep(7900.0, 8500.0, p.x) * (1.0 - clear))
-	Sound.bed(&"deep", 0.6 * smoothstep(6850.0, 7050.0, p.x) * (1.0 - smoothstep(7800.0, 8100.0, p.x)))
-	Sound.bed(&"river", 0.45 * (1.0 - flood) * (1.0 - 0.6 * smoothstep(8000.0, 8800.0, p.x) * (1.0 - smoothstep(22000.0, 22800.0, p.x))))
-	Sound.bed(&"rapids", 0.9 * maxf(flood, 0.8 if rising else 0.0) + (0.5 * clear * smoothstep(10600.0, 11600.0, p.x) if p.x < 12000.0 and not riding else 0.0))
-	Sound.bed(&"falls", clear * clampf(1.25 - absf(p.x - 19500.0) / 1900.0, 0.0, 1.0) * 0.95 + (0.4 * clampf(1.0 - absf(p.x - 7600.0) / 900.0, 0.0, 1.0) if awake[&"First"] else 0.0))
+	if _waters.is_empty():
+		_waters = {bank = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1100.0), falls = Sound.thing(&"air_falls", Vector2(19450, 900), 0.0, 2300.0), well = Sound.thing(&"air_falls", Vector2(6990, 1100), 0.0, 900.0)}
+	var bank := Vector2(1560, 6850) if p.x < 7400.0 else (Vector2(8000, 11700) if p.x < 20000.0 else Vector2(20600, 24900))          # still water: from its nearest point
+	place.along(_waters.bank, bank.x, bank.y, minf(p.y + 120.0, 1200.0), 0.0 if riding or traveller.head_under else 0.70)
+	_waters.falls.loud = 1.0 if awake[&"Third"] else 0.0
+	_waters.falls.at.y = p.y
+	_waters.well.loud = 0.45 if awake[&"First"] else 0.0
+	_waters.well.at.y = p.y
+	_old_fish()
 	var battle := 1.0 if guardian.awake and not guardian.gone else 0.0
-	Sound.bed(&"battle", 0.95 * battle)
-	Sound.bed(&"ride", 1.0 * flood)
-	Sound.bed(&"under", 0.9 if traveller.head_under else 0.0)
+	Sound.bed(&"battle", 0.8 * battle)
+	Sound.bed(&"ride", 0.9 * flood)
+	Sound.bed(&"under", 0.75 if traveller.head_under else 0.0)
 	var air := 0.0
 	for d: Node2D in $WarmAir.get_children(): air = maxf(air, 1.0 - p.distance_to(Vector2(d.position.x, p.y)) / 420.0)
 	Sound.bed(&"breath", maxf(0.0, air) * 0.6)
+
+
+## The first time it comes out of the dark: the water goes quiet, it calls once, and its light passes. She swims on, as she likes.
+func _old_fish() -> void:
+	if _met_fish or not traveller.swimming or traveller.position.x < 3300.0 or traveller.position.x > 5000.0: return
+	if $Elder.position.distance_to(traveller.position) > 760.0: return
+	_met_fish = true
+	place.glance($Elder.position, 0.84, 7.0)
+	place.hush(0.0, 1.2)
+	await wait(1.5)
+	Sound.play_at(&"call", $Elder.position, 0.9, 1.0, 2, 2200.0)
+	await wait(5.5)
+	place.hush(1.0, 6.0)
 
 
 # ------------------------------------------------------------------ stones
@@ -548,7 +595,7 @@ func _turn_stream() -> void:
 func _wake(k: StringName, look: Vector2, zoom: float, then: Callable) -> void:
 	awake[k] = true
 	_moment(look, zoom)
-	Sound.play(&"wake", 0.8, 1.0 if k != &"Second" else 1.12)
+	Sound.play(&"stone_wakes", 0.5, 1.0 if k != &"Second" else 1.12, 0, 2)
 	var t := create_tween()
 	t.tween_method(_ring_light.bind(k), 0.0, 1.0, 1.0)
 	then.call(t)
@@ -572,10 +619,12 @@ func _raise(t: Tween, water: Water, to: float, life: float, seconds: float) -> v
 func _wake_river() -> void:
 	awake[&"Third"] = true
 	_moment(Vector2(12050, 560), 0.62)
-	Sound.play(&"wake", 0.85, 0.9)
+	place.hush(0.0, 0.8)
+	Sound.play(&"stone_wakes", 0.55, 0.84, 0, 2)
 	var t := create_tween()
 	t.tween_method(_ring_light.bind(&"Third"), 0.0, 1.0, 1.4)
-	t.tween_callback(func() -> void: Sound.play(&"flood", 1.0, 0.8); shake(12.0, 3.4))
+	t.tween_interval(1.6)                                          # nothing at all, and then
+	t.tween_callback(func() -> void: Sound.play(&"flood", 0.9, 0.8, 0, 2); shake(12.0, 3.4); place.hush(1.0, 2.5))
 	t.tween_method(func(y: float) -> void:
 		$Waters/River.set_level(y)
 		for l: Drifter in _logs(): _float_log(l), LOW_RIVER, HIGH_RIVER, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -619,8 +668,9 @@ func _remember() -> void:
 	finished = true
 	_moment(Vector2(24330, 1700), 0.62)
 	$Waters/Still.splash(traveller.position.x + 60.0, 1.0)
-	Sound.play(&"bubble", 0.5)
-	Sound.play(&"wake", 0.9, 0.84)
+	place.hush(0.0, 1.8)                                           # the water shows it in silence
+	Sound.play(&"bubble", 0.35)
+	get_tree().create_timer(1.6, false, true).timeout.connect(func() -> void: Sound.play(&"tree_remembers", 0.45, 1.0, 0, 2))
 	var t := create_tween()
 	t.tween_interval(1.0)
 	t.parallel().tween_property($Waters/Still, ^"life", 1.0, 2.0)

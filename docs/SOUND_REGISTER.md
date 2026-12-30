@@ -1,0 +1,384 @@
+# Sound register
+
+Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
+
+376 files, 43.6 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+
+| Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
+|---|---|---|---|---|---|---|---|
+| air_bamboo | 20.00 | -24.5 | -9.6 | 364 | loop | ElevenLabs Sound Effects v3, paid plan: `Gentle wind in a tall bamboo grove, high papery leaf hiss, now and then a soft low hollow tone from the stems, no birds, no insects, no music` |  |
+| air_bank | 20.00 | -23.1 | -1.8 | 377 | loop | ElevenLabs Sound Effects v3, paid plan: `Calm wide river lapping softly against an earthy bank and reeds, small irregular ripples, close, no birds, no wind, no boats, no music` |  |
+| air_cave | 20.00 | -27.6 | -6.3 | 274 | loop | ElevenLabs Sound Effects v3, paid plan: `Still air inside a large dry cave under old tree roots, low soft room tone, faint slow breath of air, very quiet, no drips, no voices, no music` |  |
+| air_chasm | 20.00 | -23.2 | -8.8 | 315 | loop | ElevenLabs Sound Effects v3, paid plan: `Wide deep chasm, steady hollow wind rising up from far below along rock walls, low and airy, no whistling, no birds, no music` |  |
+| air_dawn | 20.00 | -23.4 | -5.1 | 372 | loop | ElevenLabs Sound Effects v3, paid plan: `Calm early morning in a tall Indian deciduous forest, light air in many leaves high above, a few small birds far away, wide, no insects close by, no water, no wind on the microphone, no music` |  |
+| air_fade | 10.00 | -16.0 | -0.0 | 187 | loop | ElevenLabs Sound Effects v3, paid plan: `A great mass of dry leaves, ash and brittle twigs rushing forward over the ground without stopping, dry rasping hiss, no roar, no voice, no fire, no music` | peak at the limit |
+| air_falls | 18.00 | -17.4 | -7.8 | 337 | loop | ElevenLabs Sound Effects v3, paid plan: `Large waterfall plunging into a deep pool, steady deep roar with a soft misty hiss on top, heard from nearby, no birds, no music` |  |
+| air_hidden | 25.20 | -26.4 | -8.1 | 384 | loop | ElevenLabs Sound Effects v3, paid plan: `Warm still garden air, a few honey bees drifting slowly from flower to flower close by, soft crickets far behind, leaves touching now and then, intimate, clean recording, no birds, no wind noise` |  |
+| air_high | 20.00 | -25.5 | -12.1 | 337 | loop | ElevenLabs Sound Effects v3, paid plan: `Thin high airy wind far above the trees at night, soft and empty, very light, no whistling, no leaves, no music` |  |
+| air_night | 20.00 | -26.1 | -10.8 | 280 | loop | ElevenLabs Sound Effects v3, paid plan: `Quiet Indian forest at night, soft even crickets some distance away, a few small frogs far off, warm still air, no birds, no wind, no music` |  |
+| air_pale | 20.00 | -23.1 | -0.3 | 308 | loop | ElevenLabs Sound Effects v3, paid plan: `Thin dry wind through bare branches and dead leaves in an empty forest, papery whisper, very quiet, no birds, no insects, no voices, no music` |  |
+| air_rain | 20.00 | -18.0 | -1.7 | 370 | loop | ElevenLabs Sound Effects v3, paid plan: `Steady monsoon rain falling on broad forest leaves and wooden boards, soft dense patter, no thunder, no wind gusts, no voices, no music` |  |
+| air_rapids | 18.00 | -19.8 | -9.9 | 327 | loop | ElevenLabs Sound Effects v3, paid plan: `River rapids rushing over rocks, steady broad churning water with some depth, no birds, no voices, no music` |  |
+| air_ruin | 20.00 | -26.0 | -12.9 | 346 | loop | ElevenLabs Sound Effects v3, paid plan: `Low lonely wind passing through gaps in broken mud walls and an empty doorway, dry, quiet, no whistling, no birds, no voices, no music` |  |
+| air_village | 18.00 | -23.2 | -2.7 | 250 | loop | ElevenLabs Sound Effects v3, paid plan: `Small Indian village at work heard from a distance, a stone hand mill turning slowly, clay pots set down, hens, a goat, people far away without understandable words, no music` |  |
+| basket_0 | 0.37 | -37.7 | -10.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
+| basket_1 | 0.36 | -35.7 | -10.3 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
+| basket_2 | 0.35 | -33.8 | -10.7 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
+| basket_3 | 0.37 | -33.4 | -10.0 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
+| basket_4 | 0.35 | -36.3 | -10.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small wicker basket on a walking person's back, quiet creaks of dry cane, five separate little creaks with silence between them, very close` |  |
+| battle | 37.70 | -19.1 | -3.8 | 721 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| bloom | 2.60 | -9.8 | 0.1 | 30 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| boing | 0.70 | -18.6 | -1.0 | 6 | short | our own code (`art/studio/sound.py`) |  |
+| breath | 6.50 | -15.3 | -6.0 | 96 | loop | our own code (`art/studio/sound.py`) |  |
+| briar | 1.33 | -17.6 | 0.8 | 30 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| brush_0 | 0.50 | -24.7 | -10.3 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Legs brushing past ferns and tall soft grass, one short gentle swish at a time, leaves sliding and springing back, close, eight separate swishes with silence between them, no footsteps, no birds, no wind` |  |
+| brush_1 | 0.50 | -22.7 | -9.6 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Legs brushing past ferns and tall soft grass, one short gentle swish at a time, leaves sliding and springing back, close, eight separate swishes with silence between them, no footsteps, no birds, no wind` |  |
+| brush_2 | 0.50 | -22.9 | -8.9 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Legs brushing past ferns and tall soft grass, one short gentle swish at a time, leaves sliding and springing back, close, eight separate swishes with silence between them, no footsteps, no birds, no wind` |  |
+| brush_3 | 0.50 | -24.3 | -9.9 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Legs brushing past ferns and tall soft grass, one short gentle swish at a time, leaves sliding and springing back, close, eight separate swishes with silence between them, no footsteps, no birds, no wind` |  |
+| brush_4 | 0.50 | -24.9 | -9.7 | 10 | short | ElevenLabs Sound Effects v3, paid plan: `Legs brushing past ferns and tall soft grass, one short gentle swish at a time, leaves sliding and springing back, close, eight separate swishes with silence between them, no footsteps, no birds, no wind` |  |
+| bubble | 0.70 | -10.5 | -0.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| bulbul_0 | 1.13 | -13.3 | -3.4 | 14 | short | real recording, India: red-vented bulbul (CREDITS.md) |  |
+| bulbul_1 | 0.95 | -14.2 | -4.2 | 12 | short | real recording, India: red-vented bulbul (CREDITS.md) |  |
+| bulbul_2 | 1.45 | -16.7 | -4.4 | 14 | short | real recording, India: red-vented bulbul (CREDITS.md) |  |
+| bulbul_3 | 3.48 | -13.6 | -2.4 | 35 | short | real recording, India: red-vented bulbul (CREDITS.md) |  |
+| call_0 | 4.30 | -16.4 | -6.5 | 67 | short | ElevenLabs Sound Effects v3, paid plan: `Very large gentle old creature calling once under water, one low long soft tone that bends slowly downward, distant, muffled, not a whale song, nothing else` | starts 192 ms late |
+| call_1 | 4.50 | -15.7 | -5.9 | 69 | short | ElevenLabs Sound Effects v3, paid plan: `Very large gentle old creature calling once under water, one low long soft tone that bends slowly downward, distant, muffled, not a whale song, nothing else` | starts 130 ms late |
+| canes_bow | 2.98 | -18.1 | -7.1 | 59 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| canes_sing | 12.00 | -22.9 | -10.5 | 181 | loop | ElevenLabs Sound Effects v3, paid plan |  |
+| caught | 1.20 | -17.1 | -1.1 | 13 | short | our own code (`art/studio/sound.py`) |  |
+| chase | 46.20 | -18.0 | -0.8 | 933 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| clack_0 | 0.42 | -35.1 | -7.3 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
+| clack_1 | 0.42 | -34.8 | -7.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
+| clack_2 | 0.42 | -32.3 | -7.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
+| clack_3 | 0.42 | -34.1 | -6.5 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
+| cloth | 3.50 | -17.7 | -1.5 | 33 | loop | our own code (`art/studio/sound.py`) |  |
+| coppersmith_0 | 5.13 | -18.3 | -2.9 | 28 | short | real recording, India: coppersmith barbet (CREDITS.md) |  |
+| coppersmith_1 | 3.69 | -18.4 | -2.8 | 22 | short | real recording, India: coppersmith barbet (CREDITS.md) |  |
+| crack | 2.30 | -15.4 | 1.0 | 24 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| creak | 1.20 | -13.3 | 1.0 | 17 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| cuckoo_0 | 3.48 | -15.9 | -3.5 | 22 | short | real recording, India: Indian cuckoo (CREDITS.md) |  |
+| cuckoo_1 | 3.66 | -15.7 | -3.3 | 22 | short | real recording, India: Indian cuckoo (CREDITS.md) |  |
+| cuckoo_2 | 3.73 | -15.6 | -4.5 | 27 | short | real recording, India: Indian cuckoo (CREDITS.md) |  |
+| dance | 44.43 | -20.0 | -1.0 | 844 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| dark | 46.00 | -17.4 | -3.8 | 458 | loop | our own code (`art/studio/sound.py`) |  |
+| deep | 21.00 | -17.5 | -1.6 | 271 | loop | our own code (`art/studio/sound.py`) |  |
+| deer_call_0 | 0.72 | -15.9 | -4.4 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A young spotted deer gives one soft gentle contact call, short breathy mew with closed mouth, calm and tender, close, quiet, outdoors, no other animals` |  |
+| deer_call_1 | 0.72 | -18.8 | -4.6 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A young spotted deer gives one soft gentle contact call, short breathy mew with closed mouth, calm and tender, close, quiet, outdoors, no other animals` |  |
+| deer_call_2 | 0.88 | -17.6 | -4.6 | 14 | short | ElevenLabs Sound Effects v3, paid plan: `A young spotted deer gives one soft gentle contact call, short breathy mew with closed mouth, calm and tender, close, quiet, outdoors, no other animals` |  |
+| deer_call_3 | 0.78 | -17.8 | -4.5 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A young spotted deer gives one soft gentle contact call, short breathy mew with closed mouth, calm and tender, close, quiet, outdoors, no other animals` |  |
+| deer_leaves_0 | 1.95 | -17.9 | -5.4 | 36 | short | ElevenLabs Sound Effects v3, paid plan: `A deer's body brushing slowly through leafy green bushes, soft leaves sliding and springing back, gentle rustle, close, no footsteps, no birds, no wind` | starts 156 ms late |
+| deer_leaves_1 | 1.95 | -17.8 | -5.5 | 35 | short | ElevenLabs Sound Effects v3, paid plan: `A deer's body brushing slowly through leafy green bushes, soft leaves sliding and springing back, gentle rustle, close, no footsteps, no birds, no wind` | starts 153 ms late |
+| deer_leaves_2 | 1.95 | -18.1 | -3.9 | 36 | short | ElevenLabs Sound Effects v3, paid plan: `A deer's body brushing slowly through leafy green bushes, soft leaves sliding and springing back, gentle rustle, close, no footsteps, no birds, no wind` | starts 102 ms late |
+| deer_near | 40.60 | -23.5 | -10.0 | 390 | loop | ElevenLabs Sound Effects v3, paid plan: `Low bamboo flute, four single long soft notes, each breathy and tender, swelling gently and fading into silence, long pause after every note, close microphone, no melody, no other instruments (over a warm tone from Music v2.5: art/music/deer_near.mp3)` |  |
+| deer_step_0 | 0.27 | -24.6 | -6.9 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small light deer walking slowly on dry fallen leaves and soft earth, small hard hooves, light dainty taps with a crisp little crackle, close microphone, outdoors, twelve separate steps with silence between them` |  |
+| deer_step_1 | 0.27 | -29.5 | -7.2 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small light deer walking slowly on dry fallen leaves and soft earth, small hard hooves, light dainty taps with a crisp little crackle, close microphone, outdoors, twelve separate steps with silence between them` |  |
+| deer_step_2 | 0.27 | -25.4 | -6.0 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A small light deer walking slowly on dry fallen leaves and soft earth, small hard hooves, light dainty taps with a crisp little crackle, close microphone, outdoors, twelve separate steps with silence between them` |  |
+| deer_step_3 | 0.27 | -25.2 | -7.3 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small light deer walking slowly on dry fallen leaves and soft earth, small hard hooves, light dainty taps with a crisp little crackle, close microphone, outdoors, twelve separate steps with silence between them` |  |
+| deer_step_4 | 0.27 | -26.0 | -6.6 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `A small light deer walking slowly on dry fallen leaves and soft earth, small hard hooves, light dainty taps with a crisp little crackle, close microphone, outdoors, twelve separate steps with silence between them` |  |
+| dove_0 | 5.62 | -17.6 | -4.8 | 33 | short | real recording, India: spotted dove (CREDITS.md) |  |
+| dove_1 | 5.40 | -20.1 | -6.7 | 28 | short | real recording, India: spotted dove (CREDITS.md) |  |
+| drip_0 | 0.82 | -27.9 | -5.3 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `Single water drops falling one at a time into a small still pool on stone, clear round plinks, close, little echo, about eight drops with long silence between them` |  |
+| drip_1 | 0.82 | -32.0 | -5.1 | 14 | short | ElevenLabs Sound Effects v3, paid plan: `Single water drops falling one at a time into a small still pool on stone, clear round plinks, close, little echo, about eight drops with long silence between them` |  |
+| drip_2 | 0.82 | -28.3 | -5.7 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `Single water drops falling one at a time into a small still pool on stone, clear round plinks, close, little echo, about eight drops with long silence between them` |  |
+| drip_3 | 0.82 | -25.7 | -4.7 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `Single water drops falling one at a time into a small still pool on stone, clear round plinks, close, little echo, about eight drops with long silence between them` |  |
+| drip_4 | 0.84 | -33.0 | -5.4 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `Single water drops falling one at a time into a small still pool on stone, clear round plinks, close, little echo, about eight drops with long silence between them` |  |
+| drongo_0 | 1.84 | -15.7 | -3.0 | 22 | short | real recording, India: greater racket-tailed drongo (CREDITS.md) |  |
+| drongo_1 | 1.32 | -15.1 | -3.5 | 18 | short | real recording, India: greater racket-tailed drongo (CREDITS.md) |  |
+| dust | 2.48 | -20.7 | -7.3 | 58 | short | ElevenLabs Sound Effects v3, paid plan: `Fine dry dust and chalk run across an old stone surface, then the stone gives one very low soft resonant hum that fades, close, no voice, no bell` | starts 166 ms late |
+| fade | 10.50 | -18.2 | -6.0 | 150 | loop | our own code (`art/studio/sound.py`) |  |
+| fall | 4.00 | -15.5 | 1.7 | 49 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| falls | 8.50 | -13.2 | -3.6 | 127 | loop | our own code (`art/studio/sound.py`) |  |
+| far_0 | 9.20 | -12.4 | 0.8 | 89 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| far_1 | 9.40 | -13.1 | -2.0 | 88 | scene | our own code (`art/studio/sound.py`) |  |
+| far_2 | 9.60 | -13.4 | -2.4 | 83 | scene | our own code (`art/studio/sound.py`) |  |
+| far_3 | 9.00 | -14.7 | -2.4 | 107 | scene | our own code (`art/studio/sound.py`) |  |
+| far_4 | 10.00 | -13.0 | -2.3 | 78 | scene | our own code (`art/studio/sound.py`) |  |
+| far_thunder_0 | 6.30 | -14.6 | 0.5 | 99 | short | ElevenLabs Sound Effects v3, paid plan: `One roll of distant thunder over hills, low and long, slowly dying away, no rain, no crack` | peak at the limit |
+| far_thunder_1 | 6.60 | -15.6 | -0.5 | 104 | short | ElevenLabs Sound Effects v3, paid plan: `One roll of distant thunder over hills, low and long, slowly dying away, no rain, no crack` |  |
+| feather | 4.20 | -9.7 | -0.1 | 43 | short | our own code (`art/studio/sound.py`) |  |
+| flameback_0 | 1.70 | -14.6 | -2.9 | 24 | short | real recording, India: black-rumped flameback (CREDITS.md) |  |
+| flameback_1 | 0.81 | -16.4 | -5.0 | 11 | short | real recording, India: black-rumped flameback (CREDITS.md) |  |
+| flock_0 | 3.60 | -14.7 | 2.7 | 52 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |
+| flock_1 | 3.00 | -13.7 | 2.4 | 45 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |
+| flock_2 | 2.70 | -13.2 | 3.1 | 39 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |
+| flood | 5.60 | -11.0 | 0.8 | 74 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 307 ms late |
+| floor_0 | 1.70 | -20.9 | -6.8 | 25 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
+| floor_1 | 1.60 | -21.6 | -4.6 | 23 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
+| floor_2 | 1.70 | -20.8 | -6.6 | 24 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
+| floor_3 | 2.00 | -20.5 | -7.1 | 28 | short | ElevenLabs Sound Effects v3, paid plan: `Quiet forest floor close up, tiny animals moving under dry leaves, a small scurry, a leaf turning over, a seed pod rolling, several separate little rustles with silence between them, no birds, no wind, no voices` |  |
+| flower | 1.60 | -14.4 | 1.2 | 17 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| flower_fall_0 | 0.36 | -30.7 | -8.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
+| flower_fall_1 | 0.36 | -30.3 | -7.5 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
+| flower_fall_2 | 0.36 | -32.7 | -8.9 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
+| flower_fall_3 | 0.36 | -32.2 | -8.0 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
+| flower_fall_4 | 0.36 | -34.9 | -8.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Small soft fleshy flowers dropping one at a time from a tree onto dry leaves and moss, very light round little pats, close microphone, eight separate drops with silence between them, no birds, no wind` |  |
+| forest | 26.00 | -14.7 | -2.8 | 375 | loop | our own code (`art/studio/sound.py`) |  |
+| found | 9.25 | -25.0 | -13.7 | 100 | scene | ElevenLabs Music v2.5, paid plan: `Slow, tender acoustic folk chamber music inspired by central India, D minor pentatonic, 60 BPM. A breathy bamboo flute sings one simple falling melody that keeps returning with small changes, over a softly plucked wooden folk lute, warm bowed low strings and a gentle wordless female humming voice in close harmony, with soft finger taps on a clay pot now and then. Intimate, warm, mysterious and a little sad, quiet and even from beginning to end, with short pauses between the phrases, close natural recording.` |  |
+| free | 4.40 | -13.0 | 0.8 | 56 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| gallop | 14.00 | -17.0 | 0.9 | 153 | loop | our own code (`art/studio/sound.py`) | peak at the limit, seam 16 dB apart |
+| gate_sink | 5.16 | -16.3 | 0.2 | 87 | short | ElevenLabs Sound Effects v3, paid plan: `A heavy gate of woven roots sinks slowly into the earth inside a stone hall, low wooden groan, soil trickling, ends with one soft settling thud` | peak at the limit |
+| grass_0 | 0.29 | -30.4 | -7.5 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_1 | 0.29 | -24.5 | -7.0 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_2 | 0.29 | -28.4 | -7.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_3 | 0.29 | -29.9 | -9.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grass_4 | 0.29 | -25.2 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| grow | 4.50 | -13.9 | 1.6 | 61 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| gust | 2.90 | -14.4 | -3.4 | 61 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| hawkcuckoo_0 | 5.03 | -13.7 | -3.5 | 45 | short | real recording, India: common hawk-cuckoo (CREDITS.md) |  |
+| hawkcuckoo_1 | 3.05 | -14.1 | -3.2 | 28 | short | real recording, India: common hawk-cuckoo (CREDITS.md) |  |
+| hawkcuckoo_2 | 3.92 | -16.1 | -5.2 | 26 | short | real recording, India: common hawk-cuckoo (CREDITS.md) |  |
+| heart_open | 7.60 | -13.2 | 2.3 | 133 | short | ElevenLabs Sound Effects v3, paid plan: `Something very large and wooden opens slowly inside a hollow tree, deep straining timber giving way, then one long soft rush of released air, no impact, no music` | peak at the limit, starts 217 ms late |
+| held | 5.00 | -11.2 | 0.0 | 63 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 501 ms late |
+| hit | 0.34 | -22.9 | -1.3 | 6 | short | our own code (`art/studio/sound.py`) |  |
+| hooves | 2.40 | -15.8 | 1.2 | 33 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| hop | 0.28 | -17.6 | -0.9 | 6 | short | our own code (`art/studio/sound.py`) |  |
+| hum | 13.90 | -21.0 | -10.9 | 216 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| hurt | 0.50 | -18.9 | -0.9 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| insects | 27.00 | -15.5 | -3.3 | 375 | loop | our own code (`art/studio/sound.py`) |  |
+| jars | 37.00 | -15.4 | -2.6 | 159 | scene | ElevenLabs Sound Effects v3, paid plan: `Air blown softly across the mouths of large old clay jars, low warm hollow tones that swell and fade slowly one after another, breathy, deep, peaceful, long silences, inside a mud house, no melody, no rhythm` | starts 1285 ms late |
+| joint_0 | 2.85 | -16.6 | -0.3 | 34 | short | ElevenLabs Sound Effects v3, paid plan: `Inside the hollow trunk of a huge old tree, very low slow wooden creaking like long breaths, deep, close, quiet, no knocks, no wind outside, no music` |  |
+| joint_1 | 2.90 | -16.7 | -0.7 | 33 | short | ElevenLabs Sound Effects v3, paid plan: `Inside the hollow trunk of a huge old tree, very low slow wooden creaking like long breaths, deep, close, quiet, no knocks, no wind outside, no music` |  |
+| joint_2 | 2.60 | -18.7 | -3.8 | 29 | short | ElevenLabs Sound Effects v3, paid plan: `Inside the hollow trunk of a huge old tree, very low slow wooden creaking like long breaths, deep, close, quiet, no knocks, no wind outside, no music` |  |
+| joint_3 | 2.50 | -16.4 | 0.8 | 31 | short | ElevenLabs Sound Effects v3, paid plan: `Inside the hollow trunk of a huge old tree, very low slow wooden creaking like long breaths, deep, close, quiet, no knocks, no wind outside, no music` | peak at the limit |
+| jump_0 | 0.29 | -31.8 | -7.8 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A light barefoot child pushes off soft forest ground to jump, small cotton clothes swish and a soft foot press on moss, close, six separate jumps with silence between them, no voice, no landing thud` |  |
+| jump_1 | 0.29 | -31.0 | -7.4 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A light barefoot child pushes off soft forest ground to jump, small cotton clothes swish and a soft foot press on moss, close, six separate jumps with silence between them, no voice, no landing thud` |  |
+| jump_2 | 0.29 | -30.8 | -7.6 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A light barefoot child pushes off soft forest ground to jump, small cotton clothes swish and a soft foot press on moss, close, six separate jumps with silence between them, no voice, no landing thud` |  |
+| jump_3 | 0.29 | -31.7 | -8.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `A light barefoot child pushes off soft forest ground to jump, small cotton clothes swish and a soft foot press on moss, close, six separate jumps with silence between them, no voice, no landing thud` |  |
+| knock | 0.40 | -20.0 | -1.2 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| koel_0 | 8.41 | -14.5 | -2.7 | 64 | scene | real recording, India: Asian koel (CREDITS.md) |  |
+| koel_1 | 2.75 | -14.0 | -4.0 | 23 | short | real recording, India: Asian koel (CREDITS.md) |  |
+| koel_2 | 5.84 | -14.6 | -3.0 | 53 | short | real recording, India: Asian koel (CREDITS.md) |  |
+| lamp | 3.30 | -19.5 | 1.6 | 47 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| land | 0.40 | -22.7 | -0.7 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| land_moss_0 | 0.75 | -19.3 | 0.4 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on mossy earth after a jump, one soft low thud, a little loose soil and leaf litter settling, close, dry` | peak at the limit |
+| land_moss_1 | 0.77 | -18.7 | 0.3 | 13 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on mossy earth after a jump, one soft low thud, a little loose soil and leaf litter settling, close, dry` | peak at the limit, starts 72 ms late |
+| land_moss_2 | 0.75 | -19.6 | 0.8 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on mossy earth after a jump, one soft low thud, a little loose soil and leaf litter settling, close, dry` | peak at the limit |
+| land_stone_0 | 0.60 | -22.1 | 1.3 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on a stone floor after a jump, one short firm slap with fine grit scattering, close, no echo` | peak at the limit |
+| land_stone_1 | 0.60 | -22.5 | -0.0 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on a stone floor after a jump, one short firm slap with fine grit scattering, close, no echo` | peak at the limit |
+| land_stone_2 | 0.60 | -22.3 | 1.5 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on a stone floor after a jump, one short firm slap with fine grit scattering, close, no echo` | peak at the limit |
+| land_wood_0 | 0.80 | -22.0 | 1.3 | 14 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on a thick living tree branch after a jump, one hollow wooden thump, the branch creaks once, close, dry` | peak at the limit |
+| land_wood_1 | 0.80 | -21.8 | 0.8 | 14 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on a thick living tree branch after a jump, one hollow wooden thump, the branch creaks once, close, dry` | peak at the limit |
+| land_wood_2 | 0.80 | -24.5 | -2.0 | 14 | short | ElevenLabs Sound Effects v3, paid plan: `A light person lands with bare feet on a thick living tree branch after a jump, one hollow wooden thump, the branch creaks once, close, dry` |  |
+| langur_0 | 3.90 | -11.4 | -0.4 | 45 | short | ElevenLabs Sound Effects v3, paid plan: `Indian grey langur monkey, two deep hollow whooping calls, from far away through a dense forest, natural field recording, nothing else` |  |
+| langur_1 | 3.40 | -12.2 | -0.4 | 41 | short | ElevenLabs Sound Effects v3, paid plan: `Indian grey langur monkey, two deep hollow whooping calls, from far away through a dense forest, natural field recording, nothing else` |  |
+| langur_2 | 3.80 | -12.0 | -0.9 | 45 | short | ElevenLabs Sound Effects v3, paid plan: `Indian grey langur monkey, two deep hollow whooping calls, from far away through a dense forest, natural field recording, nothing else` |  |
+| leaf_0 | 0.39 | -25.6 | -7.5 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them` |  |
+| leaf_1 | 0.39 | -28.7 | -8.3 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them` |  |
+| leaf_2 | 0.39 | -26.5 | -7.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them` |  |
+| leaf_3 | 0.38 | -26.4 | -7.5 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them` |  |
+| leaf_4 | 0.37 | -25.0 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them` |  |
+| leaf_5 | 0.37 | -31.0 | -8.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through dry fallen leaves, light crisp crackle, close microphone, outdoors, ten separate steps with silence between them` |  |
+| leaf_gust_0 | 8.00 | -15.5 | -5.6 | 150 | scene | ElevenLabs Sound Effects v3, paid plan: `One soft gust of wind passing through a large leafy tree, arriving from far away, swelling gently overhead and fading into the distance, natural leaves, no whistling, no birds, no thunder` | starts 376 ms late |
+| leaf_gust_1 | 8.00 | -15.7 | -4.9 | 149 | scene | ElevenLabs Sound Effects v3, paid plan: `One soft gust of wind passing through a large leafy tree, arriving from far away, swelling gently overhead and fading into the distance, natural leaves, no whistling, no birds, no thunder` | starts 506 ms late |
+| leaves | 25.00 | -15.8 | -3.5 | 374 | loop | our own code (`art/studio/sound.py`) |  |
+| lid_close | 0.89 | -19.0 | 0.1 | 17 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| lid_open | 0.72 | -18.1 | 0.3 | 15 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| lonely | 19.00 | -16.2 | -4.2 | 269 | loop | our own code (`art/studio/sound.py`) |  |
+| lotus | 1.32 | -20.8 | -2.5 | 21 | short | ElevenLabs Sound Effects v3, paid plan: `Large wet flower petals unfolding slowly, soft rubbery stretching, tiny water drops falling back into a pond, very close, quiet` |  |
+| magpie_robin_0 | 2.18 | -14.7 | -4.3 | 26 | short | real recording, India: oriental magpie-robin (CREDITS.md) |  |
+| magpie_robin_1 | 1.90 | -16.5 | -6.1 | 20 | short | real recording, India: oriental magpie-robin (CREDITS.md) |  |
+| magpie_robin_2 | 1.39 | -14.1 | -4.3 | 15 | short | real recording, India: oriental magpie-robin (CREDITS.md) |  |
+| magpie_robin_3 | 1.53 | -16.5 | -5.8 | 14 | short | real recording, India: oriental magpie-robin (CREDITS.md) |  |
+| memory | 15.00 | -13.1 | -3.0 | 177 | scene | our own code (`art/studio/sound.py`) | starts 468 ms late |
+| mist | 48.00 | -16.9 | -3.8 | 670 | loop | our own code (`art/studio/sound.py`) |  |
+| morning | 44.00 | -16.0 | -3.4 | 365 | loop | our own code (`art/studio/sound.py`) |  |
+| moss_0 | 0.31 | -30.8 | -6.9 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |
+| moss_1 | 0.31 | -31.6 | -6.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |
+| moss_2 | 0.31 | -33.3 | -6.6 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |
+| moss_3 | 0.31 | -34.5 | -6.7 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |
+| moss_4 | 0.31 | -30.0 | -6.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |
+| moss_5 | 0.31 | -28.1 | -6.4 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |
+| near_thunder_0 | 4.60 | -14.1 | 0.2 | 74 | short | ElevenLabs Sound Effects v3, paid plan: `One close thunderclap, short dry crack then a deep long rumble rolling away, no rain` | peak at the limit |
+| near_thunder_1 | 4.50 | -14.6 | -0.3 | 75 | short | ElevenLabs Sound Effects v3, paid plan: `One close thunderclap, short dry crack then a deep long rumble rolling away, no rain` |  |
+| openair | 0.50 | -15.7 | -1.3 | 8 | short | our own code (`art/studio/sound.py`) |  |
+| opening | 51.00 | -14.0 | 1.3 | 438 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 110 ms late |
+| oriole_0 | 1.13 | -16.2 | -6.2 | 11 | short | real recording, India: Indian golden oriole (CREDITS.md) |  |
+| oriole_1 | 1.01 | -14.4 | -3.3 | 12 | short | real recording, India: Indian golden oriole (CREDITS.md) |  |
+| oriole_2 | 0.98 | -14.8 | -3.3 | 12 | short | real recording, India: Indian golden oriole (CREDITS.md) |  |
+| owl_0 | 2.70 | -17.6 | -6.1 | 30 | short | ElevenLabs Sound Effects v3, paid plan: `Brown wood owl, one long low hoot, far away in a quiet forest at night, natural field recording, nothing else` | starts 125 ms late |
+| owl_1 | 2.60 | -17.7 | -5.9 | 29 | short | ElevenLabs Sound Effects v3, paid plan: `Brown wood owl, one long low hoot, far away in a quiet forest at night, natural field recording, nothing else` | starts 143 ms late |
+| pat | 0.80 | -20.0 | 2.2 | 13 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| peafowl_0 | 3.15 | -9.9 | -0.7 | 41 | short | ElevenLabs Sound Effects v3, paid plan: `Indian peafowl calling once in the distance, across a quiet forest, natural field recording, nothing else` |  |
+| peafowl_1 | 3.60 | -10.7 | -0.5 | 46 | short | ElevenLabs Sound Effects v3, paid plan: `Indian peafowl calling once in the distance, across a quiet forest, natural field recording, nothing else` |  |
+| peafowl_far_0 | 1.07 | -17.3 | -8.5 | 14 | short | real recording, India: Indian peafowl (CREDITS.md) |  |
+| peafowl_far_1 | 1.22 | -17.0 | -5.9 | 16 | short | real recording, India: Indian peafowl (CREDITS.md) |  |
+| peafowl_far_2 | 1.21 | -17.0 | -7.6 | 15 | short | real recording, India: Indian peafowl (CREDITS.md) |  |
+| pecker_0 | 1.45 | -17.0 | -2.8 | 22 | short | ElevenLabs Sound Effects v3, paid plan: `A woodpecker drumming on a hollow dead tree some distance away in a forest, two short fast natural drum rolls with a long pause between them, soft woody resonance, light forest echo, no other birds, no voices` |  |
+| pecker_1 | 1.65 | -16.0 | -2.1 | 23 | short | ElevenLabs Sound Effects v3, paid plan: `A woodpecker drumming on a hollow dead tree some distance away in a forest, two short fast natural drum rolls with a long pause between them, soft woody resonance, light forest echo, no other birds, no voices` |  |
+| pick | 1.30 | -18.9 | 1.6 | 14 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| post_light | 2.81 | -26.1 | 2.2 | 52 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| prologue | 126.00 | -21.1 | -2.2 | 1996 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 698 ms late |
+| rapids | 8.50 | -14.6 | -6.4 | 127 | loop | our own code (`art/studio/sound.py`) |  |
+| reach_0 | 2.40 | -14.8 | 1.5 | 29 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| reach_1 | 2.40 | -15.8 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| reach_2 | 2.40 | -13.9 | 1.1 | 28 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| remember_in | 1.40 | -18.2 | -6.5 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music` |  |
+| remember_out | 1.40 | -20.2 | -9.4 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Air drawn in backwards, a soft swelling reversed breath of dust and wind that stops gently, close, no voice, no music` | starts 63 ms late |
+| returns | 15.20 | -21.1 | -6.4 | 287 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| ride | 44.52 | -20.0 | -3.9 | 868 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| ridge_wind | 13.00 | -24.5 | -12.9 | 240 | loop | ElevenLabs Sound Effects v3, paid plan |  |
+| river | 12.50 | -15.3 | -4.0 | 182 | loop | our own code (`art/studio/sound.py`) |  |
+| roar | 5.00 | -13.1 | 0.5 | 61 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| rolling | 4.20 | -20.2 | -5.9 | 35 | loop | our own code (`art/studio/sound.py`) |  |
+| root_down | 1.48 | -19.3 | -3.1 | 27 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| root_up_0 | 1.69 | -15.0 | 2.0 | 40 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| root_up_1 | 1.89 | -15.1 | -1.0 | 41 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| roots_grow | 4.71 | -12.9 | 2.1 | 98 | short | ElevenLabs Sound Effects v3, paid plan: `Thick living roots growing fast and winding round each other, straining green wood, slow creaks and fibres stretching, moving from near to far, no impact, dry` | peak at the limit, starts 151 ms late |
+| rush | 0.42 | -15.5 | -1.3 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| rustle_0 | 0.24 | -17.4 | -1.7 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| rustle_1 | 0.24 | -17.9 | -1.7 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| rustle_2 | 0.24 | -16.3 | -0.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| scarf_air | 9.90 | -22.2 | -7.2 | 193 | loop | ElevenLabs Sound Effects v3, paid plan: `A long light cotton scarf filling with air and fluttering softly while gliding, smooth steady airflow with gentle cloth ripples, close, warm, even from beginning to end, no flapping bangs, no whistling, no voices` |  |
+| scarf_open | 1.70 | -12.9 | 2.6 | 35 | short | ElevenLabs Sound Effects v3, paid plan: `A long cotton scarf snaps open and fills with wind, one soft deep flap, then the cloth hums and flutters briefly, close, outdoors` | peak at the limit |
+| score_deep | 90.50 | -24.0 | -10.5 | 1408 | scene | ElevenLabs Music v2.5, paid plan: `A darker, emptier variation of the same slow folk piece, D minor pentatonic, 52 BPM. The same falling bamboo flute melody, lower and more breathy, returns only now and then over a deep hushed bowed string drone, with long pauses, a distant wordless female humming voice answering it softly, and rare single low plucked notes of the wooden folk lute. Mysterious, lonely and tender, very quiet and even, close natural recording.` | starts 2807 ms late |
+| score_petal | 9.95 | -22.0 | -10.1 | 173 | scene | ElevenLabs Music v2.5, paid plan: `A very slow elegy on the same melody, D minor pentatonic, almost no tempo. It begins with one bowed low string note and a wordless female humming voice alone, then the same falling bamboo flute melody, fragile and slow, joined by warm bowed low strings in close harmony. Sad, tender and full of memory, delicate and quiet, no percussion, with silence between the phrases, close natural recording, ending on one long held note.` |  |
+| score_tree | 95.70 | -23.0 | -5.9 | 1630 | scene | ElevenLabs Music v2.5, paid plan: `A very slow elegy on the same melody, D minor pentatonic, almost no tempo. It begins with one bowed low string note and a wordless female humming voice alone, then the same falling bamboo flute melody, fragile and slow, joined by warm bowed low strings in close harmony. Sad, tender and full of memory, delicate and quiet, no percussion, with silence between the phrases, close natural recording, ending on one long held note.` | starts 408 ms late |
+| score_wood | 88.00 | -23.0 | -9.3 | 1391 | scene | ElevenLabs Music v2.5, paid plan: `Slow, tender acoustic folk chamber music inspired by central India, D minor pentatonic, 60 BPM. A breathy bamboo flute sings one simple falling melody that keeps returning with small changes, over a softly plucked wooden folk lute, warm bowed low strings and a gentle wordless female humming voice in close harmony, with soft finger taps on a clay pot now and then. Intimate, warm, mysterious and a little sad, quiet and even from beginning to end, with short pauses between the phrases, close natural recording.` | starts 1912 ms late |
+| screen | 1.35 | -16.3 | 3.2 | 26 | short | ElevenLabs Sound Effects v3, paid plan | peak at the limit |
+| shama_0 | 4.30 | -15.9 | -3.1 | 47 | short | real recording, India: white-rumped shama (CREDITS.md) |  |
+| shama_1 | 4.64 | -15.3 | -3.9 | 57 | short | real recording, India: white-rumped shama (CREDITS.md) |  |
+| sing | 8.50 | -11.5 | 0.0 | 76 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 138 ms late |
+| snort_0 | 0.50 | -18.2 | -1.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else` |  |
+| snort_1 | 0.73 | -15.6 | -0.7 | 12 | short | ElevenLabs Sound Effects v3, paid plan: `Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else` |  |
+| snort_2 | 0.65 | -14.9 | -1.3 | 11 | short | ElevenLabs Sound Effects v3, paid plan: `Spotted deer, one short startled snort through the nose, close, outdoors, dry, nothing else` |  |
+| song_0 | 2.40 | -15.1 | -6.2 | 27 | short | ElevenLabs Sound Effects v3, paid plan: `Oriental magpie robin, one short sweet whistled song phrase, a single bird, near, quiet forest behind, natural field recording` | starts 203 ms late |
+| song_1 | 2.50 | -17.4 | -1.5 | 34 | short | ElevenLabs Sound Effects v3, paid plan: `Coppersmith barbet, a slow even series of six hollow tuk notes, a single bird in a tall tree, some distance away, natural field recording` |  |
+| song_2 | 1.40 | -12.5 | -1.5 | 20 | short | ElevenLabs Sound Effects v3, paid plan: `Red-vented bulbul, three short bright chirps, a single bird, near, natural field recording, nothing else` | starts 110 ms late |
+| spirit | 41.99 | -20.1 | -7.5 | 759 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| splash | 0.80 | -20.3 | -1.6 | 10 | short | our own code (`art/studio/sound.py`) |  |
+| squirrel_0 | 2.67 | -14.4 | -3.3 | 37 | short | real recording, India: palm squirrel (CREDITS.md) |  |
+| squirrel_1 | 3.30 | -14.5 | -2.9 | 42 | short | real recording, India: palm squirrel (CREDITS.md) |  |
+| step_0 | 0.17 | -19.9 | -1.1 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_1 | 0.17 | -19.9 | -2.3 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_2 | 0.17 | -20.9 | -1.3 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_3 | 0.17 | -21.7 | -2.3 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| step_4 | 0.17 | -22.4 | -1.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| stone_0 | 0.31 | -30.5 | -6.8 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them` |  |
+| stone_1 | 0.31 | -30.0 | -7.7 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them` |  |
+| stone_2 | 0.29 | -30.7 | -7.4 | 7 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them` |  |
+| stone_3 | 0.29 | -29.9 | -7.6 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them` |  |
+| stone_4 | 0.29 | -32.7 | -7.4 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them` |  |
+| stone_5 | 0.29 | -30.1 | -7.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on a stone floor with a little grit, short soft pats, close microphone, no echo, ten separate steps with silence between them` |  |
+| stone_drag | 2.90 | -14.6 | 0.7 | 55 | short | ElevenLabs Sound Effects v3, paid plan: `Heavy stone slab dragged slowly across a stone floor in one long movement, deep grinding, grit, comes softly to rest, no bang` | peak at the limit |
+| stone_wakes | 6.80 | -10.3 | -0.6 | 74 | short | our own code (`art/studio/sound.py`) |  |
+| storm | 14.00 | -12.8 | -3.8 | 213 | loop | our own code (`art/studio/sound.py`) |  |
+| story_2 | 47.00 | -22.0 | -9.6 | 517 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 406 ms late |
+| story_3 | 67.00 | -22.0 | -8.5 | 1157 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 306 ms late |
+| story_4 | 55.00 | -22.1 | -8.5 | 691 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 405 ms late |
+| story_5 | 23.00 | -24.0 | -12.0 | 413 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_6 | 28.00 | -23.0 | -9.9 | 464 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 284 ms late |
+| story_7 | 36.00 | -20.0 | -4.9 | 568 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 78 ms late |
+| story_l | 38.00 | -23.0 | -7.3 | 632 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 65 ms late |
+| story_l_end | 30.00 | -22.0 | -7.3 | 529 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_r | 34.00 | -23.0 | -8.9 | 590 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_r_end | 30.00 | -21.0 | -5.6 | 503 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| story_w | 44.00 | -22.0 | -8.6 | 764 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 406 ms late |
+| stroke | 0.50 | -18.3 | -1.2 | 7 | short | our own code (`art/studio/sound.py`) |  |
+| surface | 0.50 | -15.7 | -1.0 | 8 | short | our own code (`art/studio/sound.py`) |  |
+| swing | 0.26 | -17.4 | -0.8 | 5 | short | our own code (`art/studio/sound.py`) |  |
+| tailorbird_0 | 2.87 | -15.1 | -3.1 | 41 | short | real recording, India: common tailorbird (CREDITS.md) |  |
+| tap | 0.92 | -18.8 | 1.8 | 10 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| theme | 72.18 | -20.0 | -5.3 | 1252 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| thrush | 26.40 | -12.8 | -2.6 | 235 | scene | ElevenLabs Sound Effects v3, paid plan: `Malabar whistling thrush singing, slow rich human-like whistled notes wandering up and down, long pauses between phrases, clear and sweet, middle distance, natural forest echo, clean recording, no other birds` |  |
+| thunder | 6.60 | -15.8 | 1.1 | 81 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_0 | 8.90 | -14.9 | -1.6 | 91 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_1 | 8.90 | -11.6 | 0.1 | 86 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_2 | 8.90 | -12.6 | -2.4 | 91 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_3 | 8.90 | -11.7 | 0.7 | 87 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_4 | 8.90 | -9.7 | -2.6 | 83 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_5 | 8.90 | -8.6 | 0.3 | 84 | scene | our own code (`art/studio/sound.py`) | peak at the limit |
+| ting_6 | 8.90 | -11.0 | -2.6 | 77 | scene | our own code (`art/studio/sound.py`) |  |
+| ting_7 | 8.90 | -10.0 | -0.7 | 84 | scene | our own code (`art/studio/sound.py`) |  |
+| touched | 4.60 | -11.6 | 0.3 | 49 | short | our own code (`art/studio/sound.py`) | peak at the limit |
+| tree_low | 26.60 | -25.3 | -9.4 | 170 | loop | ElevenLabs Sound Effects v3, paid plan: `Inside the stillness near a very old dying tree, a low soft hollow hum of wood and air around two hundred hertz, slowly breathing in and out, sad and calm, almost silent, no birds, no insects, no wind gusts, no music, not frightening` |  |
+| tree_remembers | 11.00 | -12.1 | 0.2 | 131 | scene | our own code (`art/studio/sound.py`) | peak at the limit, starts 479 ms late |
+| treepie_0 | 1.80 | -19.6 | -6.4 | 13 | short | real recording, India: rufous treepie (CREDITS.md) |  |
+| treepie_1 | 2.50 | -19.7 | -6.0 | 16 | short | real recording, India: rufous treepie (CREDITS.md) |  |
+| twang | 0.92 | -19.3 | -0.9 | 9 | short | our own code (`art/studio/sound.py`) |  |
+| twig_0 | 0.39 | -34.5 | -6.6 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Dry twigs snapping one at a time on a forest floor, some distance away, five separate small cracks with silence between them` |  |
+| twig_1 | 0.39 | -31.1 | -6.6 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Dry twigs snapping one at a time on a forest floor, some distance away, five separate small cracks with silence between them` |  |
+| twig_2 | 0.37 | -37.4 | -7.0 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Dry twigs snapping one at a time on a forest floor, some distance away, five separate small cracks with silence between them` |  |
+| under | 18.00 | -17.0 | -4.0 | 234 | loop | our own code (`art/studio/sound.py`) |  |
+| voice_0 | 5.35 | -21.3 | -2.4 | 70 | short | ElevenLabs voice, paid plan | starts 62 ms late |
+| voice_1 | 4.02 | -19.4 | -2.7 | 62 | short | ElevenLabs voice, paid plan | starts 61 ms late |
+| voice_10 | 4.40 | -21.3 | -3.1 | 62 | short | ElevenLabs voice, paid plan |  |
+| voice_11 | 7.57 | -21.6 | -4.2 | 105 | short | ElevenLabs voice, paid plan |  |
+| voice_12 | 4.95 | -21.2 | -5.0 | 68 | short | ElevenLabs voice, paid plan | starts 79 ms late |
+| voice_2 | 4.62 | -21.4 | -1.0 | 69 | short | ElevenLabs voice, paid plan | starts 77 ms late |
+| voice_2_0 | 3.90 | -19.5 | -3.7 | 59 | short | ElevenLabs voice, paid plan |  |
+| voice_2_1 | 4.52 | -24.2 | -7.7 | 74 | short | ElevenLabs voice, paid plan |  |
+| voice_2_2 | 2.53 | -23.5 | -4.0 | 36 | short | ElevenLabs voice, paid plan |  |
+| voice_2_3 | 4.25 | -21.7 | -6.0 | 63 | short | ElevenLabs voice, paid plan |  |
+| voice_2_4 | 6.73 | -22.1 | -6.1 | 94 | short | ElevenLabs voice, paid plan |  |
+| voice_2_5 | 4.02 | -19.3 | -1.0 | 71 | short | ElevenLabs voice, paid plan |  |
+| voice_2_6 | 2.19 | -23.9 | -6.0 | 36 | short | ElevenLabs voice, paid plan |  |
+| voice_2_7 | 5.37 | -23.2 | -7.8 | 69 | short | ElevenLabs voice, paid plan |  |
+| voice_2_8 | 3.48 | -18.7 | -3.8 | 53 | short | ElevenLabs voice, paid plan |  |
+| voice_3 | 4.01 | -21.6 | -4.9 | 61 | short | ElevenLabs voice, paid plan |  |
+| voice_3_0 | 5.62 | -21.6 | -3.0 | 80 | short | ElevenLabs voice, paid plan | starts 73 ms late |
+| voice_3_1 | 6.14 | -22.9 | -5.9 | 88 | short | ElevenLabs voice, paid plan | starts 65 ms late |
+| voice_3_2 | 1.08 | -27.3 | -7.1 | 19 | short | ElevenLabs voice, paid plan | starts 63 ms late |
+| voice_3_3 | 7.19 | -21.6 | -1.0 | 114 | short | ElevenLabs voice, paid plan | starts 67 ms late |
+| voice_3_4 | 5.39 | -22.9 | -1.3 | 94 | short | ElevenLabs voice, paid plan | starts 68 ms late |
+| voice_3_5 | 4.40 | -23.8 | -6.7 | 71 | short | ElevenLabs voice, paid plan | starts 63 ms late |
+| voice_3_6 | 3.22 | -28.5 | -4.4 | 43 | short | ElevenLabs voice, paid plan | starts 63 ms late |
+| voice_3_7 | 2.73 | -26.1 | -6.5 | 36 | short | ElevenLabs voice, paid plan | starts 71 ms late |
+| voice_4 | 2.94 | -22.1 | -5.0 | 41 | short | ElevenLabs voice, paid plan |  |
+| voice_4_0 | 7.85 | -20.0 | -1.0 | 110 | short | ElevenLabs voice, paid plan |  |
+| voice_4_1 | 6.46 | -20.9 | -3.9 | 95 | short | ElevenLabs voice, paid plan |  |
+| voice_4_10 | 3.49 | -19.1 | -1.0 | 55 | short | ElevenLabs voice, paid plan |  |
+| voice_4_2 | 2.68 | -21.3 | -3.1 | 37 | short | ElevenLabs voice, paid plan |  |
+| voice_4_3 | 4.18 | -21.5 | -6.4 | 57 | short | ElevenLabs voice, paid plan |  |
+| voice_4_4 | 2.54 | -32.8 | -11.5 | 31 | short | ElevenLabs voice, paid plan |  |
+| voice_4_5 | 6.38 | -20.0 | -1.9 | 104 | short | ElevenLabs voice, paid plan |  |
+| voice_4_6 | 2.69 | -21.4 | -7.4 | 37 | short | ElevenLabs voice, paid plan |  |
+| voice_4_7 | 4.22 | -21.2 | -6.9 | 70 | short | ElevenLabs voice, paid plan |  |
+| voice_4_8 | 2.83 | -27.6 | -1.0 | 37 | short | ElevenLabs voice, paid plan |  |
+| voice_4_9 | 1.52 | -20.8 | -8.0 | 23 | short | ElevenLabs voice, paid plan |  |
+| voice_5 | 1.95 | -21.6 | -6.6 | 31 | short | ElevenLabs voice, paid plan | starts 65 ms late |
+| voice_5_0 | 3.25 | -20.3 | -2.8 | 43 | short | ElevenLabs voice, paid plan |  |
+| voice_5_1 | 1.80 | -25.7 | -9.6 | 26 | short | ElevenLabs voice, paid plan |  |
+| voice_6 | 3.37 | -22.1 | -1.8 | 56 | short | ElevenLabs voice, paid plan | starts 70 ms late |
+| voice_6_0 | 3.87 | -21.9 | -6.1 | 51 | short | ElevenLabs voice, paid plan | starts 88 ms late |
+| voice_6_1 | 1.92 | -17.0 | -0.9 | 31 | short | ElevenLabs voice, paid plan |  |
+| voice_6_2 | 2.98 | -20.7 | -1.5 | 44 | short | ElevenLabs voice, paid plan |  |
+| voice_6_3 | 4.97 | -20.7 | -4.7 | 70 | short | ElevenLabs voice, paid plan |  |
+| voice_6_4 | 2.16 | -26.8 | -2.8 | 28 | short | ElevenLabs voice, paid plan | starts 122 ms late |
+| voice_7 | 2.60 | -22.2 | -5.4 | 40 | short | ElevenLabs voice, paid plan | starts 68 ms late |
+| voice_8 | 2.13 | -20.3 | -4.1 | 33 | short | ElevenLabs voice, paid plan | starts 69 ms late |
+| voice_9 | 3.00 | -28.5 | -8.0 | 43 | short | ElevenLabs voice, paid plan | starts 64 ms late |
+| voice_l_0 | 5.85 | -21.8 | -3.3 | 74 | short | ElevenLabs voice, paid plan | starts 185 ms late |
+| voice_l_1 | 3.43 | -24.5 | -7.8 | 48 | short | ElevenLabs voice, paid plan | starts 183 ms late |
+| voice_l_2 | 3.95 | -17.8 | -1.0 | 63 | short | ElevenLabs voice, paid plan | starts 169 ms late |
+| voice_l_3 | 5.40 | -18.2 | -2.0 | 86 | short | ElevenLabs voice, paid plan | starts 208 ms late |
+| voice_l_4 | 4.85 | -20.9 | -3.9 | 63 | short | ElevenLabs voice, paid plan | starts 210 ms late |
+| voice_l_5 | 4.10 | -20.5 | -1.7 | 64 | short | ElevenLabs voice, paid plan | starts 223 ms late |
+| voice_l_6 | 1.98 | -27.2 | -3.2 | 30 | short | ElevenLabs voice, paid plan | starts 197 ms late |
+| voice_r_0 | 7.40 | -21.3 | -0.9 | 96 | short | ElevenLabs voice, paid plan | starts 166 ms late |
+| voice_r_1 | 4.75 | -18.9 | -2.7 | 71 | short | ElevenLabs voice, paid plan | starts 213 ms late |
+| voice_r_2 | 3.75 | -20.2 | -4.2 | 57 | short | ElevenLabs voice, paid plan | starts 215 ms late |
+| voice_r_3 | 2.65 | -31.8 | -11.7 | 35 | short | ElevenLabs voice, paid plan | starts 208 ms late |
+| voice_r_4 | 2.20 | -20.7 | -3.4 | 31 | short | ElevenLabs voice, paid plan | starts 203 ms late |
+| voice_r_5 | 2.53 | -24.7 | -8.0 | 38 | short | ElevenLabs voice, paid plan | starts 202 ms late |
+| voice_w_0 | 3.95 | -22.2 | -7.0 | 54 | short | ElevenLabs voice, paid plan |  |
+| voice_w_1 | 4.65 | -22.2 | -4.9 | 74 | short | ElevenLabs voice, paid plan | starts 66 ms late |
+| voice_w_2 | 4.43 | -21.5 | -1.2 | 67 | short | ElevenLabs voice, paid plan | starts 91 ms late |
+| voice_w_3 | 3.84 | -23.6 | -7.4 | 52 | short | ElevenLabs voice, paid plan | starts 62 ms late |
+| voice_w_4 | 2.10 | -30.5 | -12.7 | 26 | short | ElevenLabs voice, paid plan |  |
+| wade_0 | 0.39 | -27.6 | -7.3 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
+| wade_1 | 0.39 | -30.0 | -7.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
+| wade_2 | 0.39 | -30.3 | -7.3 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
+| wade_3 | 0.39 | -36.5 | -7.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
+| wade_4 | 0.41 | -32.8 | -7.8 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
+| wade_5 | 0.41 | -33.8 | -6.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly through ankle-deep still water, soft small splashes, close microphone, outdoors, ten separate steps with silence between them` |  |
+| wake | 6.00 | -11.5 | 0.1 | 75 | short | our own code (`art/studio/sound.py`) | peak at the limit, starts 158 ms late |
+| wall | 23.60 | -23.0 | -11.5 | 389 | scene | cut from the lead's ElevenLabs songs, paid plan |  |
+| whole | 76.18 | -18.1 | -3.3 | 1324 | scene | cut from the lead's ElevenLabs songs, paid plan | starts 187 ms late |
+| wings | 0.80 | -15.5 | -1.9 | 10 | short | our own code (`art/studio/sound.py`) |  |
+| wood_0 | 0.29 | -30.3 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_1 | 0.29 | -29.4 | -6.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_2 | 0.29 | -31.8 | -6.9 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_3 | 0.29 | -28.4 | -7.2 | 9 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_4 | 0.29 | -30.2 | -7.2 | 8 | short | ElevenLabs Sound Effects v3, paid plan |  |
+| wood_air | 53.60 | -23.3 | -2.9 | 877 | loop | ElevenLabs Sound Effects v3, paid plan: `Gentle morning wind moving slowly through the high leaves of a broad-leaved Indian forest, soft waves of leaf rustle that rise and fall, warm and airy, wide, clean recording, no birds, no insects, no water, no whistling` |  |
+| wood_insects | 26.60 | -30.0 | -19.6 | 506 | loop | ElevenLabs Sound Effects v3, paid plan: `Distant daytime insects in a warm dry Indian forest, soft cicadas far away swelling and fading slowly, a few quiet crickets in the grass, sparse and natural, no birds, no wind, no frogs, no water` |  |

@@ -14,9 +14,9 @@
 - The Night Garden too has been played only by an automated player.
 - The Stepped Well has been played only by an automated player: whether its puzzles are clear, and how long they take a person, is unknown.
 - The songs and the storyteller in the game were measured, not listened to, by their maker. The lead has heard the four songs; the voice and the balance in play are still to be heard.
-- **Open: Godot can crash (sound thread, signal 11)** if the volume of a playing sound is changed while another sound begins or ends. Seen four times in fast automatic runs, never yet by a player. The cure is written and tested (each background sound turned through its own channel) in commit e06ea2c, `game/src/sound.gd` and `game/tests/sound.gd`; it went out with the painted loading walls when those were taken back.
+- Fixed 29 Dec 2026: Godot could crash (sound thread, signal 11) when the volume of a playing sound was changed while another began or ended. Every background sound and the scene music now have their own channel with a tap; no playing player is turned any more. `tests/sound_storm.gd` brought the old code down in 6 of 8 runs of 40 game minutes, the new code in none of 11. Only ever run without a sound card: a real phone, Mac or PC has not been tried under this storm.
 - Graphics settings: window modes were tried on Linux and Wine only, never on a Mac, a Windows PC or a phone.
-- 17 of the 34 spoken lines (opening, Chapter 3) come from a free ElevenLabs plan: record them again on the paid plan before any sale.
+- The Lamp Road and The Ridge of Winds have been played only by the automated players, and seen only in film stills. Nobody has listened to their sounds.
 - One line, "She already knew it.", is a very soft whisper; it may be lost on a phone speaker. Left as it is on purpose.
 - ElevenLabs songs and voice: confirm their licence before a commercial release.
 - Chapter 2, the opening and the menus have not been played by a person. Swimming speed, air and the log ride are first guesses.

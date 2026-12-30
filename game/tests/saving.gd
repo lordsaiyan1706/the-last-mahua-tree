@@ -45,6 +45,26 @@ func _go() -> void:
 	home = home and current_scene.name == "Chapter4"                     # and only once
 	print("into the garden %s, and back to the same light %s" % [there, home])
 	back = back and home
+	# Chapter 5 grew in the middle (0.33): a journey saved before goes on at the same light, with its stone where it was
+	j.write("chapter5", {version = 1, light = 7, wisdom = ["memory"], tended = true, door = true, cube = 16520.0})
+	j.go("chapter5")
+	await _arrive("Chapter5")
+	var five := current_scene
+	var older: bool = five.light_index == 9 and five.broken and five.door_open and absf(five.traveller.position.x - 22590.0) < 60.0 and absf(five.get_node(^"Cube").position.x - 21640.0) < 30.0
+	j.write("chapter5", {version = 1, light = 5, wisdom = ["memory"], tended = true, door = false, cube = 15650.0})
+	j.go("chapter5")
+	for i in 90: await process_frame
+	five = current_scene
+	older = older and five.light_index == 5 and not five.broken and absf(five.get_node(^"Cube").position.x - 20770.0) < 30.0
+	five.shown = true
+	five.light_index = 10
+	five.call(&"_save")
+	j.go("chapter5")
+	for i in 90: await process_frame
+	five = current_scene
+	older = older and five.shown and not five.finished and five._kept > 0.99 and (five.get_node(^"Corner/Well").material as ShaderMaterial).get_shader_parameter(&"grown") > 0.99
+	print("older journeys in chapter 5 go on where they were %s" % older)
+	back = back and older
 	# the Water Stairs lie in the middle of Chapter 2 in the same way
 	j.write("chapter2", {version = 3, light = 3, wisdom = ["wind", "root", "river", "light"], first = true, second = true, root = true, lotus = true})
 	j.write("stairs", {})
@@ -93,6 +113,31 @@ func _go() -> void:
 	var well: bool = w.light_index == 5 and w.tended == &"b" and w.high and w.gate_open and w.lit[&"west"] and not w.lit[&"east"] and absf(w.get_node(^"KeptEast").position.x - 9750.0) < 6.0 and absf(w.get_node(^"KeptHigh").position.x - 6900.0) < 6.0
 	print("the well comes back as it was left: ", well)
 	back = back and well
+	# the breathing hollow of Chapter 1: half done, and a journey saved before there was one
+	j = root.get_node(^"Journey")
+	j.write("chapter1", {version = 2, light = 1, scarf = true, wisdom = ["wind"], hollow = [true, false]})
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	var one := current_scene
+	var half: bool = one.blowing() == 1 and one.get_node(^"StoneLow").stuck and not one.get_node(^"StoneHigh").stuck
+	j.write("chapter1", {version = 2, light = 3, scarf = true, bridge = true, wisdom = ["wind"]})
+	j.go("lamps")
+	await _arrive("Lamps")
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	one = current_scene
+	var old: bool = one.light_index == 3 and one.blowing() == 2
+	j.write("chapter1", {version = 2, light = 0, scarf = true, wisdom = ["wind"], old_wall = true, old_stone = -1160.0})
+	j.go("lamps")
+	await _arrive("Lamps")
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	one = current_scene
+	var wall: bool = one.old_wall and one.traveller.scarf_awake and absf(one.get_node(^"StoneWest").position.x + 1160.0) < 8.0 and (one.get_node(^"Path/OldMural").material as ShaderMaterial).get_shader_parameter(&"reach") > 3000.0
+	print("the old wall stays awake: ", wall)
+	back = back and wall
+	print("the hollow comes back half done: ", half, ", and an older journey is past it: ", old)
+	back = back and half and old
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("saving ok" if fresh and back and again else "SAVING FAILED fresh %s back %s again %s" % [fresh, back, again])
@@ -100,9 +145,10 @@ func _go() -> void:
 
 
 func _arrive(at: String) -> bool:
-	for i in 1500:
+	var from := Time.get_ticks_msec()                            # loading takes real time, not frames: a busy machine needs longer
+	for i in 200000:
 		await process_frame
-		if current_scene != null and current_scene.name == at and i > 30: break
+		if current_scene != null and current_scene.name == at and i > 30 or Time.get_ticks_msec() - from > 40000: break
 	for i in 40: await process_frame
 	return current_scene.name == at
 

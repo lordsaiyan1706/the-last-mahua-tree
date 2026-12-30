@@ -27,7 +27,7 @@ First version, 28 Dec 2026. Between Chapters 5 and 6: `game/scenes/well.tscn`, `
 | The place | invented. Not a real well, not a shrine; the marks mean nothing. Old stepped wells exist in many parts of India; whether one belongs in this forest is yours to say |
 | Its people | the villagers of the opening, at ordinary work |
 | Its name and "The water is here again" | mine |
-| Its cinematic | none, because the story is on hold |
+| Its opening and its end | the dry year and one jar; the tree in the still water, with one bud ([STORY.md](STORY.md), 0.34) |
 
 ## Testing
 ```bash

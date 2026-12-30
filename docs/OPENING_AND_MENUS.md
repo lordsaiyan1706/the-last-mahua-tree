@@ -25,11 +25,11 @@ Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVI
 - `python3 art/studio/voice.py` only cuts the lines at their pauses and turns each recording up by one fixed amount. No filter, echo, speed, pitch or compressor.
 - So that he is heard, the world gives way: music, forest and effects step back by 21 dB from just before he speaks. Measured in a recording of the running game, he stands 8 to 26 dB above the rest. Skipping stops him at once.
 - He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
-- **Licence: half of it is not cleared for sale.** The opening's first ten lines (`opening.mp3`) and Chapter 3's seven (`chapter3.mp3`) were made on ElevenLabs' free plan on 27 Dec 2026, which allows no commercial use. The others were made on the paid Starter plan. Before the game earns money, record those 17 again on the paid plan with the same voice and script. The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
+- **Licence:** every line in the game was made on the paid Starter plan. (Until 0.27 the opening and Chapter 3 used first takes from the free plan, which may not be sold.) The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
 
 ## Title screen
 Continue (when a journey exists), New journey (asks first if one exists), Chapters, Settings, Leave.
-All nine chapters are open to everyone while the game is in development.
+All eleven levels are open to everyone while the game is in development.
 
 ## Pause (Esc, or Start on a gamepad)
 Continue, Return to the last light, What the forest taught (everything she has learned), Restart chapter (asks first), Settings (sound, graphics, help, controls), Main menu.
@@ -93,3 +93,9 @@ Studied: Roderic Knight's notes to *The Muria and Maria Gonds of Madhya Pradesh*
 **Not taken:** any real melody or words; the opening word *relo*, which may call a totem tree, so the voices only hum; the flute music of the Anga; the bana.
 
 **Know this [REVIEW]:** those recordings are of the Muria and Maria of Bastar. Your family's songs may be different. A recording from your own people, or a Gond singer, paid and credited, would be worth more than any of this.
+
+## The title screen since 0.24
+The lead's picture, full screen: the girl sits against the roots of the Mahua and looks at one of its flowers. Lettering, ornament and brush stroke are cut from the picture and stand where they stood; the words of the menu are live, in the same letters. The stroke lies under whichever word is chosen, on every page of the title screen. Petals and dust come down through the light, which breathes slowly ("Leaves and dust in the air" in Graphics thins or stops them). On a narrower screen the right side of the picture is cut, never the girl or the title (`game/src/title.gd`).
+
+## Gamepad and skipping since 0.26
+Menus: stick or cross to choose, **A** to take, **B** to go back, Start for the pause menu; any gamepad, not only the first. Scenes are skipped by **holding** Space, A, E, Esc or a finger anywhere on the screen for 1.1 seconds; a ring in the corner fills meanwhile. A short press only shows how (`game/src/cinema.gd`, `controls.gd`). `tests/menus.gd` goes the whole way with gamepad buttons, `tests/touch.gd` with fingers.

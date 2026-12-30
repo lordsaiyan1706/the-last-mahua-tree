@@ -6,9 +6,16 @@ signal closed                            # back was pressed on the first page
 signal shown                             # another page, or the same one with a new value
 const CREAM := Color(0.98, 0.90, 0.74)
 const LIT := Color(1.0, 0.72, 0.30)
+const INK := Color(0.028, 0.016, 0.006)
 var size_of_text := 46
 var room := 980.0                        # how high a page may be: a longer one is written smaller
 var align := HORIZONTAL_ALIGNMENT_CENTER
+var stroke: Texture2D                     # a brush stroke behind the chosen word, which then is dark (the title screen)
+var stroke_from := Vector2.ZERO          # where the stroke begins, seen from the word, at the size the text has on the first page
+var stroke_scale := 1.0
+var first_size := 0                      # the first page may have its own size, and
+var tight := 14                          # its own room between the lines
+var plain := true                        # an outline round the letters
 var _pages: Array[Callable] = []
 var _font: Font = load("res://assets/fonts/Alegreya.ttf")
 
@@ -44,21 +51,29 @@ func _show(keep := 0) -> void:
 	for c in get_children(): remove_child(c); c.queue_free()
 	var first: Button = null
 	var i := 0
+	var big := first_size if first_size > 0 and depth() == 1 else size_of_text
+	add_theme_constant_override(&"separation", tight if first_size > 0 and depth() == 1 else 14)
 	for entry: Array in _pages[-1].call():
 		if entry.size() == 1:
 			var l := Label.new()
 			l.text = entry[0]
 			l.horizontal_alignment = align
-			_dress(l, size_of_text - 12, CREAM * Color(0.85, 0.85, 0.85, 0.85))
+			_dress(l, big - 12, CREAM * Color(0.85, 0.85, 0.85, 0.85))
 			add_child(l)
 			continue
 		var b := Button.new()
 		b.text = entry[0]
 		b.flat = true
 		b.alignment = align
-		_dress(b, size_of_text, CREAM * Color(0.82, 0.82, 0.82))
+		_dress(b, big, CREAM * (Color(0.82, 0.82, 0.82) if stroke == null else Color(0.95, 0.95, 0.95)))
 		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]: b.add_theme_color_override(state, LIT)
 		b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+		if stroke != null:
+			for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]: b.add_theme_color_override(state, INK)
+			for quiet: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]: b.add_theme_stylebox_override(quiet, _nothing)
+			b.draw.connect(_paint_under.bind(b))
+			b.focus_entered.connect(b.queue_redraw)
+			b.focus_exited.connect(b.queue_redraw)
 		var number := i
 		b.focus_entered.connect(func() -> void: Sound.play(&"rustle_1", 0.18, 1.3))
 		b.mouse_entered.connect(b.grab_focus)
@@ -92,6 +107,24 @@ func _on_left_arrow(b: Button) -> bool:
 	return x > wide.call(b.text.get_slice("‹", 0)) - 24.0 and x < wide.call(b.text.get_slice("‹", 0) + "‹") + 24.0
 
 
+var _nothing := StyleBoxEmpty.new()
+
+
+## The stroke of paint under the chosen word: as long as the word needs, never shorter than it was painted.
+func _paint_under(b: Button) -> void:
+	if not b.has_focus(): return
+	var size := b.get_theme_font_size(&"font_size")
+	var k := stroke_scale * size / float(first_size)
+	var from := stroke_from * size / float(first_size)
+	var wide := maxf(stroke.get_width() * k, _font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x - from.x + 70.0 * k)
+	var high := stroke.get_height() * k
+	var y := b.size.y * 0.5 + from.y - high * 0.5
+	var cut := 62.0                                                           # the end with the little sign keeps its shape
+	b.draw_texture_rect_region(stroke, Rect2(from.x, y, cut * k, high), Rect2(0, 0, cut, stroke.get_height()))
+	b.draw_texture_rect_region(stroke, Rect2(from.x + cut * k, y, wide - cut * k, high), Rect2(cut, 0, stroke.get_width() - cut, stroke.get_height()))
+	b.draw_string(_font, Vector2(0, (b.size.y + _font.get_ascent(size) - _font.get_descent(size)) * 0.5), b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
+
+
 var _touched := Vector2.ZERO
 var _pointer := false                    # was the last press made with the mouse or a finger?
 
@@ -101,6 +134,11 @@ func _input(event: InputEvent) -> void:
 		_pointer = true
 		_touched = event.position
 	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction: _pointer = false
+	# nothing is chosen, because a finger or the mouse was elsewhere: the first press of a key or a stick chooses again
+	if _pages.is_empty() or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null: return
+	for a: StringName in [&"ui_up", &"ui_down", &"ui_accept"]:
+		if not event.is_action_pressed(a): continue
+		for c in get_children(): if c is Button: (c as Button).grab_focus(); get_viewport().set_input_as_handled(); return
 
 
 func _dress(c: Control, size: int, colour: Color) -> void:
@@ -109,12 +147,26 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 	c.add_theme_color_override(&"font_color", colour)
 	c.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7))
 	c.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.35))
-	c.add_theme_constant_override(&"outline_size", 6)
+	c.add_theme_constant_override(&"outline_size", 6 if plain else 0)
 
 
 # ------------------------------------------------------------------ pages every menu shares
 
-func settings() -> Array: return [["Settings"], ["Sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.music_on else "off"), Sound.turn_music, true], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Credits", open.bind(credits)], ["Back", back]]
+
+
+## The recordings of animals may be used if these names are where players can find them (docs/CREDITS.md).
+func credits() -> Array:
+	return [["The birds and squirrels of Chapter One were recorded in India by"], ["Arbor Chetia,  Ashwin,  Ashwin A,  Firos AK,  JN Prasad"], ["P Jeganathan,  Ram Dayal Vaishnav,  Seema Merchant,  renjus box"], ["shared on iNaturalist under CC BY 4.0"], ["shortened and cleaned for this game"], ["creativecommons.org/licenses/by/4.0"], ["Back", back]]
+
+
+func sound() -> Array:
+	return [["Sound"], ["All sound:  " + Sound.NAMES[Sound.level], Sound.next_level, true]] + ([_louder("Music", &"Music")] if Sound.music_on else []) + [_louder("The forest", &"Forest"), _louder("Effects", &"Effects"), _louder("The storyteller", &"Voice"), ["Back", back]]
+
+
+## Pressed or right: louder. Left: softer.
+func _louder(name: String, group: StringName) -> Array:
+	return ["%s:  ‹  %d  ›" % [name, Sound.volumes[group]], func() -> void: Sound.turn(group, 1 if Sound.volumes[group] < 10 else -10), true, func() -> void: Sound.turn(group, -1)]
 
 
 ## One thing to choose about the picture (graphics.gd): pressed it goes on to the next, left and right go both ways.

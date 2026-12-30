@@ -41,22 +41,46 @@ func _go() -> void:
 				await process_frame
 				if c.director == null and not c.busy: break
 		_say(began and c.director == null and not c.busy, "Chapter %d opens with its scene, and it can be skipped" % (k + 1))
+	j.write("well", {})
+	j.go("well")
+	var well := await _until("Well")
+	var tells: bool = well != null and well.director != null
+	var lasted := 0
+	while tells and well.director != null and lasted < 4200: await process_frame; lasted += 1
+	await _frames(20)
+	_say(tells and well.director == null and not well.busy, "The Stepped Well opens with the dry year, and hands over by itself after %d s" % (lasted / 60))
+	j.go("chapter6")
+	await _until("Chapter6")
+	for i in 5: await process_frame
+	if current_scene.director != null: await _frames(200); current_scene.director._skip(); await _frames(120)
 	var six := current_scene
 	six.light_index = 6
 	six.heart_open = true
 	six.traveller.place(Vector2(14170, -3420))
 	await _frames(60)
 	six._day()
+	await _frames(10)
+	for i in 6000:                                               # holds it, lets it go, and again
+		await process_frame
+		if six.director != null: Input.action_release(&"interact"); break
+		if i % 200 == 0: Input.action_press(&"interact")
+		if i % 200 == 130: Input.action_release(&"interact")
+	_say(six.director != null and six.finished, "she lets it go herself, and it is morning")
+	var rest: Node = six.director
+	for i in 9000:
+		await process_frame
+		if six.director != rest: break
+	_say(six.traveller.resting, "she rests under the tree")
 	for i in 4000:
 		await process_frame
-		if six.director != null: break
+		if six.director != null and six.director != rest: break
 	_say(six.director != null and six.director.ending, "she lets the petal go, the tree blooms, and the last scene begins")
 	var title := await _until("Title", 90.0)
 	_say(title != null, "after the last words, the title")
 	change_scene_to_file("res://scenes/chapter5.tscn")
 	var five := await _until("Chapter5")
 	five._learn_quietly()
-	five.traveller.place(Vector2(23060, five.on_land(23060) - 4.0))
+	five.traveller.place(Vector2(28180, five.on_land(28180) - 4.0))
 	await _frames(120)
 	_say(five._met == 0.0 and five._her.modulate.a < 0.12, "now there is only a trace of her")
 	five._go_back()

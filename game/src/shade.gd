@@ -16,8 +16,8 @@ func _ready() -> void:
 	add_to_group(&"foe")
 	_home = position
 	_body = ColorRect.new()
-	_body.size = Vector2(230, 260)
-	_body.position = Vector2(-115, -150)
+	_body.size = Vector2(460, 416)            # twice as wide as its body: the smoke behind it needs the room
+	_body.position = Vector2(-230, -237)
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/shade.gdshader")
@@ -60,4 +60,5 @@ func _physics_process(delta: float) -> void:
 	var here := clampf(1.0 - _away, 0.0, 1.0) * clampf(1.0 - lit * 0.8, 0.0, 1.0) * (0.0 if kept else 1.0)
 	_dense = lerpf(_dense, here, 0.12)
 	(_body.material as ShaderMaterial).set_shader_parameter(&"strength", _dense)
+	(_body.material as ShaderMaterial).set_shader_parameter(&"drift", _speed / 300.0)
 	if _away <= 0.0 and not kept and _dense > 0.5 and lit < 0.1 and gap.length() < 74.0 and not world.busy: world.traveller.hurt(position); _away = 1.6

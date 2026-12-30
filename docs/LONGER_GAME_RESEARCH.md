@@ -2,6 +2,8 @@
 
 Research only. No code, levels or game files were changed. Written 28 December 2026.
 
+**Two parts.** Part 1 (sections 1 to 10) is about length, puzzles and design. Part 2 (P6 to P10, then the deliverables D1 to D8) is about camera, sound, music, animation, art, polish, selling and culture.
+
 **How to read it**
 - **Fact**: something a source states, or something I measured.
 - **Opinion**: what a designer, critic or player thinks. The name is given.
@@ -41,6 +43,26 @@ Research only. No code, levels or game files were changed. Written 28 December 2
 - Length: this is several times more levels and art than we have now.
 - The story is on hold, so structure that depends on it can't be fixed yet.
 - A game that borrows Gond art should be made with Gond painters, paid and named.
+
+---
+
+## Update: what changed since Part 1 (read this first)
+
+The game moved on after Part 1 was written, and several of its ideas are now built (`04cf269`, see `LONGER_GAME.md` on the game branch).
+
+- **Three new levels:** the Water Stairs (inside Chapter 2), the Night Garden (inside Chapter 4) and the Stepped Well (between Chapters 5 and 6).
+- **Also new:** Gentle journey and help settings, play times, a petal that guides when stuck, a decided story with scenes for every chapter.
+- **All nine automated tests passed** on this build. Game time: six chapters about 16.5 minutes, three new levels about 10.8, **total about 27 minutes** (was 16). Cutscenes about 6 minutes.
+- **People:** one person has played part of the Water Stairs and got stuck at the third pool. The other new levels have been played only by the automated player.
+- **My new guess for a first play: 1 to 2 hours.** Still a guess. "Settings > Help > How long it took" can now replace it.
+
+So sections 2.2 and 2.3, the story question and ideas 35, 36 and 40 describe the earlier build.
+
+**Part 2 in brief**
+- The camera, forgiving jumps and layered forest sound are already good.
+- The cheapest big gains: footsteps that change with the ground, sound that comes from where things are, separate volume sliders, and showing **every** puzzle result on screen (some are shown now).
+- Before any sale: re-record 17 voice lines, confirm licences, disclose AI voice and music.
+- Work with paid, credited Gond artists early. Don't imitate the *bana* or epic singing.
 
 ---
 
@@ -488,7 +510,359 @@ Sources give the **principle**. The ideas are mine; none copies a puzzle or leve
 
 ---
 
-## 11. All sources
+# Part 2: presentation, polish, production and culture
+
+Added 28 December 2026. Same rules: **Fact**, **Opinion**, **Mine**. In the tables, "Based on" names the source of the principle; the proposal itself is mine. Sizes: **S** days, **M** one to three weeks, **L** longer (rough guesses).
+
+**Your rules that these proposals keep:** no tune under her steps; no music while walking; Baghdev's scene stays silent; the storyteller's voice is not altered; no clutter of sprouting plants. Where a proposal would touch one of these, it says **needs your yes**.
+
+## P0. What the game already does
+
+I read the newest code (`04cf269`). Much of the usual advice is **already in**.
+
+| Area | Already there (fact) | Missing (fact, as far as I found) |
+|---|---|---|
+| Camera | looks ahead by speed (130 px); follows height only on landing, climbing or leaving a comfort band; zoom set per place; focus points that already show some results and reveals; small shake; a soft dip on landing | no setting to turn shake off |
+| Movement | 0.10 s coyote time, 0.12 s jump buffer, short and tall jumps, lighter gravity at the top, faster fall, 0.05 s knee bend | no corner correction found |
+| Sound | layered ambience beds that change with life, night and danger; random far sounds; planned hushes; muffled under water; world ducks 21 dB for the storyteller; limiter | **one footstep set for all ground**; no positional or stereo placement; one volume switch (on, quiet, off) |
+| Music | only with beings of light, on the two rides, in memories, at the end | no layers that follow play |
+| Animation | built in code: breathing, blinking, head follows things, tired breathing, looks around, pre-jump bend, dust, leaning grass | not judged by eye in motion by me |
+| Picture | five parallax depths, mist, light shafts, water, sway, rain, stars, fireflies, petals, patterns in the ground | speed on a real phone or Mac unmeasured |
+| Comfort | Gentle journey, words of help, lightning off, light picture mode, a knocking petal when stuck, play times | no key remapping, no text size, no shake or slow-motion switch |
+
+## P6. Cinematic presentation, sound and immersion
+
+### Camera direction
+
+**What others do**
+- Itay Keren's study of side-scroller cameras describes look-ahead, snapping to platforms, per-region settings, zoom, and "attractors" that pull the view toward something important ([article](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers)).
+- Little Nightmares chose a tight "dollhouse" view so players can't fully judge space or danger, and accepted some control trouble for that feeling ([Tarsier](https://gamedeveloper.com/design/crafting-the-bizarre-off-kilter-gameworld-of-i-little-nightmares-i-)).
+- Ori's team made the character **very small** on screen on purpose, to see further and feel the forest is huge ([Xbox Wire](https://news.xbox.com/en-us/?p=4339)).
+- Planet of Lana's director values that a side view gives full control of framing, with a dark foreground like a stage ([interview](https://gamedeveloper.com/business/exploring-the-art-and-animation-behind-hand-painted-odyssey-i-planet-of-lana-i-)).
+- Xbox guidance: let players turn off camera shake and bobbing ([XAG 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)).
+
+**A tension to know:** our lead found her too small on a phone, and the game now comes 15% closer there. Ori's "tiny hero" framing needs a big screen. Use wide shots as moments, not as the default.
+
+### Sound
+
+**What others do**
+
+| Game | Approach | Source |
+|---|---|---|
+| Limbo | The director wanted the boy's own sounds up front, silence and subtlety in the ambience, and **no music that steers feelings**. The composer distorted sounds that had too clear an identity | [Designing Sound](https://designingsound.org/2011/08/01/limbo-exclusive-interview-with-martin-stig-andersen/), [Game Developer](https://gamedeveloper.com/audio/-i-limbo-i-sound-design-ambiguity-is-the-key-to-atmosphere) |
+| INSIDE | The boy's breathing drives his chest movement; special sound transitions cover death and return, so one cue isn't heard again and again | [MCV](https://mcvuk.com/?p=68239); [talk summary](https://gamedeveloper.com/audio/video-designing-the-audio-for-i-inside-i-a-game-that-listens). Also recorded sound through a human skull ([PC Gamer](https://pcgamer.com/inside-used-a-real-life-human-skull-to-create-its-music-and-sound)) |
+| Ori | Music carries the broad feeling, effects carry the detail. Each area has its own instruments. A 12-minute suite follows progress through one great tree | [MCV interview with Gareth Coker](https://mcvuk.com/?p=69409) |
+| Planet of Lana | Music mostly in cutscenes, so ambience leads. **Stand still and the world grows richer**. Footsteps were performed on real surfaces | [A Sound Effect, Francesco Ameglio](https://www.asoundeffect.com/planet-of-lana-game-audio/); its composer asked for one scene with no music ([interview](https://lacedrecords.co/blogs/news/takeshi-furukawa-bet-big-on-bold-melodies-for-planet-of-lana), search summary) |
+
+**Agreement:** all four let the world be heard. **Difference:** Ori leans on music; Limbo refuses it. We are on Limbo's side, by your choice.
+
+### Animation and movement
+
+**Facts and opinions**
+- Anticipation gives weight, but too much makes control feel late; enemy wind-ups should be longer than the player's ([Jonathan Cooper](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)).
+- Cloth and hair follow-through can be done by the engine; give control back early so follow-through never delays input (same family of advice).
+- Celeste widens timing and position windows in the player's favour ([Thorson](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html)).
+- INSIDE's late creature mixed physics and hand animation ([GDC talk listing](https://gdcvault.com/play/1024126/Huddle-up-Making-the-SPOILER), not watched).
+- Planet of Lana dropped flat frame-by-frame animation for 3D characters after early feedback ([interview](https://gamedeveloper.com/business/exploring-the-art-and-animation-behind-hand-painted-odyssey-i-planet-of-lana-i-)). Our puppet built in code is a third way; keep it.
+
+**Animals (mine):** an animal should notice before it acts (ears, head, stop), act for its own reason, and never loop in step with another.
+
+### Set pieces
+
+**What others do**
+- Little Nightmares first planned bigger platforming, then cut it through testing and mixed hiding, puzzles and chases so no one mode lasts long ([Tarsier](https://gamedeveloper.com/design/crafting-the-bizarre-off-kilter-gameworld-of-i-little-nightmares-i-)).
+- Ori's rising-water escape in the Ginso tree was too hard for some players; the studio said so afterwards (search summary). Critics also blamed Ori's escapes for spikes (Part 1).
+- Planet of Lana's sound team built light-beam and tone puzzles as musical set pieces ([source](https://www.asoundeffect.com/planet-of-lana-game-audio/)).
+
+**For a small team (mine):** a set piece is cheap when it reuses a learned move, one big painted thing, the camera and sound. It is expensive when it needs new animation, a new creature or new controls.
+
+## P7. Environment art and atmosphere
+
+**Facts**
+- INSIDE's lighting is **hand-placed layers of light and shadow pictures**, with no automatic global lighting. The team could be precise because they knew where the camera would be ([Playdead](https://blog.playdead.com/articles/the_lighting_of_inside/lighting_of_inside.html)).
+- Ori used over 7,000 hand-painted graphics ([Xbox Wire](https://news.xbox.com/en-us/?p=4339)). That is not our scale.
+- Hollow Knight layers background, play plane and foreground ([analysis](https://medium.com/3d-environmental-art/the-art-of-hollow-knight-f4c05dda3882), search summary).
+- Godot offers 2D lights and shadow casters ([docs](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html)).
+
+**Mine: greatest gain for least work**
+1. **One light direction and colour script per chapter**, written down.
+2. **Value first:** path sharpest and lightest edge, background hazier, front darkest. Our own Visual Evolution rules already say this; apply them to all nine levels.
+3. **One landmark per level**, seen early.
+4. **Things that answer her:** grass, water rings, birds lifting. Small, not sprouting.
+5. **Weather as a change of the same art** (rain, mist, evening), not new art.
+6. **A speed budget:** measure on a real phone before adding layers. Our known issues already say the big see-through pictures are the first suspects. I found no source on this for Godot, so measure rather than guess.
+
+**Seasons (mine):** the Mahua flowers in spring in our own story. A season per act would be beautiful and expensive. Use light and petals instead, and ask a Gond advisor what each season means before showing seasonal work.
+
+## P8. Player experience and polish
+
+| Topic | Fact or opinion | For us (mine) |
+|---|---|---|
+| Forgiveness | Celeste: early and late jumps, half gravity at the top, corner help, kept momentum ([Thorson](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html)) | We have most. Add head-corner and ledge-lip nudges |
+| Acceleration | Camera smoothing and movement shape comfort (Keren) | Don't retune numbers before testers say so |
+| Controller, keyboard | XAG and game accessibility guidance favour settings the player controls | Add rebinding; show the right button names for the device |
+| Touch | Part 1, 6.8 | Test on a real phone first. Let players resize and move buttons |
+| Motion | Turn off shake and bobbing ([XAG 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)); test for flashing ([XAG 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118)) | Switches for shake and slow-motion; check the thunder and the Fade |
+| Death and return | INSIDE shapes sound through death and return | We fade in 0.28 s and reset: good. Keep ambience running through it; vary the sound |
+| Checkpoints | Part 1, 6.6 | A light before every puzzle and inside every chase |
+| Feedback | Sound and picture should both tell ([XAG 103](https://learn.microsoft.com/en-gb/gaming/accessibility/xbox-accessibility-guidelines/103), title and search listing only) | Every sound cue gets a visible twin, for players who can't hear |
+| Frustration | Celeste: assists and optional hard content | Keep challenge; shorten the walk back, not the puzzle |
+
+## P9. Production and commercial success
+
+**Facts**
+- US list prices on Steam, read 28 December 2026 (all were on sale that day at 75 to 90% off): [Limbo](https://store.steampowered.com/app/48000/) $12.49, [GRIS](https://store.steampowered.com/app/683320/) $14.99, [Planet of Lana](https://store.steampowered.com/app/1608230/), [Little Nightmares](https://store.steampowered.com/app/424840/), [Ori Definitive](https://store.steampowered.com/app/387290/) and [Celeste](https://store.steampowered.com/app/504230/) $19.99, [INSIDE](https://store.steampowered.com/app/304430/) $24.99.
+- Steam refunds any game on request within two weeks if played **under two hours** ([Steam](https://store.steampowered.com/steam_refunds/)). A game shorter than that can be finished and returned.
+- Steam asks developers to disclose AI-made content that players see or hear ([PC Gamer](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/)). **Our voice and songs are AI-made**, and 17 voice lines are from a plan that does not allow sale. Check Valve's current form before release.
+
+**Opinions and partial evidence**
+- One [analysis of 47 indie horror games](https://www.steampageanalyzer.com/blog/indie-horror-game-mistakes-steam-reviews): "too short" was common but mostly inside positive reviews; "not worth its price" mostly came with a thumbs down. Small sample, another genre.
+- Little Nightmares III drew "too short for the price" complaints ([report](https://intoindiegames.com/features/news/little-nightmares-3-launched-to-nearly-23k-players-on-steam-with-mixed-reviews/)).
+- Chris Zukowski: puzzle platformers are among the hardest genres to sell on Steam, and linear story games face headwinds unless their look is exceptional ([article](https://howtomarketagame.com/?p=1551)). A demo helps wishlists ([GamesRadar](https://www.gamesradar.com/games/valve-knows-it-i-know-it-and-you-need-to-know-it-steam-expert-tells-indie-devs-to-give-away-demos-because-actually-playing-a-game-beats-all-other-marketing), search summary).
+- Trailer editor Derek Lieu: open on gameplay, show the genre fast, no long logos ([PC Gamer](https://www.pcgamer.com/the-art-of-making-effective-game-trailers), partly search summary).
+- **Disagreement:** some developers say a short, strong game is worth its price; Zukowski and others say Steam buyers favour length.
+
+**Mine**
+- **Why buy it:** a hand-painted central-Indian forest, a grandmother's story never explained aloud, and remembering as a puzzle. That is the pitch. "A nice platformer" is not.
+- **Why recommend it:** one moment people describe to a friend (the petal; the well filling), and no frustration that sours the end.
+- **Price:** at 3 to 4 strong hours, about $12 to $17; under 2 hours, under $8. Regional prices for India: not researched.
+- **Screenshots:** the deer's ride, the sky road, the great well, the night garden, a painted wall. Each should read at thumbnail size.
+- **Trailer (about 60 seconds):** run and glide at once; one puzzle solved by remembering; the chase; silence; the Mahua.
+
+**Production priorities (mine):** test with people → fix clarity → footsteps and positional sound → grow the other chapters → cultural collaboration → trailer and demo.
+
+## P10. Gond culture: doing it right
+
+**Gond people are not one culture.** Communities differ by region and language. Muria and Maria of Bastar (recorded by [Roderic Knight](https://folkways-media.si.edu/docs/folkways/artwork/FW04028.pdf)), Pardhan Gond bards and painters around Mandla and Dindori, Raj Gonds further south: don't blend them into one "tribal look". **Ask which community's life our village is near.** Our village research is from writing about Kanha, Umaria, Mandla and Bastar, which already mixes places.
+
+| Area | What sources say | What to do (mine) |
+|---|---|---|
+| Music | Pardhan bards play the *bana*, a three-string fiddle, for epic songs, and are also seen as messengers of a deity; a few play a rare harp ([Knight](https://www2.oberlin.edu/faculty/rknight/pardhan.htm)). Karma dance uses *mandar* and *timki* drums and *manjira* cymbals ([UNESCO-ICHCAP recording](https://archive.unesco-ichcap.org/eng/ek/sub2017_2/pdf_file/handbook_cd7.pdf), search summary). Muria and Maria: horns, jaw harp, flutes, log drum, many drums ([Folkways notes](https://folkways-media.si.edu/docs/folkways/artwork/FW04028.pdf)) | **Do not synthesise the bana or imitate epic singing.** Its sound is tied to sacred stories. Ask players of these instruments |
+| Visual art | Mud-wall *digna* patterns and *bhittichitra* paintings; modern painters have personal signature patterns ([IJIH article](https://ijih.org/volumes/article/1045)) | Commission; credit by name |
+| Nature | Mahua is food, income and sacred; animals, trees and humans are painted as related (same, and Part 1) | Show use and care, not only worship |
+| Buildings | Courtyard houses, mud walls, tiled roofs, a raised sitting platform (student and informal sources only; search summaries) | Have an advisor check the village art |
+| Stories | Told orally, often in Gondi; a narrator may change language when the story turns ([IJIH](https://ijih.org/volumes/article/1045)) | Our story is ours. Never label it a Gond tale |
+| Symbols | Meanings belong to communities | No invented meanings. No deity, rite or sacred mark without permission |
+
+**How to work with people**
+- Principles from wider practice: consent, consultation, credit and shared benefit ([WIPO on Australian protocols](https://www.wipo.int/en/web/wipo-magazine/articles/working-ethically-with-indigenous-cultural-and-intellectual-property-australia-launches-new-protocols-55714), search summary). Those are written for another country; take the ideas, not the legal text. [Local Contexts labels](https://localcontexts.org/labels/traditional-knowledge-labels/) show how communities mark conditions of use.
+- Starting points to write to: the [Tribal Museum, Bhopal](https://mptribalmuseum.com/english); the [Adivasi Lok Kala Academy](https://www.wikipedia.org/wiki/Adivasi_Lok_Kala_Academy); painters' collectives around Patangarh and Bhopal (PARI, IJIH). I have contacted no one.
+- **Roles to fill, each paid:** a painter, a musician, a storyteller or Gondi speaker, and a cultural advisor. Your own family and people come first if they wish.
+- Agree in writing: what is used, where, for how long, the fee, the credit, the right to say no, and what happens if the game is sold on.
+
+---
+
+## D1. Cinematic direction (proposal)
+
+**In one line:** *a small person, a great forest, and nothing explained.*
+
+**Five pillars**
+1. Play is the cinema. Take control away only for the story scenes.
+2. One thing to look at in each frame.
+3. Quiet before and after anything big.
+4. The forest reacts first, the music last.
+5. Never explain the petal.
+
+**Camera rules**
+
+| Moment | Camera | Control |
+|---|---|---|
+| Walking | close, gentle look-ahead (as now) | full |
+| Puzzle | hold still, wide enough to show cause **and** effect together | full |
+| Exploration | ease out near a lookout; lean toward a secret | full |
+| Discovery | slow pull back, 2 to 4 s, when she reaches the viewpoint | keeps moving |
+| Chase | look further ahead, steadier height, no zoom jumps; the threat always at the edge of frame | full |
+| Emotional moment | drift close, very slow; let ambience fall away | walk only |
+| Result far away | a short glance to it, then back; skippable, only the first time | paused briefly |
+| Story scene | authored (as now), skippable | none |
+
+**When to script:** only when the player could not otherwise see what matters (a far result, a first reveal). Otherwise use a region setting or an attractor.
+
+**Comfort:** shake small and switchable; no zoom during precise jumps; keep the phone zoom rule.
+
+**Each level's page before building (mine):** feeling in three words; one landmark; one reveal; one quiet; one danger; where the camera changes and why.
+
+## D2. Audio and music direction (proposal)
+
+**Principle:** the forest speaks; music is a visitor.
+
+**Layers, from bottom to top**
+1. **Air:** wind through leaves, mist.
+2. **Life:** birds by day, insects and frogs by night; thins as the grey comes.
+3. **Water and weather:** river, falls, rain, thunder.
+4. **Her:** steps by surface, cloth, breath, scarf.
+5. **Things:** wheels, stones, lamps, plants.
+6. **Signals:** what she can use, danger coming.
+7. **Voice.** 8. **Music**, rarely.
+
+**Terrain:** leaf litter, soft earth, stone, wood, shallow water, mud wall or ledge, light bough. Four to six variants each.
+
+**Positional sound:** things on screen should come from their side and grow with nearness. Godot has 2D positional players and audio buses with effects ([buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html)). **Spaces:** a short echo in the vault, the well and the trunk.
+
+**Cues that help**
+- One sound for "you can touch this", one for "you changed something", one for "something far changed" (placed on that side).
+- The grey is heard before it is seen.
+- Always with a visible twin.
+
+**Silence:** Baghdev; before the Mahua blooms; after a death in the story; the first second inside a memory; the moment her light is let go. Silence means thinning to breath and one far sound, not a hard cut.
+
+**Music identity** (all **needs your yes**, and a musician's advice)
+- Now: AI songs with hand drums, clay and log drums, iron scraper, ankle bells, jaw harp, horn, humming.
+- Better: record a paid Gond musician or singer for the themes, with consent for game use.
+- Ambient ideas that borrow no tradition: low drones from natural sources (wind in bamboo, bowed wood), slow pulses, wordless humming by a hired singer.
+- **Adaptive, within your rules:** not walking music. Only let existing songs breathe: a thin layer when a being of light is near, a fuller one on the rides, gone on failure. Godot has [interactive](https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html) and [synchronised](https://docs.godotengine.org/en/stable/classes/class_audiostreamsynchronized.html) music streams for this.
+
+**Settings:** separate sliders for music, forest, effects and voice.
+
+**Before release:** 17 voice lines re-recorded, licences confirmed, AI use disclosed, and someone must **listen** to the whole game. Much of its sound has only been measured.
+
+## D3. Animation and movement checklist
+
+Tick each in motion, at real speed, on a phone and a computer.
+
+**Response**
+- [ ] A press shows on screen at once
+- [ ] Jump from a ledge just left still works; early press still works
+- [ ] Turning feels quick; stopping doesn't slide
+- [ ] No animation delays the next input
+
+**Weight**
+- [ ] Knees bend before a jump; a fall from height lands heavier than a hop
+- [ ] Hair, scarf and hem keep moving after she stops
+- [ ] Arms and lean follow speed and slope
+- [ ] Feet don't slide on the ground
+
+**Actions**
+- [ ] Climbing: hands close round the vine (known issue today)
+- [ ] Ledge top: a proper pull-up (known issue today)
+- [ ] Swimming under water has its own stroke (known issue today)
+- [ ] Pushing shows effort; touching shows care
+- [ ] A crouch or crawl only where a level needs it (she has none today: don't add one for its own sake)
+
+**Feeling without words**
+- [ ] Afraid, cold, tired, curious and at peace read apart, even small (two look close today)
+- [ ] Head looks at what matters before she gets there
+- [ ] Idles differ by place, and are not repeated soon
+- [ ] One gesture belongs to the story: the knock
+
+**Animals**
+- [ ] Notice, pause, then act
+- [ ] No two move in step
+- [ ] The deer has enough drawings at full gallop (nine today)
+
+**World**
+- [ ] Grass, water, birds react to her
+- [ ] Objects have weight: they start slow and settle
+
+## D4. Art and atmosphere roadmap
+
+| Stage | Do | Done when |
+|---|---|---|
+| 1 Measure | frame rate on a real phone and a Mac; screenshots of all nine levels side by side | numbers written down |
+| 2 Read | path contrast, hazards and touchables readable at phone size | a new player finds the path in every still |
+| 3 Script | light, colour and weather per level on one page each | levels no longer share the same ledge look |
+| 4 Landmarks | one per level, seen early | testers can name it |
+| 5 Reaction | water rings, grass, birds in every level | each place answers her |
+| 6 Moments | art for the chosen set pieces | they work muted, and with eyes closed |
+| 7 With a painter | walls, village, patterns reviewed or repainted | credited and approved |
+
+**Known art faults to fix first** (from our known issues): black rock below ground, straight-topped moss, a cut root end, repeated bough drawings, her blending into the Mahua's trunk in one version.
+
+## D5. Cinematic moments (18)
+
+| # | Moment | What the player does | Uses | Based on | Size |
+|---|---|---|---|---|---|
+| 1 | **First sight of the Mahua** from a high bough; view opens, birds lift | walks to the edge | camera, birds | Journey's distant goal | S |
+| 2 | **The grey takes a grove** behind her, sound dying tree by tree | runs | chase | Limbo's silence | S |
+| 3 | **The great fish** passes beneath, far bigger than the screen | swims with it | Ch2 fish | Ori's small hero | M |
+| 4 | **The river returns**: dry bed fills as she runs ahead of the front | leaps to higher stones | water | small-team reuse | M |
+| 5 | **Behind the falls:** glide through the curtain into a quiet cave | steers | glide | Little Nightmares pacing | M |
+| 6 | **Bamboo bows as one** in the storm, forming and breaking paths | times jumps | bend, gusts | Ori set pieces | M |
+| 7 | **Lightning shows the moth** in shapes behind the bamboo before the fight | climbs | storm | INSIDE hand-placed light | S |
+| 8 | **The deer chooses:** at a split she leans for the path | leans | ride | interactive set piece | M |
+| 9 | **Fireflies leave her** one by one and gather into a far shape | follows | light | Lana's stillness | S |
+| 10 | **Stand still in the night garden** and it fills with sound and small lights | waits | ambience | [Planet of Lana](https://www.asoundeffect.com/planet-of-lana-game-audio/) | S |
+| 11 | **The sky road**, her steps the only near sound | runs | Ch4 | silence | S |
+| 12 | **A memory spreads** across a whole village from her hand | walks through it | Remember | Braid's one clear rule | M |
+| 13 | **The wall falls in one time and stands in the other**; she switches mid-leap | switches | Remember | [Effect and Cause](https://en.wikipedia.org/wiki/Effect_and_Cause) | M |
+| 14 | **The well fills** and lifts her past painted walls | rides the water | the Stepped Well | already half built: add camera and sound | S |
+| 15 | **The Watcher's shadow** crosses the whole frame while she holds still | hides | Watcher | Little Nightmares scale | S |
+| 16 | **Inside the trunk**, the tree breathes; the screen swells with it | times glides | breath | INSIDE's breathing | M |
+| 17 | **Letting the petal go:** she must release the button she has held | lets go | glide hand | interaction as feeling | S |
+| 18 | **Morning from the crown:** every level's landmark visible, in colour | looks, slides down | all landmarks | Journey's arc | M |
+
+**Cheapest and strongest (mine):** 14, 10, 2, 17, 1.
+
+## D6. Sound opportunities across the chapters (22)
+
+| # | Where | Sound | Purpose | Based on |
+|---|---|---|---|---|
+| 1 | All | footsteps by surface | weight, place | Lana's foley |
+| 2 | All | landing soft or hard by fall height | feel | animation weight |
+| 3 | All | stand still and the forest comes closer | reward patience | [Lana](https://www.asoundeffect.com/planet-of-lana-game-audio/) |
+| 4 | All | usable things murmur from their side | guidance | positional audio |
+| 5 | Ch1 | the grey heard before seen: birds stop first | warning | Limbo |
+| 6 | Ch1 | the pattern bridge grows with wood creak along its length | cause and effect | positional audio |
+| 7 | Ch1 | seed lamps take with a soft catch and a warm hum | feedback | [XAG 103](https://learn.microsoft.com/en-gb/gaming/accessibility/xbox-accessibility-guidelines/103): sound and picture together |
+| 8 | Ch1 | vault echo | space | audio buses |
+| 9 | Ch2 | river loud near, faint far, so it leads her | wayfinding | positional audio |
+| 10 | Ch2, Water Stairs | each pool's note of water rising or draining, from that pool | shows what changed | Lana's tone puzzles |
+| 11 | Ch2 | her own heartbeat and breath as air runs low, with the bubbles | danger | INSIDE breathing |
+| 12 | Ch2 | the fish felt as a deep swell before it appears | scale | Limbo: sounds without a clear identity |
+| 13 | Ch3 | bamboo creak pitch tells how far it is bent | aiming without a meter | Lana's tone puzzles |
+| 14 | Ch3 | storm: a rising hiss before each gust | fairness | telegraphing |
+| 15 | Ch3 | hoofbeats on wood, stone, water | speed, place | Lana's foley on real surfaces |
+| 16 | Ch4, Night Garden | lit boughs hum faintly; dark ones are silent | readable light rule | Morkredd's clarity |
+| 17 | Ch4 | shades announced by a falling hush | warning | |
+| 18 | Ch5 | then: village life; now: wind in ruins. Switch at once | time without words | [Effect and Cause](https://en.wikipedia.org/wiki/Effect_and_Cause) |
+| 19 | Ch5, Stepped Well | jars, voices without words grow as the water returns | story | environmental storytelling |
+| 20 | Ch5 | the Watcher's three slow knocks of dead wood | tracking it unseen | Little Nightmares hide and seek |
+| 21 | Ch6 | the tree's breath as the rhythm to jump by | puzzle cue | INSIDE audio-driven play |
+| 22 | Ch6 end | the knock, then silence, then morning birds | the secret | your story's rule |
+
+Note: her grandmother's knock is a story signal. **Never reuse it for hints or puzzles** beyond what the story already does.
+
+## D7. Visual and audio improvements, ranked
+
+Impact and size are **my estimates**.
+
+| Rank | Improvement | Size | Impact |
+|---|---|---|---|
+| 1 | Footsteps and landings by surface | S | High |
+| 2 | Positional sound and volume by distance | M | High |
+| 3 | Separate volume sliders; listen-through and mix | S | High |
+| 4 | Readability pass: path, hazards, touchables on a phone | M | High |
+| 5 | Camera: show cause and effect in every puzzle (some do already) | S | High |
+| 6 | Shake and slow-motion switches | S | Medium, high for some players |
+| 7 | Re-record unlicensed voice lines | S | Required for sale |
+| 8 | A light, colour and landmark script per level | M | High |
+| 9 | Water, grass and birds react everywhere | M | Medium to high |
+| 10 | Vault, well and trunk echo | S | Medium |
+| 11 | Stand-still ambience | S | Medium |
+| 12 | Pull-up, vine grip and swim stroke animation | M | Medium |
+| 13 | Six strongest set pieces from D5 | L | High |
+| 14 | Recorded Gond musicians and painter | L | High, and the right thing |
+| 15 | New weather and seasons as new art | L | Low to medium |
+
+## D8. Priority matrix
+
+| | **Lower effort** | **Higher effort** |
+|---|---|---|
+| **Essential** | five-person test; footsteps; sliders; shake switch; show every puzzle result; re-record voice; licences and AI disclosure; phone test | readability pass; positional sound; grow the remaining chapters; cultural collaborators; fix clarity found in tests |
+| **Optional polish** | echo; stand-still ambience; water rings; extra idles; lookout zooms | new weather and season art; companion animal; adaptive music layers; more set pieces; Gondi voice recording (valuable, but a project of its own) |
+
+**Stop rule (mine):** nothing in the bottom row until three testers finish the game without help from you.
+
+## Part 2 gaps
+
+- I did not watch any GDC talk or play any of the studied games.
+- No firm source for the boy's animation in INSIDE, for how Little Nightmares built its chases, or for Godot performance with many layers.
+- Price and review evidence is thin; no study of cinematic platformer reviews found. I did not read Steam reviews themselves at scale.
+- Gond house architecture rests on weak sources. Nothing has been checked by a Gond person.
+
+---
+
+## All sources (both parts)
 
 ### Games
 - Planet of Lana: [Wikipedia](https://en.wikipedia.org/wiki/Planet_of_Lana) · [developers on puzzle design](https://news.xbox.com/en-us/2026/03/03/planet-of-lana-ii-puzzle-design/) · [length](https://sirusgaming.com/planet-of-lana-length-how-long-is-planet-of-lana) · [Escapist](https://escapistmagazine.com/?p=145028) · [CGMagazine](https://www.cgmagonline.com/review/game/planet-of-lana-xbox-series-x-review) · [GamesHub](https://www.gameshub.com/news/reviews/planet-of-lana-review-pc-xbox-2618850/)
@@ -522,3 +896,11 @@ Sources give the **principle**. The ideas are mine; none copies a puzzle or leve
 - Weak or no sources for wind puzzles, plant puzzles, and how Little Nightmares teaches.
 - Some pages were seen only as search summaries, or blocked automated reading.
 - Nothing here has been checked with a Gond artist or community member.
+
+### Part 2
+- Camera and set pieces: [Keren](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers) · [Tarsier](https://gamedeveloper.com/design/crafting-the-bizarre-off-kilter-gameworld-of-i-little-nightmares-i-) · [Ori art, Xbox Wire](https://news.xbox.com/en-us/?p=4339) · [Planet of Lana art](https://gamedeveloper.com/business/exploring-the-art-and-animation-behind-hand-painted-odyssey-i-planet-of-lana-i-) · [Effect and Cause](https://en.wikipedia.org/wiki/Effect_and_Cause)
+- Sound and music: [Limbo, Designing Sound](https://designingsound.org/2011/08/01/limbo-exclusive-interview-with-martin-stig-andersen/) · [Limbo, Game Developer](https://gamedeveloper.com/audio/-i-limbo-i-sound-design-ambiguity-is-the-key-to-atmosphere) · [INSIDE, MCV](https://mcvuk.com/?p=68239) · [INSIDE talk summary](https://gamedeveloper.com/audio/video-designing-the-audio-for-i-inside-i-a-game-that-listens) · [PC Gamer](https://pcgamer.com/inside-used-a-real-life-human-skull-to-create-its-music-and-sound) · [Coker, MCV](https://mcvuk.com/?p=69409) · [Planet of Lana audio](https://www.asoundeffect.com/planet-of-lana-game-audio/) · [Furukawa](https://lacedrecords.co/blogs/news/takeshi-furukawa-bet-big-on-bold-melodies-for-planet-of-lana) · [Godot audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html) · [interactive](https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html) · [synchronised](https://docs.godotengine.org/en/stable/classes/class_audiostreamsynchronized.html)
+- Animation and art: [12 principles, Cooper](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games) · [INSIDE talk listing](https://gdcvault.com/play/1024126/Huddle-up-Making-the-SPOILER) · [INSIDE lighting](https://blog.playdead.com/articles/the_lighting_of_inside/lighting_of_inside.html) · [Hollow Knight art](https://medium.com/3d-environmental-art/the-art-of-hollow-knight-f4c05dda3882) · [Godot 2D lights](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html)
+- Polish and access: [Celeste forgiveness](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html) · [XAG 103](https://learn.microsoft.com/en-gb/gaming/accessibility/xbox-accessibility-guidelines/103) · [XAG 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117) · [XAG 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118)
+- Selling: Steam pages for [Limbo](https://store.steampowered.com/app/48000/), [GRIS](https://store.steampowered.com/app/683320/), [Planet of Lana](https://store.steampowered.com/app/1608230/), [Little Nightmares](https://store.steampowered.com/app/424840/), [Ori](https://store.steampowered.com/app/387290/), [Celeste](https://store.steampowered.com/app/504230/), [INSIDE](https://store.steampowered.com/app/304430/) · [refunds](https://store.steampowered.com/steam_refunds/) · [AI disclosure](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/) · [review analysis](https://www.steampageanalyzer.com/blog/indie-horror-game-mistakes-steam-reviews) · [LN3 report](https://intoindiegames.com/features/news/little-nightmares-3-launched-to-nearly-23k-players-on-steam-with-mixed-reviews/) · [Zukowski](https://howtomarketagame.com/?p=1551) · [demos](https://www.gamesradar.com/games/valve-knows-it-i-know-it-and-you-need-to-know-it-steam-expert-tells-indie-devs-to-give-away-demos-because-actually-playing-a-game-beats-all-other-marketing) · [trailers](https://www.pcgamer.com/the-art-of-making-effective-game-trailers)
+- Gond culture: [Knight, Pardhan](https://www2.oberlin.edu/faculty/rknight/pardhan.htm) · [Folkways FW 4028 notes](https://folkways-media.si.edu/docs/folkways/artwork/FW04028.pdf) · [UNESCO-ICHCAP](https://archive.unesco-ichcap.org/eng/ek/sub2017_2/pdf_file/handbook_cd7.pdf) · [IJIH](https://ijih.org/volumes/article/1045) · [WIPO Magazine](https://www.wipo.int/en/web/wipo-magazine/articles/working-ethically-with-indigenous-cultural-and-intellectual-property-australia-launches-new-protocols-55714) · [Local Contexts](https://localcontexts.org/labels/traditional-knowledge-labels/) · [Tribal Museum, Bhopal](https://mptribalmuseum.com/english) · [Adivasi Lok Kala Academy](https://www.wikipedia.org/wiki/Adivasi_Lok_Kala_Academy)

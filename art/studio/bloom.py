@@ -96,4 +96,4 @@ if __name__ == "__main__":
     sh = Art(FW * 8, FH)
     for k in range(8): sh.over(sprout(k), k * FW, 0)
     sh.save(O + "sprouts.webp")
-    for n, src, fr, k, w, rows in (("deer", "chapter1/deer.webp", (3, 3), 5, 900, 13), ("bird", "chapter1/birds.webp", (4, 1), 1, 760, 13), ("butterfly", "foes/butterfly.webp", (3, 1), 0, 720, 13), ("fish", "chapter2/elder.webp", (3, 1), 1, 980, 13)): light_creature(src, fr, k, w, rows, len(n)).save(O + n + ".webp", quality=90)
+    for n, src, fr, k, w, rows in (("deer", "chapter1/deer.webp", (5, 5), 8, 900, 13), ("bird", "chapter1/birds.webp", (4, 1), 1, 760, 13), ("butterfly", "foes/butterfly.webp", (3, 1), 0, 720, 13), ("fish", "chapter2/elder.webp", (3, 1), 1, 980, 13)): light_creature(src, fr, k, w, rows, len(n)).save(O + n + ".webp", quality=90)

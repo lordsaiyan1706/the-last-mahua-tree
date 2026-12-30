@@ -36,6 +36,7 @@ var _full := false
 const Bloom := preload("res://src/bloom.gd")
 const Song := preload("res://src/song.gd")
 const Story := preload("res://src/story.gd")
+var scene_air := &"air_dawn"             # what is heard of the place while a scene plays
 var bloom: Bloom
 var songs: Array[Song] = []
 var _songs_done: Array = []
@@ -187,7 +188,7 @@ func every_frame(delta: float) -> void:
 			light_index = i
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"lamp", 0.5)
-			Sound.answer(0.30)
+			if not place.spare: Sound.answer(0.30)
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
@@ -276,8 +277,8 @@ func _company() -> float: return 1.0 if is_instance_valid(_visitor) else 0.0
 ## All the seeds of a song: it opens, and a creature of light crosses the forest.
 func song_done(s: Song) -> void:
 	_songs_done.append(s.key)
-	Sound.play(&"sing", 0.55)
-	Sound.play(&"memory", 0.55, 1.12)
+	if not place.spare: Sound.play(&"sing", 0.55)
+	Sound.play(&"memory", 0.55, 1.12, 0, 2)
 	bloom.flow = 1.0
 	bloom.wave(traveller.position.x, 3200.0, 1500.0)
 	_joy = 5.0
@@ -324,7 +325,7 @@ func _gather() -> void:
 			gathered[name_of] = true
 			bloom.add(0.07)
 			bloom.wave(f.position.x, 1500.0 if gathered.size() == 1 else 560.0, 1250.0)
-			if gathered.size() == 1: Sound.play(&"sing", 0.60)          # the first flower of all: the forest wakes
+			if gathered.size() == 1: Sound.play(&"sing", 0.32 if place.spare else 0.60, 1.0, 0, 2)          # the first flower of all: the forest wakes
 			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
 			else: Sound.play(&"feather", 0.7); _joy = 3.0
 			var t := f.create_tween().set_parallel()
@@ -340,18 +341,22 @@ func _chime() -> void:
 	_run_of = _run_of + 1 if now - _last_chime < 2600 else 0
 	_last_chime = now
 	Sound.play(&"pick", 0.30, randf_range(0.85, 1.25))
-	Sound.play(StringName("ting_%d" % (mini(_run_of, 5) + randi() % 3)), 0.20)
+	if not place.spare: Sound.play(StringName("ting_%d" % (mini(_run_of, 5) + randi() % 3)), 0.20)
 
 
 func count(kind: String) -> int:
 	return gathered.keys().filter(func(k: String) -> bool: return k.begins_with(kind)).size()
 
 
+var ask := &""                           # what a moment asks of her hands while it plays
+func _word(_what: StringName) -> StringName: return &"touch"
+
+
 func _hints() -> void:
-	page.hint = &""
+	page.hint = ask
 	if busy: return
 	if _touchable() != &"":
-		if traveller.interacting <= 0.0: page.hint = &"touch"
+		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable())          # the wall has its own word, over her head
 		return
 	var own := _own_hint()
 	if own != &"": page.hint = own; return
@@ -366,6 +371,7 @@ func _struck(at: Vector2, radius: float, power: int) -> void:
 	var round_her := radius > 200.0
 	if not round_her: _arc()
 	Sound.play(&"swing", 0.45, randf_range(0.9, 1.15) - 0.12 * power)
+	if traveller.is_on_floor(): _thump = Vector4(at.x, traveller.position.y, 0.0, 0.22 + 0.10 * power)          # the grass feels the staff
 	for f in get_tree().get_nodes_in_group(&"foe"):
 		if (f.call(&"heart") as Vector2).distance_to(at) > radius + (60.0 if f is Choked else (95.0 if f is PaleMoth else 34.0)): continue
 		if f.call(&"take", traveller.position, power, round_her):
@@ -393,6 +399,8 @@ func _arc() -> void:
 func _bloomed() -> void:
 	Sound.play(&"bloom", 0.85)
 	shake(7.0, 0.5)
+	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 1.0)
+	place.gust(0.8)
 	var at := traveller.position + Vector2(0, -98)
 	for k in 3:
 		var s := spot(at, Vector2(80, 80), [Color(1.0, 0.86, 0.5, 0.9), Color(1.0, 0.55, 0.2, 0.7), Color(0.5, 1.0, 0.9, 0.4)][k])
@@ -523,12 +531,16 @@ func _fallen(taken := false) -> void:
 	bloom.fallen()
 	for f in get_tree().get_nodes_in_group(&"foe"): f.call(&"reset")
 	_calm_down()
-	traveller.place(_start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8))
+	traveller.place(_back_at())
 	settle_camera()
 	await wait(0.15)
 	traveller.held = false
 	busy = false
 	page.fade(0.0, 0.45)
+
+
+## Where she wakes after a fall: at the last light.
+func _back_at() -> Vector2: return _start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8)
 
 
 func _save() -> void:

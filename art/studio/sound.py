@@ -346,6 +346,22 @@ def wake():
     return out
 
 
+def stone_wakes():
+    """An old painted stone answers a hand: one low tone in the rock, a second one opening a fifth above it, and air drawn in. No bell, no chord."""
+    s = 4.2; t = T(s); out = np.zeros(int((s + .4) * SR)); e = np.minimum(1, t / .5) * np.exp(-np.maximum(0, t - .6) / 1.1); f = np.minimum(1, np.maximum(0, t - .9) / .9) * np.exp(-np.maximum(0, t - 1.9) / .8)
+    tone = lambda h, w: sum(np.sin(2 * np.pi * h * m * t + .8 * m) * w / m ** 1.5 for m in (1, 2, 3, 4)) * (1 + .05 * np.sin(2 * np.pi * 4.3 * t))
+    out[:len(t)] = tone(98, .8) * e + tone(147, .55) * f + band(N(s, 610), 260, 1500) * .16 * np.sin(np.pi * np.clip(t / 2.4, 0, 1)) ** 2; return room(out, 2.2, .5)
+
+
+def tree_remembers():
+    """The one held tone of the chapter: it comes with the colour in the bare tree and goes with it. Its shape follows _the_mahua in chapter1.gd."""
+    s = 8.4; t = T(s); e = np.sin(np.pi / 2 * np.clip(t / 3.6, 0, 1)) ** 2 * (1 - np.clip((t - 4.4) / 3.8, 0, 1)) ** 1.6; out = np.zeros((int(9 * SR), 2)); r = np.random.default_rng(77)
+    for f, w, p in ((73.4, .9, .5), (110, .7, .4), (146.8, .6, .6), (220, .30, .3), (293.7, .16, .7)):
+        for d in (-.35, .3): out[:len(t)] += (np.sin(2 * np.pi * (f + d) * t + r.uniform(0, 6)) * (.8 + .2 * slow(s, .7, int(f))) * w * e)[:, None] * [1.2 - p, .2 + p]
+    for ch in (0, 1): out[:len(t), ch] += band(N(s, 620 + ch), 900, 5200) * e ** 2 * .22 * (.4 + slow(s, 1.1, 8 + ch))
+    return room(out, 2.0, .4)
+
+
 def grow():
     s = 3; out = np.zeros(int((s + .6) * SR)); r = np.random.default_rng(5)
     for j in range(46): q = r.uniform(.02, .07); f = r.uniform(130, 520); add(out, sweep(f, f * r.uniform(.7, 1.5), q) * env(int(q * SR), .002, q / 3) * r.uniform(.1, .5) + band(N(q, j), 400, 2400) * .22, s * r.random() ** .8)
@@ -399,8 +415,8 @@ def far(k):
     return cave(x, 7.0, 2.2, 20 + k, 1500)
 
 
-LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, chase=chase, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, battle=battle, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)
-ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f"reach_{k}": (reach, k) for k in range(3)}, "touched": (touched,), "pat": (pat,), "tap": (tap,), **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
+LOOPS = dict(mist=mist, forest=forest, lonely=lonely, deep=deep, fade=fade, breath=breath, river=river, rapids=rapids, falls=falls, under=under, storm=storm, gallop=gallop, cloth=cloth, rolling=rolling, morning=morning, insects=insects, leaves=leaves, dark=dark)          # chase() and battle() are the old loops: songs.py makes the ones in the game
+ONCE = {**{f"ting_{k}": (ting, k) for k in range(8)}, **{f"far_{k}": (far, k) for k in range(5)}, **{f"step_{k}": (step, k) for k in range(5)}, **{f"rustle_{k}": (rustle, k) for k in range(3)}, **{f"reach_{k}": (reach, k) for k in range(3)}, "touched": (touched,), "pat": (pat,), "tap": (tap,), **{f.__name__: (f,) for f in (land, hop, openair, boing, flower, feather, lamp, wake, stone_wakes, tree_remembers, grow, crack, fall, roar, held, caught, wings, hooves, splash, surface, stroke, bubble, flood, opening, prologue, swing, hit, knock, hurt, creak, rush, bloom, free, thunder, twang, memory, sing, pick)}}
 
 
 def run(name):

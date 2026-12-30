@@ -37,8 +37,10 @@ const CHAPTER := {
 	&"arts": [[0.5, []], [0.1, ["dash", "move_right"]], [0.35, []], [0.1, ["move_left"]], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.2, []], [0.1, ["strike"]], [0.6, []], [1.1, ["strike"]], [1.2, []]],
 	&"scarf": [[0.4, []], [0.1, ["interact"]], [3.6, []], [3.0, ["move_right"], 2430.0], [0.4, ["move_right", "jump"]], [3.0, ["move_right"], 2790.0], [0.45, ["move_right", "jump"]], [3.0, ["move_right"], 3155.0], [3.0, ["move_right", "jump"], 3960.0], [2.0, ["move_right"], 4980.0], [0.8, []]],
 	&"chase": [[4.0, ["move_right"], 10125.0], [3.0, ["move_right", "jump"], 10800.0], [4.0, ["move_right"], 11735.0], [2.0, ["move_right", "jump"], 11960.0], [2.0, ["move_right"], 12215.0], [2.0, ["move_right", "jump"], 12450.0], [2.0, ["move_right"], 12700.0], [2.0, ["move_right", "jump"], 12910.0], [2.0, ["move_right"], 13085.0], [1.0, ["move_right", "jump"], 13170.0], [3.0, ["move_right"], 13970.0], [4.0, ["move_right", "jump"], 14960.0], [2.0, ["move_right"], 15390.0], [3.0, []]],
+	&"grove": [[0.5, []], [1.6, ["move_right"]], [9.0, ["move_right", "walk"]], [3.0, []]],
+	&"flight": [[0.6, []], [0.35, ["move_right"]], [2.6, ["move_right", "jump"]], [2.0, []]],
 	&"stone": [[0.3, []], [3.4, ["move_right"]], [0.3, []]],
-	&"mahua": [[0.2, []], [1.0, ["move_right", "walk"]], [0.4, []], [0.1, ["interact"]], [8.5, []]],
+	&"mahua": [[0.2, []], [1.0, ["move_right", "walk"]], [0.4, []], [0.1, ["interact"]], [21.0, []]],
 }
 var plan: Array = SCRIPT
 

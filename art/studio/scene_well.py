@@ -14,7 +14,7 @@ def ground(x, gap=None):
 
 way = lambda c: 900 if c > 2500 else 500
 S = Stage(["golden", "chapter1", "chapter5", "well"], ground, 41); S.where.update({k: "chapter5" for k in OLD}); S.where.update({k: "well" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5
-S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "platform_0", "platform_1", "platform_2")}); S.where.update({k: "village" for k in ("gatherer", "gatherer_b", "child", "boy", "elder", "painter", "waiting", "carrier", "mural_wall", "mural_tree", "mural_deer", "mural_birds", "mural_people")})
+S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "platform_0", "platform_1", "platform_2")}); S.where.update({k: "village" for k in ("gatherer", "gatherer_b", "child", "boy", "elder", "painter", "waiting", "carrier", "mural_worn", "mural_tree", "mural_deer", "mural_birds", "mural_people")})
 V_ = J_("village"); S.book.update({k: V_[k] for k in ("gatherer", "gatherer_b", "child", "boy", "elder", "painter", "waiting", "carrier")})
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
 S.forest(W, MID, way, bare=lambda c: .25, clear=lambda c: 5600 < c < 9100)
@@ -47,8 +47,8 @@ put("pillar_0", ".", 7430, 1916, 1.62, False, D(), name="Island"); ledge(7292, 7
 for x, p_, q in ((7330, "bush_0", .30), (7575, "bush_1", .30), (7390, "tuft_0", .8), (7520, "tuft_1", .8), (7460, "tuft_2", .8), (7300, "tuft_1", .7), (7600, "tuft_0", .7)): put(p_, ".", x, 976, q, flip(), mat("depth", wind=5.0, bend=16.0), name="IslandGreen")
 for x, y in ((5080, 236), (9560, 330), (6450, 560)):                                   # nooks, each with a feather
     node("Nook", "Sprite2D", ".", position=f"Vector2({x - 200}, {y - 28})", texture=S.tex("slab_now"), centered="false", material=D()); ledge(x - 176, x + 176, y, 24)
-Z = node("Patterns", "Node2D", position="Vector2(6330, -2700)", scale="Vector2(0.72, 0.64)"); node("Stone", "Sprite2D", Z, texture=S.tex("mural_wall"), centered="false", modulate="Color(0.30, 0.30, 0.31, 1)")
-for q in ("deer", "people", "tree", "birds"): node(q.capitalize(), "Sprite2D", Z, texture=S.tex(f"mural_{q}"), centered="false", modulate="Color(0.80, 0.76, 0.70, 1)", material=mat("grow", True, grown=0.0))
+Z = node("Patterns", "Node2D", position="Vector2(6330, -2700)", scale="Vector2(0.72, 0.64)"); node("Stone", "Sprite2D", Z, texture=S.tex("mural_worn"), centered="false", modulate="Color(0.66, 0.66, 0.68, 1)")
+node("Well", "Sprite2D", Z, texture=S.tex("well_full", "story"), centered="false", modulate="Color(0.86, 0.82, 0.76, 1)", material=mat("grow", True, grown=0.0))          # what is painted up here is what lies below
 for i, x in enumerate(range(6360, 7960, 330)): put(("bough", "canopy_b", "canopy_a")[i % 3], ".", x, -2700 + 60 + 20 * (i % 2), .34, i % 2 == 0, mat("depth", haze=.05, wind=3.0), name="Overgrown")
 for x, k, f in ((6320, 0, 0), (7920, 2, 1)): put(f"pillar_{k}", ".", x, -2006, 1.15, bool(f), D(), name="Post")
 for x, y, s in ((5000, -1500, .7), (8650, -1250, .8), (8500, -2150, .7), (5650, -2350, .6)): put(R.choice(["canopy_a", "canopy_b"]), "Path", x, y, s, flip(), mat("depth", haze=.22, wind=3.0), name="Crown")
@@ -104,6 +104,8 @@ for x, y in ((5080, 110), (9560, 200), (6450, 430)): put("feather", Y, x, y, .66
 O = node("Foes", "Node2D")
 for x, reach in ((4100, 90), (12500, 70)): node("Foe", "Node2D", O, position=f"Vector2({x}, {ground(x) + 4:.0f})", script=S.script("foe"), metadata__kind='"husk"', metadata__reach=float(reach))
 node("Hints", "Node2D"); node("Waters", "Node2D"); node("Well", "Node2D", "Waters", position="Vector2(5702, 1010)", script=S.script("water"), size="Vector2(3266, 985)", life=.95, mirror=.42, murk=.0007)
+M = node("Memory", "Node2D", position="Vector2(8110, 1014)", scale="Vector2(0.56, -0.56)", modulate="Color(1, 1, 1, 0)"); foot_ = json.load(open(f"{ROOT}/game/assets/environment/golden/pieces.json"))["mahua_wood"]["foot"]                      # what the still water shows at the end: the great tree, bare, and one bud
+node("Wood", "Sprite2D", M, texture=S.tex("mahua_wood", "golden"), centered="false", offset=f"Vector2(-858, {-foot_:.0f})"); node("Bud", "Sprite2D", M, texture=S.tex("sprouts", "bloom"), hframes=8, frame=7, position=f"Vector2(502, {300 - foot_:.0f})", offset="Vector2(0, -92)", scale="Vector2(0.95, 0.95)", modulate="Color(0.4, 0.36, 0.34, 1)")
 S.folk([(200, 1500), (4950, 5650), (9100, 9300), (12500, 13600)], ["stag", "tortoise", "peacock", "langur"], ["parrot"], (1, 2, 0), 5, every=1500, avoid=(900, 5330, 5480, 5150, 12900))
 node("Traveller", None, instance=S.scene("traveller"), position="Vector2(5080, 896)")
 node("Front", "Node2D", metadata__depth=-.32)

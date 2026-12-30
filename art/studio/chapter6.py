@@ -10,7 +10,7 @@ import wild
 OUT = f"{ROOT}/game/assets/environment/chapter6"
 C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 15000, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
 C.LAND = [[(-300, 900), (900, 912), (2100, 896), (3200, 904), (3900, 900, 1)], [(5600, 900, 1), (5900, 902), (6140, 900, 1), (6150, 1210, 1), (6450, 1210, 1), (6460, 900, 1), (7300, 906), (8250, 900, 1), (8262, 1480, 1), (8900, 1490), (9438, 1480, 1), (9450, 900, 1), (10600, 908), (12000, 900), (15200, 904)]]
-C.BOTTOM, C.DEEPEST = 2300, 1800
+C.BOTTOM, C.DEEPEST, C.HANG, C.FADE = 2300, 1790, 1500, (900, 1500)          # painted as far down as the camera looks (floor_line)
 C.SOIL = [(36, 22, 16), (82, 52, 35), (134, 90, 57), (206, 152, 96)]
 C.AIR = "heart"
 C.life_at = lambda x: .8
@@ -23,15 +23,23 @@ def heart(lit):
     for q in range(16):
         t = q / 16 * 6.283 + r.normal(0, .1); x, y = 450 + 420 * math.cos(t), 450 + 440 * math.sin(t); m = (450 + 270 * math.cos(t + .5), 450 + 300 * math.sin(t + .5)); L.tube([(x * 1.06 - 27, y * 1.06 - 27), m, (450 + 150 * math.cos(t + 1.3), 450 + 210 * math.sin(t + 1.3))], [7, r.uniform(38, 58), 14], wild.SAL, q, 6, .1, plates=1.2)
     if lit: a.dot(450, 450, 300, (255, 196, 110), .30, blur=90); a.dot(450, 450, 180, (255, 214, 140), .5, blur=50)
-    a.over(L.brushed(density=.7)); P = spline([(450, 190), (560, 280), (606, 440), (560, 610), (450, 716), (340, 610), (294, 440), (340, 280)]); a.fill(P, (40, 28, 22)); a.c.save(); a.c.clipPath(kit.to_path(P), True)
-    for i in range(9):
-        y = 220 + i * 58
+    a.over(L.brushed(density=.7)); P = spline([(450, 190), (560, 280), (606, 440), (560, 610), (450, 716), (340, 610), (294, 440), (340, 280)]); a.fill(P, (36, 24, 18)); a.c.save(); a.c.clipPath(kit.to_path(P), True)
+    if lit: a.dot(450, 450, 210, (255, 176, 84), .9, blur=60)
+    warm, cold = ((214, 150, 84), (92, 46, 26)) if lit else ((150, 106, 70), (58, 38, 28))
+    for i in range(10):                                                              # plates of old wood, each with its own light: a round body, lit from above on the right
+        y = 200 + i * 56
         for j in range(-3, 4):
-            x = 450 + (j + (i % 2) * .5) * 78; q = 1 - ((x - 450) / 170) ** 2 * .5; S = spline([(x, y - 36), (x + 36, y + 2), (x, y + 44), (x - 36, y + 2)]); a.fill(S, np.array((112, 84, 58)) * (.62 + .5 * q) if not lit else np.array((150, 108, 66)) * (.7 + .5 * q)); a.line(S, (255, 206, 128) if lit else (30, 22, 18), 7 if lit else 6, .95, closed=True)
-            [a.dot(x + dx, y + 4 + dy, 3.6, (232, 206, 150) if lit else (150, 126, 92), .8) for dx, dy in ((0, -12), (-9, 2), (9, 2), (0, 16))]
-    a.brush(spline([(350, 250), (310, 440), (350, 640)], False), [20, 70, 20], (14, 10, 12), .5, blur=20); a.c.restore()
-    for q in range(5): t = -2.4 + q * 1.15; a.brush(spline([(450 + 330 * math.cos(t), 450 + 350 * math.sin(t)), (450 + 190 * math.cos(t + .4), 450 + 250 * math.sin(t + .4)), (450 + 60 * math.cos(t + 1.2), 450 + 190 * math.sin(t + 1.2))], False), [4, 30, 6], (46, 37, 31))
-    return a, {}
+            x = 450 + (j + (i % 2) * .5) * 76; u = (x - 440) / 165; b = max(0., 1 - (u - .28) ** 2 * .95) * (1.08 - .42 * (y - 190) / 520); c = np.array(cold) + (np.array(warm) - np.array(cold)) * np.clip(b, 0, 1); hw = 33 * math.sqrt(max(.12, 1 - min(.98, abs(u)) ** 2 * .7))
+            S_ = spline([(x, y - 34), (x + hw, y + 2), (x, y + 42), (x - hw, y + 2)]); a.fill(S_, c * .72); a.c.save(); a.c.clipPath(kit.to_path(S_), True)
+            for q in range(26):                                                      # strokes along the grain
+                v = r.uniform(-34, 40); xx = x + r.uniform(-hw, hw); k = 1.12 - .010 * (v + 34) + r.normal(0, .10); a.brush(np.array([[xx - 3, y + v - 13], [xx + r.normal(0, 3), y + v + 13]]), [2, r.uniform(4, 9), 1.5], np.clip(c * k, 0, 255), .62)
+            a.brush(np.array([[x - hw * .7, y - 6], [x, y - 28], [x + hw * .8, y - 5]]), [1.5, 5, 1.5], np.clip(c * 1.5 + 14, 0, 255), .55); a.brush(np.array([[x - hw * .8, y + 10], [x, y + 37], [x + hw * .8, y + 10]]), [2, 9, 2], (20, 12, 10), .5); a.c.restore()
+            if lit: a.line(S_, (255, 214, 138), 5, .85, closed=True)
+            [a.dot(x + dx, y + 4 + dy, 3.2, (250, 222, 160) if lit else np.clip(c * 1.35, 0, 255), .75) for dx, dy in ((0, -11), (-8, 2), (8, 2), (0, 15))]
+    a.brush(spline([(330, 250), (296, 440), (336, 650)], False), [30, 92, 30], (12, 8, 10), .62, blur=22); a.brush(spline([(380, 700), (450, 716), (530, 690)], False), [30, 70, 30], (12, 8, 10), .55, blur=20); a.brush(spline([(500, 238), (572, 330), (590, 430)], False), [4, 13, 4], (255, 214, 150), .20, blur=6); a.c.restore()
+    F = Layer(w, h)                                                                  # and the roots that hold it, over it
+    for q in range(5): t = -2.4 + q * 1.15; F.tube([(450 + 330 * math.cos(t), 450 + 350 * math.sin(t)), (450 + 190 * math.cos(t + .4), 450 + 250 * math.sin(t + .4)), (450 + 60 * math.cos(t + 1.2), 450 + 190 * math.sin(t + 1.2))], [6, 32, 7], wild.SAL, 20 + q, 6, .25, plates=1.1)
+    a.over(F.brushed(density=.75)); return a, {}
 
 
 def pan():
@@ -65,7 +73,47 @@ def limb():
     return a, dict(top=62)
 
 
-JOBS = {"limb": (limb,), **{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "heart_asleep": (heart, 0), "heart_awake": (heart, 1), "pan": (pan,), "beam": (beam,), "inner_0": (inner, 0), "inner_1": (inner, 1), "perch_0": (perch, 0), "perch_1": (perch, 1)}
+def cloud(k):
+    """A bank of cloud in dry brush, light from below on the right, as at sunrise. Grey-white: the air of the hour gives it its colour."""
+    w, h = 1500, 520; a = Art(w, h); r = RG(70 + k); n = (9, 7, 11)[k]
+    puffs = sorted(((r.uniform(.10, .90) * w, h * (.52 + .16 * math.sin(q * 1.7 + k)) + r.normal(0, 26), r.uniform(60, 150)) for q in range(n * 3)), key=lambda q: q[1])
+    for x, y, s in puffs:
+        s *= .35 + .65 * math.sin(math.pi * x / w)
+        for q in range(34):
+            t = r.uniform(0, 6.283); d = s * math.sqrt(r.random()); X, Y = x + d * 1.5 * math.cos(t), y + d * .62 * math.sin(t); up = -math.sin(t) * d / s; L_ = r.uniform(26, 80); v = 188 + 40 * (-up) * .6 + 26 * (X / w - .5) + r.normal(0, 9)
+            a.brush(spline([(X - L_, Y + r.normal(0, 6)), (X, Y - 5), (X + L_, Y + r.normal(0, 6))], False), [2, r.uniform(9, 26), 2], np.clip(np.array([v * 1.02, v * .985, v * .95]), 0, 255), .34)
+    for q in range(26): x = r.uniform(.1, .85) * w; y = h * .74 + r.normal(0, 22); a.brush(np.array([[x, y], [x + r.uniform(60, 220), y + r.normal(0, 8)]]), [1.5, 7, 1.5], (255, 246, 226), .30)
+    yy = np.linspace(0, 1, h)[:, None]; xx = np.linspace(0, 1, w)[None]; fade = np.clip(np.sin(np.pi * xx) * 2.4, 0, 1) * np.clip(np.sin(np.pi * yy) * 1.7, 0, 1); a.px[:] = (a.px * fade[..., None]).astype(np.uint8); return a, {}
+
+
+def pipe(front):
+    """A hollow root: four strands grown round an empty place, with gaps to look in through. What is inside is drawn between the back and the front."""
+    L = Layer(320, 1480); Y = np.linspace(1500, -30, 13)
+    for q in ((0, 2) if front else (1, 3)):
+        ph = q * math.pi / 2; X = 160 + 84 * np.sin(Y / 236 + ph) + 7 * np.sin(Y / 61 + q); keep = [(float(x), float(y)) for x, y in zip(X, Y)]; L.tube(keep, [58 - 14 * abs(i / 12 - .5) + (26 if i < 2 else 0) for i in range(13)], wild.SAL, 40 + q, 9, .3, plates=1.2)
+    a = L.brushed(density=.75)
+    if front:
+        for q in range(9): x, y = 60 + (q * 83) % 210, 90 + q * 156; wild.spray(a, [(x, y), (x + 8, y + 44), (x - 6, y + 84)], 4, 20, wild.LEAF_, q, 0, 7)
+    else: a.px[..., :3] = (a.px[..., :3] * .58).astype(np.uint8)
+    return a, {}
+
+
+def knot():
+    """Where two roots have grown through the hollow one and closed it."""
+    L = Layer(560, 260); L.tube([(10, 170), (150, 126), (290, 134), (420, 96), (550, 60)], [30, 66, 88, 62, 24], wild.SAL, 51, 8, .3, plates=1.3); L.tube([(20, 60), (150, 100), (280, 128), (410, 150), (548, 196)], [22, 52, 82, 58, 28], wild.SAL, 52, 8, .3, plates=1.3); a = G_.small_bark(L.brushed(density=.8), [(10, 170), (150, 126), (290, 134), (420, 96), (550, 60)], [30, 66, 88, 62, 24], (.3, .5, .7), 2, 9)
+    for q in range(6): x = 90 + q * 74; wild.spray(a, [(x, 150), (x + 6, 196), (x - 6, 226)], 4, 19, wild.LEAF_, q, 0, 7)
+    return a, {}
+
+
+def seed(on):
+    """A seed with a wing, pale; and warm, once it has been where the veins meet."""
+    a = Art(160, 160); c = ((196, 214, 226), (255, 206, 112))[on]; kit.halo_glow(a, 80, 84, 66, ((150, 190, 230), (255, 176, 80))[on], .42)
+    a.fill(spline([(76, 92), (70, 60), (84, 26), (116, 10), (138, 20), (128, 48), (104, 74)]), tuple(int(v * .88) for v in c), .92); [a.line(spline([(80, 88), (84 + q * 9, 56 - q * 4), (104 + q * 13, 20 + q * 7)], False), (255, 255, 255), 2.2, .75) for q in (0, 1, 2)]
+    a.fill(spline([(64, 82), (86, 80), (98, 98), (90, 118), (70, 122), (56, 106)]), c); a.fill(spline([(70, 90), (84, 90), (88, 102), (78, 112), (66, 104)]), (255, 252, 238), .9)
+    return a, {}
+
+
+JOBS = {"pipe_0": (pipe, 0), "pipe_1": (pipe, 1), "knot": (knot,), "seed_0": (seed, 0), "seed_1": (seed, 1), "limb": (limb,), **{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "cloud_0": (cloud, 0), "cloud_1": (cloud, 1), "cloud_2": (cloud, 2), "heart_asleep": (heart, 0), "heart_awake": (heart, 1), "pan": (pan,), "beam": (beam,), "inner_0": (inner, 0), "inner_1": (inner, 1), "perch_0": (perch, 0), "perch_1": (perch, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}

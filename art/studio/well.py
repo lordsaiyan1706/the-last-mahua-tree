@@ -12,7 +12,7 @@ C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 14300, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
 #         the lamp's ledge, the garden, the rim, three great steps, the floor, the wheel's ledge, the far rim
 C.LAND = [[(-300, 284), (1200, 280), (2500, 280, 1), (2512, 900, 1), (3600, 906), (5000, 898), (5700, 900, 1), (5712, 1150, 1), (6100, 1150, 1), (6112, 1400, 1), (6500, 1400, 1), (6512, 1650, 1), (6900, 1650, 1), (6912, 1900, 1),
            (7800, 1904), (8688, 1900, 1), (8700, 1440, 1), (8958, 1440, 1), (8970, 900, 1), (10400, 904), (12200, 898), (14600, 902)]]
-C.BOTTOM, C.DEEPEST = 2900, 2500
+C.BOTTOM, C.DEEPEST, C.HANG, C.FADE = 2900, 2240, 1500, (900, 1500)          # painted as far down as the camera looks (floor_line)
 C.AIR = "ruin"
 C.life_at = lambda x: .85
 

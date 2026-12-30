@@ -9,12 +9,12 @@ import chapter1 as C
 from chapter1 import *
 import wild, village as V
 OUT = f"{ROOT}/game/assets/environment/chapter5"
-C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 25600, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
+C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 30720, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
 C.LAND = [[(-300, 700), (900, 706), (1700, 694), (2300, 690, 1)],
           [(3650, 690, 1), (4300, 698), (5050, 690, 1), (5062, 1180, 1), (5500, 1190), (5998, 1180, 1), (6010, 420, 1), (6500, 424), (7288, 420, 1), (7300, -240, 1), (7800, -236), (8320, -240, 1)],
-          [(11080, 240, 1), (12000, 250), (13500, 238), (15200, 250), (17000, 246), (18700, 240, 1)],
-          [(20040, 240, 1), (20800, 246), (21160, 240, 1)], [(21640, 300, 1), (22600, 320), (24000, 316), (26000, 320)]]
-C.BOTTOM, C.DEEPEST = 2000, 1500
+          [(11080, 240, 1), (12000, 250), (13500, 238), (15200, 250), (16300, 236), (17400, 252), (18500, 240), (19700, 250), (22120, 246), (23820, 240, 1)],          # from 15350 to 20470: where the Watcher comes back (0.33)
+          [(25160, 240, 1), (25920, 246), (26280, 240, 1)], [(26760, 300, 1), (27720, 320), (29120, 316), (31120, 320)]]
+C.BOTTOM, C.DEEPEST, C.HANG, C.FADE = 2000, 1570, 1500, (900, 1500)          # painted as far down as the camera looks (floor_line)
 C.SOIL = [(38, 22, 16), (88, 54, 38), (142, 94, 62), (212, 158, 104)]
 C.AIR = "ruin"
 C.life_at = lambda x: .8
@@ -137,7 +137,55 @@ def hut(k):
     wild.leaves(a, 330, 210, 170, 40, 150, 20, wild.LEAF_, k); [wild.spray(a, [(280 + q * 50, 220), (284 + q * 50, 300), (270 + q * 54, 360 + 40 * (q % 2))], 5, 22, wild.LEAF_, q, 0, 9) for q in range(6)]; return a, dict(foot=g)
 
 
-JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "gateway_then": (gateway, 1), "gateway_now": (gateway, 0), "span_then": (span, 1), "span_now": (span, 0), "slab_then": (slab, 0), "slab_now": (slab, 1), **{f"pillar_{k}": (pillar, k) for k in range(3)}, "cube": (cube,), "roots_on": (roots_on,), "plate": (plate,), "door": (door,), "hut_0": (hut, 0), "hut_1": (hut, 1)}
+def keep(k):
+    """A wall right across the way, with no door in it. 0: as it was. 1: as it is, split and leaning. 2: after something far heavier than she is has put a foot through it."""
+    w, h, g = 620, 930, 900; a = Art(w, h); r = RG(60 + k)
+    if k < 2:
+        for i in range(14):
+            y = g - 62 * (i + 1); course(a, 96 + (i % 2) * 5 + (0 if k == 0 else r.uniform(-7, 9)), y, 420 - (i % 2) * 8, 62, 5, i + 200, .12 if k == 0 else .8)
+        if k == 0: [marks(a, 116, 504, g - 62 * q + 30, j) for j, q in enumerate((4, 8, 12))]
+        else:
+            [marks(a, 116, 504, g - 62 * q + 30, j, al=.34) for j, q in enumerate((4, 8, 12))]
+            for P in ([(330, 40), (296, 190), (352, 330), (300, 480), (344, 640), (310, 880)], [(352, 330), (430, 410), (452, 520)], [(300, 480), (206, 560), (190, 690)], [(296, 190), (210, 236), (170, 330)]): a.brush(spline(P, False), [5, 17, 12, 15, 4], (26, 15, 13)); a.brush(spline([(x + 7, y + 2) for x, y in P], False), [2, 4, 3, 2], (226, 176, 118), .55)
+            for q in range(5): wild.spray(a, [(140 + q * 84, 44), (136 + q * 86, 120), (150 + q * 84, 180 + 60 * (q % 3))], 5, 22, wild.LEAF_, q, 0, 8)
+            wild.leaves(a, 310, 46, 200, 26, 90, 19, wild.LEAF_, 5)
+    else:
+        for i in range(14):
+            y = g - 62 * (i + 1); left = 118 - 7 * i + r.uniform(-14, 14) if i < 9 else 0; right = 104 - 9 * i + r.uniform(-12, 12) if i < 7 else 0
+            if left > 44: course(a, 92, y, left, 62, 1, i + 200, .75)
+            if right > 40: course(a, 520 - right, y, right, 62, 1, i + 260, .75)
+        for q in range(26): side = -1 if q % 2 else 1; x = 306 + side * r.uniform(120, 262); block(a, x - 34, g - 26 - r.uniform(0, 26), r.uniform(44, 82), r.uniform(26, 40), 700 + q, SAND, .9, r.normal(0, .4))
+        for q in range(16): x = r.uniform(170, 450); block(a, x, g - 12, r.uniform(20, 40), r.uniform(12, 18), 760 + q, SAND, .9, r.normal(0, .3))
+    return a, dict(foot=g)
+
+
+def seen(k):
+    """Painted slabs. 0: a lamp somebody keeps then, and what comes to it now. 1: the lamp by a wall, and what is left of the wall. Then is gold, now is cool, as in the game."""
+    w, h = 560, 400; a = Art(w, h); Q = __import__("heroine"); Q.Study.on(a, seed=k * 7 + 41).form([(20, 384), (12, 250), (24, 120), (60, 86), (180, 80), (330, 70), (470, 84), (526, 102), (546, 200), (540, 384)], G_.C_[("clay", "brown")[k]], 60, size=.8, rim=1, contour=1.2); m = Art(w, h); g = 334; W_, Y_, R_, B_ = G_.WHITE, G_.YELLOW, G_.RED, G_.BLACK
+    left = np.array([[62, 146], [276, 146], [276, 338], [62, 338]]); m.fill(left if k == 0 else left, (206, 142, 48) if k == 0 else (44, 74, 92), .95); m.fill(left + (226, 0), (44, 74, 92), .95); G_.border(m, 58, 508, 116, 24, 0); G_.border(m, 58, 508, 340, 18, 1)
+    def lamp(x, on):
+        if on: [m.dot(x, 262, q, (250, 190, 90), .24) for q in (50, 36, 24)]
+        m.brush(np.array([[x, g], [x, 286]]), [9, 7], (92, 52, 34)); m.fill(np.array([[x - 22, 274], [x + 22, 274], [x + 12, 290], [x - 12, 290]]), (150, 84, 48)); G_.row(m, np.array([[x - 14, 281], [x + 14, 281]]), "dot", W_, 2, 7)
+        if on: m.fill(spline([(x - 9, 272), (x, 240, 1), (x + 9, 272)]), Y_)
+    def girl(x, way): m.fill(np.array([[x - 11, g], [x + 11, g], [x + 5, g - 34], [x - 5, g - 34]]), R_); m.dot(x, g - 42, 8, B_); m.brush(np.array([[x, g - 28], [x + 20 * way, g - 36]]), [4, 3], B_)
+    def tall(x, to, foot=None):                                                         # three legs, a long back, a head that hangs over the light
+        hip = np.array([x, 192.0])
+        for i, fx in enumerate((x - 38, x + 6, foot if foot else x + 46)): knee = (hip + (fx, g)) / 2 + (-14 + 14 * i, -34); m.brush(np.array([hip, knee, (fx, g)]), [8, 7, 4], (214, 204, 184)); G_.row(m, np.array([hip, knee, (fx, g)]), "dash", (52, 34, 28), 1.6, 9, i)
+        m.brush(np.array([(x - 26, 192), (x + 26, 186)]), [15, 13], (214, 204, 184)); m.brush(spline([(x + (18 if to > x else -18), 188), ((x + to) / 2, 172), (to, 204)], False), [8, 7, 9], (214, 204, 184)); m.dot(to, 208, 7, W_)
+        m.fill(np.array([[to - 4, 212], [to + 4, 212], [to + 30, g], [to - 30, g]]), (236, 240, 214), .26)
+    if k == 0: lamp(200, 1); girl(150, 1); lamp(336, 1); tall(424, 336); girl(484, 1)
+    else:
+        for x in (232, 458): 
+            for j in range(9):
+                y = g - 18 * (j + 1)
+                if x == 458 and 0 <= j < 6: continue
+                m.fill(np.array([[x - 18, y], [x + 18, y], [x + 18, y + 15], [x - 18, y + 15]]), (190, 146, 100))
+        m.brush(np.array([(234, 178), (226, 220), (238, 262), (228, g)]), [3, 5, 4, 3], (40, 24, 20)); lamp(176, 1); girl(98, 1); lamp(356, 1); tall(372, 352, 458)
+        [m.fill(np.array([[446 + q * 9, g], [452 + q * 9, g - 9], [458 + q * 9, g]]), (190, 146, 100)) for q in range(-2, 5)]
+    G_.lay(a, m, .98, .28, 60 + k, floor=.78); [foliage(a, [(x, 90 + 6 * math.sin(x), 20, 8)], 15, LEAF_GREEN if x % 3 else LEAF_GOLD, x, 1, heart=0) for x in range(40, 530, 26)]; rooted(a, 372, k + 5); return a, dict(foot=372)
+
+
+JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "gateway_then": (gateway, 1), "gateway_now": (gateway, 0), "span_then": (span, 1), "span_now": (span, 0), "slab_then": (slab, 0), "slab_now": (slab, 1), **{f"pillar_{k}": (pillar, k) for k in range(3)}, "cube": (cube,), "roots_on": (roots_on,), "plate": (plate,), "door": (door,), "hut_0": (hut, 0), "hut_1": (hut, 1), **{f"keep_{k}": (keep, k) for k in range(3)}, "seen_0": (seen, 0), "seen_1": (seen, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}

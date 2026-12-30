@@ -3,7 +3,7 @@ extends "res://src/wall_set.gd"
 ## The opening, played by the game itself and timed to its music (seconds in brackets):
 ## a painted wall [0], the old woman and her empty corner [11.5], the village at its morning's work [21], the great Mahua in bloom [47],
 ## its fading [58], her brush, lying still [62], what that does to the village [66], and a petal, carried over everything the player is
-## about to cross, to the girl's hand [92 to 114]. The teller says it is the tree's. Any jump, touch or pause skips it.
+## about to cross, to the girl's hand [92 to 114]. The teller says it is the tree's. Holding jump, touch, pause or the screen skips it.
 
 const HERE := Vector2(40000, 0)          # the village stands far off the map
 const DAWN := {near = Color("ffd68c"), away = Color("7d7a4a"), shade = Color(0.86, 0.80, 0.70), sun = Vector2(0.74, 0.20), zoom = 1.0, lift = 0.0}
@@ -11,12 +11,13 @@ const DULL := {near = Color("bdb8ac"), away = Color("666b70"), shade = Color(0.7
 const TREE_AT := 47.4
 const EMPTY_AT := 66.2
 const FLIGHT_AT := 92.2
-const TREE := Vector2(21700, 724)
-const PATH := [Vector2(21560, 40), Vector2(20900, 330), Vector2(20000, 400), Vector2(19000, 380), Vector2(17900, 470), Vector2(16500, 700), Vector2(15400, 560), Vector2(14450, 360), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
+const TREE := Vector2(28868, 724)
+const PATH := [Vector2(28728, 40), Vector2(28068, 330), Vector2(27168, 400), Vector2(26168, 380), Vector2(25068, 470), Vector2(23668, 700), Vector2(22568, 560), Vector2(21618, 360), Vector2(19600, 60), Vector2(17600, -200), Vector2(15600, -220), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
 	Vector2(8300, 520), Vector2(7200, 380), Vector2(6200, 260), Vector2(5200, 320), Vector2(4400, 660), Vector2(3500, 780), Vector2(2400, 940), Vector2(1500, 1000), Vector2(780, 1060)]
 const FLIGHT := 15.6                     # seconds
 var _way := Curve2D.new()
 var _running := false
+var _waiting := true                     # the word about headphones comes first: no time passes, nothing sounds
 
 
 func play(chapter: Node) -> void:
@@ -38,13 +39,19 @@ func play(chapter: Node) -> void:
 	_light.position = PATH[0]
 	_deer = Sprite2D.new()
 	_deer.texture = load("res://assets/environment/chapter1/deer.webp")
-	_deer.hframes = 3
-	_deer.vframes = 3
+	_deer.hframes = 5
+	_deer.vframes = 5
 	_deer.centered = false
 	_deer.offset = Vector2(-180, -272)
-	_deer.position = Vector2(21180, world.on_land(21180) + 3.0)
+	_deer.position = Vector2(28348, world.on_land(28348) + 3.0)
 	add_child(_deer)
 	_place(true, Vector2(13420, 760), 1.24, DAWN)
+	var word := CanvasLayer.new()
+	word.set_script(load("res://src/headphones.gd"))
+	add_child(word)
+	await word.show_it()
+	word.queue_free()                                              # black gives way to black
+	_waiting = false
 	_script()
 
 
@@ -79,12 +86,12 @@ func _script() -> void:
 
 	# ---- a wall is being painted
 	page.fade(0.0, 1.8)
-	page.may_skip(true)
 	_grow(^"Deer", 4.2)
 	_tween(self, ^"_look", Vector2(13100, 566), 9.4)
 	_tween(self, ^"_zoom", 0.80, 9.4)
 	await _until(1.4)
 	if _over: return
+	page.may_skip(true)                                            # not on the black: the first picture comes alone
 	_tell("0", "In the villages at the forest's edge, every wall told a story.", 4.6)
 	_grow(^"Tree", 4.0)
 	await _until(3.6)
@@ -145,8 +152,8 @@ func _script() -> void:
 	if _over: return
 
 	# ---- the great tree
-	_place(false, Vector2(21560, 20), 1.5)
-	_tween(self, ^"_look", Vector2(21560, 330), 10.0)
+	_place(false, Vector2(28728, 20), 1.5)
+	_tween(self, ^"_look", Vector2(28728, 330), 10.0)
 	_tween(self, ^"_zoom", 0.60, 10.0)
 	world.get_node(^"Petal").set(&"one_shot", false)
 	world.get_node(^"Petal").set(&"emitting", true)
@@ -167,7 +174,7 @@ func _script() -> void:
 	_tell("4", "Then, one morning, it stopped.", 3.2)
 	Sound.play(&"hooves", 0.6)
 	_running = true
-	_tween(_deer, ^"position:x", 19700.0, 2.6)
+	_tween(_deer, ^"position:x", 26868.0, 2.6)
 	_deer.flip_h = true
 	_deer.offset.x = -179.0
 	await _wash(Color(0.42, 0.44, 0.50), 62.4)
@@ -180,7 +187,7 @@ func _script() -> void:
 	(_girl.get_parent() as Node2D).position.x = 470.0
 	_girl.feeling = &"tired"
 	night = 0.50
-	Sound.bed(&"forest", 0.0)
+	Sound.bed(&"air_dawn", 0.0)
 	_petal_home = WALL + Vector2(742, FLOOR - 92.0)            # on the rim of her bowl, not yet alight
 	_petal_at(_petal_home)
 	_petal.modulate = Color(0.80, 0.74, 0.62, 1.0)
@@ -306,9 +313,9 @@ func _set_petal(at: Vector2) -> void: _petal_at(at)
 
 ## Drives the chapter's picture while the opening plays.
 func frame(delta: float) -> void:
-	_time += delta
+	if not _waiting: _time += delta
 	world.page.hint = &""
-	if _running: _deer.frame = 4 + int(_time * 9.0) % 5
+	if _running: _deer.frame = 4 + int(fposmod(-_deer.position.x / 440.0, 1.0) * 12.0) % 12
 	var goal := _look
 	if _follow: _look = _look.lerp(_petal.position + Vector2(-190, 30), 1.0 - exp(-4.0 * delta)); goal = _look
 	world.focus = goal
@@ -323,8 +330,10 @@ func frame(delta: float) -> void:
 		camera.position = Vector2(clampf(goal.x, half.x, world.width - half.x), minf(goal.y, world.floor_line - half.y))
 	world._shake = move_toward(world._shake, 0.0, world._shake_fade * delta)
 	camera.offset = Vector2(sin(_time * 71.0), sin(_time * 93.0)) * world._shake
-	Sound.bed(&"forest", 0.5 if _time < 57.4 or (not _away and camera.position.x < 7000.0) else 0.0)
-	Sound.bed(&"lonely", 0.35 if _time > 60.0 and camera.position.x > 8000.0 else 0.0)
+	if _waiting: world._follow_air(); world.update_air(); return
+	var alone := 1.0 if Sound.music_on else 1.7                       # without music the air carries the scene
+	Sound.bed(&"air_dawn", alone * 0.36 if _time < 57.4 or (not _away and camera.position.x < 7000.0) else 0.0)
+	Sound.bed(&"air_pale", alone * 0.32 if _time > 60.0 and camera.position.x > 8000.0 else 0.0)
 	world._follow_air()
 	world.update_air()
 
@@ -334,6 +343,7 @@ func _title() -> void: world.page.title("The Last Mahua Tree", "Chapter One:  Th
 
 func _finish() -> void:
 	Sound.bed(&"breath", 0.0)
+	if world.traveller != null: Sound.bed(&"air_pale", 0.0)
 	MahuaTree.show_life(world.get_node(^"Path/Mahua"), 0.0)
 	world.get_node(^"Petal").set(&"emitting", false)
 	world.get_node(^"Petal").set(&"one_shot", true)

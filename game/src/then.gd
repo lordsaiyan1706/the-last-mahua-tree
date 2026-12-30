@@ -12,9 +12,15 @@ func _ready() -> void:
 	for c in get_children(): if c is CanvasItem and not c is CollisionShape2D and not c is CollisionPolygon2D: _art.append(c)
 
 
+## metadata/after: only once something has been done. metadata/until: only as long as it has not.
+func _not_here() -> bool:
+	if world == null: return false
+	return has_meta(&"after") and not world.call(&"done", StringName(get_meta(&"after"))) or has_meta(&"until") and world.call(&"done", StringName(get_meta(&"until")))
+
+
 ## 0..1: how much of it is here.
 func here() -> float:
-	if has_meta(&"after") and world != null and not world.call(&"done", StringName(get_meta(&"after"))): return 0.0
+	if _not_here(): return 0.0
 	var p: float = world.get(&"past") if world != null else 0.0
 	return p if get_meta(&"then", false) else 1.0 - p
 
@@ -29,12 +35,13 @@ func _physics_process(_delta: float) -> void:
 func _process(_delta: float) -> void:
 	var h := smoothstep(0.15, 0.85, here())
 	var ghost := 0.10 + 0.035 * sin(Time.get_ticks_msec() * 0.0013 + position.x)
-	if has_meta(&"after") and not world.call(&"done", StringName(get_meta(&"after"))): ghost = 0.0
+	if _not_here(): ghost = 0.0
 	for a in _art: a.modulate.a = lerpf(ghost if get_meta(&"then", false) else ghost * 0.4, 1.0, h)
 
 
 ## Would she be inside it if it were solid?
 func holds(at: Vector2) -> bool:
+	if _not_here(): return false
 	if collision_layer == 2: return false                      # only stones mind it
 	for c in get_children():
 		if c is CollisionShape2D and c.shape is RectangleShape2D:

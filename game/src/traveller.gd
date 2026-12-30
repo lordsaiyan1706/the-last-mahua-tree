@@ -44,6 +44,8 @@ signal leapt                            # a second jump, in the air
 signal flung
 
 var facing := 1.0
+var resting := false                    # sits on the ground, at the end
+var lead := 0.0                         # while she is held, a scene may walk her: -1..1
 var held := false                       # story moments: she stands and ignores input
 var pushing := false
 var scarf_awake := false                # once woken, holding jump in the air opens the scarf
@@ -93,6 +95,7 @@ var _early := 0.0
 var _regrab := 0.0
 var _hop := 0.0                         # carrying her over the top of a vine
 var _pushed := 0.0
+var _push_pace := 1.0
 var _sprung := false                    # thrown up by a mushroom: letting go of jump must not cut it short
 
 @onready var puppet: TravellerPuppet = $Puppet
@@ -104,7 +107,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var wish := 0.0 if held else Input.get_axis(&"move_left", &"move_right")
+	var wish := lead if held else Input.get_axis(&"move_left", &"move_right")
 	var up := 0.0 if held else Input.get_axis(&"move_down", &"move_up")
 	_early = early_jump if Input.is_action_just_pressed(&"jump") and not held else maxf(0.0, _early - delta)
 	_hop = maxf(0.0, _hop - delta)
@@ -276,7 +279,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 	if gliding and not before: opened.emit()
 
 	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed * lightness)
-	if pushing: goal = wish * PUSH_SPEED
+	if pushing: goal = wish * PUSH_SPEED * _push_pace
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed
 	if not grounded: for w in gusts: goal += (w as Gust).force() * (1.0 if gliding else 0.45)
@@ -335,11 +338,12 @@ func _move(delta: float, wish: float, up: float) -> void:
 			var hit := get_slide_collision(i)
 			var other := hit.get_collider()
 			if other is PushStone and hit.get_normal().x * wish < -0.7:
-				(other as PushStone).push(signf(wish) * PUSH_SPEED)
+				_push_pace = (other as PushStone).pace
+				(other as PushStone).push(signf(wish) * PUSH_SPEED * _push_pace)
 				_pushed = 0.12
-				velocity.x = signf(wish) * PUSH_SPEED
+				velocity.x = signf(wish) * PUSH_SPEED * _push_pace
 	if climbable != null and _regrab <= 0.0 and up > 0.4 and interacting <= 0.0: _grab()
-	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
+	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
 
 
 const PUSH_SPEED := 105.0

@@ -5,7 +5,7 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 
 ![Chapter 1, painted in gouache, in the engine](art/concepts/evolution/gouache.webp)
 
-**Status (28 Dec 2026):** playable from the title screen to the end, six chapters with [The Water Stairs](docs/THE_WATER_STAIRS.md), [The Night Garden](docs/THE_NIGHT_GARDEN.md) and [The Stepped Well](docs/THE_STEPPED_WELL.md), on Mac, [Windows](docs/WINDOWS.md), Linux and [Android](docs/ANDROID.md). Every place, creature and character is painted in one style: see the [art direction](docs/ART_DIRECTION.md) and the [asset library](docs/ASSET_LIBRARY.md).
+**Status (29 Dec 2026):** playable from the title screen to the end, six chapters with [The Lamp Road](docs/THE_LAMP_ROAD.md), [The Water Stairs](docs/THE_WATER_STAIRS.md), [The Ridge of Winds](docs/THE_RIDGE_OF_WINDS.md), [The Night Garden](docs/THE_NIGHT_GARDEN.md) and [The Stepped Well](docs/THE_STEPPED_WELL.md), on Mac, [Windows](docs/WINDOWS.md), Linux and [Android](docs/ANDROID.md). Every place, creature and character is painted in one style: see the [art direction](docs/ART_DIRECTION.md) and the [asset library](docs/ASSET_LIBRARY.md).
 
 ## See it running
 
@@ -67,7 +67,7 @@ python3 art/studio/export_puppet.py
 ```
 
 ## Documents
-[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Chapter 5](docs/CHAPTER_5.md) · [Chapter 6](docs/CHAPTER_6.md) · [Towards a longer game](docs/LONGER_GAME.md) · [Android](docs/ANDROID.md) · [**Art direction**](docs/ART_DIRECTION.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
+[**The story**](docs/STORY.md) · [The living forest](docs/LIVING_FOREST.md) · [Demo and trailer](docs/DEMO.md) · [Chapter 1](docs/CHAPTER_1.md) · [Chapter 2](docs/CHAPTER_2.md) · [Chapter 3](docs/CHAPTER_3.md) · [Chapter 4](docs/CHAPTER_4.md) · [Chapter 5](docs/CHAPTER_5.md) · [Chapter 6](docs/CHAPTER_6.md) · [Growing the game](docs/EVOLUTION.md) · [Towards a longer game](docs/LONGER_GAME.md) · [Android](docs/ANDROID.md) · [**Art direction**](docs/ART_DIRECTION.md) · [Opening and menus](docs/OPENING_AND_MENUS.md) · [Village research](docs/VILLAGE_RESEARCH.md) ·
 [Visual evolution](docs/VISUAL_EVOLUTION.md) ·
 [The Traveller](docs/characters/TRAVELLER.md) · [Baghdev](docs/characters/BAGHDEV.md) ·
 [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Art bible](docs/ART_BIBLE.md) · [Asset register](docs/ASSET_REGISTER.md) ·

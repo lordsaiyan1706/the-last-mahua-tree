@@ -225,31 +225,114 @@ func _play() -> void:
 			await run(x, [], 6.0)
 			seen = maxf(seen, game.watcher.alarm)
 		await check(game.light_index == 6, "crossed the field unseen (alarm at most %.2f)" % seen)
-	if part in ["", "tank", "tree", "slabs", "watcher", "stone"]:
-		await run(15500)
+	if part in ["", "tank", "tree", "slabs", "watcher", "lamps"]:
+		await _lamps(part == "lamps" and "--cheat" in OS.get_cmdline_user_args())
+	if part in ["", "tank", "tree", "slabs", "watcher", "lamps", "stone"]:
+		await run(20620)
 		for i in 3:
 			await rested()
 			await remember()
-			await run(17100.0, [], 5.4)
+			await run(22220.0, [], 5.4)
 			if game.door_open: break
 			await remember(false)
 			await run(she.position.x - 60.0)
 		await check(game.door_open, "pushed the stone while nothing held it, in %d goes" % game.get_node(^"Cube").position.x)
 		await settle()
 		await remember(false)
-		await leap(she.position.x + 10.0, 16800.0, true)
+		await leap(she.position.x + 10.0, 21920.0, true)
 		await fight(700.0)
-		await run(17480)
-		await check(game.light_index == 7, "through the door, to the light before the chase")
+		await run(22600)
+		await check(game.light_index == 9, "through the door, to the light before the chase")
 	await rested()
 	await _run_for_it()
-	await check(game.light_index == 8 and not game.fade.running, "outran the Fade through both times")
-	await run(23800)
+	await check(game.light_index == 10 and not game.fade.running, "outran the Fade through both times")
+	await run(28920)
 	await touch()
-	await until(func() -> bool: return not game.busy, 25.0)
-	await check(game.finished, "the patterns came back")
+	await until(func() -> bool: return game.shown and not game.busy, 40.0)
+	await check(game.shown and not game.finished, "the patterns came back, and one more by itself")
+	await run(30060)
+	await touch()
+	await until(func() -> bool: return game.finished and not game.busy, 25.0)
+	await check(game.finished, "she laid her hand on the last corner")
 	print("chapter ok   %d s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
 	get_tree().quit()
+
+
+## Keeps the lamp at x burning, and hides at cover until the light has passed over her to it.
+func _light(x: float, cover: float) -> void:
+	await rested()
+	await run(x - 260.0 if she.position.x < x else x + 260.0)
+	await remember()
+	await run(x)
+	await touch()
+	await run(cover)
+	await remember(false)
+
+
+func _lamps(cheat: bool) -> void:
+	var w: Node = game.watcher
+	await run(15700.0)
+	await until(func() -> bool: return absf(w.beam_x - 17200.0) < 90.0, 15.0)
+	await check(absf(w.beam_x - 17200.0) < 90.0, "it stands over the open gate and stares")
+	if cheat:
+		for how: String in ["on foot", "with a rush", "from the past, at the gate"]:
+			she.place(Vector2(16580.0, game.on_land(16580.0) - 4.0))
+			await frames(80)
+			if how.begins_with("from"): await rested(); await remember()
+			Input.action_press(&"move_right")
+			var end := time + 5.0
+			var most := 0.0
+			while time < end and not game.busy:
+				if how == "with a rush" and she.position.x > 16900.0: await tap(&"dash", 1)
+				if how.begins_with("from") and she.position.x > 16800.0 and game.remembering: await tap(&"bloom", 1)
+				most = maxf(most, she.position.x)
+				await frames(1)
+			still()
+			await check(game.light_index == 6 and most < 17440.0, "nobody gets through the gate %s (as far as %d)" % [how, most])
+			await settle()
+			await until(func() -> bool: return absf(w.beam_x - 17200.0) < 90.0, 15.0)
+		# clumsy: she lights the lamp and stays beside it
+		await run(16100.0)
+		await rested()
+		await remember()
+		await touch()
+		await remember(false)
+		var caught := [false]
+		w.caught.connect(func() -> void: caught[0] = true, CONNECT_ONE_SHOT)
+		await until(func() -> bool: return caught[0], 9.0)
+		await check(caught[0], "who stays by the lamp is seen")
+		await settle()
+		await until(func() -> bool: return absf(w.beam_x - 17200.0) < 90.0, 15.0)
+	await _light(16100.0, 16580.0)
+	await until(func() -> bool: return w.beam_x < 16200.0, 9.0)
+	await check(w.beam_x < 16200.0 and game.light_index == 6, "it goes to the light, over her head")
+	await run(17640.0, [], 6.0)
+	await check(game.light_index == 7, "through the gate, behind its back")
+	await rested()
+	await run(18560.0)
+	await until(func() -> bool: return w.beam_x > 19000.0 or w.beam_x < 18000.0, 20.0)
+	await rested()
+	await remember()
+	await run(19440.0)
+	await check(she.position.x < 19480.0, "the wall is there then")
+	await touch()
+	await run(19000.0)
+	await remember(false)
+	await until(func() -> bool: return game.broken, 14.0)
+	await check(game.broken and game.light_index == 7, "it comes to the lamp, and its foot goes through the wall")
+	await settle()
+	if cheat:
+		she.place(Vector2(18560.0, game.on_land(18560.0) - 4.0))
+		await until(func() -> bool: return absf(w.beam_x - 19700.0) < 80.0, 20.0)
+		await run(20160.0, [], 4.0)
+		await check(game.light_index == 7, "nobody walks through the hole while it stares at it")
+		await settle()
+	await until(func() -> bool: return absf(w.beam_x - 19700.0) < 80.0, 20.0)
+	await run(18560.0)
+	await _light(18130.0, 18560.0)
+	await until(func() -> bool: return w.beam_x < 18200.0, 9.0)
+	await run(20160.0, [], 8.0)
+	await check(game.light_index == 8, "it goes back to the other light, and she is through the wall")
 
 
 func _up(x: float, y: float) -> void:
@@ -280,12 +363,12 @@ func _across(to: float, then: bool) -> void:
 func _run_for_it() -> void:
 	var end := time + 30.0
 	Input.action_press(&"move_right")
-	while game.light_index < 8 and time < end and not game.busy:
+	while game.light_index < 10 and time < end and not game.busy:
 		var x := she.position.x
 		if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 20 == 0: print("trace %d,%d v%d fade %d past %.1f breath %.2f light %d held %s" % [x, she.position.y, she.velocity.x, game.fade.x, game.past, game.held_breath, game.light_index, she.held])
-		if x > 17950.0 and x < 18100.0 and not game.remembering: await tap(&"bloom", 4)
-		if x > 20090.0 and x < 20250.0 and game.remembering: await tap(&"bloom", 4)
-		if x > 21110.0 and x < 21160.0 and she.is_on_floor(): Input.action_press(&"jump"); await frames(26); Input.action_release(&"jump"); await frames(3); Input.action_press(&"jump"); await frames(24); Input.action_release(&"jump")
+		if x > 23070.0 and x < 23220.0 and not game.remembering: await tap(&"bloom", 4)
+		if x > 25210.0 and x < 25370.0 and game.remembering: await tap(&"bloom", 4)
+		if x > 26230.0 and x < 26280.0 and she.is_on_floor(): Input.action_press(&"jump"); await frames(26); Input.action_release(&"jump"); await frames(3); Input.action_press(&"jump"); await frames(24); Input.action_release(&"jump")
 		await frames(1)
 	still()
 	await settle()
@@ -294,9 +377,10 @@ func _run_for_it() -> void:
 ## Starts a later part directly, for looking at one thing.
 func _from(part: String) -> void:
 	game._learn_quietly()
-	var at := {"tank": [2, 5500.0, 1170.0], "tree": [3, 6120.0, 410.0], "slabs": [4, 8000.0, -250.0], "watcher": [4, 11130.0, 230.0], "stone": [6, 15180.0, 240.0], "chase": [7, 17480.0, 230.0]}[part] as Array
+	var at := {"tank": [2, 5500.0, 1170.0], "tree": [3, 6120.0, 410.0], "slabs": [4, 8000.0, -250.0], "watcher": [4, 11130.0, 230.0], "lamps": [6, 15180.0, 240.0], "stone": [8, 20300.0, 240.0], "chase": [9, 22600.0, 230.0]}[part] as Array
 	game.light_index = at[0]
 	if part != "tank" and part != "tree": game.tended = true
+	if part in ["stone", "chase"]: game.broken = true
 	if part == "chase": game.door_open = true; game._settle()
 	she.place(Vector2(at[1], at[2]))
 	game.settle_camera()

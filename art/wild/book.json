@@ -1,0 +1,233 @@
+[
+ {
+  "file": "peafowl_326637676.mp3",
+  "species": "Pavo cristatus",
+  "english": "Indian Peafowl",
+  "recorded_by": "Ram Dayal Vaishnav",
+  "licence": "CC BY 4.0",
+  "region": "Telangana",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/326637676",
+  "identified": "research grade"
+ },
+ {
+  "file": "peafowl_216311609.mp3",
+  "species": "Pavo cristatus",
+  "english": "Indian Peafowl",
+  "recorded_by": "Ashwin",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2024",
+  "source": "https://www.inaturalist.org/observations/216311609",
+  "identified": "research grade"
+ },
+ {
+  "file": "koel_326637710.mp3",
+  "species": "Eudynamys scolopaceus",
+  "english": "Asian Koel",
+  "recorded_by": "Ram Dayal Vaishnav",
+  "licence": "CC BY 4.0",
+  "region": "Telangana",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/326637710",
+  "identified": "research grade"
+ },
+ {
+  "file": "koel_326637701.mp3",
+  "species": "Eudynamys scolopaceus",
+  "english": "Asian Koel",
+  "recorded_by": "Ram Dayal Vaishnav",
+  "licence": "CC BY 4.0",
+  "region": "Telangana",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/326637701",
+  "identified": "research grade"
+ },
+ {
+  "file": "hawkcuckoo_148874632.mp3",
+  "species": "Hierococcyx varius",
+  "english": "Common Hawk-Cuckoo",
+  "recorded_by": "renjus box",
+  "licence": "CC BY 4.0",
+  "region": "India",
+  "year": "2023",
+  "source": "https://www.inaturalist.org/observations/148874632",
+  "identified": "research grade"
+ },
+ {
+  "file": "hawkcuckoo_79167350.mp3",
+  "species": "Hierococcyx varius",
+  "english": "Common Hawk-Cuckoo",
+  "recorded_by": "Firos AK",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2021",
+  "source": "https://www.inaturalist.org/observations/79167350",
+  "identified": "research grade"
+ },
+ {
+  "file": "cuckoo_344625801.mp3",
+  "species": "Cuculus micropterus",
+  "english": "Indian Cuckoo",
+  "recorded_by": "Seema Merchant",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2024",
+  "source": "https://www.inaturalist.org/observations/344625801",
+  "identified": "research grade"
+ },
+ {
+  "file": "cuckoo_352658105.mp3",
+  "species": "Cuculus micropterus",
+  "english": "Indian Cuckoo",
+  "recorded_by": "Seema Merchant",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2026",
+  "source": "https://www.inaturalist.org/observations/352658105",
+  "identified": "research grade"
+ },
+ {
+  "file": "coppersmith_145881997.mp3",
+  "species": "Psilopogon haemacephalus",
+  "english": "Coppersmith Barbet",
+  "recorded_by": "renjus box",
+  "licence": "CC BY 4.0",
+  "region": "India",
+  "year": "2023",
+  "source": "https://www.inaturalist.org/observations/145881997",
+  "identified": "research grade"
+ },
+ {
+  "file": "flameback_266514703.mp3",
+  "species": "Dinopium benghalense",
+  "english": "Black-rumped Flameback",
+  "recorded_by": "Ashwin A",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/266514703",
+  "identified": "research grade"
+ },
+ {
+  "file": "bulbul_302483737.mp3",
+  "species": "Pycnonotus cafer",
+  "english": "Red-vented Bulbul",
+  "recorded_by": "Ram Dayal Vaishnav",
+  "licence": "CC BY 4.0",
+  "region": "Telangana",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/302483737",
+  "identified": "research grade"
+ },
+ {
+  "file": "bulbul_303050631.mp3",
+  "species": "Pycnonotus cafer",
+  "english": "Red-vented Bulbul",
+  "recorded_by": "Ram Dayal Vaishnav",
+  "licence": "CC BY 4.0",
+  "region": "Telangana",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/303050631",
+  "identified": "research grade"
+ },
+ {
+  "file": "robin_349474295.mp3",
+  "species": "Copsychus saularis",
+  "english": "Oriental Magpie-Robin",
+  "recorded_by": "Arbor Chetia",
+  "licence": "CC BY 4.0",
+  "region": "Tamil Nadu",
+  "year": "2026",
+  "source": "https://www.inaturalist.org/observations/349474295",
+  "identified": "research grade"
+ },
+ {
+  "file": "robin_274291482.mp3",
+  "species": "Copsychus saularis",
+  "english": "Oriental Magpie-Robin",
+  "recorded_by": "an iNaturalist naturalist",
+  "licence": "CC0 1.0",
+  "region": "Delhi",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/274291482",
+  "identified": "research grade"
+ },
+ {
+  "file": "shama_187875445.mp3",
+  "species": "Copsychus malabaricus",
+  "english": "White-rumped Shama",
+  "recorded_by": "JN Prasad",
+  "licence": "CC BY 4.0",
+  "region": "Karnataka",
+  "year": "2017",
+  "source": "https://www.inaturalist.org/observations/187875445",
+  "identified": "research grade"
+ },
+ {
+  "file": "oriole_266190836.mp3",
+  "species": "Oriolus kundoo",
+  "english": "Indian Golden Oriole",
+  "recorded_by": "Ashwin A",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/266190836",
+  "identified": "research grade"
+ },
+ {
+  "file": "treepie_254823426.mp3",
+  "species": "Dendrocitta vagabunda",
+  "english": "Rufous Treepie",
+  "recorded_by": "renjus box",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2024",
+  "source": "https://www.inaturalist.org/observations/254823426",
+  "identified": "research grade"
+ },
+ {
+  "file": "tailorbird_277962520.mp3",
+  "species": "Orthotomus sutorius",
+  "english": "Common Tailorbird",
+  "recorded_by": "renjus box",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/277962520",
+  "identified": "research grade"
+ },
+ {
+  "file": "squirrel_296693749.mp3",
+  "species": "Funambulus palmarum",
+  "english": "Three-striped Palm Squirrel",
+  "recorded_by": "P Jeganathan",
+  "licence": "CC BY 4.0",
+  "region": "Tamil Nadu",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/296693749",
+  "identified": "research grade"
+ },
+ {
+  "file": "dove_257773204.mp3",
+  "species": "Spilopelia chinensis",
+  "english": "Spotted Dove",
+  "recorded_by": "Arbor Chetia",
+  "licence": "CC BY 4.0",
+  "region": "Tamil Nadu",
+  "year": "2025",
+  "source": "https://www.inaturalist.org/observations/257773204",
+  "identified": "research grade"
+ },
+ {
+  "file": "drongo_142597385.mp3",
+  "species": "Dicrurus paradiseus",
+  "english": "Greater Racket-tailed Drongo",
+  "recorded_by": "Seema Merchant",
+  "licence": "CC BY 4.0",
+  "region": "Kerala",
+  "year": "2022",
+  "source": "https://www.inaturalist.org/observations/142597385",
+  "identified": "research grade"
+ }
+]

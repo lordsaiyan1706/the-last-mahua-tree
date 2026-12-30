@@ -32,8 +32,8 @@ func setup(chapter: Chapter, colour: bool) -> void:
 	world = chapter
 	paints = colour
 	name = "Bloom"
-	_from = -700.0
-	_cell = (world.width + 1200.0) / CELLS
+	_from = world.begins - 700.0
+	_cell = (world.width - world.begins + 1200.0) / CELLS
 	life.resize(CELLS)
 	life.fill(0.0 if paints else 1.0)
 	_bytes.resize(CELLS)

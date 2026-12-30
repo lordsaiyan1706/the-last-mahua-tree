@@ -57,3 +57,66 @@ Chapter 1 at release quality: richer sound, settings. 🔒 Baghdev, the settleme
 - 🔒 The story ([STORY.md](STORY.md) describes the version you did not like; the missing brother was your favourite of the new ideas)
 
 ## 7. Sound, cinematics, accessibility, performance, release ⬜
+
+## 0.22, 29 Dec 2026: two new levels
+[The Lamp Road](THE_LAMP_ROAD.md) between Chapters 1 and 2, [The Ridge of Winds](THE_RIDGE_OF_WINDS.md) between Chapters 3 and 4. Each has an opening scene, an ending, spoken lines and its own sounds. The older levels are unchanged, except that Chapters 1 and 3 now lead to the new ones. New tests: `lamps`, `ridge`, `joined`, `monkey`. Next: people playing it.
+
+## 0.23, 29 Dec 2026: after the first play on a phone
+The wide gap on the ridge can be crossed as its hint says; the ridge has a new painted land; both new levels open on the grandmother's wall like the chapters.
+
+## 0.24, 29 Dec 2026: the title screen
+The lead's picture is the title screen, with the girl at the roots and a flower in her hands.
+
+## 0.25, 29 Dec 2026: The Lamp Road's lifts
+Nobody can be trapped at a lift any more. Lesson from two levels in a row: the automated player knew where to stop and what to press. Every new thing now also gets a test that uses it clumsily.
+
+## 0.26, 29 Dec 2026: gamepad in the menus, hold to skip
+
+## 0.27, 29 Dec 2026: the skip sign goes when the scene is over
+
+## 0.28, 29 Dec 2026: the storyteller's 17 oldest lines, recorded again on the paid plan
+
+## 0.29, 29 Dec 2026: Chapter 1 as the benchmark
+The sound crash is cured, four volumes, ground underfoot, places, wind, animals with voices, six moments. All in [CINEMATIC_LOG.md](CINEMATIC_LOG.md). Next: the lead hears and plays Chapter 1; then Chapters 2 to 6.
+
+## 0.30, 29 Dec 2026: fewer sounds, and rests
+Chapter 1 mixed again, music can be switched off, a word about headphones before the opening. [CINEMATIC_LOG.md](CINEMATIC_LOG.md).
+
+## 0.31, 29 Dec 2026: the clean mix, places and moments in all levels
+Ten levels follow Chapter 1. [CINEMATIC_LOG.md](CINEMATIC_LOG.md). The older, fuller mix is kept in [SOUND_MIX_FULL.md](SOUND_MIX_FULL.md). Next: people playing it with headphones.
+
+## 0.32, 29 Dec 2026: music in four places, small lives in every level
+[CINEMATIC_LOG.md](CINEMATIC_LOG.md). Next: the lead listens to the four places.
+
+## 0.33, 29 Dec 2026: the Watcher comes back
+[Chapter 5](CHAPTER_5.md) has a new stretch: the Watcher follows light. Played only by the automated player. Next: the lead plays it.
+
+## 0.34, 29 Dec 2026: the last wall, the well and the heart are one story
+[STORY.md](STORY.md). Next: does a person who has not been told understand it?
+
+## 0.35, 29 Dec 2026: the ending is the player's
+[CHAPTER_6.md](CHAPTER_6.md): letting go by hand, the wave of blossom, the view, and one last puzzle of breath, light and memory. Played only by the automated player. Next: people play it.
+
+## 0.36, 29 Dec 2026: the morning under the tree
+[CHAPTER_6.md](CHAPTER_6.md): the view over the land is out. The animals come, Baghdev comes, she rests for the whole title song. Next: the lead watches it.
+
+## 0.37, 29 Dec 2026: Chapter 1 begins to grow
+[EVOLUTION.md](EVOLUTION.md) is the plan. First step: the breathing hollow and the first sight of the Mahua. The last bridge of the Lamp Road holds 6 s in the dark, not 4.6: the test found it let go too early. Next: the lead plays it, then the chase and the deer's glade.
+
+## 0.38, 29 Dec 2026: the hollow without the cliff
+The crest and its view are out; roots close the way, and the last breath opens them. The boulder on the bough has room behind it now.
+
+## 0.39, 30 Dec 2026: the chase in three parts
+[CHAPTER_1.md](CHAPTER_1.md). A mushroom no longer throws its own picture across the screen when the game stutters. Next: the lead plays it; then the deer's glade.
+
+## 0.40, 30 Dec 2026: the first hidden place
+[CHAPTER_1.md](CHAPTER_1.md): a painted house behind the leaves where the game begins, with one true thing about Gond walls. Next: the lead plays it; then one hidden place for each chapter, if it is liked.
+
+## 0.41, 30 Dec 2026: the deer is heard
+[CHAPTER_1.md](CHAPTER_1.md). Also a fault in the mixer (`sound.gd`): a soft bed could not begin on a screen faster than 60 pictures a second, because its first step was too small to count. At 120 a second everything asked for at 0.5 or less stayed silent. Now it begins (`tests/sound.gd`). Next: the lead listens, on the phone.
+
+## 0.42, 30 Dec 2026: the deer is the way in
+The lead played 0.41: the hollow could be jumped, a scared deer could be chased, the leaves could be passed without it, and it ran badly. All four changed: [CHAPTER_1.md](CHAPTER_1.md). Next: the lead plays it on the phone.
+
+## 0.43, 30 Dec 2026: the sound of Chapter 1, the standard for the rest
+[CHAPTER_1_AUDIO.md](CHAPTER_1_AUDIO.md), [CREDITS.md](CREDITS.md). Three related pieces of music, fifteen kinds of real Indian animals with their perches, new air, and the Mahua scene for the ear. Found by recording the real mix: the song of the light ones played through the whole Mahua scene. Next: the lead listens, with headphones and on the phone. Only then the other chapters.

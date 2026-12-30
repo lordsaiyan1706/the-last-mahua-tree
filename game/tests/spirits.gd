@@ -21,10 +21,10 @@ func _go() -> void:
 	var a: Node = await _open("chapter1")
 	await _frames(300)
 	_say(_music(sound) < 0.01, "no music while nothing of light is near")
-	var before: int = sound._next
+	var before: int = _heard(sound)
 	a.traveller.reach()
 	await _frames(2)
-	_say(sound._next > before and String(sound._voices[before].stream.resource_path).contains("reach_"), "X is heard at once")
+	_say(_heard(sound) > before and sound._voices.any(func(v: AudioStreamPlayer) -> bool: return v.playing and v.stream.resource_path.contains("reach_")), "X is heard at once")
 	await _frames(60)
 	var heard: Array = sound._voices.filter(func(v: AudioStreamPlayer) -> bool: return v.stream != null and v.stream.resource_path.ends_with("pat.ogg"))
 	_say(heard.size() == 1, "her hand on nothing: moss")
@@ -51,19 +51,23 @@ func _go() -> void:
 	d.silent = true
 	await _frames(2)
 	_say(sound._with == 0.0, "near Baghdev it is sent away at once")
-	before = sound._next
+	before = _heard(sound)
 	d.traveller.peaceful = true
 	d.traveller.reach()
-	_say(sound._next == before, "and X is silent there")
+	_say(_heard(sound) == before, "and X is silent there")
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("spirits ok" if _bad == 0 else "SPIRITS FAILED %d" % _bad)
 	quit(_bad)
 
 
+## How many voices have been given something to say.
+func _heard(sound: Node) -> int: return sound._begun
+
+
 func _music(sound: Node) -> float:
 	var p: AudioStreamPlayer = sound._beds[&"spirit"]
-	return db_to_linear(p.volume_db) if p.playing else 0.0
+	return sound._loud[&"spirit"] if p.playing else 0.0
 
 
 func _frames(n: int) -> void: for i in n: await process_frame

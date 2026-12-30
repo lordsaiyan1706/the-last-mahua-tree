@@ -71,4 +71,45 @@ func _initialize() -> void:
 	finger(3, Vector2(size.x - 60.0, 50.0), false)
 	await frames(20)
 	check(paused, "the corner pauses")
+	paused = false
+	root.get_node(^"Journey").play_opening = true
+	change_scene_to_file("res://scenes/chapter2.tscn")
+	await frames(120)
+	w = current_scene
+	check(w.director != null, "a scene plays")
+	finger(0, Vector2(700, 500), true)
+	await frames(8)
+	finger(0, Vector2(700, 500), false)
+	await frames(90)
+	check(w.director != null and not w.director._over, "a touch does not skip it")
+	check(w.page._skip.text == "Hold the screen to skip", "but says how: " + w.page._skip.text)
+	finger(0, Vector2(700, 500), true)
+	await frames(84)
+	finger(0, Vector2(700, 500), false)
+	await frames(60)
+	check(w.director == null and not w.busy, "a finger held on the screen does")
+	check(w.page._skip.modulate.a < 0.01, "and its sign is gone")
+	check(not Input.is_action_pressed(&"jump"), "and nothing stays pressed")
+	# the last bud: the thumb holds the petal, and lifting the thumb lets it go
+	change_scene_to_file("res://scenes/chapter6.tscn")
+	await frames(60)
+	w = current_scene
+	w._argument("--open")
+	w.light_index = 6
+	w.traveller.place(Vector2(14250, -3440))
+	await frames(90)
+	var x_at := size + Vector2(-560, -210)
+	finger(1, x_at, true)
+	await frames(150)
+	check(w.holding and Input.is_action_pressed(&"interact") and w.ask == &"", "the thumb closes her hand on the petal")
+	finger(1, x_at, false)
+	for i in 900:
+		await frames(1)
+		if w.ask == &"hold_it": break
+	check(w.ask == &"hold_it", "lifted: it flew, and came back, and asks once more")
+	finger(1, x_at, true)
+	await frames(110)
+	finger(1, x_at, false)
+	await frames(30)
+	check(w.finished and not w.holding, "lifted again: it is gone")
 	quit(failed)

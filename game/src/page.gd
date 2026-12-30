@@ -16,17 +16,22 @@ const WORDS := {   # keyboard, gamepad
 	&"bend": ["Hold W at the bamboo. Let it bow, then Space", "Hold up at the bamboo. Let it bow, then A"], &"swing": ["Jump to the vine. Lean to swing, Space to let go", "Jump to the vine. Lean to swing, A to let go"], &"double": ["Space, and Space again in the air", "A, and A again in the air"], &"mount": ["E   to climb on", "X   to climb on"], &"gallop": ["Space to leap     J to strike     K to rush", "A to leap     B to strike     RB to rush"], &"tired": ["It is down! Strike!", "It is down! Strike!"], &"dive": ["Leap over it, or strike as it comes", "Leap over it, or strike as it comes"],
 	&"hold": ["Hold on! The deer will leap", "Hold on! The deer will leap"],
 	&"follow": ["Follow the old fish. Its wake will carry you", "Follow the old fish. Its wake will carry you"], &"beam": ["The lotus is asleep. What does a flower wake to?", "The lotus is asleep. What does a flower wake to?"], &"stream": ["E   to turn the water", "X   to turn the water"], &"aboard": ["Step onto the flower", "Step onto the flower"], &"lean": ["Lean left and right to steer", "Lean left and right to steer"],
+	&"shy": ["It is shy. Hold Shift to go softly", "It is shy. Go softly: tilt the stick only a little"], &"room": ["Give it room. It will look out again", "Give it room. It will look out again"],
 	&"still": ["Be still", "Be still"], &"fireflies": ["Fireflies will stay with you, for a while", "Fireflies will stay with you, for a while"], &"lit": ["Some things are only there while light touches them", "Some things are only there while light touches them"], &"moon": ["The wind takes your fireflies. Go with the moonlight", "The wind takes your fireflies. Go with the moonlight"], &"send": ["B   to send your light ahead", "Y   to send your light ahead"], &"follow_deer": ["Run. The light will hold you", "Run. The light will hold you"],
 	&"lung": ["The roots breathe. Open your scarf when they do", "The roots breathe. Open your scarf when they do"], &"weigh": ["One goes down, the other goes up", "One goes down, the other goes up"], &"asleep": ["It sleeps. Something is still missing", "It sleeps. Something is still missing"], &"climb_out": ["Climb!", "Climb!"],
-	&"remember": ["B   to remember", "Y   to remember"], &"dry": ["This was full of water once", "This was full of water once"], &"sapling": ["A tree could have grown here", "A tree could have grown here"], &"stuck": ["Roots hold it now. They did not always", "Roots hold it now. They did not always"], &"hide": ["Stand behind something when its light comes", "Stand behind something when its light comes"],
+	&"remember": ["B   to remember", "Y   to remember"], &"dry": ["This was full of water once", "This was full of water once"], &"sapling": ["A tree could have grown here", "A tree could have grown here"], &"stuck": ["Roots hold it now. They did not always", "Roots hold it now. They did not always"], &"hide": ["Stand behind something when its light comes", "Stand behind something when its light comes"], &"corner": ["There is one more piece of the wall", "There is one more piece of the wall"], &"kept_lamp": ["Somebody kept this lamp once", "Somebody kept this lamp once"], &"heavy": ["Too heavy for her. Not for everything", "Too heavy for her. Not for everything"],
 	&"one_water": ["There is only one water. Call it where you need it", "There is only one water. Call it where you need it"], &"dry_pool": ["The water is elsewhere. The vine leads back to the wheel", "The water is elsewhere. The vine leads back to the wheel"], &"on_leaf": ["Climb on the leaf: from there you can leap higher", "Climb on the leaf: from there you can leap higher"], &"ferry": ["Push the stone onto the leaf, step on, and push again: both will glide", "Push the stone onto the leaf, step on, and push again: both will glide"],
 	&"empty_it": ["While the pool is empty, push the stone onto the leaf. Then call the water", "While the pool is empty, push the stone onto the leaf. Then call the water"], &"taller": ["Take the stone across on the leaf, and climb on top of it", "Take the stone across on the leaf, and climb on top of it"], &"to_sun": ["Swim against the closed flower: it needs the sunlight", "Swim against the closed flower: it needs the sunlight"],
 	&"leave_light": ["B   to send your light. The flower will keep it", "Y   to send your light. The flower will keep it"], &"call_light": ["B   to call it back, from wherever it is", "Y   to call it back, from wherever it is"], &"in_dark": ["Some boughs hide from the light", "Some boughs hide from the light"], &"moon_cart": ["The flower wants the moon", "The flower wants the moon"],
 	&"hold_gate": ["Any light will hold the gate open. Even yours", "Any light will hold the gate open. Even yours"], &"turn_flower": ["Where should the moonlight go?", "Where should the moonlight go?"], &"shadow": ["What stands in the light has a shadow behind it", "What stands in the light has a shadow behind it"], &"send_up": ["Hold W and press B, to send it high", "Hold up and press Y, to send it high"],
 	&"one_jar": ["There was only water enough for one of them", "There was only water enough for one of them"], &"wood": ["This tree would not be in the way, had it never grown", "This tree would not be in the way, had it never grown"], &"again": ["The gate is open. The tree could stand here again", "The gate is open. The tree could stand here again"],
 	&"kept": ["Time does not touch this stone", "Time does not touch this stone"], &"leave": ["What you leave here was here then", "What you leave here was here then"], &"deep": ["How high did the water stand?", "How high did the water stand?"], &"wheel": ["It is broken now. It turned, then", "It is broken now. It turned, then"], &"higher": ["The water stood higher, after that", "The water stood higher, after that"], &"last_jar": ["The last of the water is yours to give", "The last of the water is yours to give"],
-	&"skip": ["Space   to skip", "A   to skip"],
-	&"touch": ["E   to touch", "X   to touch"],
+	&"old_lamp": ["An old lamp. Its lid is shut", "An old lamp. Its lid is shut"], &"on_the_root": ["Roll the open lamp onto the root, and step on with it", "Roll the open lamp onto the root, and step on with it"], &"with_the_light": ["The bridge is only there where the light is. Stay with it", "The bridge is only there where the light is. Stay with it"], &"shut_lid": ["These thorns love the light. E at the lamp shuts its lid", "These thorns love the light. X at the lamp shuts its lid"], &"shut_above": ["Shut the lid up here, and roll it through before the root sinks", "Shut the lid up here, and roll it through before the root sinks"], &"let_it_float": ["Let it float, and go along with its light", "Let it float, and go along with its light"], &"hurry": ["Shut the lid, and hurry: the bridge holds for a few breaths", "Shut the lid, and hurry: the bridge holds for a few breaths"],
+	&"screen": ["The screen can be turned. Where should the wind go?", "The screen can be turned. Where should the wind go?"], &"wind_up": ["Leap into the rising wind and hold Space", "Leap into the rising wind and hold A"], &"wind_along": ["Leap out, and hold Space: the wind will carry you", "Leap out, and hold A: the wind will carry you"], &"thrown": ["When the wind lets go, the canes spring up. Stay on them", "When the wind lets go, the canes spring up. Stay on them"], &"wheel_first": ["The wheel holds a gate open, far over there", "The wheel holds a gate open, far over there"], &"then_fly": ["Turn the wind again, and fly before the gate closes", "Turn the wind again, and fly before the gate closes"], &"wave": ["Run with the wind, from cane to cane", "Run with the wind, from cane to cane"],
+	&"skip": ["Hold Space to skip", "Hold A to skip", "Hold the screen to skip"],
+	&"no_light": ["It is awake. But it has no light of its own", "It is awake. But it has no light of its own"], &"seed_up": ["What its light opens stays open only while it is near", "What its light opens stays open only while it is near"], &"seed_down": ["It is up there now, and its light with it", "It is up there now, and its light with it"], &"knot": ["This root was thin once", "This root was thin once"],
+	&"look": ["E", "X"],
+	&"touch": ["E   to touch", "X   to touch"], &"hold_it": ["Hold  E", "Hold  X"],
 }
 var dark: ColorRect
 var hint := &""
@@ -40,10 +45,14 @@ var _line: Label
 var _bubbles: HBoxContainer
 var _petals: HBoxContainer
 var _skip: Label
+var _skip_ring: Control                  # fills while the button is held
+var _skip_full := 0.0
+var _skip_on := false
+var _skip_left := 0.0
 var _saying: Tween
 var may_pause := true
 var _title_tween: Tween
-var _pad := false
+var _pad: bool = Controls.pad
 var _count_left := 0.0
 var _font := FontVariation.new()
 
@@ -139,6 +148,7 @@ func resume() -> void:
 	_menu.clear()
 	_shade.hide()
 	_quiet(false)
+	Input.action_release(&"strike")          # B has only closed the menu
 	get_tree().paused = false
 
 
@@ -149,7 +159,7 @@ func _quiet(on: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not Controls.touch: _pad = false
-	elif event is InputEventJoypadButton: _pad = true
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5: _pad = true
 	if not event.is_action_pressed(&"pause") and not (event.is_action_pressed(&"ui_cancel") and _shade.visible): return
 	get_viewport().set_input_as_handled()
 	if _shade.visible: _menu.back()
@@ -188,8 +198,40 @@ func may_skip(on: bool) -> void:
 		_skip.offset_top = 40.0
 		_skip.modulate.a = 0.0
 		add_child(_skip)
-	_skip.text = WORDS[&"skip"][1 if _pad else 0]
-	create_tween().tween_property(_skip, ^"modulate:a", 0.6 if on else 0.0, 0.8)
+		_skip_ring = Control.new()
+		_skip_ring.position = Vector2(-28.0, 20.0)
+		_skip_ring.draw.connect(_draw_ring)
+		_skip.add_child(_skip_ring)
+	_skip_on = on
+	_how_to_skip()
+
+
+## The scene is over, skipped or not: nothing of it stays on the page.
+func skip_gone() -> void:
+	if _skip == null: return
+	_skip_on = false
+	_skip_left = 0.0
+	_skip_full = 0.0
+	_skip_ring.queue_redraw()
+	create_tween().tween_property(_skip, ^"modulate:a", 0.0, 0.3)
+
+
+func _how_to_skip() -> void: _skip.text = WORDS[&"skip"][1 if Controls.pad else (2 if Controls.touch else 0)]
+
+
+func _draw_ring() -> void:
+	_skip_ring.draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 40, Color(1.0, 0.92, 0.74, 0.35), 2.5, true)
+	if _skip_full > 0.01: _skip_ring.draw_arc(Vector2.ZERO, 12.0, -PI / 2.0, -PI / 2.0 + TAU * _skip_full, 40, Color(1.0, 0.72, 0.30), 5.0, true)
+
+
+## Every frame of a scene: how long the button has been held, 0..1. Any press shows how to skip, also when the words had gone.
+func skip_held(share: float, delta: float) -> void:
+	if _skip == null: return
+	_skip_left = 1.8 if share > 0.0 else maxf(0.0, _skip_left - delta)
+	if share > 0.0 and _skip_full <= 0.0: _how_to_skip()
+	_skip.modulate.a = move_toward(_skip.modulate.a, 0.95 if _skip_left > 0.0 else (0.6 if _skip_on else 0.0), delta * (6.0 if share > 0.0 else 0.9))
+	_skip_full = share
+	_skip_ring.queue_redraw()
 
 
 ## One line of story, low in the picture.
@@ -309,6 +351,103 @@ func wisdom(of: Array) -> void:
 	t.tween_interval(5.2)
 	t.tween_property(box, ^"modulate:a", 0.0, 1.0)
 	t.tween_callback(box.queue_free)
+
+
+## A card at one side with one true thing on it. Nothing stops for it: it goes when she walks on.
+var _card: Control
+func card(head: String, words: String) -> void:
+	if _card != null: return
+	var k := 1.34 if Controls.touch else 1.0                       # on the glass the words must be larger
+	var wide := (940.0 if Controls.touch else 680.0)
+	_card = Control.new()
+	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ground := TextureRect.new()
+	ground.texture = load("res://assets/environment/old_house/card.webp")
+	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ground.size = Vector2(wide, wide * 640.0 / 1040.0)
+	ground.position = Vector2(-wide - 70.0, -wide * 0.36)
+	_card.add_child(ground)
+	var pill := Panel.new()
+	var paint := StyleBoxFlat.new()
+	paint.bg_color = Color(0.93, 0.74, 0.44)
+	paint.set_corner_radius_all(int(30 * k))
+	pill.add_theme_stylebox_override(&"panel", paint)
+	pill.position = Vector2(wide * 0.085, wide * 0.135)
+	pill.size = Vector2(330.0 * k, 58.0 * k)
+	ground.add_child(pill)
+	var title := _label(head, int(32 * k))
+	title.add_theme_color_override(&"font_color", Color(0.16, 0.09, 0.07))
+	title.add_theme_constant_override(&"shadow_outline_size", 0)
+	title.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0))
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pill.add_child(title)
+	var line := _label(words, int(36 * k))
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.add_theme_constant_override(&"line_spacing", 2)
+	line.position = Vector2(wide * 0.09, wide * 0.135 + 74.0 * k)
+	line.size = Vector2(wide * 0.80, wide * 0.3)
+	ground.add_child(line)
+	_card.modulate.a = 0.0
+	add_child(_card)
+	ground.pivot_offset = Vector2(ground.size.x * 0.5, 0.0)
+	ground.scale = Vector2(1.0, 0.90)
+	var t := _card.create_tween().set_parallel()
+	t.tween_property(_card, ^"modulate:a", 1.0, 0.35)
+	t.tween_property(ground, ^"scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func card_gone() -> void:
+	if _card == null: return
+	var c := _card
+	_card = null
+	var t := c.create_tween()
+	t.tween_property(c, ^"modulate:a", 0.0, 0.25)
+	t.tween_callback(c.queue_free)
+
+
+## A word over her head: the key, and what it does. at: in the world. Vector2.INF: none.
+var _bubble: PanelContainer
+func bubble(at: Vector2, word: String) -> void:
+	if at == Vector2.INF and _bubble == null: return
+	if _bubble == null:
+		_bubble = PanelContainer.new()
+		_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var paper := StyleBoxFlat.new()
+		paper.bg_color = Color(0.96, 0.89, 0.75, 0.96)
+		paper.set_corner_radius_all(14)
+		paper.set_content_margin_all(9.0)
+		paper.content_margin_right = 20.0
+		paper.shadow_color = Color(0, 0, 0, 0.28)
+		paper.shadow_size = 7
+		_bubble.add_theme_stylebox_override(&"panel", paper)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 14)
+		_bubble.add_child(row)
+		var cap := PanelContainer.new()
+		var dark_ := StyleBoxFlat.new()
+		dark_.bg_color = Color(0.18, 0.12, 0.10)
+		dark_.set_corner_radius_all(9)
+		dark_.set_content_margin_all(2.0)
+		dark_.content_margin_left = 15.0
+		dark_.content_margin_right = 15.0
+		cap.add_theme_stylebox_override(&"panel", dark_)
+		cap.add_child(_label("E", 30 if not Controls.touch else 42))
+		row.add_child(cap)
+		var l := _label("", 34 if not Controls.touch else 48)
+		l.add_theme_color_override(&"font_color", Color(0.20, 0.12, 0.09))
+		l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0))
+		row.add_child(l)
+		_bubble.modulate.a = 0.0
+		add_child(_bubble)
+	if at != Vector2.INF:
+		(_bubble.get_child(0).get_child(0).get_child(0) as Label).text = "X" if _pad else "E"
+		(_bubble.get_child(0).get_child(1) as Label).text = word
+		var on_screen: Vector2 = get_viewport().get_canvas_transform() * at
+		_bubble.position = on_screen - Vector2(_bubble.size.x * 0.5, _bubble.size.y)
+	_bubble.modulate.a = move_toward(_bubble.modulate.a, 1.0 if at != Vector2.INF else 0.0, 0.08)
 
 
 func quiet() -> void:

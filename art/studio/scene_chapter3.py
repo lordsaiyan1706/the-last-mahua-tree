@@ -14,7 +14,7 @@ def ground(x, gap=None):
 
 
 way = lambda c: next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WAY, WAY[1:]) if a <= c <= e), 900)
-S = Stage(["golden", "chapter1", "chapter2", "chapter3"], ground, 13); S.where.update({k: "chapter3" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
+S = Stage(["golden", "chapter1", "chapter2", "front", "chapter3"], ground, 13); S.where.update({k: "chapter3" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
 S.where.update({"deer": "chapter1", "birds": "chapter1", "flower": "chapter1", "feather": "chapter1", "crook": "chapter1", "crook_light": "chapter1", "scarf_asleep": "chapter1", "scarf_awake": "chapter1"})
 S.book.update({k: v for k, v in json.load(open(f"{ROOT}/game/assets/environment/chapter1/pieces.json")).items() if k in ("deer", "birds", "crook", "crook_light", "flower", "feather", "scarf_asleep", "scarf_awake")})
 node("Air", "CanvasLayer", layer=-10); S.full("Fill", "Air", mat("air"))
@@ -79,7 +79,7 @@ Q = node("Feathers", "Node2D")
 for x, y in ((3500, 480), (6820, 130), (8560, -960)): put("feather", Q, x, y, .66, name="Feather")
 G = node("Birds", "Node2D")
 for x in (420, 2100, 5100, 9450, 24800, 25200): node("Bird", "Sprite2D", G, position=f"Vector2({x}, {ground(x) + 2:.0f})", texture=S.tex("birds"), hframes=4, centered="false", offset="Vector2(-50, -73)", scale="Vector2(0.62, 0.62)", script=S.script("bird"))
-node("Steed", "Sprite2D", position=f"Vector2(10060, {ground(10060) + 4:.0f})", texture=S.tex("deer"), hframes=3, vframes=3, centered="false", offset="Vector2(-180, -272)", scale="Vector2(1.12, 1.12)")
+node("Steed", "Sprite2D", position=f"Vector2(10060, {ground(10060) + 4:.0f})", texture=S.tex("deer"), hframes=5, vframes=5, centered="false", offset="Vector2(-180, -272)", scale="Vector2(1.12, 1.12)")
 Z = node("Foes", "Node2D")
 for x, y, kind, reach, guard in ((640, None, "husk", 90, 0), (860, 660, "moth", 90, 0), (2450, None, "stalk", 0, 0), (4950, None, "husk", 90, 0), (5250, None, "stalk", 0, 0), (5650, None, "husk", 80, 1), (7980, None, "stalk", 0, 0), (8700, None, "husk", 60, 0), (8960, -800, "moth", 90, 0), (9560, None, "husk", 70, 0), (9800, None, "husk", 60, 0), (12150, None, "husk", 40, 0), (16700, None, "husk", 40, 0), (18950, None, "stalk", 0, 0)):
     node("Foe", "Node2D", Z, position=f"Vector2({x}, {ground(x) + 4 if y is None else y:.0f})", script=S.script("foe"), metadata__kind=f'"{kind}"', metadata__reach=float(reach), metadata__guard="true" if guard else "false")
@@ -93,11 +93,14 @@ for x, t, r in ((1500, "bend", 130), (2520, "swing", 130), (5900, "glide", 130),
 S.folk([(150, 1700), (1800, 2560), (4300, 9300), (20600, 26000)], ["porcupine", "peacock", "slab_1", "fawn", "langur", "stag"], ["parrot", "owl"], (2, 1, 0), 21)
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(260, {ground(260):.0f})")
 
+near = mat("depth", wind=3.0, anchor=0.0, tint="Color(0.09, 0.15, 0.085, 1)", opacity=.72)
 L, at = S.layer("Front", -.32, MID); up = lambda c: way(c) - (way(c) - 1310) * -.32 * .55; dark = lambda w=8.0, an=0.0: mat("depth", wind=w, anchor=an, tint="Color(0.05, 0.085, 0.06, 1)"); c = 100
 while c < W:
     q = c + R.uniform(-200, 200); c += 1500
     if 2500 < q < 4600 or 6200 < q < 9300 or 10000 < q < 21300 or 22000 < q < 24300: continue
-    put(f"crown_{R.randrange(2)}_soft", L, at(q), up(q) - 1080 + R.uniform(-60, 0), R.uniform(.9, 1.1), flip(), dark())
+    if n_ := (int(q // 1500) % 2): continue
+    put(f"canes_{R.randrange(2)}", L, at(q), up(q) - 1010, 1.0, flip(), near)
+for q in range(11900, 19000, 2700): put("canes_1", L, at(q), way(q) - (way(q) - 1310) * -.32 * .55 - 1010, 1.0, q // 2700 % 2 == 0, near)          # on the ride they whip past, one at a time
 S.dust("Pollen", 0, 0, 1300, 700, 90, 10.0, -3, 20, .05, .18, "0.9, 1.5, 0.5, 0.8"); S.dust("FallingLeaves", 0, -300, 1300, 260, 22, 9.0, 26, 90, .24, .44, "0.8, 1, 0.5, 1", S.tex("leaf"), 160, False, 20)
 S.dust("Fireflies", 0, 0, 1300, 420, 46, 6.0, -4, 34, .10, .24, "1.4, 1.8, 0.6, 0.9", sway=30)
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.75\nglow_bloom = 0.06\nglow_hdr_threshold = 0.82\nadjustment_enabled = true\nadjustment_contrast = 1.07\nadjustment_saturation = 1.08\n')
