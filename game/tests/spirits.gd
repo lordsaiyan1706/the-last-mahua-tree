@@ -24,10 +24,15 @@ func _go() -> void:
 	var before: int = _heard(sound)
 	a.traveller.reach()
 	await _frames(2)
-	_say(_heard(sound) > before and sound._voices.any(func(v: AudioStreamPlayer) -> bool: return v.playing and v.stream.resource_path.contains("reach_")), "X is heard at once")
+	_say(_heard(sound) > before and sound._voices.any(func(v: AudioStreamPlayer) -> bool: return v.playing and v.stream.resource_path.contains("sleeve_")), "X is heard at once: her sleeve")
 	await _frames(60)
-	var heard: Array = sound._voices.filter(func(v: AudioStreamPlayer) -> bool: return v.stream != null and v.stream.resource_path.ends_with("pat.ogg"))
-	_say(heard.size() == 1, "her hand on nothing: moss")
+	var heard: Array = sound._voices.filter(func(v: AudioStreamPlayer) -> bool: return v.stream != null and v.stream.resource_path.contains("hand_"))
+	_say(heard.size() == 1 and heard[0].stream.resource_path.contains("hand_moss_") and not _said(sound, "answers_"), "her hand on nothing: moss, and nobody answers")
+	a._hand_on(&"mahua")
+	await _frames(30)
+	_say(_said(sound, "hand_bark_") and _said(sound, "answers_"), "on the Mahua: bark, and one note of wood")
+	_say(a._palm(&"pool3") == &"water" and a._palm(&"bed_west") == &"leaf" and a._palm(&"memory") == &"stone", "water, leaves and stone each have their own")
+	_say(["reach_0", "touched", "pat", "pick"].all(func(n: String) -> bool: return not ResourceLoader.exists("res://assets/sound/%s.ogg" % n)), "the bells are gone")
 	a._creature("bird")
 	await _frames(330)
 	_say(_music(sound) > 0.4, "a being of light brings the music (%.2f)" % _music(sound))
@@ -59,6 +64,9 @@ func _go() -> void:
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("spirits ok" if _bad == 0 else "SPIRITS FAILED %d" % _bad)
 	quit(_bad)
+
+
+func _said(sound: Node, what: String) -> bool: return sound._voices.any(func(v: AudioStreamPlayer) -> bool: return v.stream != null and v.stream.resource_path.contains(what))
 
 
 ## How many voices have been given something to say.

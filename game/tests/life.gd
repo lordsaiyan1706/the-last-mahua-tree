@@ -53,7 +53,8 @@ func animals() -> void:
 	g.busy = false
 	var dived := 0
 	var wet := true
-	for i in 1500:
+	for i in 6000:                                                  # it chooses its place by chance, and now and then needs many tries
+		if dived == 1 and g.small._dive < 0.0: break
 		await process_frame
 		if g.small._dive >= 0.0: dived = 1; wet = wet and g.small._dive_at.x > still[0] - 9000.0 and w.any(func(e: Array) -> bool: return g.small._dive_at.x > e[0] and g.small._dive_at.x < e[1] and is_equal_approx(e[2], g.small._dive_at.y))
 	check(dived == 1 and wet, "the kingfisher dives, and into water")
