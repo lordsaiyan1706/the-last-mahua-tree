@@ -39,6 +39,7 @@ var wild := false                        # do the animals have voices here?
 var life := 1.0                          # how much of the living sound is left: the first silence takes it away
 var life_wish := 1.0
 var life_speed := 0.3
+var thin := 1.0                          # how much of the air of the place is left (a chapter may take it away slowly)
 var breeze := 0.0                        # the gust that is passing over her now, 0..1
 
 var lean := Vector2.ZERO                 # what a chapter adds to the look, this frame only (zoom and look are made anew every frame)
@@ -172,7 +173,7 @@ func _hear(delta: float) -> void:
 	_used.clear()
 	for b: StringName in beds:
 		_used.append(b)
-		Sound.bed(b, beds[b] * life * (0.45 if world.traveller.head_under else 1.0) * lerpf(1.0, 0.22, rest) * (1.0 + 0.8 * breeze))
+		Sound.bed(b, beds[b] * life * thin * (0.45 if world.traveller.head_under else 1.0) * lerpf(1.0, 0.22, rest) * (1.0 + 0.8 * breeze))
 	Sound.room(walls.x, walls.y)
 	_next_detail -= delta
 	if world.traveller.head_under or world.traveller.mounted: return

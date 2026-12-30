@@ -6,6 +6,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); D = f"{ROOT}/game/assets/sound"; BOOK = f"{ROOT}/art/sfx/prompts.json"
 BEDS = set(re.findall(r'&"(\w+)"', re.search(r"const BEDS.*", open(f"{ROOT}/game/src/sound.gd").read())[0]))
 made = {n: k for k, v in (json.load(open(BOOK)) if os.path.exists(BOOK) else {}).items() for n in v.get("files", [])}
+wild = {"peafowl_far": "Indian peafowl", "koel": "Asian koel", "hawkcuckoo": "common hawk-cuckoo", "cuckoo": "Indian cuckoo", "coppersmith": "coppersmith barbet", "bulbul": "red-vented bulbul", "magpie_robin": "oriental magpie-robin", "shama": "white-rumped shama", "oriole": "Indian golden oriole", "treepie": "rufous treepie", "dove": "spotted dove", "drongo": "greater racket-tailed drongo", "tailorbird": "common tailorbird", "squirrel": "palm squirrel", "flameback": "black-rumped flameback"}
 OLD_SFX = ("root_up", "root_down", "lid_", "post_light", "briar", "gust", "screen", "canes_bow", "ridge_wind", "canes_sing", "grass_", "wood_")
 MUSIC = ("whole", "prologue", "story_", "theme", "spirit", "dance", "ride", "hum", "chase", "battle", "returns", "wall")
 
@@ -23,7 +24,7 @@ def measure(f):
     else:
         lead = np.argmax(abs(x) > .02 * abs(x).max()) / 44100
         if lead > .06: fault.append(f"starts {lead * 1000:.0f} ms late")
-    src = "ElevenLabs voice, paid plan" if n.startswith("voice_") else (f"ElevenLabs Sound Effects v3, paid plan: `{made[n]}`" if n in made else ("ElevenLabs Sound Effects v3, paid plan" if n.startswith(OLD_SFX) else ("cut from the lead's ElevenLabs songs, paid plan" if n.startswith(MUSIC) else "our own code (`art/studio/sound.py`)")))
+    src = f"real recording, India: {wild[re.sub(chr(95) + r"[0-9]+$", "", n)]} (CREDITS.md)" if re.sub(r"_\d+$", "", n) in wild else "ElevenLabs voice, paid plan" if n.startswith("voice_") else (f"ElevenLabs Music v2.5, paid plan: `{made[n]}`" if n in ("score_wood", "score_deep", "score_tree", "score_petal", "found") else f"ElevenLabs Sound Effects v3, paid plan: `{made[n]}`" if n in made else ("ElevenLabs Sound Effects v3, paid plan" if n.startswith(OLD_SFX) else ("cut from the lead's ElevenLabs songs, paid plan" if n.startswith(MUSIC) else "our own code (`art/studio/sound.py`)")))
     return n, len(x) / 44100, lufs, peak, os.path.getsize(f"{D}/{f}") // 1024, "loop" if loop else "short" if len(x) < 44100 * 8 else "scene", src, ", ".join(fault)
 
 

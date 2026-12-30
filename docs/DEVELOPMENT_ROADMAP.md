@@ -117,3 +117,6 @@ The crest and its view are out; roots close the way, and the last breath opens t
 
 ## 0.42, 30 Dec 2026: the deer is the way in
 The lead played 0.41: the hollow could be jumped, a scared deer could be chased, the leaves could be passed without it, and it ran badly. All four changed: [CHAPTER_1.md](CHAPTER_1.md). Next: the lead plays it on the phone.
+
+## 0.43, 30 Dec 2026: the sound of Chapter 1, the standard for the rest
+[CHAPTER_1_AUDIO.md](CHAPTER_1_AUDIO.md), [CREDITS.md](CREDITS.md). Three related pieces of music, fifteen kinds of real Indian animals with their perches, new air, and the Mahua scene for the ear. Found by recording the real mix: the song of the light ones played through the whole Mahua scene. Next: the lead listens, with headphones and on the phone. Only then the other chapters.

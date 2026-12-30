@@ -45,6 +45,7 @@ var _flew := false                       # the scarf has carried her over the gu
 var _rested := false                     # she has reached the bough half way
 var _silenced := false                   # the first silence has passed
 var _fled := false                       # the birds have gone before the Fade
+var _wood: Node                          # wildwood.gd: who lives here and speaks, what she brushes against, and the music
 var _pattern: Dictionary
 var _scarf: Dictionary
 
@@ -83,6 +84,9 @@ func _ready() -> void:
 	_make_the_hollow()
 	_make_the_hidden_place()
 	_set_the_place()
+	_wood = (load("res://src/wildwood.gd") as GDScript).new()
+	_wood.world = self
+	add_child(_wood)
 	begin("The Last Mahua Tree", "Chapter One:  The Fading Bloom")
 	traveller.opened.connect(_first_flight)
 	_glimpse(7100.0, 9000.0)
@@ -96,14 +100,16 @@ func _set_the_place() -> void:
 	small.butterflies = 4
 	small.birds = 4
 	place.surfaces = [[-4000, 7180, &"moss"], [7180, 22408, &"leaf"], [22408, 25268, &"earth"], [25268, 32000, &"leaf"]]
-	var ting := {sound = &"ting", of = 8, every = Vector2(16, 34), loud = 0.12, up = -120.0}          # the mist, now and then
+	# the single voices are in wildwood.gd: birds with their perches, small things on the floor, gusts, the music
 	place.zones = [
 		{from = -6000.0, to = -260.0, ease = 760.0, beds = {&"air_hidden": 0.90}, room = Vector2(0.24, 0.58), details = []},          # behind the leaves: another air, close and warm
-		{from = -260.0, to = 7500.0, ease = 760.0, beds = {&"air_dawn": 0.80}, details = [place.BIRDS, place.BIRDS, place.TWIG, ting]},
-		{from = 7500.0, to = 22668.0, ease = 1500.0, beds = {&"air_pale": 0.62}, details = [place.TWIG, ting]},
+		{from = -260.0, to = 2700.0, ease = 760.0, beds = {&"wood_air": 0.50, &"wood_insects": 0.62}, details = [place.TWIG]},          # welcoming: warm, close, full of small life
+		{from = 2700.0, to = 4300.0, ease = 700.0, beds = {&"wood_air": 0.78, &"wood_insects": 0.40}, details = [place.TWIG, place.CREAK]},          # the gully: open to the wind
+		{from = 4300.0, to = 7300.0, ease = 900.0, beds = {&"wood_air": 0.64, &"wood_insects": 0.50}, details = [place.CREAK, place.TWIG]},          # up among the leaves
+		{from = 7300.0, to = 22668.0, ease = 1500.0, beds = {&"air_pale": 0.58, &"wood_air": 0.12}, details = [place.TWIG, place.CREAK]},          # dry: the insects have stopped
 		{from = 22618.0, to = 25168.0, ease = 700.0, beds = {&"air_cave": 0.90}, room = Vector2(0.34, 0.78), details = [place.DRIP]},
 		{from = 25118.0, to = 26518.0, ease = 700.0, beds = {&"air_chasm": 0.60}, room = Vector2(0.14, 0.95), details = []},
-		{from = 26518.0, to = 34000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = []}]
+		{from = 26518.0, to = 34000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = [{sound = &"joint", of = 4, every = Vector2(17, 34), loud = 0.30, up = -300.0, reach = 2600.0}]}]
 	place.frames = [
 		{from = -2500.0, to = -330.0, ease = 480.0, zoom = 0.72, look = Vector2(-300, -110)},      # the hollow behind the leaves: both banks, and the air between
 		{from = 2950.0, to = 3850.0, ease = 700.0, zoom = 0.94, look = Vector2(60, -30)},          # the gully: both banks and the light in it
@@ -141,6 +147,7 @@ func _process(delta: float) -> void:
 	_quiet_places()
 	if fade.running: bloom.drain(fade.x + 80.0, delta)
 	_beds()
+	_wood.frame(delta)
 	finish_frame(delta)
 
 
@@ -366,6 +373,7 @@ func _look_at_the_wall() -> void:
 	var stuff := ($Path/OldMural as Sprite2D).material as ShaderMaterial
 	stuff.set_shader_parameter(&"hand", traveller.position + Vector2(traveller.facing * 34.0, -120.0))
 	Sound.play(&"grow", 0.30, 0.8)
+	Sound.score(&"found", 0.50, 0.3)
 	var t := create_tween()
 	t.tween_method(_wall_awake, 0.0, 1500.0, 3.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	bloom.wave(MURAL.x, 1800.0, 900.0)
@@ -403,6 +411,7 @@ func open_the_leaves() -> void:
 	if led: return
 	led = true
 	$Curtain.position.x = 0.0
+	if director == null and is_instance_valid(_shy): Sound.score(&"found", 0.42, 0.3)          # something hidden: the call, far off, once
 	($LeafWall/Shape as CollisionShape2D).set_deferred(&"disabled", true)
 	if traveller.scarf_awake and director == null: _save()
 
@@ -688,6 +697,7 @@ func _restore_gate(move := true) -> void:
 func _the_mahua() -> void:
 	finished = true
 	place.hush(0.0, 1.6)
+	_wood.remembers()
 	_moment(Vector2(28728, 330), 0.46)
 	await wait(1.2)
 	# the colour, the light and the one held tone come and go together (tree_remembers in art/studio/sound.py)
@@ -707,6 +717,7 @@ func _the_mahua() -> void:
 
 ## All is still. One petal comes down out of the empty crown, to her. Nothing is said about it.
 func _petal_falls() -> void:
+	get_tree().create_timer(1.0, false, true).timeout.connect(_wood.petal)          # its last note comes as the petal reaches her
 	place.hush(0.35, 5.0)                                          # a breath of air comes back with it: silence, not a broken loudspeaker
 	var petal := Sprite2D.new()
 	petal.texture = load("res://assets/environment/golden/petal.webp")

@@ -43,6 +43,8 @@ var _ray := PhysicsRayQueryParameters2D.new()
 const Place := preload("res://src/place.gd")
 const Life := preload("res://src/life.gd")
 var small: Life = Life.new()              # butterflies, moths, dragonflies, a kingfisher, drops of rain: what the level asks for
+var hop := {sound = &"hop", loud = 0.45, of = 0}      # what a jump and the open scarf sound like; a chapter may have its own
+var cloth: StringName = &"cloth"
 var place: Place = Place.new()            # what this place does to the ear, the eye and the wind; empty lists change nothing
 
 @onready var camera: Camera2D = $Camera
@@ -60,7 +62,7 @@ func open_world() -> void:
 	traveller.puppet.ground_height = ground_height
 	traveller.puppet.reset_cloth()
 	traveller.puppet.footstep.connect(_step)
-	traveller.jumped.connect(func() -> void: Sound.play(&"hop", 0.45, randf_range(0.95, 1.08)))
+	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
 	traveller.opened.connect(func() -> void: Sound.play(&"openair", 0.7))
 	traveller.landed.connect(_touchdown)
 	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
@@ -417,7 +419,7 @@ func move_camera(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"thump", _thump)
 	_kick_up(delta)
 	# what her body sounds like from moment to moment
-	Sound.bed(&"cloth", 0.55 if traveller.gliding else 0.0)
+	Sound.bed(cloth, (0.55 if cloth == &"cloth" else 0.30 + 0.50 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)

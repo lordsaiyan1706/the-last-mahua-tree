@@ -34,7 +34,7 @@ func _go() -> void:
 	check(sound._room.wet > 0.25 and sound._loud[&"air_cave"] > 0.3, "under the old roots there are walls to hear (%.2f) and other air (%.2f)" % [sound._room.wet, sound._loud[&"air_cave"]])
 	she.place(Vector2(1000.0, g.on_land(1000.0) - 4.0))
 	await wait(400)
-	check(sound._room.wet < 0.02 and sound._loud[&"air_cave"] < 0.05 and sound._loud[&"air_dawn"] > 0.2, "in the golden wood there are none")
+	check(sound._room.wet < 0.02 and sound._loud[&"air_cave"] < 0.05 and sound._loud[&"wood_air"] > 0.2, "in the golden wood there are none")
 	g.place.gust(1.0)
 	var most := 0.0
 	for i in 200: await process_frame; most = maxf(most, g.place.breeze)

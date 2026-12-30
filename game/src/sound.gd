@@ -2,21 +2,22 @@ extends Node
 ## All sound goes through here: short sounds by name, beds that fade in and out as places change, and sounds that have a place.
 ##
 ## Buses:  Master  <- Voice (the storyteller)
-##         Master  <- World (steps back while he speaks)  <- Music, Forest, Effects  <- one channel for every bed and every place
+##         Master  <- World (steps back while he speaks)  <- Music, Forest, Wildlife, Effects  <- one channel for every bed and every place
+##         Forest is the ambience; Wildlife are the voices of animals (they follow the same slider). The score of a chapter plays on Music (score, score_away).
 ##
 ## NEVER change the volume (volume_db) or the pitch of a player that is playing. Godot's mixer runs beside the game, and if another sound begins or ends at
 ## that moment it reads memory that is gone and the whole game falls over (godotengine/godot 124217, docs/KNOWN_ISSUES.md). Turn the tap of its channel
 ## instead (an AudioEffectAmplify): that is safe, and as smooth. tests/sound.gd watches over it, tests/sound_storm.gd tries to break it.
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village", &"air_hidden", &"deer_near"]
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village", &"air_hidden", &"deer_near", &"wood_air", &"wood_insects", &"tree_low", &"scarf_air"]
 const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
 const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7", &"story_l", &"story_l_end", &"story_r", &"story_r_end", &"returns", &"wall", &"story_w", &"whole"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
 const LINGER := 13.0                     # seconds
 const GROUPS: Array[StringName] = [&"Music", &"Forest", &"Effects", &"Voice"]        # what the player can turn up and down, each by itself
 const OF_MUSIC: Array[StringName] = [&"theme", &"deer_near", &"spirit", &"dance", &"ride", &"chase", &"battle"]
-const OF_EFFECTS: Array[StringName] = [&"cloth", &"rolling", &"breath", &"gallop", &"fade"]      # beds that belong to something that happens. All others are the forest
-const QUICK: Array[StringName] = [&"cloth", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"]
+const OF_EFFECTS: Array[StringName] = [&"cloth", &"scarf_air", &"rolling", &"breath", &"gallop", &"fade"]      # beds that belong to something that happens. All others are the forest
+const QUICK: Array[StringName] = [&"cloth", &"scarf_air", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"]
 const TIMES: Array[StringName] = [&"air_ruin", &"air_village", &"deer_near"]       # now and then: a memory lasts only a few breaths
 const AT_ONCE := {&"step": 3, &"ting": 4, &"far": 1, &"wings": 3, &"rustle": 3, &"drip": 3, &"wade": 3, &"moss": 3, &"leaf": 3, &"grass": 3, &"wood": 3, &"joint": 1, &"deer": 4}        # how many of a kind may sound together; one more would only be noise
 const LEVELS := [0.6, 0.25, 0.0]
@@ -49,6 +50,10 @@ var _begun := 0                          # how many short sounds so far; the tes
 var _busy := {}                          # voice -> [kind, weight, when]
 var _spots: Array[Dictionary] = []       # voices that have a place: player, tap, pan, veil
 var _places: Array[Dictionary] = []      # channels for things that sound where they are: the same, and which thing
+var _throats: Array[Dictionary] = []     # voices of animals: the same, on their own bus
+var _score: Array[Dictionary] = []       # two players for the music of a chapter, so that one piece can melt into the next: player, tap, loud, goal, speed, piece
+var score_part := 1.0                    # how much of it is let through now (someone is near, a scene): it steps back and comes again without beginning anew
+var _part := 1.0
 var _things: Array[Dictionary] = []      # everything in this place that sounds: sound, at, loud, reach
 var ear := Vector2.ZERO                  # the middle of the picture, and
 var ear_wide := 960.0                    # half its width: what is at its edge comes from that side
@@ -78,6 +83,14 @@ func _ready() -> void:
 	_bus(&"World", &"Master")                        # everything but the storyteller, so that all of it can step back for him
 	_world = AudioServer.get_bus_index(&"World")
 	for g in GROUPS: _bus(g, &"Master" if g == &"Voice" else &"World")
+	_bus(&"Wildlife", &"World")
+	var glade := AudioEffectReverb.new()              # open woodland: a little of every call comes back from the trees
+	glade.room_size = 0.62
+	glade.damping = 0.72
+	glade.hipass = 0.30
+	glade.wet = 0.13
+	glade.dry = 0.95
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Wildlife"), glade)
 	_step_back = AudioEffectAmplify.new()
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Forest"), _step_back)
 	_room = AudioEffectReverb.new()                  # the walls of the place she is in
@@ -91,6 +104,12 @@ func _ready() -> void:
 		add_child(v)
 		_voices.append(v)
 	for i in 6: _spots.append(_placed(StringName("Spot%d" % i)))
+	for i in 4: _throats.append(_placed(StringName("Throat%d" % i), &"Wildlife"))
+	for i in 2: _score.append({player = AudioStreamPlayer.new(), tap = null, loud = 0.0, goal = 0.0, speed = 1.0, piece = &""})
+	for i in 2:
+		_score[i].player.bus = _channel(StringName("Score%d" % i), &"Music")
+		_score[i].tap = _tap[StringName("Score%d" % i)]
+		add_child(_score[i].player)
 	for i in 8: _places.append(_placed(StringName("Place%d" % i)))
 	_teller = AudioStreamPlayer.new()
 	_teller.bus = &"Voice"
@@ -130,9 +149,9 @@ func _channel(what: StringName, to: StringName) -> StringName:
 
 
 ## A player whose sound can come from a side, and from far away.
-func _placed(what: StringName) -> Dictionary:
+func _placed(what: StringName, to: StringName = &"Effects") -> Dictionary:
 	var p := AudioStreamPlayer.new()
-	p.bus = _channel(what, &"Effects")
+	p.bus = _channel(what, to)
 	add_child(p)
 	var out := {player = p, tap = _tap[what], pan = AudioEffectPanner.new(), veil = AudioEffectLowPassFilter.new(), thing = {}, loud = 0.0}
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(what), out.veil)
@@ -236,6 +255,55 @@ func play_at(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, of := 
 		return _begin(s.player, _take(sound, of), volume * h.x, pitch)
 
 
+## An animal, somewhere. far: 0 close by .. 1 deep in the wood: softer, darker, and so more of it is echo. False: too many are speaking.
+func cry(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, far := 0.0) -> bool:
+	var h := _heard(at, 2600.0)
+	if h.x * volume < 0.004: return false
+	for s in _throats:
+		if s.player.playing: continue
+		s.tap.volume_db = 0.0
+		s.pan.pan = h.y
+		s.veil.cutoff_hz = lerpf(14000.0, 2600.0, clampf(far, 0.0, 1.0)) * lerpf(0.55, 1.0, h.z)
+		_begin(s.player, sound, volume * h.x, pitch)
+		return true
+	return false
+
+
+## The music of a chapter: this piece, once, from its beginning. What was playing melts away under it. Only one at a time, whoever asks.
+func score(piece: StringName, loud := 0.6, rise := 3.0) -> bool:
+	if not music_on or not ResourceLoader.exists(FOLDER + piece + ".ogg"): return false
+	score_away(maxf(2.0, rise))
+	for s in _score:
+		if s.player.playing: continue
+		s.tap.volume_db = -80.0
+		s.loud = 0.0
+		s.goal = loud
+		s.speed = loud / maxf(0.05, rise)
+		s.piece = piece
+		s.player.stream = _stream(piece)
+		s.player.play()
+		return true
+	return false
+
+
+func score_away(seconds := 3.0) -> void: for s in _score: if s.player.playing: s.goal = 0.0; s.speed = maxf(s.loud, 0.05) / maxf(0.05, seconds)
+
+
+## What the chapter's music is doing: the piece, or nothing.
+func scoring() -> StringName:
+	for s in _score: if s.player.playing and s.goal > 0.0: return s.piece
+	return &""
+
+
+func _keep_score(delta: float) -> void:
+	_part = move_toward(_part, 0.0 if _music != null or _teller.playing or not music_on else clampf(score_part, 0.0, 1.0), delta * 0.55)
+	for s in _score:
+		if not s.player.playing: s.loud = 0.0; s.goal = 0.0; continue
+		s.loud = move_toward(s.loud, s.goal, delta * s.speed)
+		s.tap.volume_db = linear_to_db(maxf(0.0001, s.loud * _part))
+		if s.goal <= 0.0 and s.loud <= 0.001 or not music_on: s.player.stop()
+
+
 ## Something that goes on sounding where it is: a fall, a lamp, a drip. Returns it, so that whoever put it there can move it, change its loudness, or end it (loud = 0).
 func thing(sound: StringName, at: Vector2, loud := 1.0, reach := 1200.0) -> Dictionary:
 	var it := {sound = sound, at = at, loud = loud, reach = reach}
@@ -308,6 +376,8 @@ func silence() -> void:
 	_with = 0.0
 	for b in BEDS: _want[b] = 0.0
 	forget_things()
+	score_away(2.5)
+	score_part = 1.0
 	room(0.0)
 
 
@@ -316,7 +386,7 @@ func hush() -> void:
 	_teller.stop()
 	_soon = 0.0
 	for v in _voices: v.stop()
-	for s in _spots: s.player.stop()
+	for s in _spots + _throats + _score: s.player.stop()
 	_song.stop()
 	_music = null
 
@@ -348,6 +418,7 @@ func _process(delta: float) -> void:
 	_company(delta)
 	_small_hours(delta)
 	_sound_places(delta)
+	_keep_score(delta)
 	_room_for = maxf(0.0, _room_for - delta)
 	_step_back.volume_db = move_toward(_step_back.volume_db, -8.0 if _room_for > 0.0 else 0.0, delta * (14.0 if _room_for > 0.0 else 3.0))
 	_room.wet = move_toward(_room.wet, _room_wish.x, delta * 0.35)
@@ -441,7 +512,8 @@ func turn(group: StringName, by: int) -> void:
 func _apply() -> void:
 	AudioServer.set_bus_mute(0, level == 2)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.001, LEVELS[level])))
-	for g in GROUPS:
+	for g: StringName in GROUPS + ([&"Wildlife"] as Array[StringName]):
 		var i := AudioServer.get_bus_index(g)
-		AudioServer.set_bus_mute(i, volumes[g] == 0)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.001, pow(volumes[g] / 10.0, 1.6))))      # each step sounds alike
+		var v: int = volumes[&"Forest" if g == &"Wildlife" else g]
+		AudioServer.set_bus_mute(i, v == 0)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.001, pow(v / 10.0, 1.6))))      # each step sounds alike

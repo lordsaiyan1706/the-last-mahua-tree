@@ -152,7 +152,12 @@ func _dress(c: Control, size: int, colour: Color) -> void:
 
 # ------------------------------------------------------------------ pages every menu shares
 
-func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.music_on else "off"), Sound.turn_music, true], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Back", back]]
+func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.music_on else "off"), Sound.turn_music, true], ["Sound", open.bind(sound)], ["Graphics", open.bind(graphics)], ["Help", open.bind(help)], ["Controls", open.bind(controls)], ["Credits", open.bind(credits)], ["Back", back]]
+
+
+## The recordings of animals may be used if these names are where players can find them (docs/CREDITS.md).
+func credits() -> Array:
+	return [["The birds and squirrels of Chapter One were recorded in India by"], ["Arbor Chetia,  Ashwin,  Ashwin A,  Firos AK,  JN Prasad"], ["P Jeganathan,  Ram Dayal Vaishnav,  Seema Merchant,  renjus box"], ["shared on iNaturalist under CC BY 4.0"], ["shortened and cleaned for this game"], ["creativecommons.org/licenses/by/4.0"], ["Back", back]]
 
 
 func sound() -> Array:

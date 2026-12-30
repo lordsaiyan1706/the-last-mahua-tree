@@ -8,7 +8,21 @@ var log_: Array[String] = []
 var time := 0.0
 
 
-func _physics_process(delta: float) -> void: time += delta
+func _physics_process(delta: float) -> void:
+	time += delta
+	if "--listen" in OS.get_cmdline_user_args(): _listen()
+
+
+## For a look at the whole mix (art/studio/mix_audit.py): what sounds, twice a second.
+var _heard_so_far := 0
+func _listen() -> void:
+	if game == null or she == null or Engine.get_physics_frames() % 30 != 0: return
+	var s: Node = get_node(^"/root/Sound")
+	var new: Array = game._wood.heard.slice(_heard_so_far)
+	_heard_so_far = game._wood.heard.size()
+	var beds := []
+	for b: StringName in s._loud: if s._loud[b] > 0.01: beds.append("%s=%.2f" % [b, s._loud[b]])
+	print("listen|%.1f|%d|%s|%.2f|%s|%s|%s|%.2f" % [time, she.position.x, s.scoring(), maxf(s._score[0].loud, s._score[1].loud) * s._part, ",".join(new), ",".join(beds), "fade" if game.fade.running else ("busy" if game.busy else ""), game.place.life])
 
 
 func _ready() -> void:
@@ -20,6 +34,7 @@ func _ready() -> void:
 	game = (load("res://scenes/chapter1.tscn") as PackedScene).instantiate()
 	add_child(game)
 	she = game.get_node(^"Traveller")
+	if "--listen" in OS.get_cmdline_user_args(): game.visible = false; get_window().content_scale_size = Vector2i(1920, 1080)          # only the ear: much faster
 	if "--shoot" in OS.get_cmdline_user_args(): return
 	_play()
 
@@ -171,8 +186,8 @@ func west() -> void:
 	await check(she.position.y < 1245.0 and she.is_on_floor() and she.position.x < -2240.0, "its breath lifts her, and she glides to the far bank")
 	await run(-3200)
 	await check(game.near_wall and not game.old_wall, "there is something on the wall")
-	print("        air %.2f, morning %.2f, jars %.2f, thrush %.2f, deer %.2f" % [s._loud[&"air_hidden"], s._loud[&"air_dawn"], game._jars.loud, game._thrush.loud, s._loud[&"deer_near"]])
-	await check(s._loud[&"air_hidden"] > 0.5 and s._loud[&"air_dawn"] < 0.1 and s._places.any(func(p: Dictionary) -> bool: return is_same(p.thing, game._thrush)), "another air behind the leaves, and one bird in it")
+	print("        air %.2f, morning %.2f, jars %.2f, thrush %.2f, deer %.2f" % [s._loud[&"air_hidden"], s._loud[&"wood_air"], game._jars.loud, game._thrush.loud, s._loud[&"deer_near"]])
+	await check(s._loud[&"air_hidden"] > 0.5 and s._loud[&"wood_air"] < 0.1 and s._places.any(func(p: Dictionary) -> bool: return is_same(p.thing, game._thrush)), "another air behind the leaves, and one bird in it")
 	await touch()
 	await frames(200)
 	await check(game.old_wall and game.page._card != null and not she.held and not game.busy, "it wakes under her hand; a card, and she is free to go")
@@ -187,7 +202,7 @@ func west() -> void:
 	await frames(90)
 	await check(she.position.x > 600.0 and game.west > -900.0, "and back out again")
 	await frames(120)
-	await check(s._loud[&"air_dawn"] > 0.4 and game._thrush.loud < 0.1, "into the morning she knows")
+	await check(s._loud[&"wood_air"] > 0.4 and game._thrush.loud < 0.1, "into the morning she knows")
 
 
 ## She runs at it. It is gone, she cannot follow, and the leaves are shut. Then it comes again.
@@ -358,6 +373,55 @@ func songs() -> void:
 	print("songs ok")
 
 
+func _stroll() -> void:
+	await frames(40)
+	for to: float in [620.0, 1100.0, 1640.0, 2050.0]:
+		await run(to)
+		await frames(240)
+	game._restore_scarf()
+	game.led = true
+	she.place(Vector2(5150, 560))
+	for to: float in [5400.0, 5000.0, 5450.0, 5100.0]:
+		await run(to)
+		await frames(330)
+	she.place(Vector2(7420, game.on_land(7420) - 6.0))
+	for to: float in [7700.0, 8050.0, 8250.0]:
+		await run(to)
+		await frames(300)
+	await frames(1300)
+	var h: Array = game._wood.heard
+	await check(h.size() >= 5, "the wood is alive: %d calls" % h.size())
+	var twice := 0
+	for i in h.size() - 1: twice += int(h[i] == h[i + 1])
+	await check(twice == 0, "nobody speaks twice running")
+
+
+func _to_the_tree() -> void:
+	var s: Node = get_node(^"/root/Sound")
+	game._argument("--woken")
+	game.light_index = 6
+	she.place(Vector2(26750, 560))
+	game.settle_camera()
+	await frames(60)
+	game._creature("deer")                                          # she has just waked a being of light: its song must not come along
+	await run(27500)
+	await frames(60)
+	await run(28150)
+	await frames(150)
+	await check(game._wood.tree_near > 0.95 and s._loud[&"spirit"] < 0.1 and s.scoring() == &"", "she stands before the Mahua, and there is nothing")
+	print("        air %.2f, hum %.2f" % [s._loud[&"air_pale"], s._loud[&"tree_low"]])
+	await frames(900)
+	await check(s.scoring() == &"score_tree" and s._part > 0.9, "then its music, once")
+	await run(28800)
+	await frames(500)
+	await touch()
+	var end := time + 30.0
+	while s.scoring() != &"score_petal" and time < end: await frames(5)
+	await frames(60)
+	await check(s.scoring() == &"score_petal" and s._part > 0.8 and s._loud[&"spirit"] < 0.05, "the petal: its phrase, and nothing else")
+	await frames(700)
+
+
 func _play() -> void:
 	if "--songs" in OS.get_cmdline_user_args():
 		await frames(30)
@@ -381,6 +445,8 @@ func _play() -> void:
 		await frames(150)
 		get_tree().quit()
 		return
+	if "--stroll" in OS.get_cmdline_user_args(): await _stroll(); get_tree().quit(); return          # somebody who looks about, for the ear
+	if "--tree" in OS.get_cmdline_user_args(): await _to_the_tree(); get_tree().quit(); return
 	if "--hollow" in OS.get_cmdline_user_args():                 # only the breathing hollow, for looking at it
 		game._restore_scarf()
 		game.light_index = 1

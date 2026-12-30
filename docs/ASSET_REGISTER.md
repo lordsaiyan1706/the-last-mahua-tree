@@ -176,3 +176,6 @@ All our own; no outside pictures or recordings.
 - chapter3: 3_0 (0.10 to 5.72), 3_1 (6.96 to 13.10), 3_2 (14.13 to 15.21), 3_3 (16.38 to 23.57), 3_4 (24.66 to 30.05), 3_5 (30.92 to 35.32), 3_6 (36.05 to 39.27)
 
 ElevenLabs' help page (read 29 Dec 2026): what was made outside a paid subscription cannot be sold, also not after upgrading. Its music terms (9 Oct 2026) allow Starter music in an "Indie Game": under $500,000 revenue in all, made or published by somebody with under $1,000,000 from games in the last financial year; not on streaming services. Read both again before release.
+
+## Added in 0.43
+Animals of Chapter 1: 21 field recordings from India (iNaturalist, CC BY 4.0 and CC0), listed one by one in [CREDITS.md](CREDITS.md) and `art/wild/book.json`. They may be sold in the game as long as the names stay in the game (Settings, Credits). Music and other sounds of Chapter 1: ElevenLabs, paid Starter plan, `art/sfx/prompts.json`.
