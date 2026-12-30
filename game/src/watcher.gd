@@ -49,6 +49,7 @@ var _pace := 0.0
 var _way := -1.0                         # which way its front looks: -1 left. It can look back over itself, as in the picture, so it seldom has to turn
 var _way_now := -1.0
 var _wrong := 0.0                        # seconds it has been going backwards
+var _mind := 0.0                         # where it would like its head to be
 var _was := NAN                          # where its head was a moment ago
 var _face := -1.0                        # and which way its face looks
 var _face_now := -1.0
@@ -258,11 +259,13 @@ func _physics_process(delta: float) -> void:
 		var where := lure if _heed > 0.7 else (post if is_nan(lure) else _head.x)
 		if is_nan(where): where = _head.x
 		_head.x = move_toward(_head.x if _head.x != 0.0 else where, where, minf(360.0, 60.0 + absf(where - _head.x) * 1.6) * delta)
-	else: _head.x = lerpf(_head.x if _head.x != 0.0 else goal, goal, 1.0 - exp(-0.8 * delta))
+	else: _mind = lerpf(_mind if _mind != 0.0 else goal, goal, 1.0 - exp(-0.8 * delta))
+	if fixed: _mind = _head.x
+	else: _head.x = _mind if distant else maxf(_mind, from - 30.0)                          # its light goes out over the edge of the land; it does not
 	var ground: float = world.on_land(clampf(_head.x, from, to)) if is_nan(bank) else bank
 	var up := smoothstep(0.22, 0.95, woken)
 	_head.y = ground - lerpf(196.0, 700.0, up) + 12.0 * sin(_time * 1.1)
-	var looks := _head.x + 300.0 * sin(_time * 0.61 + 1.0)
+	var looks := _mind + 300.0 * sin(_time * 0.61 + 1.0)
 	if fixed: looks = (lure if _heed > 0.7 else beam_x) if not is_nan(lure) else post + 46.0 * sin(_time * 0.7)
 	beam_x = looks if beam_x == 0.0 or not fixed and absf(looks - beam_x) < 30.0 else move_toward(beam_x, looks, (520.0 if fixed else 900.0) * delta)
 	_move(ground, delta)
@@ -285,6 +288,8 @@ func _move(ground: float, delta: float) -> void:
 	elif absf(beam_x - _head.x) > 95.0: _face = signf(beam_x - _head.x)
 	_face_now = move_toward(_face_now, _face, delta * 3.2)
 	var want := _head.x - _way * lerpf(388.0, 88.0 + 104.0 * _face_now * _way, smoothstep(0.55, 1.0, woken))          # looking back it carries its head over its own body, as in the picture; looking on, before it
+	var edge := -INF if distant else from + 290.0                         # and all four hands stay on the land
+	want = maxf(want, edge)
 	if is_nan(_at) or absf(want - _at) > 1500.0:                          # it was somewhere else a moment ago
 		_at = want
 		_pace = 0.0
@@ -292,11 +297,12 @@ func _move(ground: float, delta: float) -> void:
 		for k: StringName in _feet: _feet[k].at = _stands(k); _feet[k].t = 1.0
 	var goes := 0.0 if is_nan(_was) or delta <= 0.0 else clampf((_head.x - _was) / delta, -330.0, 330.0)          # the body goes as fast as the head does, or the neck would be left lying along its back
 	_was = _head.x
+	if want <= edge: goes = 0.0
 	var pull := clampf((want - _at) * 1.9 + goes, -430.0, 430.0)
 	if absf(want - _at) < 60.0 and absf(goes) < 40.0: pull *= absf(want - _at) / 60.0          # it does not follow every glance
 	_pace = lerpf(_pace, pull, 1.0 - exp(-2.2 * delta))
 	_at += _pace * delta
-	_wrong = _wrong + delta if _pace * _way < -150.0 else maxf(0.0, _wrong - delta * 2.0)
+	_wrong = _wrong + delta if _pace * _way < -150.0 and _at > edge + 260.0 or _way > 0.0 and _at < edge + 90.0 else maxf(0.0, _wrong - delta * 2.0)
 	if _wrong > 0.7 and _stamp < 0.0: _way = -_way; _wrong = 0.0
 	_way_now = move_toward(_way_now, _way, delta * 2.4)
 	# a paw goes when it has been left behind, and never both of a pair of diagonals
@@ -315,6 +321,7 @@ func _move(ground: float, delta: float) -> void:
 		if others: continue
 		f.old = f.at
 		f.new = home + clampf(_pace * 0.34, -150.0, 150.0)
+		if not distant: f.new = maxf(f.new, from - 70.0)
 		f.t = 0.0
 
 
