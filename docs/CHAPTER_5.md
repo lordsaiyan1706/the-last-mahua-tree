@@ -14,7 +14,7 @@ First version, 28 Dec 2026; the Watcher comes back since 0.33. `game/scenes/chap
 | 5050 to 6010 | The tank | dry and too deep now; full of water then. Swim up, leap out |
 | 6700 | The sapling | tend it then, and a great tree stands there now |
 | 8320 to 11080 | The slabs | now, then, now, then: she changes time in the middle of a leap (time slows a little) |
-| 11250 to 15050 | **The Watcher** | it lies asleep in an old hall, faded like a worn painting. When the light at 11250 is lit it wakes, and its colours come back. Stand behind a pillar when its eye comes. It lives only now |
+| 11250 to 15050 | **The Watcher** | it lies asleep in an old hall, faded like a worn painting. When the light at 11250 is lit it wakes, and its colours come back. Stand behind a pillar when its eye comes, now and in a memory |
 | 15350 to 20200 | **The Watcher comes back** | it follows light: see below |
 | 20770 to 22360 | The stone and the door | roots hold the stone now. Push it then; it stays where she left it |
 | 22770 to 27370 | The chase | rubble, a lost bridge, and a gate that was shut then but is open now |
@@ -34,7 +34,7 @@ She cannot let go of a memory while she stands inside something that is solid no
 | Mixed | 18130, the other lamp | Now it stares at its own hole. She must draw it back again, hide while the light passes over her, and run |
 
 - While it stares, being seen takes 0.3 seconds, not 0.85: no running or rushing through.
-- While she remembers, nothing moves now: the place she left is the place she comes back to.
+- A lamp she lights in a memory burns only once she is back: until then the Watcher stays where it is.
 - One flame at a time. If a lamp goes out she can light it again; nothing can be lost for good.
 - Gentle journey: lamps burn half as long again.
 - Source of the idea: number 16 in [LONGER_GAME_RESEARCH.md](LONGER_GAME_RESEARCH.md), with its four steps (Hayashida).
@@ -55,7 +55,12 @@ After the lead's picture: one head with a large eye, a small smile and two leave
 | The hall | two old piers with paintings of deer, birds, a fish and a tree, creepers, mist, a little warm sun (`hall()` in `chapter5.py`) |
 | Far off | the same Watcher, small and pale, in Chapters 1 and 2. In Chapter 2 it walked along the river bed, under the water; now it walks along the far bank |
 
-The rules of play are as they were: same light, same hiding places, same times.
+### It is in the memory too (0.45)
+The lead played 0.44 on a phone and found the hole: whoever kept pressing Y walked past it, because it was gone in every memory. Now:
+- In a memory it is a dark shadow of itself, and out of its eye falls darkness, not light.
+- It moves and sees there just as it does now, just as fast. What it has noticed it does not forget when she changes time.
+- The same pillars hide her in both times. The lamps are still the reason to remember here.
+- The test does what the lead did (`--from=watcher --cheat`): pressing all the time, and staying inside one memory. In 0.44 one memory was enough to get through; now she is seen each time.
 
 **Left out of the lead's picture on purpose:** the stick people and the hunt on its walls. They look like another people's art (Warli), and a hunt says something this game has not decided to say.
 

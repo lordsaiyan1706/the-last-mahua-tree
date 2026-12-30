@@ -32,6 +32,9 @@ var _heed := 0.0                         # it takes a moment to notice
 var _stamp := -1.0                       # one arm comes down in front of everything: 0..1
 var _stamp_at := Vector2.ZERO
 var bank := NAN                          # far off: the height it walks at, where the land under her is a river bed
+var dark := 0.0                          # 0 now .. 1 in a memory
+var _shade: Polygon2D
+var _shadow: Sprite2D
 var distant := false                     # only a glimpse: small, pale, far off between the trees, going its own way
 
 # the body. X: forward along the body, from its middle; Y: down from the ground (so up is minus)
@@ -128,6 +131,13 @@ func _ready() -> void:
 	_gloom = Sprite2D.new()
 	_gloom.modulate = Color(0.02, 0.03, 0.05, 0.0)
 	add_child(_gloom)
+	_shade = Polygon2D.new()                                             # in a memory no light falls out of its eye, but darkness
+	_shade.color = Color.WHITE
+	_shade.z_index = 1                                                   # over huts and pillars and her: where it looks must be plain to see
+	add_child(_shade)
+	_shadow = Sprite2D.new()
+	_shadow.z_index = 1
+	add_child(_shadow)
 	_beam = Polygon2D.new()
 	_beam.color = Color.WHITE
 	_beam.material = add
@@ -156,6 +166,7 @@ func _ready() -> void:
 	add_child(_shine)
 	_pool = Sprite2D.new()
 	_pool.material = add
+	_pool.z_index = 1                                                    # seen in front of the huts too
 	add_child(_pool)
 	_dust = Sprite2D.new()                                               # the mist it stands in
 	add_child(_dust)
@@ -230,7 +241,8 @@ func _physics_process(delta: float) -> void:
 	if world == null: return
 	var she: Traveller = world.traveller
 	var gone: Variant = world.get(&"past")
-	var there: float = 1.0 - float(gone if gone != null else 0.0)
+	dark = 0.0 if distant or gone == null else smoothstep(0.0, 1.0, float(gone))          # it is in what she remembers too, as a shadow, and it sees her there as well
+	var there := 1.0
 	if distant: there *= smoothstep(from - 700.0, from + 300.0, she.position.x) * (1.0 - smoothstep(to - 300.0, to + 700.0, she.position.x))
 	visible = there > 0.02 and she.position.x > from - 1700.0 and she.position.x < to + 1500.0
 	if not visible: return
@@ -253,10 +265,10 @@ func _physics_process(delta: float) -> void:
 		scale = Vector2.ONE * 0.52
 		position = Vector2(world.camera.position.x * 0.48, ((world.on_land(clampf(she.position.x, from, to)) if is_nan(bank) else bank) - 40.0) * 0.48)
 	var fixed := not (is_nan(post) and is_nan(lure))
-	if fixed and there < 0.5: return                               # it lives only now, and while she is elsewhere in time nothing passes here
-	_heed = 0.0 if is_nan(lure) else _heed + delta
+	var held := not is_nan(lure) and dark > 0.5                               # what draws it burns only now: until she comes back it stays where it is, and stares
+	if not held: _heed = 0.0 if is_nan(lure) else _heed + delta
 	if fixed:
-		var where := lure if _heed > 0.7 else (post if is_nan(lure) else _head.x)
+		var where := _head.x if held and (_heed > 0.7 or is_nan(post)) else post if held else lure if _heed > 0.7 else (post if is_nan(lure) else _head.x)
 		if is_nan(where): where = _head.x
 		_head.x = move_toward(_head.x if _head.x != 0.0 else where, where, minf(360.0, 60.0 + absf(where - _head.x) * 1.6) * delta)
 	else: _mind = lerpf(_mind if _mind != 0.0 else goal, goal, 1.0 - exp(-0.8 * delta))
@@ -266,12 +278,13 @@ func _physics_process(delta: float) -> void:
 	var up := smoothstep(0.22, 0.95, woken)
 	_head.y = ground - lerpf(196.0, 700.0, up) + 12.0 * sin(_time * 1.1)
 	var looks := _mind + 300.0 * sin(_time * 0.61 + 1.0)
-	if fixed: looks = (lure if _heed > 0.7 else beam_x) if not is_nan(lure) else post + 46.0 * sin(_time * 0.7)
+	if held: looks = beam_x if _heed > 0.7 or is_nan(post) else post
+	elif fixed: looks = (lure if _heed > 0.7 else beam_x) if not is_nan(lure) else post + 46.0 * sin(_time * 0.7)
 	beam_x = looks if beam_x == 0.0 or not fixed and absf(looks - beam_x) < 30.0 else move_toward(beam_x, looks, (520.0 if fixed else 900.0) * delta)
 	_move(ground, delta)
 	_show(ground, delta)
 	if not awake or world.busy or woken < 0.9: return
-	var in_light := absf(she.position.x - beam_x) < (235.0 if fixed else 190.0) and she.position.x > from and she.position.x < to and there > 0.6
+	var in_light := absf(she.position.x - beam_x) < (235.0 if fixed else 190.0) and she.position.x > from and she.position.x < to
 	var seen := in_light and not hidden(she.position.x)
 	alarm = clampf(alarm + delta * (1.0 / (0.30 if fixed else FOUND) if seen else -0.7), 0.0, 1.0)
 	if alarm >= 1.0:
@@ -442,6 +455,7 @@ func _show(ground: float, delta: float) -> void:
 		m.set_shader_parameter(&"glow", clampf(alarm * 1.2 + (0.55 if _heed > 0.7 else 0.0), 0.0, 1.0))
 		m.set_shader_parameter(&"beat", fposmod(_time / 5.2, 1.0))
 		m.set_shader_parameter(&"haze", far)
+		m.set_shader_parameter(&"dark", dark)
 		m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.30) * (1.5 if distant else 1.0))
 	_light(ground, here)
 
@@ -475,9 +489,19 @@ func _light(ground: float, here: Dictionary) -> void:
 	_pool.position = Vector2(beam_x, ground + 4.0)
 	_pool.scale = Vector2(13.0, 1.5)
 	var tint := Color(0.92, 0.88, 0.66).lerp(Color(1.3, 0.55, 0.30), alarm)
-	_pool.modulate = Color(tint, (0.20 + 0.25 * alarm) * open)
+	_pool.modulate = Color(tint, (0.20 + 0.25 * alarm) * open * (1.0 - dark))
+	_shadow.texture = world.dot
+	_shadow.position = _pool.position
+	_shadow.scale = Vector2(16.0, 3.6)
+	var night := Color(0.045, 0.030, 0.13).lerp(Color(0.34, 0.03, 0.03), alarm)
+	_shadow.modulate = Color(night, 0.96 * open * dark)
 	_beam.polygon = PackedVector2Array([_head + Vector2(-11, 8), _head + Vector2(11, 8), Vector2(beam_x + 215.0, ground + 6.0), Vector2(beam_x - 215.0, ground + 6.0)])
-	_beam.vertex_colors = PackedColorArray([Color(tint, 0.34 * open), Color(tint, 0.34 * open), Color(tint, (0.05 + 0.10 * alarm) * open), Color(tint, (0.05 + 0.10 * alarm) * open)])
+	var shown := open * (1.0 - dark)
+	_beam.vertex_colors = PackedColorArray([Color(tint, 0.34 * shown), Color(tint, 0.34 * shown), Color(tint, (0.05 + 0.10 * alarm) * shown), Color(tint, (0.05 + 0.10 * alarm) * shown)])
+	_shade.polygon = _beam.polygon
+	var deep := Color(night, 0.58 * open * dark)
+	var thin := Color(night, 0.88 * open * dark)
+	_shade.vertex_colors = PackedColorArray([deep, deep, thin, thin])
 
 
 ## One arm goes up, high over everything, and comes down there.

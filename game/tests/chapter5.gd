@@ -219,6 +219,7 @@ func _play() -> void:
 	if part in ["", "tank", "tree", "slabs", "watcher"]:
 		await run(11180)
 		await check(game.light_index == 5, "the light before the field")
+		if "--cheat" in OS.get_cmdline_user_args(): await _spam()
 		var seen := 0.0
 		for x: float in [11750.0, 12400.0, 13050.0, 13700.0, 14350.0, 15180.0]:
 			await until(func() -> bool: return absf(game.watcher.beam_x - she.position.x) > 420.0 and (game.watcher.beam_x < she.position.x or game.watcher.beam_x > x + 380.0), 25.0)
@@ -256,6 +257,30 @@ func _play() -> void:
 	await check(game.finished, "she laid her hand on the last corner")
 	print("chapter ok   %d s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
 	get_tree().quit()
+
+
+## Runs through its light, going back and forth in time all the way (the lead got past it like this in 0.44), or stays in the memory as long as it lasts.
+func _spam() -> void:
+	for how: String in ["back and forth in time", "inside one memory"]:
+		for go in 3:
+			she.place(Vector2(11180.0, game.on_land(11180.0) - 4.0))
+			await rested()
+			await until(func() -> bool: return game.watcher.woken >= 1.0 and game.watcher.beam_x > 12000.0 + 250.0 * go and game.watcher.beam_x < 12900.0, 40.0)
+			var caught := [false]
+			var saw := func() -> void: caught[0] = true
+			game.watcher.caught.connect(saw)
+			var end := time + 12.0
+			var most := 0.0
+			Input.action_press(&"move_right")
+			while time < end and not caught[0] and game.light_index == 5 and she.position.x < 14900.0:
+				if how.begins_with("back"): await tap(&"bloom", 6)
+				elif not game.remembering and game.held_breath > 0.9: await tap(&"bloom", 2)
+				most = maxf(most, she.position.x)
+				await frames(1)
+			still()
+			game.watcher.caught.disconnect(saw)
+			await check(caught[0], "seen %s, go %d (as far as %d)" % [how, go + 1, most])
+			await settle()
 
 
 ## Keeps the lamp at x burning, and hides at cover until the light has passed over her to it.

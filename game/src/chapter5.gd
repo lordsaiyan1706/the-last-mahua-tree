@@ -1,6 +1,6 @@
 extends "res://src/remembers.gd"
 ## Chapter 5: The Lost Patterns. An old settlement the forest has taken. She learns to remember: for a few breaths the place is what it was.
-## Bridges are whole, the tank is full, a sapling can be tended. What she changes then is different now. And the Watcher walks only now.
+## Bridges are whole, the tank is full, a sapling can be tended. What she changes then is different now. And the Watcher walks in both, now with light in its eye and then with darkness.
 
 const COLD := {near = Color("b9d8b4"), away = Color("2c5a58"), shade = Color(0.78, 0.84, 0.88), sun = Vector2(0.60, 0.24), zoom = 0.84, lift = 0.0}
 const TANK := {near = Color("8fd0c0"), away = Color("1c4c58"), shade = Color(0.74, 0.82, 0.86), sun = Vector2(0.56, 0.14), zoom = 0.72, lift = -40.0}
@@ -254,7 +254,7 @@ func _watch(delta: float) -> void:
 	watcher.to = FIELD if light_index < 6 else (17600.0 if light_index == 6 else 19950.0)
 	watcher.lure = lure if light_index in [6, 7] else NAN
 	watcher.post = GATE if light_index == 6 else (WALL if light_index == 7 and broken else (17000.0 if light_index > 7 else NAN))
-	if light_index == 7 and not broken: watcher.to = 19200.0 if is_nan(lure) else 19950.0
+	if light_index == 7 and not broken: watcher.to = 19200.0 if is_nan(lure) or past > 0.5 else 19950.0          # it has not turned to the lamp before she is back
 	if light_index == 7 and not broken and not _breaking and not busy and lure == _lamps[2].x and absf(watcher.beam_x - lure) < 20.0 and absf(watcher.head_x() - lure) < 40.0: _break_through()
 
 
@@ -336,7 +336,7 @@ func _own_feeling() -> StringName:
 
 func _beds() -> void:
 	var hunted := 1.0 if fade.running else 0.0
-	var watched := 1.0 if watcher.visible and watcher.awake and past < 0.5 else 0.0
+	var watched := 1.0 if watcher.visible and watcher.awake else 0.0
 	place.surfaces = THEN_GROUND if past > 0.5 else NOW
 	if _dread.is_empty(): _dread = Sound.thing(&"air_fade", Vector2.ZERO, 0.0, 1600.0)
 	_dread.at = Vector2(fade.x, traveller.position.y)
@@ -478,6 +478,7 @@ func _own_hint() -> StringName:
 		if x > 5060.0 and x < 6000.0 and traveller.position.y > 1000.0 and past < 0.3: return &"dry"
 		if x > 6300.0 and x < 7200.0 and not tended and traveller.position.y > 300.0: return &"sapling"
 		if x > 20520.0 and x < 20720.0 and past < 0.3 and not door_open: return &"stuck"
+	if watcher.awake and past > 0.5 and light_index == 5 and x > 11180.0 and x < 13600.0: return &"dark"
 	if watcher.awake and x > 11180.0 and x < 11600.0: return &"hide"
 	if light_index == 6 and past < 0.3 and _lamps[0].left <= 0.0 and x > 15900.0 and x < 16800.0: return &"kept_lamp"
 	if light_index == 7 and past < 0.3 and not broken and _lamps[2].left <= 0.0 and x > 19150.0 and x < 19560.0: return &"heavy"

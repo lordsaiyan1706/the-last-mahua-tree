@@ -123,3 +123,6 @@ The lead played 0.41: the hollow could be jumped, a scared deer could be chased,
 
 ## 0.44, 30 Dec 2026: the Watcher has a body
 A painted creature in place of the three legs of dead wood, after the lead's picture, and an old hall where it sleeps until it is woken ([Chapter 5](CHAPTER_5.md)). Played only by the automated player. The picture was made by the lead with AI. Next: the lead plays it.
+
+## 0.45, 30 Dec 2026: the Watcher is in the memory too
+The lead played 0.44 on a phone: pressing Y again and again got past it. Now it is a dark shadow in her memories and sees her there as well ([Chapter 5](CHAPTER_5.md)). Next: the lead plays it again.
