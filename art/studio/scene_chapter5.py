@@ -164,6 +164,14 @@ among("Times", times)
 for x, k in ((15740, 0), (17900, 1)): put(f"seen_{k}", ".", x, None, .74, False, D(), name="Told")
 Y = node("Lamps", "Node2D"); S.where.update({"post_0": "lamps", "post_1": "lamps"}); S.book.update({k: v for k, v in J_("lamps").items() if k in ("post_0", "post_1")})
 for x in (16100, 18130, 19440): a = node("Lamp", "Node2D", Y, position=f"Vector2({x}, {ground(x) + 6:.0f})"); put("post_0", a, 0, 0, .74, False, D(), name="Asleep"); put("post_1", a, 0, 0, .74, name="Awake", modulate="Color(1, 1, 1, 0)")
+# the painting at the way in, and a lamp somebody left burning beside it (0.46)
+S.nodes[:] = [n for n in S.nodes if not re.search(r'name="slab_2"[^\n]*parent="Folk"[^\n]*\]\nposition = Vector2\(11475,', n)]; S.nodes[:] = [re.sub(r"(?<=position = )Vector2\(11595, [-\d]+\)", "Vector2(11560, -163)", n) if 'name="Finch"' in n else n for n in S.nodes]          # the finch sits on the painted wall
+hides = lambda n: (q := re.search(r'name="fern_[^\n]*parent="(?:Cover|Path)"[^\n]*\]\nposition = Vector2\((\d+),', n)) and 11220 < int(q[1]) < 11745          # no big ferns before it: the people in it are small
+S.nodes[:] = [n for n in S.nodes if not hides(n)]
+T_ = node("Together", "Node2D", position=f"Vector2(11480, {ground(11480) + 8:.0f})"); put("together", T_, 0, 0, .52, False, D(), name="Wall"); put("together_art", T_, 0, 0, .52, name="Art", modulate="Color(0.82, 0.78, 0.72, 0)")
+a = node("Left", "Node2D", position=f"Vector2(11862, {ground(11862) + 6:.0f})"); put("post_0", a, 0, 0, .74, False, D(), name="Asleep"); put("post_1", a, 0, 0, .74, name="Awake")
+
+
 def lights():
     for x in (17640, 20160): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, D(), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
 
@@ -182,5 +190,5 @@ def cover():
 
 among("Cover", cover)
 Z = node("Corner", "Node2D", position=f"Vector2(29862, {land_(30090) + 10 - 797 * .74:.0f})", scale="Vector2(0.74, 0.74)"); node("Stone", "Sprite2D", Z, texture=S.tex("corner", "story"), centered="false", modulate="Color(0.78, 0.78, 0.80, 1)"); node("Well", "Sprite2D", Z, texture=S.tex("corner_well", "story"), centered="false", modulate="Color(0.92, 0.88, 0.82, 1)", material=mat("grow", True, grown=0.0))      # one more piece of the wall, by itself
-i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Traveller"); late = [n for n in S.nodes if HEAD.search(n)[1] in ("Told", "Told2", "Lamps", "Corner") or HEAD.search(n)[2].startswith(("Lamps", "Corner"))]; rest = [n for n in S.nodes if n not in late]; i = rest.index(next(n for n in rest if HEAD.search(n)[1] == "Traveller")); S.nodes[:] = rest[:i] + late + rest[i:]          # drawn behind her
+i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Traveller"); late = [n for n in S.nodes if HEAD.search(n)[1] in ("Told", "Told2", "Lamps", "Corner", "Together", "Left") or HEAD.search(n)[2].startswith(("Lamps", "Corner", "Together", "Left"))]; rest = [n for n in S.nodes if n not in late]; i = rest.index(next(n for n in rest if HEAD.search(n)[1] == "Traveller")); S.nodes[:] = rest[:i] + late + rest[i:]          # drawn behind her
 print(S.write("chapter5", "Chapter5", "chapter5"), "nodes")

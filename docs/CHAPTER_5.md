@@ -42,6 +42,20 @@ She cannot let go of a memory while she stands inside something that is solid no
 
 **The Watcher** is glimpsed from afar in Chapters 1 and 2. It is this game's own invention: not an animal, spirit or deity of anyone's.
 
+## How she meets it (0.46)
+The lead's scene, 30 Dec 2026. It happens once, in about twelve seconds, and is remembered in the saved journey.
+
+1. An old painting stands at the way in (11480): the Watcher, and the people of the place standing with it. Its colours are nearly gone; the nearer she comes, the more the lamp beside it brings out.
+2. She stops before it. The birds fall silent, and the lamp flickers and dies.
+3. It grows dark. In the hall behind, an eye opens slowly, and turns to her.
+4. The light comes back, and colour runs through the body it belongs to. It is the one in the painting.
+
+Until then it lies in the dark and is hard to make out. In a memory the painting has all its colours. Code: `_beside` and `_meet` in `game/src/chapter5.gd`; painting: `together()` in `art/studio/chapter5.py`, made with the game's own Watcher (`watcher_pose.webp`), so that it really is the same.
+
+**[REVIEW]**
+- The people stand with it as with a neighbour: a child touches its hand, someone holds a lamp, two bring baskets of flowers. Nobody bows or prays, and it is not a rite. What it was to them is not said.
+- Who left the lamp burning now is not said either.
+
 ## The Watcher's body (0.44)
 After the lead's picture: one head with a large eye, a small smile and two leaves for ears; a long neck; one long body; four thin limbs with curved claws; a tail in an S. Indigo, burnt orange, forest green, mustard, warm gold.
 

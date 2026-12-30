@@ -219,6 +219,10 @@ func _play() -> void:
 	if part in ["", "tank", "tree", "slabs", "watcher"]:
 		await run(11180)
 		await check(game.light_index == 5, "the light before the field")
+		await check(not game.watcher.awake and game.watcher.woken == 0.0, "the Watcher is asleep in the dark")
+		await run(11470.0, [], 4.0)
+		await until(func() -> bool: return game.met and not game.busy, 25.0)
+		await check(game.met and game.watcher.awake and game.watcher.stirs > 0.99, "the painting, the lamp, the eye: and it is awake")
 		if "--cheat" in OS.get_cmdline_user_args(): await _spam()
 		var seen := 0.0
 		for x: float in [11750.0, 12400.0, 13050.0, 13700.0, 14350.0, 15180.0]:

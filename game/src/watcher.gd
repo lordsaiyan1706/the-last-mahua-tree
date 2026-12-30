@@ -32,6 +32,7 @@ var _heed := 0.0                         # it takes a moment to notice
 var _stamp := -1.0                       # one arm comes down in front of everything: 0..1
 var _stamp_at := Vector2.ZERO
 var bank := NAN                          # far off: the height it walks at, where the land under her is a river bed
+var stirs := 0.0                         # asleep, 0..1: how far it has opened its eye. The rest of it stays in the dark
 var dark := 0.0                          # 0 now .. 1 in a memory
 var _shade: Polygon2D
 var _shadow: Sprite2D
@@ -248,7 +249,7 @@ func _physics_process(delta: float) -> void:
 	if not visible: return
 	modulate.a = there
 	_time += delta
-	var sleeps: bool = sleeper and not awake and world.light_index < 5
+	var sleeps: bool = sleeper and not awake and world.light_index < 6
 	if not sleeps and woken == 0.0 and not awake: woken = 1.0
 	if sleeps: woken = 0.0
 	elif woken < 1.0:
@@ -441,22 +442,25 @@ func _show(ground: float, delta: float) -> void:
 	# the living eye
 	_blink -= delta
 	if _blink < 0.0: _blink = randf_range(2.6, 7.5)
-	var lids := maxf(1.0 - smoothstep(0.35, 0.75, woken), 1.0 - smoothstep(0.0, 0.16, absf(_blink - 0.16)))
-	_shut = move_toward(_shut, maxf(lids, 0.16 - 0.16 * alarm), delta * 9.0)
+	var lids := maxf(1.0 - maxf(stirs, smoothstep(0.35, 0.75, woken)), 1.0 - smoothstep(0.0, 0.16, absf(_blink - 0.16)))
+	_shut = move_toward(_shut, maxf(lids, 0.16 - 0.16 * alarm), delta * (9.0 if stirs == 0.0 or woken > 0.5 else 2.0))
 	_lid.position = Vector2(0, -23.0 * (1.0 - _shut) * 2.0) * float(_book.dots)
 	var look := gaze.normalized()
-	look = Vector2(look.x * f, look.y).rotated(-_tilt) if woken > 0.5 else Vector2(0.3, 0.6)
+	look = Vector2(look.x * f, look.y).rotated(-_tilt) if woken > 0.5 else Vector2(0.3, 0.6).lerp(Vector2(0.95, 0.12), smoothstep(0.75, 1.0, stirs))          # and then it looks at her
 	_pupil.position = _pupil.position.lerp(look * 7.0 * float(_book.dots), 1.0 - exp(-7.0 * delta))
 	_pupil.scale = Vector2.ONE * lerpf(1.0, 0.78, alarm)
 
-	var far := 0.80 if distant else 0.0
+	var lost := (0.97 - 0.08 * stirs) * (1.0 - smoothstep(0.0, 0.30, woken)) if sleeper and not distant else 0.0          # asleep it is one with the dark of the hall
+	var far := 0.80 if distant else lost
+	_ball.modulate = Color(Color.WHITE.lerp(Color(4.6, 3.3, 1.7), stirs * (1.0 - smoothstep(0.0, 0.7, woken))), 1.0)
 	for m in _stuff:
 		m.set_shader_parameter(&"awake", woken)
 		m.set_shader_parameter(&"glow", clampf(alarm * 1.2 + (0.55 if _heed > 0.7 else 0.0), 0.0, 1.0))
 		m.set_shader_parameter(&"beat", fposmod(_time / 5.2, 1.0))
 		m.set_shader_parameter(&"haze", far)
 		m.set_shader_parameter(&"dark", dark)
-		m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.30) * (1.5 if distant else 1.0))
+		m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.30) * (1.5 if distant else 1.0) if lost == 0.0 else (here.away as Color) * 0.50)
+		m.set_shader_parameter(&"still", 1.0 if lost > 0.0 else 0.0)
 	_light(ground, here)
 
 
@@ -484,7 +488,9 @@ func _light(ground: float, here: Dictionary) -> void:
 	_shine.texture = world.dot
 	_shine.position = _head
 	_shine.scale = Vector2.ONE * (2.6 + 1.6 * alarm)
+	open = maxf(open, stirs * 3.6 * (1.0 - smoothstep(0.0, 1.0, woken)))
 	_shine.modulate = Color(Color(1.0, 0.86, 0.55).lerp(Color(1.3, 0.55, 0.25), alarm), (0.30 + 0.16 * alarm) * open)
+	open = smoothstep(0.7, 1.0, woken) * (1.0 - _shut * 0.8)
 	_pool.texture = world.dot
 	_pool.position = Vector2(beam_x, ground + 4.0)
 	_pool.scale = Vector2(13.0, 1.5)

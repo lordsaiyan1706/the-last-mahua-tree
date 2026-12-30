@@ -6,6 +6,7 @@ uniform vec3 warm : source_color = vec3(1.0, 0.86, 0.60);
 uniform vec3 cool : source_color = vec3(0.30, 0.42, 0.50);
 uniform vec3 mist : source_color = vec3(0.35, 0.50, 0.50);
 uniform float haze = 0.0;                        // far away: it goes into the colour of the distance
+uniform float still = 0.0;                       // asleep in the dark: hardly any shape, hardly any pattern
 uniform float awake = 1.0;                       // 0 an old faded painting .. 1 alive
 uniform float along = 0.0;                       // where on the body this part begins, 0 head .. 1 tip of the tail
 uniform float share = 1.0;                       // and how much of it it is
@@ -39,6 +40,6 @@ void fragment() {
 	skin += vec3(1.0, 0.62, 0.22) * gold * (front * 1.5 + here * (0.10 * pulse + glow * (0.35 + 0.55 * pulse)));
 	vec3 shadow = vec3(0.012, 0.010, 0.032) * (0.7 + 1.5 * lit) + vec3(0.20, 0.105, 0.03) * gold * (0.35 + 0.65 * lit) + vec3(1.0, 0.30, 0.10) * gold * glow * (0.3 + 0.5 * pulse);
 	skin = mix(skin, shadow, dark * 0.94);
-	c.rgb = mix(skin, mist * (0.75 + 0.35 * lit) + gold * 0.05, haze);
+	c.rgb = mix(skin, mist * (0.75 + 0.35 * lit * (1.0 - 0.75 * still)) + gold * mix(0.05, 0.006, still), haze);
 	COLOR = c;
 }

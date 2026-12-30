@@ -165,6 +165,44 @@ def hall():
     return a, dict(foot=g)
 
 
+def together(k):
+    """The painting at the way into the hall. 0: the old wall it is on, its colours nearly gone. 1: the colours alone, as they were: the Watcher, and the people of the place standing with it.
+    watcher_pose.webp is the game's own Watcher, photographed on an empty stage, so that she knows it again. The people are ours, in the manner of the village's wall (village.py: mural): solid, dressed, no stick figures. They stand with it as with a neighbour. Nothing here is a rite."""
+    from PIL import Image
+    w, h, g = 1080, 900, 860; top = [(40, g), (30, 330), (52, 96), (150, 62), (330, 84), (560, 48), (760, 70), (930, 52), (1034, 120), (1046, 420), (1036, g)]; f = 742
+    m = Art(w, h); W_, G_R, R_, S_, L_, I_ = V.WHITE, V.GERU, V.RAMRAJ, V.SOOT, V.LEAFG, V.INDIGO; SKIN = (112, 62, 38)
+    def one(x, s, c, c2, kind, face=1, arm="down", hair="knot", y=f, seed=0):
+        q = lambda P: V.T(P, x, y, s, face < 0); man = hair == "cloth"; hip = -58 if man else -10
+        for d in (-7, 8): m.line(q([(d, hip), (d + 1, -5), (d + 9, -2)]), SKIN, 7 * s)
+        V.figure(m, q(spline([(-19, hip), (19, hip), (15, -72), (20, -104), (-8, -108), (-20, -74)])), c, c2, kind, seed, 8, w=2.2)
+        hand = {"down": (22, -66), "up": (34, -118), "out": (40, -92), "carry": (12, -152)}[arm]; m.line(q([(9, -98), ((9 + hand[0]) / 2 + 5, (hand[1] - 98) / 2 + 8), hand]), SKIN, 6 * s)
+        m.dot(*q([(3, -124)])[0], 15 * s, SKIN); m.dot(*q([(9, -126)])[0], 2.6 * s, W_)
+        if man: m.fill(q(spline([(-14, -128), (-8, -145), (10, -146), (19, -132), (4, -134)])), W_); m.line(q([(-10, -136), (15, -138)]), G_R, 2.2 * s)
+        else: m.fill(q(spline([(-13, -118), (-14, -136), (2, -142), (16, -134), (2, -131)])), S_); m.dot(*q([(-15, -122)])[0], 7 * s, S_)
+        if arm == "carry": V.figure(m, q(spline([(-24, -143), (30, -143), (21, -164), (-15, -164)])), R_, S_, "dash", seed, w=2); [m.dot(*q([(z, -169)])[0], 5 * s, W_) for z in (-10, 0, 10, 20)]
+        if arm == "up": m.fill(q([(24, -124), (46, -124), (40, -114), (30, -114)]), G_R); m.fill(q(spline([(30, -126), (35, -146, 1), (40, -126)])), R_)
+    V.digna(m, 74, 1000, 100, 30, 5); V.digna(m, 60, 1012, f + 14, 40, 3); [m.dot(x, 142, 4, (W_, R_, G_R)[(x // 22) % 3]) for x in range(84, 1000, 22)]
+    for i, x in enumerate(range(84, 1010, 58)): V.sprig_(m, x, f, 190 + 70 * (i * 7 % 4), (L_, (104, 138, 62), G_R)[i % 3], i)
+    for x, s, c, c2, kind, face, arm, hair in ((118, 1.24, I_, W_, "dash", 1, "carry", "knot"), (196, 1.32, W_, G_R, "slant", 1, "out", "cloth"), (900, 1.26, G_R, W_, "dots", -1, "down", "knot"), (978, 1.30, L_, W_, "slant", -1, "carry", "knot")): one(x, s, c, c2, kind, face, arm, hair)
+    p = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "watcher_pose.webp")).convert("RGBA"); p = p.resize((610, round(610 * p.height / p.width)), Image.LANCZOS); b = Art(w, h); b.px[f - p.height + 4:f + 4, 262:262 + 610] = np.asarray(p); m.over(b)
+    for x, s, c, c2, kind, face, arm, hair in ((300, .80, R_, G_R, "dots", 1, "out", "knot"), (590, 1.16, G_R, W_, "dash", -1, "up", "knot"), (662, .72, I_, W_, "dots", -1, "down", "knot"), (820, 1.28, W_, I_, "dash", -1, "out", "cloth")): one(x, s, c, c2, kind, face, arm, hair, f + 6)
+    r = RG(6); n = V.noise(np.arange(w)[None] / 7 + np.zeros((h, 1)), np.arange(h)[:, None] / 7 + np.zeros((1, w)), 1); m.px[:] = (m.px * np.clip(.80 + .42 * n, .6, 1)[..., None]).astype(np.uint8)
+    f_ = V.noise(np.arange(w)[None] / 150 + 5 + np.zeros((h, 1)), np.arange(h)[:, None] / 120 + 2 + np.zeros((1, w)), 1) * .6 + V.noise(np.arange(w)[None] / 38 + np.zeros((h, 1)), np.arange(h)[:, None] / 34 + np.zeros((1, w)), 2) * .4; far = np.hypot((np.arange(w)[None] - 560) / 560., (np.arange(h)[:, None] - 470) / 460.); f_ = f_ + .22 * far - .5 * step(500, 560, np.arange(h)[:, None] + 0.) * step(830, 770, np.arange(h)[:, None] + 0.); cut = float(np.quantile(f_, .925)); gone = step(cut, cut + .008, f_)          # where the plaster fell: never over the middle
+    m.px[:] = (m.px * (1 - gone)[..., None]).astype(np.uint8)
+    if k: return m, dict(foot=g)
+    a = Art(w, h); MUD = (150, 98, 62)
+    def wall(l, q): V.plaster(l, [(0, 0), (w, 0), (w, h), (0, h)], MUD, 31, .8)
+    kit.shape(a, np.array(top, float), MUD, wall, volume=40, light=.55, ink=5, seed=8, rim=.6); inside = a.px[..., 3:] / 255.; old = np.array((96, 62, 42)) * (.8 + .4 * V.noise(np.arange(w)[None] / 15 + np.zeros((h, 1)), np.arange(h)[:, None] / 9 + np.zeros((1, w)), 4))[..., None]
+    a.px[..., :3] = (a.px[..., :3] * (1 - gone[..., None]) + old * gone[..., None]).clip(0, 255).astype(np.uint8); ghost = m.px[..., 3:] / 255. * .40 * inside; a.px[..., :3] = (a.px[..., :3] * (1 - ghost) + (m.px[..., :3] * .62 + np.array((150, 116, 84)) * .38) * ghost).astype(np.uint8)
+    for _ in range(5):
+        x, y, t_ = r.uniform(120, 960), r.uniform(80, 240), r.uniform(1.2, 1.9); Q = [(x, y)]
+        for q in range(int(r.integers(9, 20))): t_ = float(np.clip(t_ + r.normal(0, .28), .7, 2.4)); d = r.uniform(12, 28); x += math.cos(t_) * d; y += math.sin(t_) * d; Q.append((x, y))
+        a.brush(np.array(Q), [3, 2.4, .8], (48, 28, 18), .7)
+    for i in range(70): x = r.uniform(60, 1020); y = float(np.interp(x, [q[0] for q in top[2:-2]], [q[1] for q in top[2:-2]])); a.brush(np.array([[x - 8, y + 3], [x + 8, y + 2], [x + r.normal(0, 5), y + r.uniform(8, 32)]]), [7, 9, 2], ramp(np.array(r.uniform(.3, .85)), *MOSS), .92)
+    wild.leaves(a, 190, 60, 150, 34, 70, 19, wild.LEAF_, 4); wild.leaves(a, 940, 66, 120, 36, 60, 19, wild.LEAF_, 7); [wild.spray(a, [(x, 70), (x + 6, 70 + d / 2), (x - 6, 70 + d)], 5, 22, wild.LEAF_, q, 0, 9) for q, (x, d) in enumerate(((84, 260), (1000, 330), (150, 120)))]
+    return a, dict(foot=g)
+
+
 def keep(k):
     """A wall right across the way, with no door in it. 0: as it was. 1: as it is, split and leaning. 2: after something far heavier than she is has put a foot through it."""
     w, h, g = 620, 930, 900; a = Art(w, h); r = RG(60 + k)
@@ -217,7 +255,7 @@ def seen(k):
     G_.lay(a, m, .98, .28, 60 + k, floor=.78); [foliage(a, [(x, 90 + 6 * math.sin(x), 20, 8)], 15, LEAF_GREEN if x % 3 else LEAF_GOLD, x, 1, heart=0) for x in range(40, 530, 26)]; rooted(a, 372, k + 5); return a, dict(foot=372)
 
 
-JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "gateway_then": (gateway, 1), "gateway_now": (gateway, 0), "span_then": (span, 1), "span_now": (span, 0), "slab_then": (slab, 0), "slab_now": (slab, 1), **{f"pillar_{k}": (pillar, k) for k in range(3)}, "cube": (cube,), "roots_on": (roots_on,), "plate": (plate,), "door": (door,), "hall": (hall,), "hut_0": (hut, 0), "hut_1": (hut, 1), **{f"keep_{k}": (keep, k) for k in range(3)}, "seen_0": (seen, 0), "seen_1": (seen, 1)}
+JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "gateway_then": (gateway, 1), "gateway_now": (gateway, 0), "span_then": (span, 1), "span_now": (span, 0), "slab_then": (slab, 0), "slab_now": (slab, 1), **{f"pillar_{k}": (pillar, k) for k in range(3)}, "cube": (cube,), "roots_on": (roots_on,), "plate": (plate,), "door": (door,), "together": (together, 0), "together_art": (together, 1), "hall": (hall,), "hut_0": (hut, 0), "hut_1": (hut, 1), **{f"keep_{k}": (keep, k) for k in range(3)}, "seen_0": (seen, 0), "seen_1": (seen, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}

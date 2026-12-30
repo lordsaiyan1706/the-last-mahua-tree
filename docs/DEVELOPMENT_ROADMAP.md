@@ -126,3 +126,6 @@ A painted creature in place of the three legs of dead wood, after the lead's pic
 
 ## 0.45, 30 Dec 2026: the Watcher is in the memory too
 The lead played 0.44 on a phone: pressing Y again and again got past it. Now it is a dark shadow in her memories and sees her there as well ([Chapter 5](CHAPTER_5.md)). Next: the lead plays it again.
+
+## 0.46, 30 Dec 2026: how she meets the Watcher
+A painting of it among the villagers, a lamp that dies, an eye that opens in the dark ([Chapter 5](CHAPTER_5.md)). The lead's scene. Next: the lead plays it.

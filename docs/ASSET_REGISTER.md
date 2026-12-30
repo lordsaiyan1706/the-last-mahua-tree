@@ -187,3 +187,5 @@ Animals of Chapter 1: 21 field recordings from India (iNaturalist, CC BY 4.0 and
 | `game/assets/environment/chapter5/hall.webp`, `seen_0.webp`, `seen_1.webp` | `art/studio/chapter5.py`, our own code |
 
 Taken out: `foes/bark.webp`, the dead bark the old Watcher was made of.
+
+Added in 0.46: `chapter5/together.webp`, `together_art.webp` (`together()` in `art/studio/chapter5.py`), with `art/studio/watcher_pose.webp`, a picture of the game's own Watcher. All our own code.

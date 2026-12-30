@@ -90,6 +90,7 @@ func _argument(arg: String) -> void:
 		"--wise": _learn_quietly()
 		"--broken": _learn_quietly(); broken = true; light_index = 7
 		"--field": _learn_quietly(); light_index = 6
+		"--met": met = true; _flame = 0.0
 		"--then": _learn_quietly(); past = 1.0; remembering = true; held_breath = 1e6
 
 
@@ -99,17 +100,19 @@ func _learn_quietly() -> void:
 	_stone.power = 0.8
 
 
-func _state() -> Dictionary: return {tended = tended, door = door_open, cube = $Cube.position.x, wall = broken, shown = shown}
+func _state() -> Dictionary: return {tended = tended, door = door_open, cube = $Cube.position.x, wall = broken, shown = shown, met = met}
 func _restore(from: Dictionary) -> void:
 	tended = from.get("tended", false)
 	door_open = from.get("door", false)
 	broken = from.get("wall", false)
 	shown = from.get("shown", false)
+	met = from.get("met", false)
 	$Cube.position.x = from.get("cube", $Cube.position.x)
 	if traveller.wisdom.has(&"memory"): _learn_quietly()
 
 
 func _settle() -> void:
+	if met or light_index > 5: met = true; _flame = 0.0
 	if door_open: $Door.position.y -= 520.0
 	if not shown and not finished: return
 	_kept = 1.0
@@ -249,13 +252,84 @@ func _watch(delta: float) -> void:
 		var shines := maxf(past, burns) * (0.92 + 0.06 * sin(t) + 0.04 * sin(t * 2.1) - (0.25 * absf(sin(t * 1.7)) if past < 0.5 and l.left < 3.0 else 0.0))
 		l.lamp.power = shines if delta == 0.0 else move_toward(l.lamp.power, shines, delta * 3.0)
 		(l.node.get_node(^"Awake") as Sprite2D).modulate.a = l.lamp.power
-	watcher.awake = light_index in [5, 6, 7]
+	watcher.awake = light_index in [5, 6, 7] and (met or light_index > 5)
+	_beside(delta)
 	watcher.from = 11250.0 if light_index < 6 else (15300.0 if light_index == 6 else 17400.0)
 	watcher.to = FIELD if light_index < 6 else (17600.0 if light_index == 6 else 19950.0)
 	watcher.lure = lure if light_index in [6, 7] else NAN
 	watcher.post = GATE if light_index == 6 else (WALL if light_index == 7 and broken else (17000.0 if light_index > 7 else NAN))
 	if light_index == 7 and not broken: watcher.to = 19200.0 if is_nan(lure) or past > 0.5 else 19950.0          # it has not turned to the lamp before she is back
 	if light_index == 7 and not broken and not _breaking and not busy and lure == _lamps[2].x and absf(watcher.beam_x - lure) < 20.0 and absf(watcher.head_x() - lure) < 40.0: _break_through()
+
+
+# ------------------------------------------------------------------ how she meets it (0.46)
+# An old painting: the people of the place, and it among them. She comes close, the lamp beside it dies, and in the dark an eye opens.
+
+const PAINTING := 11480.0
+var met := false
+var _meets := false
+var _left: Dictionary = {}               # the lamp somebody left burning there
+var _flame := 1.0
+var _night: CanvasModulate
+var _dusk := 0.0                         # 0..1: how dark it has become round them
+
+
+## The lamp and the painting, every frame. The nearer she is the more of its colour the lamp brings out; in a memory all of it is there.
+func _beside(delta: float) -> void:
+	if _night != null: _night.color = Color.WHITE.lerp(Color(0.34, 0.38, 0.50), _dusk)
+	if _left.is_empty(): _left = add_lamp($Left.position + Vector2(0, -284), $Left.position.y, 0.0)
+	var t := _time * 5.7
+	_left.power = _flame * (0.90 + 0.06 * sin(t) + 0.04 * sin(t * 2.3)) * 0.9
+	($Left/Awake as Sprite2D).modulate.a = clampf(_flame * 1.2, 0.0, 1.0)
+	var close := 1.0 - smoothstep(160.0, 460.0, absf(traveller.position.x - PAINTING))
+	var there := maxf(smoothstep(0.1, 0.9, past), (0.22 + 0.74 * close) * _flame + (0.50 if met else 0.0) * (1.0 - _flame))
+	var art := $Together/Art as Sprite2D
+	art.modulate.a = there if delta == 0.0 else move_toward(art.modulate.a, there, delta * 1.4)
+	if light_index != 5 or met or _meets or busy: return
+	if traveller.position.x > PAINTING - 165.0 and traveller.position.x < FIELD and traveller.is_on_floor(): _meet()
+
+
+func mood(x: float) -> Dictionary:
+	var m := super(x)
+	if _dusk <= 0.0: return m
+	m = m.duplicate()
+	for k: String in ["near", "away"]: m[k] = (m[k] as Color).lerp(Color(0.03, 0.045, 0.06), _dusk * 0.80)
+	return m
+
+
+func _flame_to(to: float, seconds: float) -> void: create_tween().tween_property(self, ^"_flame", to, seconds)
+
+
+func _meet() -> void:
+	_meets = true
+	_night = CanvasModulate.new()
+	add_child(_night)
+	_moment(Vector2(PAINTING + 30.0, 30.0), 1.26)                 # first only the painting
+	traveller.velocity.x = 0.0
+	await wait(2.3)
+	place.hush(0.0, 0.8)                                          # the birds stop before the lamp does
+	for f: Array in [[0.35, 0.07, 0.10], [0.95, 0.12, 0.34], [0.22, 0.06, 0.09], [0.70, 0.10, 0.20], [0.12, 0.08, 0.16], [0.55, 0.10, 0.26]]:
+		_flame_to(f[0], f[1])
+		if f[0] < 0.4: Sound.play(&"flameback", 0.16, randf_range(1.1, 1.3))
+		await wait(f[1] + f[2])
+	_flame_to(0.0, 0.5)
+	create_tween().tween_property(self, ^"_dusk", 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+	focus = Vector2(11830, -10)                                   # and the dark behind it comes into the picture
+	focus_zoom = 0.94
+	await wait(1.7)
+	Sound.play_at(&"breath", watcher._head, 0.5, 0.55, 0, 2600.0)
+	create_tween().tween_property(watcher, ^"stirs", 1.0, 2.6).set_trans(Tween.TRANS_SINE)
+	await wait(3.2)
+	met = true                                                    # it gets up: its colours are those of the painting
+	focus = Vector2(12130, -130)
+	focus_zoom = 0.66
+	create_tween().tween_property(self, ^"_dusk", 0.0, 2.8).set_trans(Tween.TRANS_SINE)
+	place.hush(1.0, 3.5)
+	while watcher.woken < 0.96: await get_tree().physics_frame
+	_night.queue_free()
+	_night = null
+	_meets = false
+	_moment_over()
 
 
 func _break_through() -> void:
@@ -479,7 +553,7 @@ func _own_hint() -> StringName:
 		if x > 6300.0 and x < 7200.0 and not tended and traveller.position.y > 300.0: return &"sapling"
 		if x > 20520.0 and x < 20720.0 and past < 0.3 and not door_open: return &"stuck"
 	if watcher.awake and past > 0.5 and light_index == 5 and x > 11180.0 and x < 13600.0: return &"dark"
-	if watcher.awake and x > 11180.0 and x < 11600.0: return &"hide"
+	if watcher.awake and watcher.woken > 0.9 and x > 11180.0 and x < 11640.0: return &"hide"
 	if light_index == 6 and past < 0.3 and _lamps[0].left <= 0.0 and x > 15900.0 and x < 16800.0: return &"kept_lamp"
 	if light_index == 7 and past < 0.3 and not broken and _lamps[2].left <= 0.0 and x > 19150.0 and x < 19560.0: return &"heavy"
 	if shown and not finished and x < 29700.0: return &"corner"
