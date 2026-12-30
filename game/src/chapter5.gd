@@ -41,6 +41,7 @@ func _ready() -> void:
 	($Waters/Tank as Water).cut(land[1], [], WET)
 	watcher = Watcher.new()
 	watcher.world = self
+	watcher.sleeper = true
 	watcher.from = 11250.0
 	watcher.to = FIELD
 	for p: Node2D in $Cover.get_children(): if p.name.begins_with("Pillar"): watcher.covers.append(Vector2(p.position.x, 92.0))

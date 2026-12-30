@@ -126,6 +126,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/golden/leaf.webp" id="leaf"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="s_vignette"]
 [ext_resource type="Script" path="res://src/page.gd" id="g_page"]
+[ext_resource type="Texture2D" path="res://assets/environment/chapter5/hall.webp" id="hall"]
+[ext_resource type="Shader" path="res://shaders/shafts.gdshader" id="s_shafts"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/keep_2.webp" id="keep_2"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/keep_0.webp" id="keep_0"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter5/keep_1.webp" id="keep_1"]
@@ -380,11 +382,11 @@ shader_parameter/haze = 0.1
 
 [sub_resource type="ShaderMaterial" id="m38"]
 shader = ExtResource("s_depth")
-shader_parameter/haze = 0.16
+shader_parameter/haze = 0.18
 
 [sub_resource type="ShaderMaterial" id="m39"]
 shader = ExtResource("s_depth")
-shader_parameter/haze = 0.18
+shader_parameter/haze = 0.16
 
 [sub_resource type="ShaderMaterial" id="m40"]
 shader = ExtResource("s_depth")
@@ -488,10 +490,22 @@ shader_parameter/haze = 0.15
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.17
 
+[sub_resource type="ShaderMaterial" id="m56"]
+shader = ExtResource("s_depth")
+shader_parameter/haze = 0.05
+
+[sub_resource type="ShaderMaterial" id="m57"]
+shader = ExtResource("s_shafts")
+
+[sub_resource type="ShaderMaterial" id="m58"]
+shader = ExtResource("s_mist")
+shader_parameter/strength = 0.42
+shader_parameter/cloud = SubResource("cloud")
+
 [sub_resource type="RectangleShape2D" id="box_420_880"]
 size = Vector2(420, 880)
 
-[sub_resource type="ShaderMaterial" id="m56"]
+[sub_resource type="ShaderMaterial" id="m59"]
 shader = ExtResource("s_grow")
 shader_parameter/grown = 0.0
 
@@ -4584,6 +4598,33 @@ offset_bottom = 844.2465454545454
 mouse_filter = 2
 material = SubResource("m26")
 
+[node name="Hall" type="Node2D" parent="."]
+metadata/depth = 0.0
+
+[node name="Stones" type="Sprite2D" parent="Hall"]
+position = Vector2(12530, 256)
+scale = Vector2(1.000, 1.000)
+texture = ExtResource("hall")
+centered = false
+offset = Vector2(-780, -1040)
+material = SubResource("m56")
+
+[node name="Sun" type="ColorRect" parent="Hall"]
+offset_left = 11830.0
+offset_top = -1003.6533333333333
+offset_right = 13330.0
+offset_bottom = 346.3466666666667
+mouse_filter = 2
+material = SubResource("m57")
+
+[node name="Mist" type="ColorRect" parent="Hall"]
+offset_left = 11630.0
+offset_top = -83.65333333333334
+offset_right = 13430.0
+offset_bottom = 336.3466666666667
+mouse_filter = 2
+material = SubResource("m58")
+
 [node name="Path" type="Node2D" parent="."]
 metadata/depth = 0.0
 
@@ -4624,30 +4665,22 @@ offset = Vector2(-450, -596)
 material = SubResource("m37")
 
 [node name="Hut3" type="Sprite2D" parent="Path"]
-position = Vector2(12050, 258)
-scale = Vector2(-0.950, 0.950)
-texture = ExtResource("hut_0")
-centered = false
-offset = Vector2(-450, -596)
-material = SubResource("m38")
-
-[node name="Hut4" type="Sprite2D" parent="Path"]
 position = Vector2(13400, 246)
 scale = Vector2(0.900, 0.900)
 texture = ExtResource("hut_1")
 centered = false
 offset = Vector2(-450, -596)
-material = SubResource("m39")
+material = SubResource("m38")
 
-[node name="Hut5" type="Sprite2D" parent="Path"]
+[node name="Hut4" type="Sprite2D" parent="Path"]
 position = Vector2(14700, 256)
 scale = Vector2(0.840, 0.840)
 texture = ExtResource("hut_0")
 centered = false
 offset = Vector2(-450, -596)
-material = SubResource("m38")
+material = SubResource("m39")
 
-[node name="Hut6" type="Sprite2D" parent="Path"]
+[node name="Hut5" type="Sprite2D" parent="Path"]
 position = Vector2(21220, 256)
 scale = Vector2(-0.920, 0.920)
 texture = ExtResource("hut_1")
@@ -4655,7 +4688,7 @@ centered = false
 offset = Vector2(-450, -596)
 material = SubResource("m40")
 
-[node name="Hut7" type="Sprite2D" parent="Path"]
+[node name="Hut6" type="Sprite2D" parent="Path"]
 position = Vector2(27820, 328)
 scale = Vector2(0.950, 0.950)
 texture = ExtResource("hut_0")
@@ -6778,7 +6811,7 @@ centered = false
 offset = Vector2(-110, -156)
 material = SubResource("m44")
 
-[node name="Hut8" type="Sprite2D" parent="Path"]
+[node name="Hut7" type="Sprite2D" parent="Path"]
 position = Vector2(15980, 245)
 scale = Vector2(0.860, 0.860)
 texture = ExtResource("hut_1")
@@ -6786,15 +6819,15 @@ centered = false
 offset = Vector2(-450, -596)
 material = SubResource("m54")
 
-[node name="Hut9" type="Sprite2D" parent="Path"]
+[node name="Hut8" type="Sprite2D" parent="Path"]
 position = Vector2(17560, 257)
 scale = Vector2(-0.900, 0.900)
 texture = ExtResource("hut_0")
 centered = false
 offset = Vector2(-450, -596)
-material = SubResource("m38")
+material = SubResource("m39")
 
-[node name="Hut10" type="Sprite2D" parent="Path"]
+[node name="Hut9" type="Sprite2D" parent="Path"]
 position = Vector2(18800, 247)
 scale = Vector2(-0.880, 0.880)
 texture = ExtResource("hut_1")
@@ -8791,7 +8824,7 @@ modulate = Color(0.78, 0.78, 0.80, 1)
 texture = ExtResource("corner_well")
 centered = false
 modulate = Color(0.92, 0.88, 0.82, 1)
-material = SubResource("m56")
+material = SubResource("m59")
 
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(240, 704)

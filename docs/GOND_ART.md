@@ -27,6 +27,7 @@ Asked for by the lead, 28 Dec 2026: Gond colour all over the game, in our own pa
 | Logs, platforms, rafts, shelves | bands |
 | Chapter 2 | fish on the well's wall |
 | Chapter 5 | painted bands and creatures on the ruins: worn now, full in the past |
+| The Watcher | leaf veins, fine slanting strokes, dots and dashes in long bands; no scales, no pattern with a meaning ([CHAPTER_5.md](CHAPTER_5.md)) |
 | Things | three painted slabs, jars, plants of colour, hanging strings of leaves, flowers and berries |
 | Animals | peacock, stag, fawn, langur, tortoise, porcupine, owl, parrot, kingfisher, finch (`game/src/gentle.gd`): they look up when she comes, never block her |
 

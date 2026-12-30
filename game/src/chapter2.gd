@@ -88,7 +88,7 @@ func _ready() -> void:
 	_show_stones()
 	_set_the_place()
 	begin("The River's Memory", "Chapter Two")
-	_glimpse(8800.0, 10900.0)
+	_glimpse(8800.0, 10900.0, on_land(8660.0))
 
 
 ## What this place sounds like, feels like underfoot, and how the picture is composed along it (place.gd).

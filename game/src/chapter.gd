@@ -126,12 +126,13 @@ func begin(title: String, small: String) -> void:
 
 
 ## Far off between the trees something is walking. Nothing is said about it.
-func _glimpse(from: float, to: float) -> void:
+func _glimpse(from: float, to: float, bank := NAN) -> void:
 	var w: Node2D = (load("res://src/watcher.gd") as GDScript).new()
 	w.set(&"world", self)
 	w.set(&"from", from)
 	w.set(&"to", to)
 	w.set(&"distant", true)
+	w.set(&"bank", bank)
 	add_child(w)
 	move_child(w, $Near.get_index())
 

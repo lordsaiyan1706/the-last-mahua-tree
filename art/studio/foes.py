@@ -83,13 +83,7 @@ def butterfly(k):
     a.brush(np.array([[45, 26], [45, 56]]), [4, 3], kit.INK); return a
 
 
-def bark():
-    """A strip of dead bark that repeats end to end: the Watcher's limbs are drawn with it (game/src/watcher.gd)."""
-    L = Layer(1100, 150); L.tube([(-200, 75), (500, 75), (1300, 75)], [126, 130, 126], [(34, 20, 15), (70, 43, 30), (112, 72, 48), (176, 126, 80)], 9, 11, .10, plates=.8, wobble=0); a = L.brushed(length=30, width=6)
-    p, q, f = a.px[14:136, 300:812].astype(np.float32), a.px[14:136, 812:940].astype(np.float32), np.linspace(0, 1, 128)[None, :, None]; p[:, :128] = q * (1 - f) + p[:, :128] * f; b = Art(512, 122); b.px[:] = p.astype(np.uint8); return b
-
-
-JOBS = {"bark": bark, "husk": lambda: frames(5, 300, 220, husk), "moth": lambda: frames(3, 200, 170, moth), "pike": lambda: frames(3, 280, 130, pike), "choked": choked, "thorn": thorn, "slash": slash, "butterfly": lambda: frames(3, 90, 80, butterfly)}
+JOBS = {"husk": lambda: frames(5, 300, 220, husk), "moth": lambda: frames(3, 200, 170, moth), "pike": lambda: frames(3, 280, 130, pike), "choked": choked, "thorn": thorn, "slash": slash, "butterfly": lambda: frames(3, 90, 80, butterfly)}
 
 
 def run(n):

@@ -32,7 +32,7 @@ for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(land_(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
     node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly([p for p in top] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
 # what is left of the place, standing behind the way
-for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (12050, 0, .95, .16, 1), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
+for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
 for x, k, s in ((180, "a", .9), (1240, "b", .85), (4950, "c", .72), (7050, "a", .78), (7700, "b", .76), (11420, "b", .8), (15480, "a", .84), (17050, "c", .8), (19980, "b", .7), (22200, "a", .9), (25000, "c", 1.0)):
     if ground(x) is not None: put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08, **(dict(crest=1.0) if 6500 < x < 7300 or 11300 < x < 11500 else {})))
 for n, v in BOOK.items():
@@ -144,6 +144,15 @@ def behind():
 
 
 among("Path", behind)
+
+
+def hall():
+    """Where the Watcher lies until it wakes: in front of the trees and behind the way, in low mist, with a little warm sun falling in."""
+    node("Hall", "Node2D", metadata__depth=0.0); put("hall", "Hall", 12530, ground(12530) + 10, 1.0, False, mat("depth", haze=.05), name="Stones")
+    S.rect("Sun", "Hall", 11830, ground(12530) - 1250, 1500, 1350, mat("shafts")); S.rect("Mist", "Hall", 11630, ground(12530) - 330, 1800, 420, mat("mist", strength=.42, cloud=CLOUD))
+
+
+among("Near", hall)
 S.folk([(20230, 20440)], ["pots"], ["finch"], (1, 0, 2), 41); F2 = [n for n in S.nodes if 'name="Folk2"' in n or 'parent="Folk2"' in n]; S.nodes[:] = [n for n in S.nodes if n not in F2]                      # nobody lives where it walks
 def times():
     y = ground(17200) + 8; thing("Barred", True, 17200, y, "gateway_then", (-380, -870), (620, 880), (0, -440)); node("Leaf", "Sprite2D", "Times/Barred", texture=S.tex("door"), centered="false", offset="Vector2(-110, -590)", scale="Vector2(1.3, 0.66)", material=D())

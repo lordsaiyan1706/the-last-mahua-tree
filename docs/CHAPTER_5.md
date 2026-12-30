@@ -14,7 +14,7 @@ First version, 28 Dec 2026; the Watcher comes back since 0.33. `game/scenes/chap
 | 5050 to 6010 | The tank | dry and too deep now; full of water then. Swim up, leap out |
 | 6700 | The sapling | tend it then, and a great tree stands there now |
 | 8320 to 11080 | The slabs | now, then, now, then: she changes time in the middle of a leap (time slows a little) |
-| 11250 to 15050 | **The Watcher** | dead wood on three legs with one pale light. Stand behind a pillar when it comes. It lives only now |
+| 11250 to 15050 | **The Watcher** | it lies asleep in an old hall, faded like a worn painting. When the light at 11250 is lit it wakes, and its colours come back. Stand behind a pillar when its eye comes. It lives only now |
 | 15350 to 20200 | **The Watcher comes back** | it follows light: see below |
 | 20770 to 22360 | The stone and the door | roots hold the stone now. Push it then; it stays where she left it |
 | 22770 to 27370 | The chase | rubble, a lost bridge, and a gate that was shut then but is open now |
@@ -28,9 +28,9 @@ She cannot let go of a memory while she stands inside something that is solid no
 
 | Step | Place | What she works out |
 |---|---|---|
-| Shown | 15740, a painted slab | a hand at a lamp then; the tall thing bent over it now |
+| Shown | 15740, a painted slab | a hand at a lamp then; the Watcher bent over it now |
 | Safe try | 17200, the gate | It stares through a hole. Then, a barred gate stood here, so remembering does not help. The lamp behind her (16100) draws it away, over her head |
-| Turned round | 19700, the wall | Too heavy for her in both times. With the lamp at its foot (19440) the Watcher comes, and one leg goes through the wall |
+| Turned round | 19700, the wall | Too heavy for her in both times. With the lamp at its foot (19440) the Watcher comes, and puts one hand through the wall |
 | Mixed | 18130, the other lamp | Now it stares at its own hole. She must draw it back again, hide while the light passes over her, and run |
 
 - While it stares, being seen takes 0.3 seconds, not 0.85: no running or rushing through.
@@ -42,7 +42,26 @@ She cannot let go of a memory while she stands inside something that is solid no
 
 **The Watcher** is glimpsed from afar in Chapters 1 and 2. It is this game's own invention: not an animal, spirit or deity of anyone's.
 
+## The Watcher's body (0.44)
+After the lead's picture: one head with a large eye, a small smile and two leaves for ears; a long neck; one long body; four thin limbs with curved claws; a tail in an S. Indigo, burnt orange, forest green, mustard, warm gold.
+
+| | |
+|---|---|
+| Painting | `art/studio/watcher.py` paints every part straightened out, at 1.6 dots to the unit: bands of leaf veins, fine slanting strokes and dots that run the way the body runs |
+| Bending | `Ribbon` in `game/src/watcher.gd` bends each painting along a curve, every frame. So the patterns bend with the body and are never laid over it |
+| Light | `game/shaders/watcher.gdshader`: the light comes from the side the curve really faces |
+| Moving | the head goes first, the body follows, each hand stands still until it is left behind and then steps, never two of a kind at once. It breathes, blinks, its tail sways, and the eye follows what it looks at |
+| Waking | asleep it is pale and flat. The colour runs from its head to its tail in 3.4 seconds while it gets up. Until it is up it cannot see her |
+| The hall | two old piers with paintings of deer, birds, a fish and a tree, creepers, mist, a little warm sun (`hall()` in `chapter5.py`) |
+| Far off | the same Watcher, small and pale, in Chapters 1 and 2. In Chapter 2 it walked along the river bed, under the water; now it walks along the far bank |
+
+The rules of play are as they were: same light, same hiding places, same times.
+
+**Left out of the lead's picture on purpose:** the stick people and the hunt on its walls. They look like another people's art (Warli), and a hunt says something this game has not decided to say.
+
 ## For you to decide **[REVIEW]**
+- **Where does the picture of the Watcher come from?** If a painter made it, or it is close to a known painting, we need their yes, and their name in the credits, before the game is sold.
+
 | | |
 |---|---|
 | "What was, is still under what is." | mine, not a proverb |

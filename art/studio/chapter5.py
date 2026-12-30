@@ -137,6 +137,34 @@ def hut(k):
     wild.leaves(a, 330, 210, 170, 40, 150, 20, wild.LEAF_, k); [wild.spray(a, [(280 + q * 50, 220), (284 + q * 50, 300), (270 + q * 54, 360 + 40 * (q % 2))], 5, 22, wild.LEAF_, q, 0, 9) for q in range(6)]; return a, dict(foot=g)
 
 
+def hall():
+    """Where the Watcher lies until it wakes: two old piers of stone, what is left of the beam over them, and the dark between. On the stones are paintings of animals, very old.
+    (The lead's picture has people and a hunt there. Those are not ours to paint: GOND_ART.md.)"""
+    w, h, g = 1560, 1080, 1040; a = Art(w, h); r = RG(77); STONE = (112, 74, 50)
+    dark = np.zeros((h, w), np.float32); yy, xx = np.mgrid[0:h, 0:w]; dark = step(210, 330, xx + 0.) * step(1350, 1230, xx + 0.) * step(120, 420, yy + 60 * np.sin(xx / 170.)) * .93; b = Art(w, h); b.px[..., 3] = (dark * 255).astype(np.uint8); b.px[..., :3] = (np.array([13, 15, 17])[None, None] * dark[..., None]).astype(np.uint8); a.over(b)
+    for x0, x1, top, n in ((60, 330, 250, 13), (1226, 1500, 330, 12)):                      # the piers, wider at the foot
+        for i in range(n):
+            y = g - 62 * (i + 1); out = 26 if i < 2 else (12 if i < 5 else 0)
+            if y < top - 30: break
+            course(a, x0 - out, y, x1 - x0 + 2 * out, 60, 2 + (i % 2), i * 7 + x0, .55, 0.0, STONE)
+        block(a, x0 - 34, y + 20 if y < top - 30 else y - 44, x1 - x0 + 68, 46, x0, STONE, .7, .02 if x0 < 500 else -.03)
+    block(a, 300, 236, 330, 56, 5, STONE, .8, .07); block(a, 1120, 316, 170, 50, 9, STONE, .85, -.12); course(a, 150, g - 44, 1270, 46, 8, 3, .6, 0.0, STONE); course(a, 60, g - 4, 1440, 40, 9, 8, .6, 0.0, STONE)
+    m = Art(w, h); W_, C_ = (226, 206, 172), (206, 150, 84)
+    for x, y, k in ((195, 430, 0), (190, 610, 1), (196, 790, 2), (1364, 500, 3), (1360, 680, 4), (1366, 850, 0)):          # one animal to a stone
+        if k == 0: G_.deer_(m, x, y + 60, .74, W_, C_, x > 700)
+        elif k == 1: G_.bird_(m, x, y + 40, 1.0, W_, C_, False)
+        elif k == 2: G_.tree_(m, x, y + 76, 120, W_, (C_, W_, C_), 3, .7)
+        elif k == 3: G_.bird_(m, x, y + 40, 1.0, C_, W_, True)
+        else: G_.fish_(m, x, y + 24, 1.0, W_, C_, True)
+        G_.row(m, np.array([[x - 96, y + 84], [x + 96, y + 84]]), "dash", C_, 2.4, 11, k)
+    G_.lay(a, m, .80, .46, 12)
+    for i in range(420):                                                                  # moss and grass on every ledge
+        x = float(r.choice([r.uniform(40, 350), r.uniform(1200, 1520), r.uniform(150, 1420)])); y = float(r.choice([g - 44, g - 2])) if 350 < x < 1200 else float(r.choice([g - 44, g - 2, 238 if x < 700 else 330])); a.brush(np.array([[x - 7, y + 2], [x + 7, y + 1], [x + r.normal(0, 6), y + r.uniform(6, 26)]]), [6, 8, 2], ramp(np.array(r.uniform(.25, .9)), *MOSS), .9)
+    wild.leaves(a, 190, 226, 190, 52, 190, 20, wild.LEAF_, 3); wild.leaves(a, 1372, 306, 170, 46, 150, 20, wild.LEAF_, 5); wild.leaves(a, 480, 226, 120, 26, 60, 18, wild.LEAF_, 6)
+    for q, (x, y0, y1) in enumerate(((346, 250, 560), (420, 262, 480), (560, 274, 430), (1218, 340, 640), (1150, 350, 500), (92, 260, 640), (1470, 340, 700))): wild.spray(a, [(x, y0), (x + 8, (y0 + y1) / 2), (x - 8, y1)], 5, 22, wild.LEAF_, q, 0, 9)
+    return a, dict(foot=g)
+
+
 def keep(k):
     """A wall right across the way, with no door in it. 0: as it was. 1: as it is, split and leaning. 2: after something far heavier than she is has put a foot through it."""
     w, h, g = 620, 930, 900; a = Art(w, h); r = RG(60 + k)
@@ -168,11 +196,15 @@ def seen(k):
         m.brush(np.array([[x, g], [x, 286]]), [9, 7], (92, 52, 34)); m.fill(np.array([[x - 22, 274], [x + 22, 274], [x + 12, 290], [x - 12, 290]]), (150, 84, 48)); G_.row(m, np.array([[x - 14, 281], [x + 14, 281]]), "dot", W_, 2, 7)
         if on: m.fill(spline([(x - 9, 272), (x, 240, 1), (x + 9, 272)]), Y_)
     def girl(x, way): m.fill(np.array([[x - 11, g], [x + 11, g], [x + 5, g - 34], [x - 5, g - 34]]), R_); m.dot(x, g - 42, 8, B_); m.brush(np.array([[x, g - 28], [x + 20 * way, g - 36]]), [4, 3], B_)
-    def tall(x, to, foot=None):                                                         # three legs, a long back, a head that hangs over the light
-        hip = np.array([x, 192.0])
-        for i, fx in enumerate((x - 38, x + 6, foot if foot else x + 46)): knee = (hip + (fx, g)) / 2 + (-14 + 14 * i, -34); m.brush(np.array([hip, knee, (fx, g)]), [8, 7, 4], (214, 204, 184)); G_.row(m, np.array([hip, knee, (fx, g)]), "dash", (52, 34, 28), 1.6, 9, i)
-        m.brush(np.array([(x - 26, 192), (x + 26, 186)]), [15, 13], (214, 204, 184)); m.brush(spline([(x + (18 if to > x else -18), 188), ((x + to) / 2, 172), (to, 204)], False), [8, 7, 9], (214, 204, 184)); m.dot(to, 208, 7, W_)
-        m.fill(np.array([[to - 4, 212], [to + 4, 212], [to + 30, g], [to - 30, g]]), (236, 240, 214), .26)
+    def tall(x, to, foot=None):                                                         # the Watcher as it is since 0.44 (watcher.py): one head, a long neck, four limbs, a tail; and the light of its eye
+        w = -1 if to < x else 1; q = lambda *P: spline([(x + X * w, g - Y) for X, Y in P], False); O_, I_, L_ = (196, 88, 32), (52, 68, 132), (64, 108, 52)
+        m.fill(np.array([[to - 4, 214], [to + 4, 214], [to + 30, g], [to - 30, g]]), (236, 240, 214), .26); m.brush(q((-40, 44), (-56, 62), (-40, 82), (-14, 78), (-6, 92), (-22, 102)), [9, 8, 6, 3], I_)
+        for X, c in ((24, L_), (14, I_)): m.brush(q((X, 46), (X + 5, 24), (X + 2, 3)), [8, 7, 5], c); m.brush(q((X + 2, 3), (X + 13, 1)), [5, 2], O_)
+        for X, c in ((-20, L_), (-34, I_)): m.brush(q((X, 36), (X - 12, 10), (X + 24, 5)), [13, 8, 5], c); m.brush(q((X + 24, 5), (X + 36, 2)), [5, 2], O_)
+        if foot: m.brush(spline([(x + 16 * w, g - 60), ((x + foot) / 2, g - 118), (foot, g - 8)], False), [9, 8, 6], I_); m.brush(np.array([(foot, g - 8), (foot + 10, g)]), [6, 2], O_)
+        N = [(-44, 48), (-10, 38), (22, 52), (28, 82), ((to - x) * w - 14, 118), ((to - x) * w - 3, 124)]
+        for d, wd, c in ((0, [24, 36, 34, 24, 15, 13], B_), (0, [20, 32, 30, 20, 12, 10], I_), (6, [9, 13, 12, 9, 6, 5], O_), (-9, [3, 7, 6, 3, 2, 1], L_)): m.brush(q(*[(X - (d * .6 if Y > 60 else 0), Y + (d if Y < 70 else 0)) for X, Y in N]), wd, c)
+        G_.row(m, q(*N), "dash", W_, 1.5, 7); h = lambda X, Y: (to + X * w, 206 - Y); m.fill(spline([h(-13, 0), h(-6, 11), (h(6, 9)), h(20, -3), h(10, -11), h(-8, -10)]), O_); m.fill(spline([h(-13, -1), h(4, -6), h(8, -11), h(-8, -11)]), L_); [m.fill(spline([h(X, 9), h(X - 5, 19), h(X - 1, 29), h(X + 4, 18)]), c) for X, c in ((-6, O_), (3, L_))]; m.dot(to, 206, 5.4, W_); m.dot(to + 1.5 * w, 207, 2.6, B_)
     if k == 0: lamp(200, 1); girl(150, 1); lamp(336, 1); tall(424, 336); girl(484, 1)
     else:
         for x in (232, 458): 
@@ -185,7 +217,7 @@ def seen(k):
     G_.lay(a, m, .98, .28, 60 + k, floor=.78); [foliage(a, [(x, 90 + 6 * math.sin(x), 20, 8)], 15, LEAF_GREEN if x % 3 else LEAF_GOLD, x, 1, heart=0) for x in range(40, 530, 26)]; rooted(a, 372, k + 5); return a, dict(foot=372)
 
 
-JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "gateway_then": (gateway, 1), "gateway_now": (gateway, 0), "span_then": (span, 1), "span_now": (span, 0), "slab_then": (slab, 0), "slab_now": (slab, 1), **{f"pillar_{k}": (pillar, k) for k in range(3)}, "cube": (cube,), "roots_on": (roots_on,), "plate": (plate,), "door": (door,), "hut_0": (hut, 0), "hut_1": (hut, 1), **{f"keep_{k}": (keep, k) for k in range(3)}, "seen_0": (seen, 0), "seen_1": (seen, 1)}
+JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "gateway_then": (gateway, 1), "gateway_now": (gateway, 0), "span_then": (span, 1), "span_now": (span, 0), "slab_then": (slab, 0), "slab_now": (slab, 1), **{f"pillar_{k}": (pillar, k) for k in range(3)}, "cube": (cube,), "roots_on": (roots_on,), "plate": (plate,), "door": (door,), "hall": (hall,), "hut_0": (hut, 0), "hut_1": (hut, 1), **{f"keep_{k}": (keep, k) for k in range(3)}, "seen_0": (seen, 0), "seen_1": (seen, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}
