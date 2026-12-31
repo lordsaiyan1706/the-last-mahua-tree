@@ -285,7 +285,7 @@ func _beds() -> void:
 
 const MURAL := Vector2(-3280, 860)
 const WEST_MOUTH := -1050.0
-const FACT := ["DID YOU KNOW?", "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."]          # source and check: docs/CHAPTER_1.md
+const FACT := ["GOND HERITAGE", "Animals, plants and trees are painted on the walls of Gond homes. These wall pictures are called bhittichitra."]          # source and check: docs/CHAPTER_1.md
 var _aside := 0.0
 var _jars: Dictionary = {}               # the old jars by the door: the air blows over them
 var _thrush: Dictionary = {}             # one bird, somewhere behind the house
