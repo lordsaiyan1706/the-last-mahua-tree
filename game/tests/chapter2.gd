@@ -254,6 +254,9 @@ func hidden() -> void:
 	she.place(Vector2(3420, 1060))
 	game.settle_camera()
 	var said := {}
+	var cover: CanvasItem = game.get_node(^"Path/HollowCover")
+	await frames(2)
+	await check(cover.modulate.a > 0.99, "from outside nobody sees the cave")
 	var least := 1.0
 	var end := time + 60.0
 	while time < end and not game.busy and not (game.hollow.inside > 0.5 and she.position.x < 1720.0):
@@ -262,6 +265,7 @@ func hidden() -> void:
 		least = minf(least, she.breath)
 		await frames(1)
 	still()
+	await check(cover.modulate.a < 0.02, "and the earth has given it free")
 	await check(game.hollow.inside > 0.5 and she.position.x < 1720.0 and elder.way == &"home", "it took her through the hidden river, air never under %.2f" % least)
 	await check(said.is_empty(), "and nothing was said about it %s" % [said.keys()])
 	await ashore()

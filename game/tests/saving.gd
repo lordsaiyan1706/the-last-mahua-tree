@@ -163,6 +163,34 @@ func _go() -> void:
 	var told: bool = said == [true, false] and j.read("told").get("checkpoint", false)
 	print("the first checkpoint says what it is, the second does not: ", told, " ", said)
 	back = back and told
+	# in another chapter no checkpoint explains itself, whatever is remembered
+	j.write("told", {})
+	j.write("chapter2", {version = 3, light = -1, wisdom = ["wind"]})
+	j.go("chapter2")
+	await _arrive("Chapter2")
+	one = current_scene
+	one.traveller.place(one._crooks[0].node.position + Vector2(-10, -8))
+	for i in 40: await process_frame
+	var quiet: bool = one.light_index == 0 and one.page.hint != &"checkpoint"
+	print("in Chapter 2 the checkpoint says nothing: ", quiet)
+	# a word below goes by itself; seen twice, it waits until she seems not to know
+	var p: CanvasLayer = (load("res://src/page.gd") as GDScript).new()
+	var holder := Node.new()
+	holder.add_child(p)
+	var first: Array = []
+	for visit in 3:
+		p.hint = &"climb"
+		var shown := 0.0
+		var began := -1.0
+		for i in 200:                                                 # twenty seconds beside the vine
+			if p._speaks(0.1): shown += 0.1; began = i * 0.1 if began < 0.0 else began
+		first.append([snappedf(shown, 0.1), snappedf(began, 0.1)])
+		p.hint = &""
+		for i in 60: p._speaks(0.1)
+	var brief: bool = first[0][0] < 5.0 and first[0][1] < 0.3 and first[1][1] < 0.3 and first[2][1] > 6.0
+	print("a word stays for a moment, and the third time it waits: ", brief, " ", first)
+	holder.free()
+	back = back and quiet and brief
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("saving ok" if fresh and back and again else "SAVING FAILED fresh %s back %s again %s" % [fresh, back, again])

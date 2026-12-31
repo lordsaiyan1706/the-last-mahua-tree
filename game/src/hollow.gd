@@ -47,6 +47,7 @@ func near() -> bool:
 
 func frame(delta: float) -> void:
 	inside = move_toward(inside, 1.0 if holds(world.traveller.position) else 0.0, delta * 0.9)
+	(world.get_node(^"Path/HollowCover") as CanvasItem).modulate.a = 1.0 - smoothstep(0.0, 0.8, inside)          # from above it is earth like any other
 	var p := world.traveller.position
 	var here := near() and not card_up
 	world.near_wall = here

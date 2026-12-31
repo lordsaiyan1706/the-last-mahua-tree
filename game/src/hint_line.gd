@@ -7,9 +7,9 @@ const CREAM := Color(1.0, 0.94, 0.80)
 const GOLD := Color(1.0, 0.73, 0.30)
 const LIP := Color(0.60, 0.34, 0.10)
 const INK := Color(0.10, 0.055, 0.02)
-const GROUND := Color(0.045, 0.032, 0.020, 0.74)
+const GROUND := Color(0.045, 0.032, 0.020, 0.36)
 
-var size_of := 58 if Controls.touch else 46
+var size_of := 40 if Controls.touch else 32                # (58 and 46 until 0.66: they stood in the way)
 var widest := 1500.0                     # px: a longer text goes on two lines
 var keys: PackedStringArray = []         # what it names now; touch.gd lights those buttons
 var text := "":
@@ -31,12 +31,12 @@ func _init() -> void:
 	_bold.base_font = load("res://assets/fonts/Alegreya.ttf")
 	_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
 	_ground.bg_color = GROUND
-	_ground.set_corner_radius_all(22)
-	_ground.shadow_color = Color(GROUND, 0.34)
-	_ground.shadow_size = 16
+	_ground.set_corner_radius_all(18)
+	_ground.shadow_color = Color(GROUND, 0.16)
+	_ground.shadow_size = 14
 	_cap.bg_color = GOLD
 	_cap.border_color = LIP
-	_cap.set_corner_radius_all(11)
+	_cap.set_corner_radius_all(8)
 
 
 ## The same words without the marks, for a page that only lists them.
@@ -110,7 +110,7 @@ func _draw() -> void:
 		for q: Array in _lines[i]:
 			var at := Vector2(x + q[2], base)
 			if not q[1]:
-				draw_string_outline(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, 6, Color(0, 0, 0, 0.55))
+				draw_string_outline(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, 5, Color(0, 0, 0, 0.62))
 				draw_string(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, CREAM)
 				continue
 			var lip := size_of * 0.13 * (1.0 - 0.8 * down)

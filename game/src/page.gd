@@ -37,6 +37,17 @@ const WORDS := {   # keyboard, gamepad
 }
 var dark: ColorRect
 var hint := &""
+# a word says itself once and goes (0.67). Who has seen it twice is only told again after standing there as if she did not know
+const STAY := 4.5                        # seconds that it stands there
+const AGAIN := 24.0                      # and still there after so long: once more
+const UNSURE := 7.0                      # so long before a word that is known comes again
+const ALWAYS: Array[StringName] = [&"air", &"checkpoint", &"hold_it"]       # these go when they are no longer true
+const KNOWN := 3                         # so many things touched, and only the key is shown
+var _told := {}                          # word: how often it has been seen in this journey
+var _word := &""
+var _word_for := 0.0
+var _word_gone := 0.0
+var _word_counted := false
 var over := Vector2.INF                  # what the hint is about, in the world: then it stands there, and not below
 var _title: VBoxContainer
 var _hint: Control
@@ -420,18 +431,53 @@ func bubble(at: Vector2) -> void: _look = at
 func _write(delta: float) -> void:
 	var view := get_viewport().get_visible_rect().size
 	var way := 1 if _pad else 0
+	var speaks := _speaks(delta)
 	var at := _look if _look != Vector2.INF else (over if hint != &"" else Vector2.INF)
 	if at != Vector2.INF:
 		_bubble.text = WORDS[&"look" if _look != Vector2.INF else hint][way]
+		if hint == &"touch" and _look == Vector2.INF and _seen(&"touch") >= KNOWN: _bubble.text = "[X]" if way == 1 else "[E]"
 		var p: Vector2 = get_viewport().get_canvas_transform() * at - Vector2(_bubble.size.x * 0.5, _bubble.size.y + 22.0)
 		_bubble.position = p.clamp(Vector2(40, 40), view - _bubble.size - Vector2(40, 130))
 	_bubble.modulate.a = move_toward(_bubble.modulate.a, 1.0 if at != Vector2.INF else 0.0, delta * 5.0)
-	var below := hint != &"" and over == Vector2.INF
+	var below := hint != &"" and over == Vector2.INF and speaks
 	if below:
 		_hint.widest = minf(1500.0, view.x - (1000.0 if Controls.touch else 240.0))          # clear of the buttons on the glass
 		_hint.text = WORDS[hint][way]
-	_hint.position = Vector2((view.x - _hint.size.x) * 0.5, view.y - 104.0 - _hint.size.y)          # well inside the picture, whatever covers its edge
-	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if below else 0.0, delta * 3.2)
+	_hint.position = Vector2((view.x - _hint.size.x) * 0.5, view.y - 64.0 - _hint.size.y)          # well inside the picture, whatever covers its edge
+	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if below else 0.0, delta * (2.6 if below else 1.5))
+
+
+func _seen(what: StringName) -> int:
+	if _told.is_empty(): _told = Journey.read("told"); _told[&"_"] = 0
+	return int(_told.get(String(what), 0))
+
+
+## One more time that she has met it. Kept with the journey: a new one is told everything again.
+func met(what: StringName) -> void:
+	_told[String(what)] = _seen(what) + 1
+	if get_parent().get(&"_saves") != true: return
+	var all := Journey.read("told")
+	all[String(what)] = _told[String(what)]
+	Journey.write("told", all)
+
+
+## May the word below be seen now?
+func _speaks(delta: float) -> bool:
+	if hint != _word:
+		_word_gone = _word_gone + delta if hint == &"" else 0.0
+		if hint == &"" and _word_gone < 3.0: return false                    # she only stepped aside: the same word goes on where it was
+		_word = hint
+		_word_for = 0.0
+		_word_gone = 0.0
+		_word_counted = false
+	if hint == &"" : return false
+	_word_gone = 0.0
+	if hint in ALWAYS: return true
+	_word_for += delta
+	var from := UNSURE if _seen(hint) >= (3 if _word_counted else 2) and not Journey.early_help else 0.0
+	var t := _word_for - from
+	if t > 1.5 and not _word_counted: _word_counted = true; met(hint)
+	return t > 0.0 and fmod(t, AGAIN) < STAY
 
 
 ## The keys that are named right now: touch.gd lights those buttons.

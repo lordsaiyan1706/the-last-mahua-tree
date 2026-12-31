@@ -76,6 +76,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/hollow_1.webp" id="hollow_1"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/hollow_2.webp" id="hollow_2"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/hollow_3.webp" id="hollow_3"]
+[ext_resource type="Texture2D" path="res://assets/environment/chapter2/hollow_cover.webp" id="hollow_cover"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/fish_ghost.webp" id="fish_ghost"]
 [ext_resource type="Shader" path="res://shaders/mural.gdshader" id="s_mural"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/fish_red.webp" id="fish_red"]
@@ -4286,6 +4287,14 @@ material = SubResource("m43")
 position = Vector2(3472, 1250)
 texture = ExtResource("hollow_3")
 centered = false
+material = SubResource("m43")
+
+[node name="HollowCover" type="Sprite2D" parent="Path"]
+position = Vector2(400, 1250)
+scale = Vector2(4, 4)
+texture = ExtResource("hollow_cover")
+centered = false
+z_index = 1
 material = SubResource("m43")
 
 [node name="FishWall" type="Node2D" parent="Path"]

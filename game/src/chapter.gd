@@ -207,14 +207,16 @@ func every_frame(delta: float) -> void:
 		_lesson -= delta
 		if _lesson <= 0.0:
 			_told = true
-			if _saves: Journey.write("told", {checkpoint = true})
+			var all := Journey.read("told")
+			all.checkpoint = true
+			if _saves: Journey.write("told", all)
 	for i in _crooks.size():
 		var c := _crooks[i]
 		if not busy and i > light_index and traveller.is_on_floor() and absf(traveller.position.x - c.node.position.x) < 80.0 and absf(traveller.position.y - c.node.position.y) < 80.0:
 			light_index = i
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"checkpoint", 0.8, 1.0, 0, 2)
-			if _lesson <= 0.0 and not _told and not Journey.read("told").get("checkpoint", false): _lesson = 6.5
+			if _lesson <= 0.0 and key == "chapter1" and not _told and not Journey.read("told").get("checkpoint", false): _lesson = 5.0          # only where the journey begins
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
@@ -293,6 +295,7 @@ func _reached() -> void:
 	if busy: return
 	var what := _touchable()
 	if not traveller.peaceful: _hand_on(what)
+	if what != &"" and _word(what) == &"touch": page.met(&"touch")
 	_touch(what)
 
 

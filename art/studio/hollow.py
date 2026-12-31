@@ -148,6 +148,9 @@ if __name__ == "__main__":
     C.ROCKS_ = None; a = cave(); book = json.load(open(f"{OUT}/pieces.json")); w = 1024
     for i in range(math.ceil(a.w / w)):
         t = Art(min(w, a.w - i * w), a.h); t.px[:] = a.px[:, i * w:i * w + t.w]; t.save(f"{OUT}/hollow_{i}.webp", quality=88); book[f"hollow_{i}"] = dict(at=[X0 + i * w, Y0], size=[t.w, t.h])
+    # earth over all of it but the mouth, until she is in: from the first pool above one saw the light of the cave (0.67)
+    q = 4; cw, ch = (X1 - X0) // q, (Y1 - Y0) // q; c = Art(cw, ch); c.c.scale(1 / q, 1 / q); c.c.translate(-X0, -Y0); c.fill(np.r_[floor_line(), roof_line()], (255, 255, 255)); m = c.px[..., 3].astype(np.float32) / 255.0
+    m = ndi.gaussian_filter((ndi.distance_transform_edt(m < .5) < 26).astype(np.float32), 7); m = np.clip(m * 1.25, 0, 1) * (1 - step(2780, 3040, np.arange(cw) * q + X0))[None]; c = Art(cw, ch); c.px[..., :3] = (np.array(C.DEEP_EARTH) * m[..., None]).astype(np.uint8); c.px[..., 3] = (255 * m).astype(np.uint8); c.save(f"{OUT}/hollow_cover.webp", quality=90); book["cover"] = dict(at=[X0, Y0], size=[cw, ch], k=q)
     L = painting()
     for n in NAMES: L[n].save(f"{OUT}/fish_{n}.webp", quality=90); book[f"fish_{n}"] = dict(size=[MW, MH])
     ghost(L).save(f"{OUT}/fish_ghost.webp", quality=88); book["fish_ghost"] = dict(size=[MW, MH]); heaps().save(f"{OUT}/heaps.webp", quality=90); book["heaps"] = dict(size=[780, 120], foot=112, at=[x for _, x in HEAPS])

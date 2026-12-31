@@ -55,6 +55,7 @@ rim = [tuple(p) for p in LINE[:k_]] + CUT + [tuple(p) for p in LINE if p[0] > 33
 S.solid("Land", B, [p for i, p in enumerate(rim) if i == 0 or p != rim[i - 1]] + [(hi, 2900), (lo, 2900)])
 for n, v in BOOK.items():
     if n.startswith("hollow_"): node("Hollow", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth"))
+S.where["hollow_cover"] = "chapter2"; node("HollowCover", "Sprite2D", P, position=f"Vector2({BOOK['cover']['at'][0]}, {BOOK['cover']['at'][1]})", scale="Vector2(4, 4)", texture=S.tex("hollow_cover"), centered="false", z_index=1, material=mat("depth"))
 WX, WY = HOL["wall"]; ws = HOL["scale"]; HS = .62; HX = WX - 40; FW = node("FishWall", "Node2D", P, position=f"Vector2({WX}, {WY})", metadata__heaps="[" + ", ".join(f"{HX + (q - 390) * HS:.1f}" for q in BOOK["heaps"]["at"]) + "]")
 wall_ = lambda n, t, m: node(n, "Sprite2D", FW, texture=S.tex(t), scale=f"Vector2({ws}, {ws})", material=m)
 wall_("Ghost", "fish_ghost", mat("depth"))

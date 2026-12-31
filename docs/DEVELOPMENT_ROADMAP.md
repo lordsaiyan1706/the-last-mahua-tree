@@ -133,6 +133,12 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.67, 31 Dec 2026: fewer words
+The lead: prompts smaller, less in the way, and fewer; the checkpoint explained only in Chapter 1. See [HINTS.md](HINTS.md).
+- A third smaller, fainter ground, lower. They stand for a moment and go; what has been seen twice is not repeated.
+- "E to touch" becomes only the key after three times.
+- The hidden cave of Chapter 2 can no longer be seen from the pool above it.
+
 ## 0.66, 31 Dec 2026: where the old fish lives
 A second secret place, in Chapter 2. See [CHAPTER_2.md](CHAPTER_2.md).
 - A hidden river under the first bank, and a painted cave. The old fish swims there; nothing says so.
