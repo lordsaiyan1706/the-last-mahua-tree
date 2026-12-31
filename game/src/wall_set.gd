@@ -117,7 +117,7 @@ func _place_girl(x: float, way: float) -> void:
 	ground.scale = Vector2.ONE * 2.05
 	_girl.ground_height = func(_x: float) -> float: return _girl.global_position.y
 	_girl_way = way
-	_girl.glance = -40.0                      # she is here to look at the wall
+	_girl.on_stage = true                     # she looks along the wall, from the side: what she feels has to be seen
 	wall.add_child(ground)
 	ground.add_child(_girl)
 	_girl.light(Color(0.62, 0.62, 0.80), Color(1.0, 0.70, 0.40, 0.9), Color(0.3, 0.36, 0.5, 0.6), Vector2(0.7 * way, -0.4))

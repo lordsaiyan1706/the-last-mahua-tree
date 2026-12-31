@@ -30,7 +30,9 @@ The other side view, facing left, is the mirror of the right one, which is true 
 ## When
 - **Turning about:** always through her face.
 - **Standing at ease:** half turned to us after a second. Now and then she looks round, at us too.
-- **Reaching** for something, and in the story scenes before the painted wall: half turned into the picture.
+- **In the story scenes** (`on_stage`, 0.65): from the side, and now and then up to half towards us. Never into the picture: until 0.64 she looked at the wall there, and nobody could see what she felt. The angle belongs to the feeling (`STAGE`).
+- **Reaching** for something, and in wonder: her shoulders may go to it, her face stays in sight.
+- **Bowed** (tired, afraid, cold) or reaching she holds the staff further off (`_reach_out`): it would stand before her face.
 - **Up / down while standing still** (W, S; the stick): she turns to the forest, or to us. Nothing else happens.
 - A scene can ask for it: `puppet.glance` in degrees, NAN for none.
 

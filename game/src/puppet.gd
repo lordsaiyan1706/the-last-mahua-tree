@@ -71,6 +71,9 @@ var _time := 0.0
 var _facing := 1.0
 ## Where a scene or the player wants her to look, seen from the way she faces: 0 along it, 90 to us, -90 into the picture. NAN: as she likes.
 var glance := NAN
+## In a scene she plays for us: whatever she looks at, her face is seen (0.65). Head, shoulders, hips.
+var on_stage := false
+const STAGE := {&"": Vector3(20, 17, 13), &"wonder": Vector3(14, 10, 8), &"tired": Vector3(36, 26, 20), &"afraid": Vector3(26, 20, 15), &"joyful": Vector3(38, 28, 22), &"cold": Vector3(30, 22, 17)}
 const AXIS := 668.0
 const TILT := 0.10                            # we look down on her a little: what is nearer to us stands lower
 const HEADS: Array[int] = [0, 15, 30, 45, 60, 75, 90, -15, -30, -45, -60, -75, -90]
@@ -455,6 +458,7 @@ func _show_feeling(delta: float, speed: float, on_foot: bool) -> void:
 		_pose[SPINE] += (0.29 + 0.055 * breath) * f
 		_pose[HEAD] += (0.24 - 0.05 * breath) * f * (0.4 + 0.6 * calm)
 		_pose[ARM_F] += 0.12 * f
+	_reach_out(_pose, maxf(f, maxf(_feel[&"afraid"], _feel[&"cold"])) * calm * float(_weights[&"idle"]))
 	f = _feel[&"joyful"]
 	if f > 0.0:                                                     # up on her toes, chin high
 		var hop := absf(sin(_time * 6.2))
@@ -494,6 +498,14 @@ func _show_feeling(delta: float, speed: float, on_foot: bool) -> void:
 		_pose[ARM_N] = lerpf(_pose[ARM_N], -0.55, w)
 
 
+## Bowed, her face comes to where the staff stands: she holds it further off, and it leans away from her.
+func _reach_out(q: PackedFloat32Array, much: float) -> void:
+	if much <= 0.001: return
+	var a := _arm_angles(Vector2(GRIP.x + 100.0, GRIP.y + 6.0 + q[DROP]), true, q[SPINE])
+	q[ARM_N] = lerpf(q[ARM_N], a.x, much)
+	q[FORE_N] = lerpf(q[FORE_N], a.y, much)
+
+
 func _spring(s: Vector2, target: float, stiffness: float, damping: float, delta: float) -> Vector2:
 	var steps := ceili(delta / 0.009)
 	var h := delta / steps
@@ -512,10 +524,14 @@ func _look_about(delta: float, speed: float, grounded: bool, action: StringName)
 	var h := 0.0
 	var c := 0.0
 	var p := 0.0
-	if action == &"interact": h = -36.0; c = -29.0; p = -28.0            # what she reaches for stands behind the path
+	if action == &"interact": h = 12.0; c = -14.0; p = -16.0            # what she reaches for stands behind the path: her shoulders go to it, and we still see her face
 	elif calm:
 		if not is_nan(glance): h = glance; c = glance * 0.95; p = glance * 0.86
-		elif feeling == &"wonder": h = -44.0; c = -34.0; p = -24.0       # it is out there in the picture: she turns to it, and we look with her
+		elif on_stage:
+			var s: Vector3 = STAGE.get(feeling, STAGE[&""])
+			var w := smoothstep(0.15, 0.75, sin(_stood * 0.62 - 1.1))         # now from the side, now a little more to us
+			h = s.x + 15.0 * w - (s.x - 2.0) * smoothstep(0.55, 0.95, -sin(_stood * 0.62 - 1.1)); c = s.y; p = s.z
+		elif feeling == &"wonder": h = 14.0; c = 10.0; p = 8.0               # (until 0.64 she turned into the picture, and nobody saw her wonder)
 		elif feeling != &"afraid" and _stood > 0.9:                       # at ease she stands half turned to us
 			h = 32.0 if absf(_gaze) < 0.05 else 14.0
 			c = 28.0
@@ -1071,6 +1087,7 @@ func _interact() -> PackedFloat32Array:
 	var a := _arm_angles(spot, false, q[SPINE])
 	q[ARM_F] = lerpf(q[ARM_F] + 0.35 * gather, a.x, reach)
 	q[FORE_F] = lerpf(q[FORE_F] - 0.3 * gather, a.y, reach)
+	_reach_out(q, reach)
 	return q
 
 
@@ -1363,7 +1380,7 @@ func _expression(delta: float, velocity: Vector2, grounded: bool, action: String
 	var want := &"neutral"
 	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
 	elif action == &"push": want = &"effort"
-	elif action == &"interact": want = &"curious"
+	elif action == &"interact": want = &"sad" if feeling == &"tired" else (&"worried" if feeling == &"afraid" else &"curious")
 	elif not grounded: want = &"worried" if velocity.y > 620.0 or feeling == &"afraid" else (&"joyful" if velocity.y < -500.0 or feeling == &"joyful" else &"curious")
 	elif _knees.x > 60.0: want = &"effort"
 	elif feeling == &"afraid": want = &"worried"

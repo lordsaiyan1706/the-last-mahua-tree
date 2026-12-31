@@ -481,7 +481,7 @@ func _smaller() -> void:
 	_tween(_petal, ^"modulate:a", 0.75, 0.8)
 	_tween(_light, ^"modulate:a", 0.40, 0.8)
 	world.page.fade(0.0, 2.0)
-	_move(_low(-1430, 1.62), 1.62, 13.0)
+	_move(Vector2(-1430, 800), 1.62, 13.0)                       # near her face, all of it: a wide telephone cut her hair off
 	await _until(1.8)
 	if _over: return
 	_tell("5_0", "By morning, the light was smaller.", 3.4)

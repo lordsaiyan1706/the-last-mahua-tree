@@ -185,6 +185,40 @@ func _turning() -> void:
 			_check("and running she is seen from the side again", absf(p._seen[&"torso"]) + absf(p._seen[&"head"]), 0.0)
 			p.free()
 
+	# in a scene her face is seen, whatever she feels or does, and the staff does not stand before it
+	for feel: StringName in [&"", &"wonder", &"tired", &"afraid", &"joyful", &"cold"]:
+		for action: StringName in [&"", &"interact"]:
+			for way: float in [1.0, -1.0]:
+				var p := _puppet(Vector2.ZERO)
+				p.on_stage = true
+				p.feeling = feel
+				var away := 0.0
+				var out := 0.0
+				var clear := INF
+				for i in int(14.0 / STEP):
+					p.advance(STEP, Vector2.ZERO, true, way, 0.0, action)
+					if i * STEP < 1.2: continue                              # she has arrived in it
+					away = minf(away, float(p._seen[&"head"]))
+					out = maxf(out, float(p._seen[&"head"]))
+					clear = minf(clear, _staff_clear(p, way))
+				_check("scene, %s%s, %d: from the side to half towards us (%d to %d)" % [feel if feel != &"" else &"calm", " reaching" if action != &"" else "", way, away, out], maxf(-away, out - 60.0), 0.0)
+				_check("and the staff is clear of the middle of her face, %d px of the drawing" % clear, 190.0 - clear, 0.0)
+				p.free()
+
+
+## How far before the middle of her head the staff passes, at that height.
+func _staff_clear(p: TravellerPuppet, way: float) -> float:
+	var staff := Transform2D()
+	var head := Vector2.ZERO
+	for s: Dictionary in p._sprites:
+		if s.layer != "fill" or s.stowed: continue
+		var n := s.node as Sprite2D
+		if s.name == &"staff": staff = n.transform * Transform2D(0.0, Vector2.ONE / s.scale, 0.0, -s.at / s.scale)
+		elif s.name == &"head": head = n.transform * (n.get_rect().get_center())
+	var a := staff * TravellerPuppet.TIP
+	var b := staff * TravellerPuppet.GRIP
+	return (a.lerp(b, (head.y - a.y) / (b.y - a.y)).x - head.x) * way
+
 
 ## The paintings of her head follow one another round, none far from the last, through the front.
 func _in_order(heads: Array[int]) -> float:
