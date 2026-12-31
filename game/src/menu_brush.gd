@@ -1,16 +1,14 @@
 # No class_name on purpose: see bloom.gd.
 extends Node2D
-## What shows which word is chosen (menu.gd, title screen): one stroke of gold paint that glides from word to word, and a Mahua flower that hangs on it and
-## swings after it. The words grow dark where the paint is. It follows whatever has the focus, so mouse, finger, keys and gamepad are all the same to it, and
+## What shows which word is chosen (menu.gd, title screen): one stroke of gold paint, with the small sign the lead painted into it,
+## that glides from word to word. The words grow dark where the paint is. It follows whatever has the focus, so mouse, finger, keys and gamepad are all the same to it, and
 ## it never holds anyone up: the choice is made at once, the paint only follows.
 
 const QUICK := 17.0                      # how fast the paint follows: nine tenths of the way in 0.14 s
 const CUT := 62.0                        # the round beginning of the stroke keeps its shape, px of the picture
-const FLOWER := Vector2(42.0, -12.5)     # where the flower hangs, px of the stroke, from its beginning and its middle
 
 var menu: Menu
 var _stroke := Node2D.new()
-var _flower := Sprite2D.new()
 var _paint := ShaderMaterial.new()
 var _of: Button                          # the word it goes to
 var _y := 0.0
@@ -19,8 +17,6 @@ var _wide := 100.0
 var _there := 0.0                        # 0 not to be seen, 1 there
 var _laid := 1.0
 var _warm := 0.0
-var _swing := 0.0                        # how the flower hangs, and how fast it turns
-var _turn := 0.0
 var _was := 0.0
 var _jump := 0                           # frames in which it does not glide but is simply there: a new page
 var _time := 0.0
@@ -32,11 +28,6 @@ func _ready() -> void:
 	_stroke.material = _paint
 	_stroke.draw.connect(_lay)
 	add_child(_stroke)
-	_flower.texture = load("res://assets/ui/title/flower.webp")
-	_flower.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_flower.centered = false
-	_flower.offset = Vector2(-116.0, -26.0)                        # it hangs by its cap
-	add_child(_flower)
 	modulate.a = 0.0
 
 
@@ -45,7 +36,7 @@ func new_page() -> void: _jump = 2; _laid = 0.12
 
 
 ## The word has been taken.
-func taken() -> void: _warm = 1.0; _turn += 2.2
+func taken() -> void: _warm = 1.0
 
 
 func _process(delta: float) -> void:
@@ -70,11 +61,8 @@ func _process(delta: float) -> void:
 		position = Vector2(menu.stroke_from.x * _k / menu.stroke_scale, _y)
 	_laid = minf(1.0, _laid + delta * lerpf(1.6, 5.2, clampf(1.0 - _laid, 0.0, 1.0)))
 	_warm = maxf(0.0, _warm - delta * 2.6)
-	# the flower: a small weight on a stalk
 	var speed := (_y - _was) / maxf(delta, 0.001)
 	_was = _y
-	_turn += (-_swing * 95.0 - _turn * 8.5 - speed * 0.052) * delta
-	_swing = clampf(_swing + _turn * delta, -0.55, 0.55)
 	var thin := clampf(absf(speed) / 2600.0, 0.0, 0.10)                                      # a quick stroke is a thin one
 	modulate.a = _there
 	_stroke.scale = Vector2(1.0, 1.0 - thin)
@@ -83,9 +71,6 @@ func _process(delta: float) -> void:
 	_paint.set_shader_parameter(&"clock", _time)
 	_paint.set_shader_parameter(&"warm", _warm * _warm)
 	_stroke.queue_redraw()
-	_flower.position = FLOWER * _k
-	_flower.rotation = _swing + 0.045 * sin(_time * 1.15)
-	_flower.scale = Vector2.ONE * _k * 0.168 * (1.0 + 0.05 * _warm)
 	_ink()
 
 
@@ -107,6 +92,4 @@ func _ink() -> void:
 		b.set_meta(&"ink", on)
 		var c: Color = menu.LIGHT.lerp(menu.INK, on)
 		for state: StringName in menu.STATES: b.add_theme_color_override(state, c)
-		b.add_theme_constant_override(&"outline_size", 2 if on > 0.5 else 0)                # dark letters on light look thinner than light ones on dark
-		b.add_theme_color_override(&"font_outline_color", Color(menu.INK, 0.75))
 		b.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7 * (1.0 - on)))

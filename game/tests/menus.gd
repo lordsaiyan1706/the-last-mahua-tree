@@ -118,7 +118,7 @@ func opened(n: int) -> void:
 func words() -> String: return " | ".join(root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree()).map(func(b: Button) -> String: return b.text))
 
 
-## The stroke of paint, its flower and the two sounds.
+## The stroke of paint, and the two sounds.
 func _brush() -> void:
 	Journey_title()
 	await opened(60)
@@ -132,15 +132,14 @@ func _brush() -> void:
 		var c := root.gui_get_focus_owner() as Button
 		return absf(c.position.y + c.size.y * 0.5 + m.stroke_from.y - b._y)
 	check(b._there == 1.0 and under.call() < 1.0 and b._laid == 1.0, "the paint lies under \"%s\"" % chosen())
-	check(not m.get_children().has(b) and b._flower.texture != null, "with a flower on it, and is no word itself")
+	check(not m.get_children().has(b), "and is no word itself")
 	var was: float = b._y
 	await press(&"ui_down")
 	check(chosen() == "New Journey", "the choice is made at once")
 	check(b._y > was + 1.0 and under.call() > 0.5, "and the paint is on its way (%.0f px to go)" % under.call())
 	check(heard == ["menu_move"], "one fingertip on wood %s" % [heard])
-	var swung := 0.0
-	for i in 40: await process_frame; swung = maxf(swung, absf(b._swing))
-	check(under.call() < 0.6 and swung > 0.03 and swung < 0.5, "it arrives, and the flower has swung (%.2f)" % swung)
+	for i in 40: await process_frame
+	check(under.call() < 0.6, "it arrives")
 	var dark := m.get_children().filter(func(c: Node) -> bool: return c is Button and c.get_theme_color(&"font_color").get_luminance() < 0.2)
 	check(dark.size() == 1 and dark[0].text == chosen(), "only the chosen word is dark")
 	# quickly over everything, and round the end

@@ -134,7 +134,8 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
 ## 0.51, 31 Dec 2026: the chosen word in the menu
-- ✅ A gliding stroke with a slow gold light, a Mahua flower that swings on it, two quiet wooden sounds: [OPENING_AND_MENUS.md](OPENING_AND_MENUS.md)
+- ✅ A gliding stroke with a slow gold light, two quiet wooden sounds: [OPENING_AND_MENUS.md](OPENING_AND_MENUS.md)
+- ✅ 0.52: the flower on it is taken away again, the old sign is back (the lead)
 
 ## 0.50, 31 Dec 2026: light, shadow, and what was cut off
 - ✅ Light falls on things, shadows have the colour of their place, the earth sinks away under her: [LIGHT.md](LIGHT.md)

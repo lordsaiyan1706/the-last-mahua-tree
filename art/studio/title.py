@@ -35,12 +35,7 @@ if __name__ == "__main__":
     def lift(box, ink, name, floor=.06):
         x0, y0, x1, y1 = box; a, b = A[y0:y1, x0:x1], PLATE[y0:y1, x0:x1]; b = nd.gaussian_filter(b, (6, 6, 0)); d = np.asarray(ink, float) - b; al = np.clip(((a - b) * d).sum(2) / (d * d).sum(2), 0, 1); al = np.clip((al - floor) / (1 - floor) * 1.04, 0, 1); c = np.where(al[..., None] > .02, np.clip(b + (a - b) / np.maximum(al, .25)[..., None], 0, 255), np.asarray(ink, float)); out = np.dstack([c, al * 255]); save(out, f"{OUT}/{name}.webp", quality=95, exact=True); print(name, box); return out
     lift((112, 130, 600, 308), (247, 222, 178), "name", .14); lift((215, 306, 490, 350), (196, 118, 44), "ornament")
-    # the stroke behind the chosen word: the word is painted out of it, and since 0.51 its little sign: a flower hangs there now
+    # the stroke behind the chosen word: the word is painted out of it, its little sign stays
     x0, y0, x1, y1 = 132, 388, 412, 446; a = A[y0:y1, x0:x1]; b = nd.gaussian_filter(PLATE[y0:y1, x0:x1], (6, 6, 0)); al = np.clip((a[..., 0] - b[..., 0] - 8) / 95, 0, 1); solid = nd.binary_fill_holes(nd.binary_closing(al > .5, iterations=5)); al = np.maximum(al, nd.gaussian_filter(solid.astype(float), .8) * nd.binary_erosion(solid, iterations=3))
-    word = np.zeros(al.shape, bool); word[8:52, 70:190] = True; word[15:46, 30:56] = True; dark = nd.binary_dilation((grey(a) < np.where(np.arange(a.shape[1]) < 60, 104, 88)) & word, iterations=4); keep = (~dark & (al > .8)).astype(float) + 1e-4; w = nd.gaussian_filter(keep, (2, 14)); f = np.dstack([nd.gaussian_filter(a[..., i] * keep, (2, 14)) / w for i in range(3)]); m = nd.gaussian_filter(dark.astype(float), 1.0)[..., None]; c = a * (1 - m) + f * m
+    word = np.zeros(al.shape, bool); word[8:52, 70:190] = True; dark = nd.binary_dilation((grey(a) < 88) & word, iterations=4); keep = (~dark & (al > .8)).astype(float) + 1e-4; w = nd.gaussian_filter(keep, (2, 14)); f = np.dstack([nd.gaussian_filter(a[..., i] * keep, (2, 14)) / w for i in range(3)]); m = nd.gaussian_filter(dark.astype(float), 1.0)[..., None]; c = a * (1 - m) + f * m
     save(np.dstack([np.where(al[..., None] > .3, c, (214, 140, 30)), al * 255]), f"{OUT}/stroke.webp", quality=95, exact=True)
-    # the flower that hangs on the chosen word: the game's own Mahua flower (kit.blossom), inked like the lettering, three dots on its cap
-    import kit
-    art = kit.Art(232, 208); kit.blossom(art, 116, 34, 132, 90, glow=0); ink = kit.keyline(art, 5.0, c=(30, 15, 6))
-    for q in (-1, 0, 1): ink.c.drawCircle(116 + q * 13, 52 - abs(q) * 2, 3.4, __import__("skia").Paint(Color=0xFFFFF0C8, AntiAlias=True))
-    px = ink.px.astype(float); al = px[..., 3:4]; save(np.dstack([px[..., :3] * 255 / np.maximum(al, 1), al]), f"{OUT}/flower.webp", quality=95, exact=True)

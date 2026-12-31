@@ -107,7 +107,7 @@ Layout, lettering and the lead's gold stroke are as they were. What moves:
 |---|---|
 | The stroke | one stroke for the whole menu, which glides from word to word (nine tenths of the way in 0.14 s), a little thinner while it is quick, its end laid down anew. The choice itself is made at once: the paint only follows. Words are dark where the paint is |
 | The light on it | one soft band of gold crosses it in three seconds and rests for two (`brush.gdshader`) |
-| The flower | the game's own Mahua flower, inked like the letters, with three dots on its cap. It took the place of the small sign that was painted into the stroke. It hangs by its cap and swings after the stroke |
+| The sign | the lead's own, painted into the stroke. A Mahua flower in its place was tried in 0.51 and turned down |
 | Another word | a fingertip on hollow wood (`menu_move`, three takes), softer when running over many |
 | A word is taken | the pads of the fingers on a small wooden hand drum (`menu_choose`, three takes), and the paint warms for a moment |
 
