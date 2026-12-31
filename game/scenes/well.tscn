@@ -5438,6 +5438,46 @@ texture = ExtResource("feather")
 centered = false
 offset = Vector2(-75, 0)
 
+[node name="Folk" type="Node2D" parent="."]
+
+[node name="Peacock" type="Sprite2D" parent="Folk"]
+position = Vector2(410, 287)
+scale = Vector2(0.620, 0.620)
+texture = ExtResource("peacock")
+hframes = 3
+frame = 0
+centered = false
+offset = Vector2(-240, -356)
+material = SubResource("m34")
+script = ExtResource("g_gentle")
+
+[node name="leafy_1" type="Sprite2D" parent="Folk"]
+position = Vector2(765, 288)
+scale = Vector2(-0.538, 0.538)
+texture = ExtResource("leafy_1")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m41")
+
+[node name="Langur" type="Sprite2D" parent="Folk"]
+position = Vector2(12620, 903)
+scale = Vector2(0.660, 0.660)
+texture = ExtResource("langur")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-100, -232)
+material = SubResource("m34")
+script = ExtResource("g_gentle")
+
+[node name="leafy_0" type="Sprite2D" parent="Folk"]
+position = Vector2(13029, 906)
+scale = Vector2(-0.438, 0.438)
+texture = ExtResource("leafy_0")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m41")
+
 [node name="Foes" type="Node2D" parent="."]
 
 [node name="Foe" type="Node2D" parent="Foes"]
@@ -5482,46 +5522,6 @@ position = Vector2(502, -1073)
 offset = Vector2(0, -92)
 scale = Vector2(0.95, 0.95)
 modulate = Color(0.4, 0.36, 0.34, 1)
-
-[node name="Folk" type="Node2D" parent="."]
-
-[node name="Peacock" type="Sprite2D" parent="Folk"]
-position = Vector2(410, 287)
-scale = Vector2(0.620, 0.620)
-texture = ExtResource("peacock")
-hframes = 3
-frame = 0
-centered = false
-offset = Vector2(-240, -356)
-material = SubResource("m34")
-script = ExtResource("g_gentle")
-
-[node name="leafy_1" type="Sprite2D" parent="Folk"]
-position = Vector2(765, 288)
-scale = Vector2(-0.538, 0.538)
-texture = ExtResource("leafy_1")
-centered = false
-offset = Vector2(-170, -282)
-material = SubResource("m41")
-
-[node name="Langur" type="Sprite2D" parent="Folk"]
-position = Vector2(12620, 903)
-scale = Vector2(0.660, 0.660)
-texture = ExtResource("langur")
-hframes = 3
-frame = 1
-centered = false
-offset = Vector2(-100, -232)
-material = SubResource("m34")
-script = ExtResource("g_gentle")
-
-[node name="leafy_0" type="Sprite2D" parent="Folk"]
-position = Vector2(13029, 906)
-scale = Vector2(-0.438, 0.438)
-texture = ExtResource("leafy_0")
-centered = false
-offset = Vector2(-170, -282)
-material = SubResource("m41")
 
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(5080, 896)

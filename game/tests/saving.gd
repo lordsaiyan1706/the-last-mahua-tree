@@ -140,7 +140,7 @@ func _go() -> void:
 	j.go("chapter1")
 	await _arrive("Chapter1")
 	one = current_scene
-	var wall: bool = one.old_wall and one.traveller.scarf_awake and absf(one.get_node(^"StoneWest").position.x + 1160.0) < 8.0 and (one.get_node(^"Path/OldMural").material as ShaderMaterial).get_shader_parameter(&"reach") > 3000.0
+	var wall: bool = one.old_wall and one.traveller.scarf_awake and absf(one.get_node(^"StoneWest").position.x + 1160.0) < 8.0 and absf(one.get_node(^"StoneWest").position.y - one.on_land(-1160.0) + 66.0) < 12.0 and one.on_land(-1160.0) > 1200.0 and (one.get_node(^"Path/OldMural").material as ShaderMaterial).get_shader_parameter(&"reach") > 3000.0
 	print("the old wall stays awake: ", wall)
 	back = back and wall
 	print("the hollow comes back half done: ", half, ", and an older journey is past it: ", old)

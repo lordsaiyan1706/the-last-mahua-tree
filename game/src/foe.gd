@@ -36,6 +36,22 @@ func _ready() -> void:
 	_art.offset = Vector2(-_art.texture.get_width() / float(a[1]) * 0.5, -a[2])
 	_art.scale = Vector2.ONE * a[3] * (1.18 if guard else 1.0)
 	add_child(_art)
+	# a breath of mist behind it, as she has: black before a black stone it could not be seen (0.69)
+	var mist := Sprite2D.new()
+	var soft := GradientTexture2D.new()
+	soft.gradient = Gradient.new()
+	soft.gradient.set_color(0, Color.WHITE)
+	soft.gradient.set_color(1, Color(1, 1, 1, 0))
+	soft.gradient.add_point(0.55, Color(1, 1, 1, 0.42))
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	mist.texture = soft
+	mist.show_behind_parent = true
+	mist.position = heart() - position + Vector2(0, 0 if kind != &"stalk" else 50)
+	mist.scale = (Vector2(230, 170) if kind == &"husk" else (Vector2(190, 300) if kind == &"stalk" else Vector2(170, 130))) / 64.0
+	mist.modulate = Color(0.80, 0.90, 0.86, 0.34)
+	add_child(mist)
 
 
 func heart() -> Vector2: return position + (Vector2(0, -62) if kind == &"husk" else (Vector2(0, -170) if kind == &"stalk" else Vector2.ZERO))

@@ -3630,35 +3630,6 @@ texture = ExtResource("feather")
 centered = false
 offset = Vector2(-75, 0)
 
-[node name="Foes" type="Node2D" parent="."]
-
-[node name="Hints" type="Node2D" parent="."]
-
-[node name="Draft" type="Area2D" parent="."]
-position = Vector2(12430, -1800)
-script = ExtResource("g_updraft")
-
-[node name="Shape" type="CollisionShape2D" parent="Draft"]
-shape = SubResource("box_250_960")
-
-[node name="Threads" type="ColorRect" parent="Draft"]
-offset_left = -160.0
-offset_top = -520.0
-offset_right = 160.0
-offset_bottom = 520.0
-mouse_filter = 2
-material = SubResource("m88")
-
-[node name="Waters" type="Node2D" parent="."]
-
-[node name="Pool" type="Node2D" parent="Waters"]
-position = Vector2(8258, 905)
-script = ExtResource("g_water")
-size = Vector2(1186, 600)
-life = 0.9
-mirror = 0.4
-murk = 0.0009
-
 [node name="Folk" type="Node2D" parent="."]
 
 [node name="slab_0" type="Sprite2D" parent="Folk"]
@@ -3795,6 +3766,35 @@ texture = ExtResource("leafy_1")
 centered = false
 offset = Vector2(-170, -282)
 material = SubResource("m89")
+
+[node name="Foes" type="Node2D" parent="."]
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Draft" type="Area2D" parent="."]
+position = Vector2(12430, -1800)
+script = ExtResource("g_updraft")
+
+[node name="Shape" type="CollisionShape2D" parent="Draft"]
+shape = SubResource("box_250_960")
+
+[node name="Threads" type="ColorRect" parent="Draft"]
+offset_left = -160.0
+offset_top = -520.0
+offset_right = 160.0
+offset_bottom = 520.0
+mouse_filter = 2
+material = SubResource("m88")
+
+[node name="Waters" type="Node2D" parent="."]
+
+[node name="Pool" type="Node2D" parent="Waters"]
+position = Vector2(8258, 905)
+script = ExtResource("g_water")
+size = Vector2(1186, 600)
+life = 0.9
+mirror = 0.4
+murk = 0.0009
 
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(240, 907)

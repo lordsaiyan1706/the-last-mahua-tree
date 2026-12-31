@@ -88,7 +88,9 @@ class Stage:
         taken += [(a, self.ground(a) or 0) for a in avoid]
         for n in self.nodes:
             if re.match(r'\[node name="[Gg]ateway', n): a, b = map(float, re.search(r"^position = Vector2\((-?[\d.]+), (-?[\d.]+)\)", n, re.M).groups()); taken += [(a + q, b) for q in (-330, 0, 330)]
-        G = self.node("Folk", "Node2D"); d = self.mat("depth"); k = g.randrange(len(big)); heights = lambda x, r: [self.ground(x + q * r) for q in (-1, -.5, 0, .5, 1)]; flat = lambda x, r: 999 if None in heights(x, r) else max(heights(x, r)) - min(heights(x, r))
+        # where something dangerous stands: nothing big is put before or behind it (0.69)
+        foes = [tuple(map(float, re.search(r"^position = Vector2\((-?[\d.]+), (-?[\d.]+)\)", n, re.M).groups())) + ('"stalk"' in n,) for n in self.nodes if 'parent="Foes"' in n and '"moth"' not in n and '"pike"' not in n]
+        first = len(self.nodes); G = self.node("Folk", "Node2D"); d = self.mat("depth"); k = g.randrange(len(big)); heights = lambda x, r: [self.ground(x + q * r) for q in (-1, -.5, 0, .5, 1)]; flat = lambda x, r: 999 if None in heights(x, r) else max(heights(x, r)) - min(heights(x, r))
         def free(x, r): return all(abs(a - x) > r or abs(b - self.ground(x)) > 330 for a, b in taken)
         def stand(p, x, y, s, flip, **m):
             v = self.book[p]; w = v["size"][0] / 3; self.node(p.capitalize(), "Sprite2D", G, position=f"Vector2({x:.0f}, {y:.0f})", scale=f"Vector2({-s if flip else s:.3f}, {s:.3f})", texture=self.tex(p), hframes=3, frame=g.randrange(2), centered="false", offset=f"Vector2({-w / 2:.0f}, {-v['foot']})", material=d, script=self.script("gentle"), **m)
@@ -98,16 +100,25 @@ class Stage:
                 p = big[k % len(big)]; room = 210 if p.startswith(("slab", "peacock", "stag")) else 130
                 if x + room > b or flat(x, room * .8) > 26 or not free(x, room + 70): x += 45; continue
                 y = self.ground(x) + 5; f = g.random() < .5; k += 1; taken.append((x, y))
+                near = lambda q: any(abs(fx - q) < ((270 if p.startswith("slab") else 170) if still else (150 if p.startswith("slab") else 60)) and abs(fy - self.ground(q)) < 200 for fx, fy, still in foes)          # one that walks passes before it; one that stands must stand free
+                if near(x):                                                      # a little further, if there is room; else it is left out
+                    was, x_ = x, next((x + s * k_ for k_ in range(20, 1100, 20) for s in (1, -1) if a + 60 < x + s * k_ < b - room and not near(x + s * k_) and flat(x + s * k_, room * .8) <= 26 and all(abs(tx - x - s * k_) > room + 40 or abs(ty - self.ground(x + s * k_)) > 330 for tx, ty in taken[:-1])), None)
+                    if x_ is None: print("   left out:", p, round(x)); (g.random(), g.choice((0, 1, 2))) if p.startswith("slab") else None; x += every * g.uniform(.75, 1.3); continue
+                    print("   moved:", p, round(x), "->", round(x_)); x = x_; y = self.ground(x) + 5; taken.append((x, y))
+                else: was = x
                 if p.startswith("slab"):
                     self.put(p, G, x, y + 4, .74, False, d); q = small[k % len(small)]
                     if g.random() < .75: stand(q, x + g.choice((-105, 70, 120)), y - 199, .62, f)
                 elif p == "pots": self.put(p, G, x, y, .62, f, d)
                 else: stand(p, x, y, dict(peacock=.62, stag=.70, fawn=.78, langur=.66, tortoise=.62, porcupine=.72, owl=.62).get(p, .55), f, **(dict(metadata__roam=70.0) if p == "tortoise" and flat(x, 90) < 7 else {}))
-                x += every * g.uniform(.75, 1.3)
+                x = was + every * g.uniform(.75, 1.3)
             x = a + g.uniform(60, 260)
             while x < b - 60:
                 if flat(x, 60) < 30 and free(x, 120): self.put(f"leafy_{g.choice(leafy)}", G, x, self.ground(x) + 7, g.uniform(.34, .56), g.random() < .5, self.mat("depth", wind=1.2)); taken.append((x, self.ground(x)))
                 x += g.uniform(260, 620)
+        # they are part of the place: whatever moves in it passes before them, never behind (0.69: enemies hid behind painted stones)
+        mine = self.nodes[first:]; del self.nodes[first:]
+        at = next((i for i, n in enumerate(self.nodes) if n.startswith('[node name="Foes"')), len(self.nodes)); self.nodes[at:at] = mine
 
     def write(self, name, root, script):
         s = self.script(script)

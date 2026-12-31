@@ -133,6 +133,14 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.69, 31 Dec 2026: nothing lies in wait unseen
+The lead: "some enemies hide behind these structures and are not visible".
+- In every level the painted stones, jars, animals and plants are drawn behind the enemies now (`Stage.folk` in art/studio/stage.py). Until now they were drawn before them.
+- Big stones keep 270 px away from an enemy that stands still. One in Chapter 3 and one in Chapter 4 moved.
+- A breath of pale mist behind each enemy, as behind her: black before black could not be read.
+- `tests/seen.gd` checks all of it.
+- Repaired: since 0.62 the ground of the secret place in Chapter 1 was missing from the data, so a boulder there was set down in the air when a save was read, and the dust of its wind rose from the wrong height.
+
 ## 0.68, 31 Dec 2026: a body with weight
 The lead: stuck inside a wall; the bamboo and the ropes feel weightless; ropes as thin banyan roots. See [SWINGING.md](characters/SWINGING.md).
 - **Never inside rock.** On a rope or a bamboo she was moved without asking whether anything stood there. Now she meets walls like anywhere else, and if anything ever puts her into rock she is out again within a few frames, in every level.

@@ -442,5 +442,6 @@ if __name__ == "__main__":
     book = json.load(open(f"{OUT}/pieces.json")) if os.path.exists(f"{OUT}/pieces.json") else {}
     with Pool(4) as p:
         for r in p.imap_unordered(run, [j for j in JOBS if want in j], chunksize=1): book.update(r)
-    book["land"] = [np.round(resample(top_line(k), 20), 1).tolist() if k == 9 else np.round(top_line(k)[::3].tolist() + [top_line(k)[-1].tolist()], 1).tolist() for k in range(len(LAND))]
+    west = [l for l in book.get("land", []) if l[0][0] < -3000]          # the hidden part, painted by chapter1_west.py
+    book["land"] = west + [np.round(resample(top_line(k), 20), 1).tolist() if k == 9 else np.round(top_line(k)[::3].tolist() + [top_line(k)[-1].tolist()], 1).tolist() for k in range(len(LAND))]
     json.dump(book, open(f"{OUT}/pieces.json", "w")); print(len(book), "entries")

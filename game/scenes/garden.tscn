@@ -5376,22 +5376,6 @@ texture = ExtResource("feather")
 centered = false
 offset = Vector2(-75, 0)
 
-[node name="Foes" type="Node2D" parent="."]
-
-[node name="Foe" type="Node2D" parent="Foes"]
-position = Vector2(5300, 908)
-script = ExtResource("g_foe")
-metadata/kind = "husk"
-metadata/reach = 80.0
-
-[node name="Foe2" type="Node2D" parent="Foes"]
-position = Vector2(9750, 904)
-script = ExtResource("g_foe")
-metadata/kind = "husk"
-metadata/reach = 90.0
-
-[node name="Hints" type="Node2D" parent="."]
-
 [node name="Folk" type="Node2D" parent="."]
 
 [node name="leafy_0" type="Sprite2D" parent="Folk"]
@@ -5439,6 +5423,22 @@ centered = false
 offset = Vector2(-115, -182)
 material = SubResource("m19")
 script = ExtResource("g_gentle")
+
+[node name="Foes" type="Node2D" parent="."]
+
+[node name="Foe" type="Node2D" parent="Foes"]
+position = Vector2(5300, 908)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 80.0
+
+[node name="Foe2" type="Node2D" parent="Foes"]
+position = Vector2(9750, 904)
+script = ExtResource("g_foe")
+metadata/kind = "husk"
+metadata/reach = 90.0
+
+[node name="Hints" type="Node2D" parent="."]
 
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(240, 904)

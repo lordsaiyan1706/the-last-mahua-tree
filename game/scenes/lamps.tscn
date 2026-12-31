@@ -5076,10 +5076,6 @@ texture = ExtResource("feather")
 centered = false
 offset = Vector2(-75, 0)
 
-[node name="Foes" type="Node2D" parent="."]
-
-[node name="Hints" type="Node2D" parent="."]
-
 [node name="Folk" type="Node2D" parent="."]
 
 [node name="Langur" type="Sprite2D" parent="Folk"]
@@ -5108,6 +5104,10 @@ texture = ExtResource("leafy_0")
 centered = false
 offset = Vector2(-170, -282)
 material = SubResource("m27")
+
+[node name="Foes" type="Node2D" parent="."]
+
+[node name="Hints" type="Node2D" parent="."]
 
 [node name="Traveller" parent="." instance=ExtResource("p_traveller")]
 position = Vector2(200, 902)
