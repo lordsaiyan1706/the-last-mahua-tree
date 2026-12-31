@@ -44,7 +44,7 @@ All made by `chapter1.py`, in `environment/chapter1/`, in engine.
 
 ## Chapter 2
 All made by `chapter2.py`, in `environment/chapter2/`, in engine: `lotus` (5 stages), `mahua_root`, `wellwall`, `wellroot`, `elder` (the old fish, 3 frames), `ground_00` to `ground_25`, `fish` (2 kinds, 3 frames), `turtle` (3 frames),
-`raft`, `snag`, `lily_0 1`, `reed_0 1`, `river_asleep`, `river_awake`. Fish and turtle are ornamented; the rest is natural.
+(`banyan/`: `root_0 1 2`, `limb_0 1`, `bough`, by `banyan.py`, 0.68), `raft`, `snag`, `lily_0 1`, `reed_0 1`, `river_asleep`, `river_awake`. Fish and turtle are ornamented; the rest is natural.
 
 ## The village
 All made by `village.py`, in `environment/village/`: three homes, each as clay and as paint; a great wall painting in five layers; 12 figures of people;

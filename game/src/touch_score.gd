@@ -95,7 +95,7 @@ const HEARD := {
 	&"tap": [&"knock", 0.36], &"dust": [&"brush", 0.85], &"scarf_open": [&"scarf_wakes", 0.55, 0.5], &"stone_wakes": [&"stone_wakes", 0.55],
 	&"hand_stone": [&"hand_stone", 0.62], &"hand_bark": [&"hand_bark", 0.62], &"hand_leaf": [&"hand_leaf", 0.62], &"hand_water": [&"hand_water", 0.62], &"answers": [&"answers", 0.42],
 	&"feather": [&"feather", 0.55, 0.45], &"lid_open": [&"lid", 0.9, 0.5], &"lid_close": [&"lid", 0.9, 0.5],
-	&"wake": [&"light_wakes", 0.7], &"lamp": [&"light_wakes", 0.8, 0.3], &"checkpoint": [&"light_wakes", 0.8, 0.3], &"post_light": [&"flame", 0.75, 0.38], &"flameback": [&"flicker", 0.16],
+	&"wake": [&"light_wakes", 0.7], &"lamp": [&"light_wakes", 0.8, 0.3], &"checkpoint": [&"light_wakes", 0.8, 0.3], &"post_light": [&"flame", 0.75, 0.38], &"flicker": [&"flicker", 0.30],
 	&"lotus": [&"opens", 0.9, 0.5], &"memory": [&"far_answer", 0.55, 0.3], &"sing": [&"forest_wakes", 0.5, 0.3],
 	&"hit": [&"hit", 0.85], &"knock": [&"parried", 0.7, 0.5], &"bloom": [&"bloom", 0.85], &"free": [&"released", 0.8],
 	&"splash": [&"splash", 0.75, 0.2], &"surface": [&"surface", 0.6], &"stroke": [&"stroke", 0.7], &"rush": [&"rush", 0.6], &"boing": [&"spring", 0.8],

@@ -107,6 +107,8 @@ def afloat(name, piece, x, y, half, s, top, frames=1, **meta):
 for x, reach, pace, dive in ((9070, 26.0, 9.0, 1.7), (10330, 60.0, 8.0, 1.5)): afloat("Turtle", "turtle", x, 398, 122, .72, 46, 3, metadata__reach=reach, metadata__pace=pace, metadata__dive=dive)
 afloat("Lotus", "lotus", 7560, 1920, 118, .92, 196, 5, metadata__reach=0.0, metadata__pace=9.0)
 Y_ = node("Swings", "Node2D"); node("Rope", "Node2D", Y_, position="Vector2(9890, -170)", script=S.script("rope"), metadata__length=430.0)
+B_ = json.load(open(f"{ROOT}/game/assets/environment/banyan/pieces.json")); S.book.update(B_); S.where.update({k: "banyan" for k in B_})
+node("Limb", "Sprite2D", position="Vector2(9434, -682)", texture=S.tex("bough"), centered="false", material=mat("depth"))          # what the root hangs from (banyan.py)
 X_ = node("Springs", "Node2D")
 for x, h in ((9440, 340), (10680, 330)): node("Lotus", "Sprite2D", X_, position=f"Vector2({x}, 558)", texture=S.tex("lotus"), hframes=5, frame=4, centered="false", offset="Vector2(-230, -386)", scale="Vector2(0.8, 0.8)", material=mat("depth"), script=S.script("spring"), metadata__height=float(h))
 T_ = node("WellRoots", "Node2D")

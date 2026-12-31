@@ -120,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	interacting = maxf(0.0, interacting - delta)
 	if before > 0.68 and interacting <= 0.68: reached.emit()
 	_flung = maxf(0.0, _flung - delta)
+	if not held and not mounted and collision_mask != 0: _not_in_rock(delta)
 	if rope != null: return _swing(delta, wish)
 	if bend != null: return _bow(delta, wish)
 	_feel_water(delta)
@@ -313,7 +314,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 		_gather = GATHER
 		puppet.gather()
 
-	elif _early > 0.0 and not grounded and _air_jump and _gather <= 0.0 and wisdom.has(&"bamboo") and _hop <= 0.0:
+	elif _early > 0.0 and not grounded and _air_jump and _gather <= 0.0 and wisdom.has(&"bamboo") and _hop <= 0.0 and velocity.y > -2.0 * jump_height / time_to_top * 0.94:          # thrown faster than she could leap, she keeps it for later
 		velocity.y = -2.0 * jump_height / time_to_top * 0.94
 		_early = 0.0
 		_air_jump = false
@@ -353,24 +354,56 @@ func _move(delta: float, wish: float, up: float) -> void:
 const PUSH_SPEED := 105.0
 
 
-## Hanging from a rope: leaning swings it, jumping lets go with everything it has.
+const MIDDLE := Vector2(0, -98)         # about this point her body turns (puppet.gd)
+const LIFT := 330.0                     # a last pull with her arms as she lets go: px/s, up
+var _tilt := Vector2.ZERO               # how her body lies while she hangs: radians, per second
+var _toward := Vector2.ZERO             # what is left of the way from where she was when she took hold
+var _springing := -1.0                  # seconds in which the bamboo still has her
+
+
+## Hangs her by both hands from two points of a root or a cane. load: how heavily she hangs, 1 at rest. Returns what stood in the way, or null.
+func _hang(delta: float, upper: Vector2, lower: Vector2, lie: float, load_: float, first: bool, held_ := 1.0) -> KinematicCollision2D:
+	# her body follows what she hangs from, later than it, and a little too far
+	var push := angle_difference(_tilt.x, lie) * 95.0 - _tilt.y * 11.5
+	_tilt.y += push * delta
+	_tilt.x += _tilt.y * delta
+	var arms := Vector2(facing * 30.0, -150.0).lerp(Vector2(facing * 13.0, -178.0 - 9.0 * clampf(load_ - 0.6, 0.0, 1.6)), held_)          # heavy at the bottom: her arms grow long. Light at the top: she draws herself up
+	var there := (upper + lower) * 0.5 - MIDDLE - (arms - MIDDLE).rotated(_tilt.x)
+	if first: _toward = position - there
+	_toward *= exp(-11.0 * delta)
+	if is_on_floor(): var keep := position; velocity = Vector2(0, -400); move_and_slide(); position = keep
+	var hit := move_and_collide(there + _toward - position)
+	var middle := position + MIDDLE
+	puppet.hang(MIDDLE + (upper - middle).rotated(-_tilt.x), MIDDLE + (lower - middle).rotated(-_tilt.x), _tilt.x, load_)
+	return hit
+
+
+## Hanging from a root: a pendulum (rope.gd). Leaning feeds the swing, letting go keeps exactly the speed she has, and a last pull of her arms.
 func _swing(delta: float, wish: float) -> void:
-	if wish != 0.0: facing = signf(wish)
-	rope.drive(delta, wish)
-	var hands := rope.hands()
-	var speed := rope.speed()
-	position = hands + Vector2(-facing * 30.0, 150.0)
-	velocity = speed
-	puppet.advance(delta, Vector2(speed.x * 0.2, 0.0), false, facing, wish, &"climb")
+	var first := _toward == Vector2.INF
+	if not first: rope.drive(delta, wish)
+	velocity = rope.speed()
+	var hit := _hang(delta, rope.at(rope.grip - 11.0), rope.at(rope.grip), -rope.angle * 0.94, rope.pull, first)
+	if hit != null:
+		var hard := absf(velocity.dot(hit.get_normal()))
+		var arms := Vector2(facing * 13.0, -186.0)
+		rope.meet(position + MIDDLE + (arms - MIDDLE).rotated(_tilt.x) - _toward)
+		if hard > 160.0: Sound.play(&"land", clampf(hard / 1500.0, 0.1, 0.5), 1.2); _tilt.y += clampf(velocity.x * 0.003, -2.0, 2.0)
+	rope.show_it()
+	puppet.advance(delta, velocity, false, facing, wish, &"swing")
 	if _early > 0.0:
 		_early = 0.0
-		velocity = speed * 1.18 + Vector2(0, -430)
+		velocity = rope.speed() + Vector2(0, -LIFT)
 		rope.leave()
 		rope = null
 		_regrab = 0.35
 		_flung = 0.75
 		_sprung = true
 		_air_jump = true
+		if absf(velocity.x) > 150.0: facing = signf(velocity.x)
+		elif wish != 0.0: facing = signf(wish)
+		puppet.let_fly(_tilt.y)
+		_get_out()
 		jumped.emit()
 
 
@@ -378,37 +411,99 @@ func take_rope(r: Rope) -> void:
 	rope = r
 	gliding = false
 	climbing = false
-	rope.start(velocity)
+	if absf(velocity.x) > 90.0: facing = signf(velocity.x)
+	rope.start(velocity, position + Vector2(0, -180))
+	_tilt = Vector2(0.0, 0.0)
+	_toward = Vector2.INF
 
 
-## Up a bamboo in one pull, then bowing it down under her weight. Jump: it throws her.
+const PULL_UP := 0.40                   # seconds for the climb to its top
+
+## Up a bamboo hand over hand; then her weight bows it (bend.gd). Jump: it straightens, takes her along for a moment, and throws her as far as it was bowed.
 func _bow(delta: float, wish: float) -> void:
 	_bend_time += delta
-	if wish != 0.0: facing = signf(wish)
-	var up := smoothstep(0.0, 0.26, _bend_time)
-	var charge_now := clampf((_bend_time - 0.24) / 0.55, 0.0, 1.0)
-	bend.bow(-facing * charge_now, up)
-	var at := bend.at(up)
-	position = position.lerp(at + Vector2(-facing * 30.0, 150.0), 1.0 - exp(-26.0 * delta))
+	if wish != 0.0 and _springing < 0.0: facing = signf(wish)
+	var up := smoothstep(0.0, PULL_UP, _bend_time)
+	if _springing < 0.0: bend.bow(-facing, smoothstep(PULL_UP * 0.55, PULL_UP + 0.16, _bend_time))
+	var tip := bend.at(up)
+	var first := _toward == Vector2.INF
+	var went := (tip - _cane_was) / delta if not first else Vector2.ZERO
+	_cane_was = tip
+	var load_ := lerpf(0.7, 1.15 - clampf(went.y / 900.0, -0.9, 0.7), up)               # going down with it she is light, where it catches her she is heavy
+	var hit := _hang(delta, tip, bend.at(up - 0.028), clampf(-went.x * 0.00055, -0.5, 0.5) * up, load_, first, smoothstep(0.55, 1.0, up))
+	if hit != null and up > 0.9: bend.stop()
 	velocity = Vector2.ZERO
-	puppet.advance(delta, Vector2(0, -260.0 * (1.0 - up)), false, facing, 0.0, &"climb")
-	if _early > 0.0 and _bend_time > 0.2:
+	puppet.advance(delta, Vector2(0, -300.0) if up < 0.96 else went.limit_length(700.0), false, facing, 0.0, &"climb" if up < 0.96 else &"swing")
+	if _early > 0.0 and _bend_time > PULL_UP * 0.7 and _springing < 0.0:
 		_early = 0.0
-		velocity = Vector2(facing * (400.0 + 300.0 * charge_now), -(960.0 + 820.0 * charge_now))
+		_thrown = clampf(-bend.lean() * facing / (Bend.BOWED * 0.96), 0.0, 1.0)
+		_springing = 0.075 if _thrown > 0.3 else 0.0
 		bend.spring()
-		bend = null
-		_regrab = 0.5
-		_flung = 0.8
-		_sprung = true
-		_air_jump = true
-		flung.emit()
+	if _springing < 0.0: return
+	_springing -= delta
+	if _springing > 0.0 and hit == null: return
+	velocity = Vector2(facing * (400.0 + 300.0 * _thrown), -(960.0 + 820.0 * _thrown)) if _thrown > 0.12 else Vector2(facing * 260.0, -620.0)
+	_springing = -1.0
+	_early = 0.0
+	bend = null
+	_regrab = 0.5
+	_flung = 0.8
+	_sprung = true
+	_air_jump = true
+	puppet.let_fly(facing * 2.0)
+	_get_out()
+	flung.emit()
+
+
+var _thrown := 0.0
+var _cane_was := Vector2.ZERO
 
 
 func take_bend(b: Bend) -> void:
 	bend = b
 	_bend_time = 0.0
+	_springing = -1.0
 	gliding = false
 	velocity = Vector2.ZERO
+	_tilt = Vector2.ZERO
+	_toward = Vector2.INF
+
+
+# ------------------------------------------------------------------ never inside anything
+
+var _inside := 0.0
+var _probe := PhysicsShapeQueryParameters2D.new()
+
+## Is there earth or rock where she would be? (What can be jumped through from below does not count.)
+func _in_rock(at: Vector2) -> bool:
+	if _probe.shape == null:
+		var body := CapsuleShape2D.new()
+		body.radius = 13.0
+		body.height = 150.0
+		_probe.shape = body
+		_probe.collision_mask = collision_mask
+		_probe.exclude = [get_rid()]
+	_probe.transform = Transform2D(0.0, at + MIDDLE)
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(_probe, 8):
+		var body := hit.collider as CollisionObject2D
+		if body != null and body is StaticBody2D and not body.is_shape_owner_one_way_collision_enabled(body.shape_find_owner(hit.shape)): return true
+	return false
+
+
+## Out to the nearest free place, up before down. Whatever put her there, she does not stay.
+func _get_out() -> void:
+	if not _in_rock(position): return
+	for far in range(20, 900, 20):
+		for way: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2.DOWN]:
+			if not _in_rock(position + way * far): position += way * (far + 6.0); return
+
+
+func _not_in_rock(delta: float) -> void:
+	_inside = _inside + delta if _in_rock(position) else 0.0
+	if _inside < 0.12: return
+	_inside = 0.0
+	_get_out()
+	velocity.y = minf(velocity.y, 0.0)
 
 
 ## On the deer: it runs by itself. Jump, strike and rush are hers.
@@ -495,6 +590,8 @@ func place(at: Vector2) -> void:
 	safe = 0.8
 	if rope != null: rope.leave(); rope = null
 	if bend != null: bend.spring(); bend = null
+	_springing = -1.0
+	_inside = 0.0
 	dismount()
 	_flung = 0.0
 	interacting = 0.0

@@ -122,10 +122,10 @@ func _follow(m: Dictionary) -> void:
 	elif m.art is Line2D:
 		var l: Line2D = m.node
 		l.points = (m.art as Line2D).points
-		var cane: bool = (m.art as Line2D).width > 30.0                       # its picture does not fill the line, and lies a little to the left
-		l.width = 42.0 if cane else (m.art as Line2D).width + 7.0
-		l.position.x = -8.6 if cane else 0.0
-		l.default_color = Color(1.0, 0.66, 0.22, breath * 0.85)
+		var a: Line2D = m.art
+		l.width = (float(a.get_meta(&"core")) if a.has_meta(&"core") else a.width) + 6.0          # a root is thinner than its picture: round it are rootlets and leaves
+		l.width_curve = a.width_curve
+		l.default_color = Color(1.0, 0.66, 0.22, breath * (0.55 if a.has_meta(&"core") else 0.85))
 	else:
 		var s: Sprite2D = m.node
 		s.global_position = m.at + Vector2(0, 190)

@@ -50,6 +50,8 @@ The lead, after listening to 0.47: the sound of E / X is "too sharp, that ting c
 | A flower picked | a bright drop | a small pluck and a petal |
 | A feather found | a bird's shrill call | the feather in the air, and one low wooden note |
 
+The lamp before the Watcher (0.68): each time its flame sinks it flutters (`flicker`, cut from `post_light`). Until then it asked for a sound that was not there, and a woodpecker with the same name made the telephone tremble.
+
 A checkpoint (0.63), in the lead's words: "Deep wooden resonance, a distant bamboo flute and a warm sustained note. Ancient, spiritual, rooted." All of it is one note, D, so there is no melody and it fits all the music. In 0.64 cut from 5.2 to 1.3 seconds, the stroke and one breath of the flute, further away: "just a glimpse". Before it, in 0.62, four rising notes: the lead heard a jingle. **No jingles in this game.**
 
 Rule: **nothing she touches rings.** No metal, no glass, no bells. Code: `_hand_on` in `game/src/chapter.gd`. Making: `art/studio/hands.py`.

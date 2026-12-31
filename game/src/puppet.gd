@@ -64,7 +64,7 @@ var _edges: Array[Sprite2D] = []
 var _rim: ShaderMaterial
 var _skirt_material: ShaderMaterial
 var _scarf_lines: Array[Line2D] = []
-var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0, &"rest": 0.0}
+var _weights := {&"idle": 1.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0, &"rest": 0.0, &"swing": 0.0}
 var _rates := {}                              # speed of change of each weight: states ease in as well as out
 var _pose := PackedFloat32Array()
 var _time := 0.0
@@ -278,8 +278,9 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	# which states are wanted, and how quickly each may take over
 	var skidding := grounded and speed > 60.0 and wish * velocity.x < 0.0
 	var moving := smoothstep(4.0, 46.0, speed)
-	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0, &"rest": 0.0}
+	var goal := {&"idle": 0.0, &"move": 0.0, &"air": 0.0, &"skid": 0.0, &"climb": 0.0, &"interact": 0.0, &"push": 0.0, &"glide": 0.0, &"swim": 0.0, &"ride": 0.0, &"rest": 0.0, &"swing": 0.0}
 	if action == &"climb": goal[&"climb"] = 1.0
+	elif action == &"swing": goal[&"swing"] = 1.0
 	elif action == &"swim": goal[&"swim"] = 1.0
 	elif action == &"ride": goal[&"ride"] = 1.0
 	elif action == &"rest": goal[&"rest"] = 1.0
@@ -320,6 +321,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"air": q = _air(velocity.y)
 			&"skid": q = _skid()
 			&"climb": q = _climb()
+			&"swing": q = _swing()
 			&"push": q = _push(speed)
 			&"glide": q = _glide(velocity)
 			&"swim": q = _swim(velocity)
@@ -366,11 +368,14 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	if _press > 0.0: form = -0.17
 	elif not grounded and action == &"": form = clampf(absf(velocity.y) / 1150.0, 0.0, 1.0) * 0.105 - 0.028
 	_squash = _spring(_squash, form, 520.0 if _press <= 0.0 else 3200.0, 21.0 if _press <= 0.0 else 90.0, delta)
-	if action in [&"climb", &"swim", &"ride", &"glide"]: _squash = _spring(_squash, 0.0, 300.0, 30.0, delta)
+	if action in [&"climb", &"swing", &"swim", &"ride", &"glide"]: _squash = _spring(_squash, 0.0, 300.0, 30.0, delta)
 
+	# her legs: thrown forward with the swing, dragged behind when it turns
+	var legs_to := clampf(forward / 760.0, -0.85, 1.0) if action == &"swing" else 0.0
+	_legs = _spring(_legs, legs_to, 34.0, 4.4, delta)
 	# springs: heavy things settle, light things whip
 	_knees = _spring(_knees, 0.0, 230.0, 20.0, delta)                    # down, and up a little too far, and still
-	_lean = _spring(_lean, clampf(_accel * facing * 0.00011, -0.20, 0.20), 120.0, 18.0, delta)
+	_lean = _spring(_lean, clampf(_accel * facing * 0.00011, -0.20, 0.20) if action != &"swing" else 0.0, 120.0 if action != &"swing" else 900.0, 18.0 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
 	var gust := 0.03 * sin(_time * 1.3)
 	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 190.0, 9.0, delta)
 	_basket = _spring(_basket, clampf(_accel * facing * 0.00005 + velocity.y * 0.00010, -0.11, 0.13), 150.0, 11.0, delta)
@@ -382,7 +387,14 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	if action == &"swim":
 		turn = angle_difference(0.0, velocity.angle() + PI * 0.5) * smoothstep(40.0, 190.0, velocity.length()) if velocity.length() > 1.0 else 0.0
 		turn = clampf(turn, -2.5, 2.5) + 0.10 * facing
-	_roll = lerp_angle(_roll, turn, 1.0 - exp(-(6.0 if action == &"swim" else 11.0) * delta))
+	_flying = maxf(0.0, _flying - delta)
+	if action == &"swing": _roll = _hung.lie                               # exactly: her hands are where it says
+	elif _flying > 0.0:                                                     # let go: she turns on a little, and rights herself
+		_roll += _spin * delta
+		_spin *= exp(-6.0 * delta)
+		_roll = lerp_angle(_roll, 0.0, 1.0 - exp(-lerpf(11.0, 2.0, _flying / 0.45) * delta))
+	else: _roll = lerp_angle(_roll, turn, 1.0 - exp(-(6.0 if action == &"swim" else 11.0) * delta))
+	if grounded: _flying = 0.0
 	rotation = _roll
 	var shift := Vector2(0, -98) - Vector2(0, -98).rotated(_roll)
 	position += shift - _shift
@@ -540,14 +552,14 @@ func _look_about(delta: float, speed: float, grounded: bool, action: StringName)
 			if t >= 0.0 and t < 3.0: h = 90.0 if t > 0.5 and t < 1.7 else (-24.0 if t >= 1.7 else h)          # a long look around, at us too
 			elif t > 5.8 and t < 9.0: h = 90.0; c = 88.0; p = 84.0        # and the stretch is for whoever is watching
 	var quick := lerpf(12.5, 21.0, smoothstep(30.0, 260.0, speed)) if grounded else 19.0
-	if _strike_time < 0.4 or action in [&"climb", &"push", &"ride"]: quick = 30.0
+	if _strike_time < 0.4 or action in [&"climb", &"push", &"ride", &"swing"]: quick = 30.0
 	var goals: Array[float] = [h, c, p]
 	var aim := goals[0] if _facing > 0.0 else 180.0 - goals[0]
 	_since_goal = 0.0 if absf(aim - _goal_was) > 20.0 else _since_goal + delta
 	_goal_was = aim
 	# her head goes; when it is on its way her shoulders follow; then her hips
 	var late := lerpf(1.7, 1.0, smoothstep(30.0, 260.0, speed)) if grounded else 1.0
-	if _strike_time < 0.4 or action in [&"climb", &"push", &"ride"]: late = 0.3
+	if _strike_time < 0.4 or action in [&"climb", &"push", &"ride", &"swing"]: late = 0.3
 	var pace: Array[float] = [1.22, lerpf(0.30, 1.22, smoothstep(0.0, 0.060, _since_goal / late)), lerpf(0.12, 1.20, smoothstep(0.015, 0.085, _since_goal / late))]
 	var left: Array[float] = [0.0, 0.0, 0.0]
 	for i in 3:
@@ -946,6 +958,53 @@ func _push(speed: float) -> PackedFloat32Array:
 const CORNER_FRONT := Vector2(176.0, 356.0)   # where her fists hold the open scarf: x from the body line, y in the drawing
 const CORNER_BACK := Vector2(-150.0, 340.0)
 
+# ------------------------------------------------------------------ hanging by her hands
+
+var _hung := {up = Vector2.ZERO, low = Vector2.ZERO, lie = 0.0, load = 1.0}
+var _legs := Vector2.ZERO                   # where her legs are, forward or back, and how fast: they are heavy and come after
+var _spin := 0.0
+var _flying := 0.0
+
+
+## Where her hands are, seen from her own feet while she stands upright; how she lies; how heavily she hangs. For the next advance(&"swing").
+func hang(up: Vector2, low: Vector2, lie: float, load_: float) -> void: _hung = {up = up, low = low, lie = lie, load = load_}
+
+
+## She has let go, turning so fast.
+func let_fly(spin: float) -> void:
+	_spin = clampf(spin, -3.0, 3.0)
+	_flying = 0.45
+
+
+func _hand(p: Vector2) -> Vector2: return Vector2(FOOT.x + p.x * _facing / UNIT, FOOT.y + p.y / UNIT)
+
+
+## Both fists on the root, one over the other, wherever it goes. Her legs swing through late, reach out ahead of her at the top, and hang long at the bottom, where she is heaviest.
+func _swing() -> PackedFloat32Array:
+	var q := _blank()
+	var l := clampf(_legs.x, -1.0, 1.15)
+	var heavy := clampf((float(_hung.load) - 0.8) / 1.5, 0.0, 1.0)
+	q[AIR] = 1.0
+	q[SPINE] = 0.03 - 0.13 * l
+	q[NECK] = -0.03
+	q[HEAD] = clampf(-0.12 - float(_hung.lie) * _facing * 0.34 + 0.05 * l, -0.42, 0.30)          # she keeps her eyes on where she goes
+	var a := _arm_angles(_hand(_hung.low), true, q[SPINE] + _lean.x)
+	var b := _arm_angles(_hand(_hung.up), false, q[SPINE] + _lean.x)
+	q[ARM_N] = a.x
+	q[FORE_N] = a.y
+	q[ARM_F] = b.x
+	q[FORE_F] = b.y
+	var tuck := lerpf(0.75, 0.12, heavy)
+	q[FOOT_NX] = -26.0 + 150.0 * l - 40.0 * tuck
+	q[FOOT_NY] = -52.0 - 74.0 * absf(l) - 62.0 * tuck
+	q[FOOT_NA] = 0.62 - 0.55 * maxf(0.0, l)
+	q[FOOT_FX] = 34.0 + 164.0 * l + 34.0 * tuck
+	q[FOOT_FY] = -66.0 - 92.0 * maxf(0.0, l) - 48.0 * maxf(0.0, -l) - 96.0 * tuck
+	q[FOOT_FA] = 0.50 - 0.50 * maxf(0.0, l)
+	q[CARRY] = 1.0
+	return q
+
+
 ## Hanging under the open scarf: both arms up, legs trailing and swinging with the speed.
 func _glide(v: Vector2) -> PackedFloat32Array:
 	var q := _blank()
@@ -1197,7 +1256,7 @@ func _apply(delta: float) -> void:
 	# stowed: slung through the straps, head up over the far shoulder
 	var slung := lerpf(-0.30, -0.42, absf(cc))
 	var stow: Transform2D = load_ * Transform2D(slung, Vector2(AXIS - 148.0 * absf(cc), 720.0) - GRIP.rotated(slung))
-	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] + _weights[&"rest"] > 0.5 and not _striking      # both hands busy: the staff rides on her back
+	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] + _weights[&"rest"] + _weights[&"swing"] > 0.5 and not _striking      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing and _weights[&"rest"] < 0.5          # at rest it leans on the tree
 	for s in _held: s.visible = not climbing
 
@@ -1380,6 +1439,7 @@ func _expression(delta: float, velocity: Vector2, grounded: bool, action: String
 	var want := &"neutral"
 	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
 	elif action == &"push": want = &"effort"
+	elif action == &"swing": want = &"joyful" if speed > 520.0 else (&"effort" if float(_hung.load) > 1.9 else &"curious")
 	elif action == &"interact": want = &"sad" if feeling == &"tired" else (&"worried" if feeling == &"afraid" else &"curious")
 	elif not grounded: want = &"worried" if velocity.y > 620.0 or feeling == &"afraid" else (&"joyful" if velocity.y < -500.0 or feeling == &"joyful" else &"curious")
 	elif _knees.x > 60.0: want = &"effort"

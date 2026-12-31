@@ -66,6 +66,9 @@ for x in (1020, 2230, 4760, 7760, 9260, 21700, 25000): c = node("Crook", "Node2D
 K = node("BambooStone", "Node2D", position=f"Vector2(1220, {ground(1220) + 12:.0f})"); put("scarf_asleep", K, 0, 0, .78, True, mat("depth"), name="Asleep"); put("scarf_awake", K, 0, 0, .78, True, name="Awake", modulate="Color(1, 1, 1, 0)")
 Y = node("Swings", "Node2D")
 for x, y, h in ((2960, -90, 450), (3500, -110, 450), (4040, -100, 450)): node("Rope", "Node2D", Y, position=f"Vector2({x}, {y})", script=S.script("rope"), metadata__length=float(h))
+B_ = json.load(open(f"{ROOT}/game/assets/environment/banyan/pieces.json")); S.book.update(B_); S.where.update({k: "banyan" for k in B_})          # what the roots hang from (banyan.py)
+LB = node("Limb", "Node2D", position="Vector2(2640, -612)")
+for i in range(2): node("Piece", "Sprite2D", LB, position=f"Vector2({i * 990}, 0)", texture=S.tex(f"limb_{i}"), centered="false", material=mat("depth"))
 for x, h, y in ((1560, 440, None), (8390, 420, 60)): node("Bend", "Node2D", Y, position=f"Vector2({x}, {(ground(x) if y is None else y) + 8:.0f})", script=S.script("bend"), metadata__height=float(h))
 D = node("Lifts", "Node2D")
 def deck(name, x, y, n=0, **meta):

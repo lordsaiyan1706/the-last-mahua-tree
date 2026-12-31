@@ -55,6 +55,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/scarf_asleep.webp" id="scarf_asleep"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/scarf_awake.webp" id="scarf_awake"]
 [ext_resource type="Script" path="res://src/rope.gd" id="g_rope"]
+[ext_resource type="Texture2D" path="res://assets/environment/banyan/limb_0.webp" id="limb_0"]
+[ext_resource type="Texture2D" path="res://assets/environment/banyan/limb_1.webp" id="limb_1"]
 [ext_resource type="Script" path="res://src/bend.gd" id="g_bend"]
 [ext_resource type="Script" path="res://src/drifter.gd" id="g_drifter"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter3/deck_1.webp" id="deck_1"]
@@ -6605,6 +6607,21 @@ metadata/length = 450.0
 position = Vector2(4040, -100)
 script = ExtResource("g_rope")
 metadata/length = 450.0
+
+[node name="Limb" type="Node2D" parent="."]
+position = Vector2(2640, -612)
+
+[node name="Piece" type="Sprite2D" parent="Limb"]
+position = Vector2(0, 0)
+texture = ExtResource("limb_0")
+centered = false
+material = SubResource("m26")
+
+[node name="Piece2" type="Sprite2D" parent="Limb"]
+position = Vector2(990, 0)
+texture = ExtResource("limb_1")
+centered = false
+material = SubResource("m26")
 
 [node name="Bend" type="Node2D" parent="Swings"]
 position = Vector2(1560, 911)

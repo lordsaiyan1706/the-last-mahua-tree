@@ -133,6 +133,13 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.68, 31 Dec 2026: a body with weight
+The lead: stuck inside a wall; the bamboo and the ropes feel weightless; ropes as thin banyan roots. See [SWINGING.md](characters/SWINGING.md).
+- **Never inside rock.** On a rope or a bamboo she was moved without asking whether anything stood there. Now she meets walls like anywhere else, and if anything ever puts her into rock she is out again within a few frames, in every level.
+- **The swing** is a pendulum with her weight at its end. Letting go keeps the speed she has.
+- **The bamboo** is a spring that her weight bows; it throws her, and sways on.
+- **Banyan roots** instead of ropes, hanging from a mossy limb.
+
 ## 0.67, 31 Dec 2026: fewer words
 The lead: prompts smaller, less in the way, and fewer; the checkpoint explained only in Chapter 1. See [HINTS.md](HINTS.md).
 - A third smaller, fainter ground, lower. They stand for a moment and go; what has been seen twice is not repeated.

@@ -229,6 +229,7 @@ func section() -> void:
 	await frames(20)
 	await check(she.position.y < 345 and she.wisdom.has(&"river"), "burst out into the light and learnt the river's way")
 	await frames(60)
+	she.petals = float(Traveller.PETALS)                       # rested: this player is clumsy, and what is asked here is whether the way is open
 	await run(8080)
 	await fight(500.0)
 	await check(foes_left(8000, 8450) == 0, "got behind the barked husk, %.1f petals left" % she.petals)

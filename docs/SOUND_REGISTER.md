@@ -2,7 +2,7 @@
 
 Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
 
-490 files, 53.5 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+491 files, 53.5 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
 
 | Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
 |---|---|---|---|---|---|---|---|
@@ -117,6 +117,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | feather | 2.40 | -18.1 | -3.3 | 31 | short | ElevenLabs Sound Effects v3, paid plan: `One large bird feather stroked slowly and moving through the air, a single soft airy flutter, very close, gentle, silent background, no bird calls, no music, no ringing` | starts 220 ms late |
 | flameback_0 | 1.70 | -14.6 | -2.9 | 24 | short | real recording, India: black-rumped flameback (CREDITS.md) |  |
 | flameback_1 | 0.81 | -16.4 | -5.0 | 11 | short | real recording, India: black-rumped flameback (CREDITS.md) |  |
+| flicker | 0.43 | -24.7 | -6.3 | 11 | short | cut from `post_light` (`art/studio/flicker.py`) |  |
 | flock_0 | 3.60 | -14.7 | 2.7 | 52 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |
 | flock_1 | 3.00 | -13.7 | 2.4 | 45 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |
 | flock_2 | 2.70 | -13.2 | 3.1 | 39 | short | ElevenLabs Sound Effects v3, paid plan: `A flock of small birds bursts up out of dry undergrowth at once, many quick wingbeats passing close and away overhead, no calls, outdoors` | peak at the limit |

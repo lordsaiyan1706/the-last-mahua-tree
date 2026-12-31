@@ -109,6 +109,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/turtle.webp" id="turtle"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/lotus.webp" id="lotus"]
 [ext_resource type="Script" path="res://src/rope.gd" id="g_rope"]
+[ext_resource type="Texture2D" path="res://assets/environment/banyan/bough.webp" id="bough"]
 [ext_resource type="Script" path="res://src/spring.gd" id="g_spring"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/wellroot.webp" id="wellroot"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter2/elder.webp" id="elder"]
@@ -6712,6 +6713,12 @@ one_way_collision_margin = 6.0
 position = Vector2(9890, -170)
 script = ExtResource("g_rope")
 metadata/length = 430.0
+
+[node name="Limb" type="Sprite2D" parent="."]
+position = Vector2(9434, -682)
+texture = ExtResource("bough")
+centered = false
+material = SubResource("m43")
 
 [node name="Springs" type="Node2D" parent="."]
 

@@ -310,7 +310,7 @@ func _meet() -> void:
 	place.hush(0.0, 0.8)                                          # the birds stop before the lamp does
 	for f: Array in [[0.35, 0.07, 0.10], [0.95, 0.12, 0.34], [0.22, 0.06, 0.09], [0.70, 0.10, 0.20], [0.12, 0.08, 0.16], [0.55, 0.10, 0.26]]:
 		_flame_to(f[0], f[1])
-		if f[0] < 0.4: Sound.play(&"flameback", 0.16, randf_range(1.1, 1.3))
+		if f[0] < 0.4: Sound.play(&"flicker", 0.30, randf_range(1.1, 1.3))
 		await wait(f[1] + f[2])
 	_flame_to(0.0, 0.5)
 	create_tween().tween_property(self, ^"_dusk", 1.0, 1.1).set_trans(Tween.TRANS_SINE)
