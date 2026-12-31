@@ -89,6 +89,15 @@ func _mark(k: StringName, art: CanvasItem) -> void:
 		(n as Line2D).begin_cap_mode = Line2D.LINE_CAP_ROUND
 		(n as Line2D).end_cap_mode = Line2D.LINE_CAP_ROUND
 		n.show_behind_parent = true
+		var of := art as Line2D
+		if of.texture != null and not of.has_meta(&"core"):                # its shape is in its picture (a bamboo): the edge follows that, not the strip it is drawn on
+			(n as Line2D).texture = of.texture
+			(n as Line2D).texture_mode = of.texture_mode
+			var flat := Shader.new()
+			flat.code = "shader_type canvas_item;\nvarying vec4 ink;\nvoid vertex() { ink = COLOR; }\nvoid fragment() { COLOR = vec4(ink.rgb, ink.a * smoothstep(0.3, 0.8, texture(TEXTURE, UV).a)); }"
+			var paint := ShaderMaterial.new()
+			paint.shader = flat
+			n.material = paint
 	else:
 		n = Sprite2D.new()
 		(n as Sprite2D).texture = _pool
@@ -123,7 +132,7 @@ func _follow(m: Dictionary) -> void:
 		var l: Line2D = m.node
 		l.points = (m.art as Line2D).points
 		var a: Line2D = m.art
-		l.width = (float(a.get_meta(&"core")) if a.has_meta(&"core") else a.width) + 6.0          # a root is thinner than its picture: round it are rootlets and leaves
+		l.width = (float(a.get_meta(&"core")) if a.has_meta(&"core") else a.width * (1.0 if a.texture == null or a.has_meta(&"core") else 1.12)) + 6.0          # a root is thinner than its picture: round it are rootlets and leaves
 		l.width_curve = a.width_curve
 		l.default_color = Color(1.0, 0.66, 0.22, breath * (0.55 if a.has_meta(&"core") else 0.85))
 	else:

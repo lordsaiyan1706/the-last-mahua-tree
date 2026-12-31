@@ -142,7 +142,9 @@ The lead's four pictures and brief: a cinematic look in every chapter, and movem
 - **She is seen first**: her own colours however dark the place, a warmer and wider edge towards the light, a firmer shadow under her feet.
 - **Movement**: [MOVING.md](characters/MOVING.md). Curves in place of switches, a round top to the jump, a roll in the second leap, forgiven corners and rims, smooth on fast screens. A jump is as high, long and far as before.
 - **Camera**: goes before her on a spring; looks down in a long fall and up in a great throw; opens slowly when she stands and looks about.
+- What is dark and near grows thin when she comes behind it, and the picture rises with her when she goes higher than one jump.
 - Repaired: a pushed stone stood still in every other step on some ground.
+- Repaired: the golden edge of the springing bamboo was a broad orange strip.
 - Speed on the phone was left out of this pass on purpose, as the lead asked.
 
 ## 0.69, 31 Dec 2026: nothing lies in wait unseen

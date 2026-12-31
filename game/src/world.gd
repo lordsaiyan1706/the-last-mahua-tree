@@ -471,7 +471,9 @@ func move_camera(delta: float) -> void:
 	_breath_bubbles()
 	if traveller.gliding or traveller.swimming: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
 	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
-	else: _height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
+	else:
+		if _height - y > 190.0: _height = lerpf(_height, y + 190.0, 1.0 - exp(-4.2 * delta))          # higher than one jump: the picture goes up with her
+		_height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
 	_look_forward(delta)
 	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(_look_slow if slow else follow) * delta))
 
