@@ -23,7 +23,7 @@ Space, E or Esc skips it. The lines and the consequences shown are mine: **[REVI
 **The lead's rule, 28 Dec 2026: use the first voice as it is, and do not alter it.** Its depth, mystery and whispers are the point. (My first treatment lowered it and added a dark echo, and it could not be made out; a clearer second voice, "Moksh", lost the mood.) Every line of the opening and the story scenes is spoken, and the words stay on screen. The whole story: [STORY.md](STORY.md).
 - ElevenLabs, model `eleven_v4`, library voice "Vedant - Deep, Warm, Expressive". Recordings: `art/voice/`.
 - `python3 art/studio/voice.py` only cuts the lines at their pauses and turns each recording up by one fixed amount. No filter, echo, speed, pitch or compressor.
-- So that he is heard, the world gives way: music, forest and effects step back by 21 dB from just before he speaks. Measured in a recording of the running game, he stands 8 to 26 dB above the rest. Skipping stops him at once.
+- So that he is heard, the world gives way. **Since 0.74 the music does not stop for him** (see SOUND_OF_THE_CHAPTERS.md, "Under his voice"); until then: music, forest and effects step back by 21 dB from just before he speaks. Measured in a recording of the running game, he stands 8 to 26 dB above the rest. Skipping stops him at once.
 - He is a boy from one of the families who left, grown old (Chapter 3 says so): not Baghdev, not a deity, not an ancestor. **[REVIEW]**
 - **Licence:** every line in the game was made on the paid Starter plan. (Until 0.27 the opening and Chapter 3 used first takes from the free plan, which may not be sold.) The truest version would be a paid, credited Gond storyteller, perhaps also in Gondi.
 

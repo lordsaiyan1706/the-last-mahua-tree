@@ -47,12 +47,30 @@ func _go() -> void:
 	check(still, "no player of a bed is ever turned itself (that can bring Godot down)")
 	var code := FileAccess.get_file_as_string("res://src/sound.gd")
 	var turned := RegEx.create_from_string("\\b(p|v|player|_teller|_song)\\.volume_db")
-	check(turned.search_all(code).size() == 1, "nor in the code, but for the one place where the player has just been stopped")
+	check(turned.search_all(code).size() == 2 and code.contains("_teller.stream = _stream(line)\n\t_teller.volume_db") and code.contains("v.volume_db = linear_to_db(volume)\n\tv.pitch_scale"), "nor in the code, but for the two places where the player has just been stopped")
 	# the four that the player can turn
 	var before: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music"))
 	s.turn(&"Music", -5)
 	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")) < before - 6.0 and AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Voice")) == 0.0, "music can be turned down alone")
 	s.turn(&"Music", 5)
+	# he speaks and nothing stops for him (0.74)
+	var bus := func(b: StringName) -> float: return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(b))
+	s.play(&"story_3", 0.62)
+	for k in 10: await process_frame
+	var was := {}
+	for b: StringName in s.ASIDE: was[b] = bus.call(b)
+	s.make_way(2.0)
+	for k in 110: await process_frame
+	check(absf(bus.call(&"Music") - was[&"Music"]) < 0.1 and absf(bus.call(&"World")) < 0.1 and s._even.mix > 0.98, "while he speaks the music of a scene goes on, held even")
+	check(bus.call(&"Forest") < was[&"Forest"] - 6.0 and bus.call(&"Effects") < was[&"Effects"] - 6.0, "the forest and what happens step back a little")
+	s.make_way(0.0)
+	for k in 30: await process_frame
+	check(s._even.mix > 0.98, "half a second between two lines: nothing jumps up")
+	for k in 220: await process_frame
+	var back := true
+	for b: StringName in s.ASIDE: back = back and absf(bus.call(b) - was[b]) < 0.05
+	check(back and s._even.mix < 0.01, "after his last word all of it is as it was")
+	s.hush()
 	check(AudioServer.get_bus_send(AudioServer.get_bus_index(&"Voice")) == &"Master" and AudioServer.get_bus_send(AudioServer.get_bus_index(&"Music")) == &"World", "the storyteller stands apart from the world")
 	# sounds with a place
 	s.ear = Vector2(1000, 500)

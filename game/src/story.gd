@@ -347,14 +347,14 @@ func _bamboo() -> void:
 	moth.set_meta(&"beat", 1.0)
 	_tween(moth, ^"position", Vector2(5650, 470), 6.4)
 	_tween(moth, ^"scale:y", 1.02, 6.4)
-	Sound.play(&"wings", 0.35, 0.5)
+	Sound.play(&"wings", 0.24, 0.5)
 	await _until(49.8)
 	if _over: return
-	Sound.play(&"wings", 0.4, 0.45)
+	Sound.play(&"wings", 0.27, 0.45)
 	await _until(53.2)
 	if _over: return
 	_tell("3_6", "Sooner or later, something comes to eat it.", 2.8)
-	Sound.play(&"wings", 0.5, 0.4)
+	Sound.play(&"wings", 0.32, 0.4)
 	_turn(patterns, &"eaten", 0.52, 1.0, 3.4)
 	_move(Vector2(5650, 470), 1.62, 4.6)
 	await _wash(Color(0.02, 0.03, 0.03), 58.2)
@@ -418,7 +418,7 @@ func _night() -> void:
 	_tell("4_2", "She did not want to hear it.", 2.0)
 	await _until(23.6)
 	if _over: return
-	Sound.play(&"hum", 0.62)
+	Sound.play(&"hum", 0.54)
 	_girl.feeling = &"wonder"
 	await _until(27.6)
 	if _over: return

@@ -133,6 +133,12 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.74, 31 Dec 2026: the music does not stop for him
+The lead: "Hear the cinematics dont you think the voice over should not stop the music? It becomes so sloopy there."
+- All ten scenes were recorded and measured. With every line everything fell by 21 dB, to about 30 dB under his voice, and jumped up after it.
+- Now the music goes on under his words, about 8 to 20 dB below him, and even: its soft notes no longer vanish. It comes back over 2.4 s, and stays down between two lines close together.
+- Moth wings, lamp clicks and the hum no longer talk into his lines. Eleven very quiet lines are played 2 to 4 dB louder; the recordings are untouched.
+
 ## 0.73, 31 Dec 2026: the better one of the two
 The lead: "Bring the old leaf tap back, some of the things are worse. Compare both the versions and the mixing and decide."
 - Every pair was compared: how well it fits its moment (a listening model), sharpness, ringing, length, when its loudest point comes, how loud it is where ears and telephones hear. A new sound stays only where it is clearly better; in a tie the old one is back.

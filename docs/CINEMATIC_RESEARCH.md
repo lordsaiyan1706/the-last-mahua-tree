@@ -31,7 +31,7 @@ The game is six chapters and three side levels (Water Stairs, Night Garden, Step
 | Colour as story | The forest wakes from muted to full colour where she walks (Chapter 3 returns it at the end) |
 | Camera | Look-ahead, vertical dead zone, landing dip, shake, focus and zoom on story moments, slow motion on two leaps |
 | Story scenes | A 113 s opening, scenes before Chapters 2 to 6 and an ending, with letterbox bars and a storyteller |
-| Audio mix | 24 crossfading beds, birds and insects that return with colour, random distant calls, sudden hushes, under-water low-pass, 21 dB ducking under the storyteller, a limiter |
+| Audio mix | 24 crossfading beds, birds and insects that return with colour, random distant calls, sudden hushes, under-water low-pass, the music held even under the storyteller (until 0.73: 21 dB ducking), a limiter |
 | Restraint | No music while walking, and total silence for Baghdev |
 
 ### What feels empty or weak

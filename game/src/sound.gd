@@ -45,7 +45,11 @@ var _muffle: AudioEffectLowPassFilter
 var _teller: AudioStreamPlayer            # the storyteller of the opening
 var _music: AudioStreamPlayer            # what steps back while he speaks
 var _aside := 0.0
-var _world := 0
+const ASIDE := {&"Music": -5.0, &"Forest": -9.0, &"Wildlife": -12.0, &"Effects": -11.0}      # dB while he speaks (0.74). It was 21 for all of it: the music seemed to stop with every line
+const SOFTLY := {&"voice_3_2": 3.0, &"voice_3_6": 3.0, &"voice_3_7": 2.0, &"voice_4_9": 2.5, &"voice_5_1": 3.0, &"voice_9": 4.0, &"voice_l_1": 3.5, &"voice_r_3": 4.0, &"voice_w_3": 2.0, &"voice_w_4": 3.0, &"voice_4_4": 4.0}      # lines he says very quietly: played a little louder, the recording untouched
+var _own := {}                           # what the player has set, in dB
+var _even: AudioEffectCompressor         # under his voice the music of a scene is a bed without holes: its soft notes stay, its loud ones do not rise
+var _lets_go := 0.0                      # seconds it stays under after his last word, so that it does not jump up between two lines
 var _soon := 0.0                         # seconds in which he is about to begin
 var _voices: Array[AudioStreamPlayer] = []
 var _begun := 0                          # how many short sounds so far; the tests count them
@@ -82,8 +86,7 @@ func _ready() -> void:
 	var limit := AudioEffectHardLimiter.new()        # many things at once must never crackle
 	limit.ceiling_db = -1.5
 	AudioServer.add_bus_effect(0, limit)
-	_bus(&"World", &"Master")                        # everything but the storyteller, so that all of it can step back for him
-	_world = AudioServer.get_bus_index(&"World")
+	_bus(&"World", &"Master")                        # everything but the storyteller
 	for g in GROUPS: _bus(g, &"Master" if g == &"Voice" else &"World")
 	_bus(&"Wildlife", &"World")
 	var glade := AudioEffectReverb.new()              # open woodland: a little of every call comes back from the trees
@@ -118,6 +121,14 @@ func _ready() -> void:
 	add_child(_teller)
 	_song = AudioStreamPlayer.new()
 	_song.bus = _channel(&"Song", &"Music")
+	_even = AudioEffectCompressor.new()
+	_even.threshold = -40.0
+	_even.ratio = 3.0
+	_even.attack_us = 2000.0
+	_even.release_ms = 1200.0
+	_even.gain = 18.0
+	_even.mix = 0.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Song"), _even, 0)      # before its fader: a fade stays a fade
 	add_child(_song)
 	for bed in BEDS:
 		var p := AudioStreamPlayer.new()
@@ -360,9 +371,17 @@ func music_away(seconds: float) -> void:
 func make_way(seconds: float) -> void: _soon = seconds
 
 
+## Nothing stops for him: the music goes on under his words, a little lower and even, the forest a little further off.
+func _give_way() -> void:
+	var a := smoothstep(0.0, 1.0, _aside)
+	_even.mix = a
+	for g: StringName in ASIDE: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(g), _own.get(g, 0.0) + a * (0.0 if g == &"Music" and _music != null else float(ASIDE[g])))
+
+
 func speak(line: StringName) -> void:
 	if not ResourceLoader.exists(FOLDER + line + ".ogg"): return          # not recorded yet: the words are on the screen
 	_teller.stream = _stream(line)
+	_teller.volume_db = SOFTLY.get(line, 0.0)
 	_teller.play()
 
 
@@ -419,8 +438,9 @@ func _process(delta: float) -> void:
 	_soon = maxf(0.0, _soon - delta)
 	if _music != null and not _music.playing: _music = null                  # it came to its own end
 	speaking = speaking or _soon > 0.0
-	_aside = move_toward(_aside, 1.0 if speaking else 0.0, delta * (2.5 if speaking else 0.8))
-	AudioServer.set_bus_volume_db(_world, -21.0 * _aside)
+	_lets_go = 0.7 if speaking else maxf(0.0, _lets_go - delta)
+	_aside = move_toward(_aside, 1.0 if _lets_go > 0.0 else 0.0, delta / (0.7 if speaking else 2.4))
+	_give_way()
 	_company(delta)
 	_small_hours(delta)
 	_sound_places(delta)
@@ -532,4 +552,6 @@ func _apply() -> void:
 		var i := AudioServer.get_bus_index(g)
 		var v: int = volumes[&"Forest" if g == &"Wildlife" else g]
 		AudioServer.set_bus_mute(i, v == 0)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.001, pow(v / 10.0, 1.6))))      # each step sounds alike
+		_own[g] = linear_to_db(maxf(0.001, pow(v / 10.0, 1.6)))      # each step sounds alike
+		AudioServer.set_bus_volume_db(i, _own[g])
+	_give_way()

@@ -86,3 +86,10 @@ Rules kept: no guitar, no bells, no jingles, no drums; quiet; it visits and leav
 | New ones stay (43) | landing, scarf opening, rush, staff, hit, hurt, coming up for air, swimming stroke, bubbles, mushroom, creak, crack, hooves, bloom, lamp, the great tree's note, growing roots, caught, the Fade's presence, falling tree, flood, thunder, four far sounds, eight drops in the mist, the hollow's breath, rolling stone, gallop, river, rapids, falls, storm, cave, night |
 
 **How to match a new sound to an old one**: by what is heard above 250 Hz, not by the whole. And its loudest point belongs where the old one had it.
+
+### Under his voice (0.74)
+`Sound._give_way`. While the storyteller speaks, and for 0.7 s after:
+- **Music of the scene:** no fall. A compressor on its channel holds it even (-40 dB, 3:1, +18 dB), mixed in over 0.7 s and out over 2.4 s.
+- **Other music** -5 dB, **forest** -9, **effects** -11, **animals** -12.
+- `SOFTLY`: lines he almost whispers, played 2 to 4 dB louder.
+- Two rests are the music's own and stay: before the humming in Chapter 4 ("In the dark, someone was humming"), and the very last line of the game.
