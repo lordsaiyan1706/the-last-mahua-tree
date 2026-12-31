@@ -7,7 +7,7 @@ One atlas plus a parts list. Each part comes in up to three layers:
   fill     the painting       (single-part groups carry their ink inside the fill)
 Positions are in source pixels, the same coordinates the drawings and joints use.
 """
-import json, os, sys
+import json, multiprocessing, os, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +47,14 @@ def cut(a):
     return im, [int(x0) - PAD, int(y0) - PAD]
 
 
+def turned(job):
+    """One part from one side: its layers, cut."""
+    name, y, f = job; fn = {"head": lambda a: V.head_turned(a, y, f), "bun": lambda a: V.bun_turned(a, y), "torso": lambda a: V.torso_turned(a, y), "skirt": lambda a: V.skirt_turned(a, y), "wrap": lambda a: V.wrap_turned(a, y), "basket": lambda a: V.basket_turned(a, y), "foot": lambda a: V.foot_turned(a, y)}[name]
+    both = rendered(lambda a, p: fn(a), {}, ("ink", "fill")); out = [("outline", *cut(outline_of(both)))]
+    if name == "foot": return out + [(m, *cut(rendered(lambda a, p: fn(a), {}, (m,)))) for m in ("ink", "fill")]
+    return out + [("fill", *cut(both))]
+
+
 def main():
     pics, parts = [], []
 
@@ -69,19 +77,12 @@ def main():
                     a = both if f is None else rendered(fn, {"face": f}, ("ink", "fill"))
                     add(name, joint, "fill", a, **({"face": f} if f else {}))
     # her from the other sides (angles.py). view: the yaw it is painted for. What has no view is round, or the side view itself
-    whole = lambda fn: rendered(lambda a, p: fn(a), {}, ("ink", "fill"))
-    for y in V.HEADS:
-        for f in (list(T.EXPRESSIONS) if y > 0 else ["neutral"]):
-            a = whole(lambda a: V.head_turned(a, y, f))
-            if f == "neutral": add("head", "head", "outline", outline_of(a), view=y)
-            add("head", "head", "fill", a, face=f, view=y)
-        a = whole(lambda a: V.bun_turned(a, y)); add("bun", "bun", "outline", outline_of(a), view=y); add("bun", "bun", "fill", a, view=y)
-    for y in V.BODIES:
-        for name, fn in (("torso", V.torso_turned), ("skirt", V.skirt_turned), ("wrap", V.wrap_turned)): a = whole(lambda a: fn(a, y)); add(name, name, "outline", outline_of(a), view=y); add(name, name, "fill", a, view=y)
-    a = whole(lambda a: V.basket_turned(a, 90)); add("basket", "basket", "outline", outline_of(a), view=90); add("basket", "basket", "fill", a, view=90)
-    for y in (90, -90):
-        a = whole(lambda a: V.foot_turned(a, y)); add("foot", "foot_near", "outline", outline_of(a), view=y)
-        for m in ("ink", "fill"): add("foot", "foot_near", m, rendered(lambda a, p: V.foot_turned(a, y), {}, (m,)), view=y)
+    jobs = [("head", y, f) for y in V.HEADS for f in (list(T.EXPRESSIONS) if y > 0 else ["neutral"])] + [(n, y, None) for y in V.HEADS for n in ("bun",)] + [(n, y, None) for y in V.BODIES for n in ("torso", "skirt", "wrap")] + [("basket", 90, None)] + [("foot", y, None) for y in (45, 90, -45, -90)]
+    with multiprocessing.get_context("fork").Pool(4) as pool: done = pool.map(turned, jobs, 1)
+    for (name, y, f), layers in zip(jobs, done):
+        for layer, im, at in layers:
+            if name == "head" and layer == "outline" and f != "neutral": continue
+            pics.append(im); parts.append(dict(name=name, joint="foot_near" if name == "foot" else name, layer=layer, at=at, view=y, **({"face": f} if f and layer == "fill" else {})))
     # the scarf, laid out straight, start at x = 0, centre line y = 200: the game bends it along a simulated chain
     strip = Art(620, 400); strip.c.translate(20, 0)
     for m in ("ink", "fill"):

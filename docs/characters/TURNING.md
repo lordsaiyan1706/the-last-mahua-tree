@@ -1,4 +1,4 @@
-# How she turns (0.57)
+# How she turns (0.57, 0.58)
 Until now she was one side view. Turning, that picture grew thin, was mirrored and grew wide again. Now she turns through her other sides. She is flat paint in every one of them; there is no 3D model.
 
 ## What was there, and what was kept
@@ -8,11 +8,11 @@ Until now she was one side view. Turning, that picture grew thin, was mirrored a
 
 | Part | Sides |
 |---|---|
-| Head | 30, 60, 90 (to us), each with her eight faces; -30, -60, -90 (from behind) |
-| Knot of hair | the same six |
-| Body, skirt, shawl round the neck | 45, 90, -45, -90 |
+| Head | every 15 degrees: 15 to 90 (to us), each with her eight faces; -15 to -90 (from behind) |
+| Knot of hair | the same twelve |
+| Body, skirt, shawl round the neck | 22, 45, 68, 90 and the same from behind |
 | Basket | one, round, for every side that is not the side view |
-| Foot | towards us, away from us |
+| Foot | half and fully towards us, half and fully away |
 
 The other side view, facing left, is the mirror of the right one, which is true of everything she wears: two straps, two hoops, the belt's end behind. What is not alike is the staff. It stays in her right hand, so facing left she holds it with the far one.
 
@@ -20,8 +20,12 @@ The other side view, facing left, is the mirror of the right one, which is true 
 1. The pose is made as if seen from the side.
 2. Every joint is carried round her upright axis (`_seen_at`). A leg that swings towards us grows shorter, not thinner (`_laid`). What is nearer stands a little lower.
 3. Each part that is not round shows the painting nearest to that angle (`_show_sides`), and what lies over what is set anew (`_arrange`).
-4. Head, chest and hips turn one after another, about 25 degrees apart. A turn takes a quarter of a second at a run and in the air, a little more when she stands. On the spot she sets one foot round after the other.
-5. The knot, basket, hem and shawl swing on springs of their own, as before; the hem also swings with the turn.
+4. **Between two paintings** the one that shows is bent the rest of the way (`shaders/round.gdshader`): what is near its middle moves most, its painted outline stays. So one passes into the next without a step.
+5. **Head first.** Her head sets out, her shoulders follow, then her hips. At most 32 degrees lie between head and shoulders, and 22 between shoulders and hips. A turn takes about a fifth of a second at a run and in the air, half a second when she stands.
+6. **Feet.** Standing, each foot stays where it was set down until it has to go: first the one on the side she turns to, then the other. The one that stands does not slide.
+7. **The shawl** has a weight of its own (`_trail`). It leaves her neck where it still hangs, sweeps round behind the turn, swings a little past and settles. Facing us or away it falls down her back.
+8. **The staff** stays in her right hand. While she turns through the front she lowers it: it goes round under her chin, not across her face, and is set down again on the other side. Turning to the forest it stands where it stood.
+9. The knot, basket and hem swing on springs of their own, as before; the hem also swings with the turn.
 
 ## When
 - **Turning about:** always through her face.
@@ -30,4 +34,4 @@ The other side view, facing left, is the mirror of the right one, which is true 
 - **Up / down while standing still** (W, S; the stick): she turns to the forest, or to us. Nothing else happens.
 - A scene can ask for it: `puppet.glance` in degrees, NAN for none.
 
-`tests/motion.gd` measures it: the order of the paintings, how far any part moves in one frame, her size, the staff in her right hand.
+`tests/motion.gd` measures it: the order of the paintings, how far any part moves in one frame, her size, how far the head leads and the shawl trails, her steps, the staff in her right hand.

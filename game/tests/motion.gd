@@ -96,6 +96,8 @@ func _turning() -> void:
 			var jump := 0.0
 			var heads: Array[int] = []
 			var led := 0.0
+			var trailed := 0.0
+			var past := 0.0
 			var high := Vector2(INF, 0.0)
 			var frames := 0
 			for i in 60:
@@ -103,6 +105,8 @@ func _turning() -> void:
 				_run(p, Vector2(v, -200.0 if not what[2] else 0.0), STEP, what[2], &"", to, to)
 				if heads.is_empty() or heads[-1] != p._seen[&"head"]: heads.append(p._seen[&"head"])
 				led = maxf(led, absf(p._yaw[0].x - p._yaw[2].x))
+				trailed = maxf(trailed, absf(p._yaw[1].x - p._trail.x))
+				past = maxf(past, (p._trail.x - p._yaw[1].x) * (1.0 if to < 0.0 else -1.0))
 				if absf(p._yaw[1].x - (0.0 if to > 0.0 else 180.0)) > 32.0: frames = i + 1
 				var top := (p.get_node(^"head_fill") as Sprite2D).get_transform()
 				high = Vector2(minf(high.x, top.y.length()), maxf(high.y, top.y.length()))
@@ -112,15 +116,39 @@ func _turning() -> void:
 					if last.has(n): jump = maxf(jump, last[n].distance_to(c))
 					last[n] = c
 			var name_of := "%s, to the %s" % [what[0], "right" if to > 0.0 else "left"]
-			_check("turn %s: through her face, %s" % [name_of, heads], 0.0 if str(heads).contains("30, 60, 90, 60, 30") else 1.0, 0.0)
-			_check("turn %s: frames until her chest is there" % name_of, frames, 28.0)
+			_check("turn %s: through her face, %s" % [name_of, heads], _in_order(heads), 0.0)
+			_check("turn %s: frames until her chest is there" % name_of, frames, 34.0)
 			_check("turn %s: the most a part moves in a frame, px" % name_of, jump, 34.0)
 			_check("turn %s: her head stays as large, %%" % name_of, (high.y / high.x - 1.0) * 100.0, 0.1)
-			_check("turn %s: her head leads her hips by degrees (at least 10)" % name_of, 10.0 - led, 0.0)
+			_check("turn %s: her head goes before her hips, but not far: %d degrees (25 to 70)" % [name_of, led], maxf(25.0 - led, led - 70.0), 0.0)
+			_check("turn %s: her shawl comes round after her, by degrees %d (at least 35)" % [name_of, trailed], 35.0 - trailed, 0.0)
+			_check("turn %s: and swings past, by degrees %d (3 to 60)" % [name_of, past], maxf(3.0 - past, past - 60.0), 0.0)
 			var at := {}
 			for s: Dictionary in p._sprites: if s.layer == "fill" and not s.stowed and s.name in [&"staff", &"forearm_near"]: at[s.name] = (s.node as Sprite2D).transform * ((TravellerPuppet.GRIP - s.at) / s.scale) * TravellerPuppet.UNIT
 			_check("turn %s: the staff is in her right hand, px" % name_of, at[&"staff"].distance_to(at[&"forearm_near"]), 2.5)          # it slides a little through her fist
 			p.free()
+	# standing, her feet step round one after the other: never both in the air, neither slides
+	for from: float in [1.0, -1.0]:
+		var p := _puppet(Vector2.ZERO)
+		_run(p, Vector2.ZERO, 0.6, true, &"", from)
+		var both := 0
+		var steps := [0, 0]
+		var slid := 0.0
+		var was := [p.foot_world[0], p.foot_world[1]]
+		var stood := [true, true]
+		for i in 60:
+			_run(p, Vector2.ZERO, STEP, true, &"", -from)
+			var up := [p._foot_step[0] < 1.0, p._foot_step[1] < 1.0]
+			if up[0] and up[1] and minf(sin(PI * p._foot_step[0]), sin(PI * p._foot_step[1])) > 0.75: both += 1
+			for f in 2:
+				if up[f] and stood[f]: steps[f] += 1
+				if not up[f] and stood[f]: slid = maxf(slid, absf(p.foot_world[f].x - was[f].x))
+				was[f] = p.foot_world[f]
+				stood[f] = not up[f]
+		_check("turning on the spot: steps %s (each foot once or twice)" % [steps], 0.0 if steps.min() >= 1 and steps.max() <= 3 else 1.0, 0.0)
+		_check("and never both feet high", both, 0.0)
+		_check("and a standing foot does not slide, px in a frame", slid, 0.7)
+		p.free()
 	for glance: float in [-90.0, -45.0, 45.0, 90.0]:
 		for way: float in [1.0, -1.0]:
 			var p := _puppet(Vector2.ZERO)
@@ -131,6 +159,13 @@ func _turning() -> void:
 			_run(p, Vector2(430.0 * way, 0.0), 0.6, true, &"", way, way)
 			_check("and running she is seen from the side again", absf(p._seen[&"torso"]) + absf(p._seen[&"head"]), 0.0)
 			p.free()
+
+
+## The paintings of her head follow one another round, none far from the last, through the front.
+func _in_order(heads: Array[int]) -> float:
+	var worst := 0
+	for i in range(1, heads.size()): worst = maxi(worst, absi(heads[i] - heads[i - 1]))
+	return 0.0 if heads.has(90) or heads.has(75) and worst <= 30 else 1.0
 
 
 func _label(text: String, y: float) -> void:

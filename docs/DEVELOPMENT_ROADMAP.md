@@ -133,6 +133,9 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.58, 31 Dec 2026: one continuous turn
+- ✅ Twice as many painted sides, bent into one another; head, shoulders, hips, feet and shawl each in their own time; the staff goes round under her chin: [TURNING.md](characters/TURNING.md)
+
 ## 0.57, 31 Dec 2026: she turns
 - ✅ The Traveller is painted from every side and turns through them; nothing is mirrored flat any more: [TURNING.md](characters/TURNING.md)
 

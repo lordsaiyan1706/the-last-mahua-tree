@@ -9,9 +9,17 @@ import sys
 from wanderer import *
 from wanderer import _HEAD, _f, _q
 import heroine as Q_
-AX, HEADS, BODIES = 967.0, (30, 60, 90, -30, -60, -90), (45, 90, -45, -90)
+AX, HEADS, BODIES = 967.0, (15, 30, 45, 60, 75, 90, -15, -30, -45, -60, -75, -90), (22, 45, 68, 90, -22, -45, -68, -90)
 HAIR_, SKIN_, RED_, GOLD_ = Q_.HAIR, Q_.SKIN, Q_.RED, Q_.GOLDEN
 LASH = (24, 10, 7)
+
+
+def _between(A, B, t, closed=True, n=26):
+    """An outline part of the way from one to another. Both begin at the same place and go the same way round."""
+    q = []
+    for P in (A, B):
+        S = np.array(spline([tuple(v[:2]) for v in P], closed), float)[:, :2]; S = np.r_[S, S[:1]] if closed else S; d = np.r_[0, np.cumsum(np.hypot(*np.diff(S, axis=0).T))]; u = np.linspace(0, d[-1], n + 1)[:-1] if closed else np.linspace(0, d[-1], n); q.append(np.c_[np.interp(u, d, S[:, 0]), np.interp(u, d, S[:, 1])])
+    return [tuple(v) for v in q[0] * (1 - t) + q[1] * t]
 
 
 def _cs(yaw): return math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -29,8 +37,8 @@ def _hair(s, yaw, seed):
     """The whole of it, combed back to the tie; the face is laid on top."""
     c, sn = _cs(yaw); cx, R = _skull(yaw); away = yaw < 0; low = 640 if away else 606
     P = [(cx - R * .98, 440), (cx - R * .92, 300), (cx - R * .62, 192), (cx - R * .22, 146), (cx + R * .22, 146), (cx + R * .62, 192), (cx + R * .92, 300), (cx + R * .98, 440), (cx + R * .84, 552), (cx + R * .52, low - 8), (cx + R * .16, low + 10), (cx - R * .18, low + 10), (cx - R * .54, low - 6), (cx - R * .86, 554)]
-    far = {30: [(cx + R * .20, 142), (1050, 158), (1098, 196), (1124, 248), (1128, 312), (1100, 380)], 60: [(cx + R * .24, 144), (1070, 172), (1122, 226), (1150, 300), (1154, 372), (1136, 440)]}.get(yaw)          # beyond her forehead only an edge of it is seen
-    if far: P = P[:4] + far + [(cx + R * .30, 590)] + P[10:]
+    edge = {0: [(970, 138), (1022, 156), (1064, 184), (1084, 216), (1080, 262), (1050, 330)], 30: [(cx + R * .20, 142), (1050, 158), (1098, 196), (1124, 248), (1128, 312), (1100, 380)], 60: [(cx + R * .24, 144), (1070, 172), (1122, 226), (1150, 300), (1154, 372), (1136, 440)], 90: [(1017, 146), (1080, 172), (1139, 232), (1175, 300), (1186, 372), (1188, 440)]}          # beyond her forehead only an edge of it is seen
+    if not away and yaw < 90: a_ = yaw // 30 * 30; k_ = (yaw - a_) / 30; far = [tuple(np.array(u) * (1 - k_) + np.array(v) * k_) for u, v in zip(edge[a_], edge[a_ + 30])]; P = P[:4] + far + [(cx + R * (.30 if yaw <= 60 else .66), 590)] + P[10:]
     s.form(P, HAIR_, 170, size=1.15, rim=0, patch=.4, contour=.5, way=(.10 * c, -.99), density=.9)
     tx, ty = _at(yaw, -262), 312                                                          # where it is tied
     if away:
@@ -104,7 +112,7 @@ def _eye(s, x, k, q, e, clip, look=0.0):
 
 def _nose(s, yaw):
     br = s.brush; c, sn = _cs(yaw); x = _at(yaw, 232)
-    if yaw <= 30: br([(x + 6, 466), (x - 8, 464), (x - 16, 452)], [1.4, 4.6, 1.6], (110, 40, 20), .9); br([(x - 22, 430), (x - 4, 435), (x + 3, 446)], [2, 6, 2], (255, 226, 168), .75, 1); return
+    if yaw < 45: br([(x + 6, 466), (x - 8, 464), (x - 16, 452)], [1.4, 4.6, 1.6], (110, 40, 20), .9); br([(x - 22, 430), (x - 4, 435), (x + 3, 446)], [2, 6, 2], (255, 226, 168), .75, 1); return
     d = 20 * c; br([(x - 20 - d, 396), (x - 24 - d, 430), (x - 27 - d * .4, 452)], [1, 8, 2], (170, 78, 34), .34, 5)                       # the side of it
     br([(x - 25, 452), (x - 21, 463), (x - 11, 463)], [1.4, 4, 1.4], (110, 40, 20), .85); br([(x + 25, 452), (x + 21, 463), (x + 12, 463)], [1.4, 4, 1.4], (110, 40, 20), .85); br([(x - 9, 468), (x + 2, 470), (x + 11, 467)], [1.5, 5, 1.5], (150, 62, 28), .5, 2)
     br([(x - 5, 436), (x + 4, 432), (x + 13, 438)], [3, 11, 3], (255, 222, 160), .80, 2); br([(x, 384), (x + 2, 412)], [2, 6], (255, 204, 136), .35, 3)
@@ -124,6 +132,9 @@ def _mouth(s, yaw, m):
 
 def _face(yaw):
     """The skin we see, between the hair and the jaw."""
+    if yaw in (15, 45, 75, -15, -45): lo = {15: 0, 45: 30, 75: 60, -15: 0, -45: -30}[yaw]; hi = lo + (30 if yaw > 0 else -30); P = _between(Q_.FACE if lo == 0 else _face(lo), _face(hi), .5)
+    if yaw == 15: P = [(max(x, np.interp(y, [214, 300, 400, 500, 560, 622], [1050, 1002, 974, 960, 950, 978])), y) for x, y in P]          # behind that line is hair, and her ear
+    if yaw in (15, 45, 75, -15, -45): return P
     if yaw == 90:
         R = [(0, 214), (62, 220), (124, 262), (150, 330), (166, 408), (174, 480), (162, 548), (118, 596), (58, 622), (0, 628)]; return [(AX + x, y) for x, y in R] + [(AX - x, y) for x, y in R[-2:0:-1]]
     if yaw == 60: return [(1016, 212), (1072, 226), (1118, 268), (1138, 326), (1143, 372), (1146, 420), (1150, 470), (1138, 532), (1106, 584), (1056, 616), (1004, 624), (940, 612), (876, 580), (836, 530), (828, 470), (846, 400), (866, 330), (908, 256), (958, 218)]
@@ -138,14 +149,14 @@ def head_view(s, yaw, e, back=True):
         tie_view_first = None
         for l, q in ((1, 1), (-1, -1)):                                                    # ears: behind the cheek
             x = _at(yaw, -17, l * 184); k = max(0.0, math.cos(math.radians((90 - yaw) - l * 78)))
-            if l > 0 or yaw == 90: _ear(s, x, max(.46, k), q)
+            if l > 0 or yaw >= 75: _ear(s, x, max(.46 if l > 0 or yaw == 90 else .30, k), q)
         f(F, SKIN_, 150, soft=True, patch=.10, size=1.0, expose=.03, rimw=2.4 if yaw < 90 else 1.6, contour=.35, density=1.2, way=_light(yaw), shade=[([(AX - 150 * sn, 576), (_at(yaw, 60), 602), (AX + 200, 588), (AX + 200, 660), (AX - 200, 660)], 20, .30), ([(_at(yaw, 60, 190), 300), (_at(yaw, 70, 140), 260), (_at(yaw, 60, 134), 480), (_at(yaw, 30, 150), 570), (_at(yaw, 0, 220), 560)], 26, .17)])
         s.a.c.save(); s.a.c.clipPath(to_path(s.S(F)), skia.ClipOp.kIntersect, True)
         for l in (1, -1): s.dot(_at(yaw, 138, l * 112), 494, 44 * max(.45, math.cos(math.radians((90 - yaw) - l * 38))), (236, 84, 40), .30, 20)
         s.dot(_at(yaw, 226), 446, 17, (236, 90, 44), .26, 8); br([(_at(yaw, 60, 96), 596), (_at(yaw, 130), 610), (_at(yaw, 60, -96), 596)], [4, 18, 5], (140, 58, 26), .42, 9)
         r = np.random.default_rng(2)
         for l in (1, -1):
-            for dx, y in ((-14, 462), (0, 470), (13, 460), (-4, 454), (8, 476)): s.dot(_at(yaw, 158, l * 88) + dx * .8 + r.normal(0, 2), y + 6, 2.3, (164, 74, 34), .40 if l > 0 or yaw > 30 else 0)
+            for dx, y in ((-14, 462), (0, 470), (13, 460), (-4, 454), (8, 476)): s.dot(_at(yaw, 158, l * 88) + dx * .8 + r.normal(0, 2), y + 6, 2.3, (164, 74, 34), .40 if l > 0 or yaw > 45 else 0)
         s.a.c.restore()
         # the parting line of skin and hair, and a lock before each ear
         for l in (1, -1):
@@ -153,7 +164,7 @@ def head_view(s, yaw, e, back=True):
             H = [(_at(yaw, 112, 0), 210), (_at(yaw, 100, l * 74), 228), (_at(yaw, 66, l * 134), 292), (_at(yaw, 36, l * 160), 372), (_at(yaw, 14, l * 174), 452)]; br(H, [6, 15, 17, 15, 5], HAIR_[1]); br([(a + 4, b - 4) for a, b in H[1:4]], [1, 5, 1], (150, 84, 38), .7)
             K = [(_at(yaw, 44, l * 156), 372), (_at(yaw, 26, l * 170), 456), (_at(yaw, 24, l * 166), 524), (_at(yaw, 34, l * 156), 566)]; br(K, [12, 17, 11, 1.5], HAIR_[1]); br([(a + 3, b) for a, b in K[:3]], [1, 4, 1], (130, 70, 32), .8)
         for l, q in ((-1, -1), (1, 1)):
-            x = _at(yaw, 152, l * 87) - (12 if l < 0 and yaw == 60 else 0); k = math.cos(math.radians((90 - yaw) - l * 27)) * .97
+            x = _at(yaw, 152, l * 87) - (({60: 12, 45: 15}.get(yaw, 0)) if l < 0 else 0); k = math.cos(math.radians((90 - yaw) - l * 27)) * .97
             if k > .22: _eye(s, x, max(.40, k), q, e, F, look=10 * c)
         _nose(s, yaw); _mouth(s, yaw, e["mouth"])
         for P, w in (([(_at(yaw, 116, 20), 212), (_at(yaw, 150, 30), 236), (_at(yaw, 160, 44), 270)], [5, 3.4, .6]),): br(P, w, HAIR_[1], .95)
@@ -162,19 +173,21 @@ def head_view(s, yaw, e, back=True):
     if F:
         f(F, SKIN_, 90, soft=True, patch=.10, expose=.0, rimw=2.2, contour=.5, way=_light(yaw))
         if yaw == -30: s.dot(1126, 494, 26, (236, 84, 40), .26, 12); br([(1128, 392), (1140, 366), (1137, 338)], [2, 8, 2], LASH); br([(1122, 312), (1132, 300)], [6, 3], (28, 13, 9))
+    if yaw == -15: _eye(s, _at(yaw, 150, 88) - 4, .36, 1, e, F, look=8); _mouth(s, 0, e["mouth"])
     P = _hair(s, yaw, 34 + abs(yaw)) if yaw == -90 else None
     if yaw != -90:
         s2 = HairOver(s, yaw); s2.go()
     for l, q in ((1, -1), (-1, 1)):
         x = _at(yaw, -17, l * 184); k = max(0.0, math.cos(math.radians((90 - yaw) - l * 100)))
-        if l > 0 or yaw == -90: _ear(s, x, max(.40, min(.9, k + .2)), q, back=True)
+        if yaw == -15 and l > 0: _ear(s, x, .92, 1)
+        elif l > 0 or yaw == -90: _ear(s, x, max(.40, min(.9, k + .2)), q, back=True)
 
 
 class HairOver:
     """Her hair from behind and to one side: a head of it that leaves the cheek free."""
     def __init__(self, s, yaw): self.s, self.yaw = s, yaw
     def go(self):
-        s, yaw = self.s, self.yaw; c, sn = _cs(yaw); cx, R = _skull(yaw); e = {-30: 1062, -60: 1112}[yaw]; top = {-30: 1092, -60: 1120}[yaw]
+        s, yaw = self.s, self.yaw; c, sn = _cs(yaw); cx, R = _skull(yaw); e = {-15: 1040, -30: 1062, -45: 1088, -60: 1112, -75: 1146}[yaw]; top = {-15: 1082, -30: 1092, -45: 1106, -60: 1120, -75: 1138}[yaw]
         P = [(cx - R * .98, 440), (cx - R * .92, 300), (cx - R * .62, 192), (cx - R * .22, 146), (cx + R * .20, 144), (cx + R * .52, 176), (top, 270), (e + 6, 350), (e - 14, 430), (e - 6, 520), (e - 40, 584), (cx + R * .20, 640), (cx - R * .18, 650), (cx - R * .54, 634), (cx - R * .86, 558)]
         s.form(P, HAIR_, 170, size=1.15, rim=0, patch=.4, contour=.5, way=(.10 * c, -.99), density=.9); tx, ty = _at(yaw, -262), 312; F = []
         Q = spline(P, True); idx = np.linspace(0, len(Q) - 1, 17).astype(int)
@@ -185,9 +198,10 @@ class HairOver:
 def head_turned(a, yaw, face="neutral"):
     if a.mode == "ink": return
     s = Q_.Study.on(a, *_HEAD, 60)
-    if yaw > 0: tie_view(s, yaw)
+    if yaw > 15: tie_view(s, yaw)
     head_view(s, yaw, EXPRESSIONS[face])
-    if yaw < 0: tie_view(s, yaw)
+    if abs(yaw) == 15: Q_.head_tie(s)
+    elif yaw < 0: tie_view(s, yaw)
 
 
 def bun_turned(a, yaw):
@@ -196,45 +210,59 @@ def bun_turned(a, yaw):
 
 # ------------------------------------------------------------------ body. Drawing of the puppet: her axis stands at x 668
 
+def _key(yaw):
+    """Which two of the drawn outlines this side lies between, and how far."""
+    v = abs(yaw); lo = 0 if v < 45 else 45; return lo, lo + 45 if v != 45 else 45, 0.0 if v in (0, 45) else (1.0 if v == 90 else (v - lo) / 45.0)
+
+
+def _of(yaw, side, half, full, closed=True):
+    lo, hi, t = _key(yaw); K = {0: side, 45: half, 90: full}; return K[lo] if t == 0 else (K[hi] if t == 1 else _between(K[lo], K[hi], t, closed, 26 if closed else 5))
+
+
 def torso_turned(a, yaw):
     """The straps of the basket go over both shoulders: before, down her chest and under her arms; behind, only their beginnings."""
     X, v = 668, abs(yaw); front = yaw > 0
-    if v == 90: P = [(X - 40, 552), (X, 546), (X + 40, 552), (X + 84, 580), (X + 88, 640), (X + 78, 720), (X + 70, 780), (X + 76, 826, 1), (X - 76, 826, 1), (X - 70, 780), (X - 78, 720), (X - 88, 640), (X - 84, 580)]
-    else: P = [(X - 52, 556), (X - 4, 546), (X + 44, 556), (X + 76, 596), (X + 80, 672), (X + 70, 750), (X + 68, 826, 1), (X - 68, 826, 1), (X - 70, 756), (X - 80, 680), (X - 82, 606)]
+    SIDE = [(660, 546), (712, 560), (740, 616), (742, 690), (732, 760), (730, 826), (670, 826), (610, 826), (604, 760), (594, 690), (593, 616), (612, 566)]
+    HALF = [(X - 4, 546), (X + 44, 556), (X + 76, 596), (X + 80, 672), (X + 70, 750), (X + 68, 826), (X, 826), (X - 68, 826), (X - 70, 756), (X - 80, 680), (X - 82, 606), (X - 52, 556)]
+    FULL = [(X, 546), (X + 40, 552), (X + 84, 580), (X + 88, 640), (X + 78, 720), (X + 74, 826), (X, 826), (X - 74, 826), (X - 78, 720), (X - 88, 640), (X - 84, 580), (X - 40, 552)]
+    P = _of(yaw, SIDE, HALF, FULL)
 
     def pat(l, f):
-        if front or v == 45: lozenges(l, spline([(X - 74, 742), (X, 752), (X + 74, 742)], False), 19, 15, PINK, 3, 1); paint_dabs(l, spline([(X - 76, 726), (X, 735), (X + 76, 726)], False), 6, PINK, 4)
+        if front or v < 60: lozenges(l, spline([(X - 74, 742), (X, 752), (X + 74, 742)], False), 19, 15, PINK, 3, 1); paint_dabs(l, spline([(X - 76, 726), (X, 735), (X + 76, 726)], False), 6, PINK, 4)
         for k in ((-30, 26) if front else (-22, 24)): l.brush(spline([(X + k, 600), (X + k * 1.2, 700), (X + k * .9, 810)], False), [3, 13, 6], (112, 14, 14), .45, blur=2)
-    gouache(a, spline(P), DRESS, 66, pat, seed=5 + v)
-    S = {90: ([(X - 48, 556), (X - 54, 640), (X - 60, 712), (X - 66, 772)], [(X + 48, 556), (X + 54, 640), (X + 60, 712), (X + 66, 772)]), 45: ([(X - 44, 556), (X - 22, 640), (X - 26, 720), (X - 66, 796)], [(X + 50, 562), (X + 63, 630), (X + 60, 716), (X + 58, 770)]), -45: ([(X + 44, 556), (X + 62, 640), (X + 48, 730), (X + 4, 800)],), -90: ([(X - 48, 554), (X - 54, 600), (X - 56, 660)], [(X + 48, 554), (X + 54, 600), (X + 56, 660)])}[yaw]
-    for i, q in enumerate(S): over(a, stroke_poly(spline(q, False), [24, 26, 25, 22][:max(3, len(q))]), STRAP, 14, seed=6 + i, along=84, size=.8, rim=.5)
+    gouache(a, spline(P), DRESS, 66, pat, seed=5)
+    LOOP = [(618, 566), (674, 612), (708, 690), (690, 772), (628, 812)]                       # the strap at her right shoulder, from the side
+    if front: S = [_of(yaw, LOOP, [(X - 44, 556), (X - 30, 600), (X - 22, 660), (X - 28, 740), (X - 62, 796)], [(X - 48, 556), (X - 52, 606), (X - 56, 660), (X - 60, 712), (X - 66, 772)], False)] + ([_of(yaw, None, [(X + 50, 562), (X + 58, 606), (X + 62, 660), (X + 60, 716), (X + 58, 770)], [(X + 48, 556), (X + 52, 606), (X + 56, 660), (X + 60, 712), (X + 66, 772)], False)] if v >= 45 else [])
+    else: S = [_of(yaw, LOOP, [(X + 44, 556), (X + 58, 610), (X + 58, 680), (X + 42, 744), (X + 4, 800)], [(X + 48, 554), (X + 52, 580), (X + 55, 606), (X + 56, 634), (X + 56, 662)], False)] + ([[(X - 48 - 6 * (v < 90), 554), (X - 54, 600), (X - 56, 660)]] if v > 60 else [])
+    if a.mode != "ink": a.c.save(); a.c.clipPath(to_path(spline(P)), skia.ClipOp.kIntersect, True)
+    for i, q in enumerate(S): over(a, stroke_poly(spline(q, False), [24, 26, 26, 25, 22][:len(q)]), STRAP, 14, seed=6 + i, along=84, size=.8, rim=.5)
+    if a.mode != "ink": a.c.restore()
 
 
 def skirt_turned(a, yaw):
-    X, back = 668, yaw < 0
-    P = spline([(X - 66, 802, 1), (X, 812), (X + 66, 802, 1), (X + 108, 910), (X + 150, 1038, 1), (X + 76, 1066), (X, 1073), (X - 76, 1066), (X - 150, 1038, 1), (X - 108, 910)]); lo = lambda d, k=1.0: spline([(X - 150 + 46 * (1 - k), 1038 - d), (X - 76, 1065 - d), (X, 1072 - d), (X + 76, 1065 - d), (X + 150 - 46 * (1 - k), 1038 - d)], False)
+    X, back = 668, yaw < 0; c = _cs(yaw)[0]
+    SIDE = [(604, 802), (668, 814), (734, 802), (774, 910), (814, 1040), (730, 1070), (650, 1060), (574, 1072), (510, 1036), (562, 910)]; TURNED = [(X - 66, 802), (X, 812), (X + 66, 802), (X + 108, 910), (X + 150, 1038), (X + 76, 1066), (X, 1073), (X - 76, 1066), (X - 150, 1038), (X - 108, 910)]; t = min(1, abs(yaw) / 45)
+    M = [tuple(np.array(u) * (1 - t) + np.array(v) * t) for u, v in zip(SIDE, TURNED)]; P = spline([(*q, 1) if i in (0, 2, 4, 8) else q for i, q in enumerate(M)]); H = [M[8], M[7], M[6], M[5], M[4]]; lo = lambda d, k=1.0: spline([(H[0][0] + 46 * (1 - k), H[0][1] - d), (H[1][0], H[1][1] - 1 - d), (H[2][0], H[2][1] - 1 - d), (H[3][0], H[3][1] - 1 - d), (H[4][0] - 46 * (1 - k), H[4][1] - d)], False)
 
     def pat(l, f):
         for x0, x1 in ((-46, -108), (-18, -36), (18, 36), (46, 108)): l.brush(spline([(X + x0, 816), (X + (x0 + x1) / 2, 930), (X + x1, 1070)], False), [3, 12, 24], (96, 14, 14), .50, blur=2)
         lozenges(l, lo(128, .5), 23, 22, PINK, 5); paint_dabs(l, lo(74, .8), 9, PINK, 6, .05); lozenges(l, lo(47), 27, 24, PINK, 7, 1); paint_dabs(l, lo(22), 9, PINK, 8, .05)
     gouache(a, P, DRESS, 80, pat, seed=7, along=90, size=1.1)
-    if back: d = -44 if yaw == -45 else 0; over(a, stroke_poly(spline([(X + d * .6, 818), (X + d, 890), (X + d * 1.35 + 4, 992)], False), [24, 32, 38]), LEATHER, 14, seed=8, along=92, size=.9, rim=.5)          # the end of the belt hangs behind
+    if back or yaw == 22: d = -108 * c ** 1.6 if c > .02 else 0.0; over(a, stroke_poly(spline([(X + d * .58, 818), (X + d * .88, 890), (X + d * 1.10 + 4 * (1 - c), 992)], False), [23, 31, 37]), LEATHER, 14, seed=8, along=92 + 14 * c, size=.9, rim=.5)          # the end of the belt hangs behind
     over(a, stroke_poly(spline([(X - 69, 805), (X, 820), (X + 69, 805)], False), [36, 38, 36]), LEATHER, 18, lambda l, f: paint_dabs(l, spline([(X - 66, 805), (X, 820), (X + 66, 805)], False), 14, STRAW, 9, .12), seed=9, along=1, size=.8)
 
 
 def wrap_turned(a, yaw):
     """The shawl round her neck: before, it falls in a bow; behind, it lies high and lets the two ends go."""
-    X, v, back = 668, abs(yaw), yaw < 0
-    if back: P = [(X - 92, 560), (X - 60, 520), (X, 508), (X + 60, 520), (X + 92, 560), (X + 88, 600), (X + 44, 614), (X, 618), (X - 44, 614), (X - 88, 600)]
-    elif v == 90: P = [(X - 96, 566), (X - 66, 524), (X, 514), (X + 66, 524), (X + 96, 566), (X + 88, 604), (X + 48, 628), (X, 640), (X - 48, 628), (X - 88, 604)]
-    else: P = [(X - 94, 556), (X - 58, 520), (X + 10, 512), (X + 70, 526), (X + 96, 570), (X + 88, 610), (X + 50, 632), (X + 6, 628), (X - 46, 612), (X - 90, 600)]
-    if v == 45: P = [((x - X) * .97 + X, y) for x, y in P]
-    L = 24 if not back else 6; S = 8 if v == 45 else 0
+    X, v, back = 668, abs(yaw), yaw < 0; SIDE = [(668, 512), (696, 510), (740, 530), (762, 574), (756, 612), (728, 626), (682, 610), (628, 602), (582, 598), (570, 560), (586, 530), (636, 516)]
+    HIGH = [(X, 508), (X + 60, 520), (X + 92, 560), (X + 88, 600), (X + 44, 614), (X, 618), (X - 44, 614), (X - 88, 600), (X - 92, 560), (X - 60, 520)]
+    HALF = [(X + 10, 512), (X + 68, 526), (X + 93, 570), (X + 85, 610), (X + 48, 632), (X + 6, 628), (X - 45, 612), (X - 87, 600), (X - 91, 556), (X - 56, 520)]; FULL = [(X, 514), (X + 66, 524), (X + 96, 566), (X + 88, 604), (X + 48, 628), (X, 640), (X - 48, 628), (X - 88, 604), (X - 96, 566), (X - 66, 524)]
+    P = _of(yaw, SIDE, HIGH if back else HALF, HIGH if back else FULL); L = 24 if not back else 6; S = 14 * _cs(yaw)[0]
 
     def pat(l, f):
         for F, w in (([(X - 82, 556), (X + S, 566 + L), (X + 82, 558)], [5, 14, 5]), ([(X - 70, 588), (X + S, 598 + L * .8), (X + 74, 588)], [3, 11, 4]), ([(X - 50, 534), (X + S, 540 + L * .5), (X + 50, 534)], [3, 9, 3])): l.brush(spline(F, False), w, (112, 14, 16), .8, blur=2)
         for F, w in (([(X - 76, 542), (X + S, 552 + L * .7), (X + 76, 544)], [4, 11, 4]), ([(X - 78, 574), (X + S, 584 + L), (X + 78, 574)], [3, 10, 4])): l.brush(spline(F, False), w, (238, 84, 48), .75, blur=2)
-    gouache(a, spline(P), SHAWL, 38, pat, seed=11 + v, along=4)
+    gouache(a, spline(P), SHAWL, 38, pat, seed=11, along=4)
 
 
 def basket_turned(a, yaw):
@@ -257,15 +285,18 @@ def basket_turned(a, yaw):
 
 def foot_turned(a, yaw):
     """Bound at the ankle of the near foot (642, 1424), as the one of the side view."""
-    X = 644
-    if yaw > 0: P = [(X - 18, 1406), (X - 22, 1444), (X - 31, 1474), (X - 32, 1494), (X - 18, 1504), (X + 6, 1505), (X + 28, 1499), (X + 33, 1482), (X + 26, 1450), (X + 19, 1406)]
-    else: P = [(X - 18, 1406), (X - 20, 1440), (X - 26, 1466), (X - 24, 1488), (X, 1493), (X + 24, 1488), (X + 26, 1466), (X + 20, 1440), (X + 18, 1406)]
+    X = 644; SIDE = [(660, 1404), (674, 1432), (692, 1451), (719, 1466), (735, 1480), (724, 1491), (692, 1491), (664, 1490), (626, 1491), (612, 1478), (616, 1448), (626, 1406)]
+    US = [(X + 19, 1406), (X + 26, 1450), (X + 33, 1482), (X + 28, 1499), (X + 6, 1505), (X - 18, 1504), (X - 32, 1494), (X - 31, 1474), (X - 22, 1444), (X - 18, 1406)]; AWAY = [(X + 18, 1406), (X + 20, 1440), (X + 26, 1466), (X + 24, 1488), (X, 1493), (X - 24, 1488), (X - 26, 1466), (X - 20, 1440), (X - 18, 1406)]
+    P = US if yaw > 0 else AWAY
+    if abs(yaw) == 45: P = [(660, 1405), (670, 1436), (688, 1458), (704, 1476), (706, 1492), (690, 1500), (662, 1500), (634, 1494), (615, 1481), (617, 1448), (626, 1406)] if yaw > 0 else [(660, 1405), (670, 1434), (686, 1452), (700, 1464), (703, 1478), (690, 1486), (662, 1490), (630, 1493), (611, 1484), (614, 1452), (626, 1406)]
     gouache(a, spline(P), SKIN, 22, seed=4, soft=True)
     if a.mode == "ink": return
-    if yaw > 0:
+    if yaw == 45:
+        for k in range(4): a.brush(np.array([(700 - k * 12, 1480 + k * 2.4), (698 - k * 12, 1494 + k * 1.6)]), [1.5, 3], UMBER, .7)
+    elif yaw == 90:
         for x in (-19, -7, 5, 17): a.brush(np.array([(X + x, 1485), (X + x + 1, 1501)]), [1.4, 3], UMBER, .7)
         a.brush(spline([(X - 20, 1470), (X, 1464), (X + 22, 1470)], False), [1, 5, 1], (255, 206, 138), .5, blur=2)
-    else: a.brush(spline([(X - 1, 1436), (X, 1462)], False), [1.5, 4], (150, 70, 34), .5, blur=1.5)
+    else: a.brush(spline([(X - 1 - (12 if yaw == -45 else 0), 1436), (X - (12 if yaw == -45 else 0), 1462)], False), [1.5, 4], (150, 70, 34), .5, blur=1.5)
     for y, c in ((1404, UMBER), (1412, PINK), (1421, UMBER)): paint_dabs(a, spline([(X - 19, y), (X, y + 6), (X + 19, y)], False), 8, c, y)
 
 
@@ -286,7 +317,7 @@ import wanderer as wanderer_module
 
 
 def _sheet_body(out):
-    V = [0, 45, 90, -45, -90]; o = Art(620 * 5, 1500); o.c.drawPaint(paint((150, 118, 62))); HV = {0: 0, 45: 60, 90: 90, -45: -60, -90: -90}
+    V = [0, 22, 45, 68, 90, -22, -45, -68, -90]; o = Art(620 * 9, 1500); o.c.drawPaint(paint((150, 118, 62))); HV = {0: 0, 22: 15, 45: 45, 68: 75, 90: 90, -22: -15, -45: -45, -68: -75, -90: -90}
     for i, y in enumerate(V):
         a = Art(W, H); cx = -117 * _cs(y)[0]
         def part(fn, dx=0):
@@ -295,18 +326,18 @@ def _sheet_body(out):
         if y == 0: part(lambda: (thigh(a, True, 46), shin(a, True, 46), foot(a, True, 46))); part(lambda: basket(a))
         elif y > 0: part(lambda: basket_turned(a, y), cx); part(lambda: bun_turned(a, y))
         if y:
-            for q in (-1, 1): part(lambda: (thigh(a, False), shin(a, False), foot(a, False) if abs(y) == 45 else foot_turned(a, y)), 24 + q * 46 * abs(sn))
+            for q in (-1, 1): part(lambda: (thigh(a, False), shin(a, False), foot(a, False) if abs(y) == 22 else foot_turned(a, (1 if y > 0 else -1) * (45 if abs(y) == 45 else 90))), 24 + q * 46 * abs(sn))
         else: part(lambda: (thigh(a, False), shin(a, False), foot(a, False)))
         part(lambda: torso(a) if y == 0 else torso_turned(a, y)); part(lambda: skirt(a) if y == 0 else skirt_turned(a, y)); part(lambda: neck(a)); part(lambda: wrap(a) if y == 0 else wrap_turned(a, y))
         if y == 0: part(lambda: bun(a)); part(lambda: head(a))
         else: part(lambda: head_turned(a, HV[y]))
         if y < 0: part(lambda: bun_turned(a, HV[y])); part(lambda: basket_turned(a, y), cx)
         a.mode = None; varnish(a); o.over(a, i * 620 - 340, -70)
-    o.save(out, scale=.55)
+    o.save(out, scale=.36)
 
 
 def _sheet_heads(out, faces=("neutral",)):
-    V = [0, 30, 60, 90, -30, -60, -90]; w, h = 560, 560; o = Art(w * 4, h * 2 * len(faces)); o.c.drawPaint(paint((150, 118, 62)))
+    V = [0, 15, 30, 45, 60, 75, 90, -15, -30, -45, -60, -75, -90]; w, h = 560, 560; o = Art(w * 7, h * 2 * len(faces)); o.c.drawPaint(paint((150, 118, 62)))
     for j, fc in enumerate(faces):
         for i, y in enumerate(V):
             a = Art(W, H)
@@ -315,8 +346,8 @@ def _sheet_heads(out, faces=("neutral",)):
                 if y == 0: bun(a); wrap(a) if m == "x" else None; head(a, {"face": fc})
                 elif y > 0: bun_turned(a, y); neck(a); head_turned(a, y, fc)
                 else: neck(a); head_turned(a, y, fc); bun_turned(a, y)
-            a.mode = None; varnish(a); o.over(a, (i % 4) * w - 330, (i // 4 + 2 * j) * h - 190)
-    o.save(out, scale=.8)
+            a.mode = None; varnish(a); o.over(a, (i % 7) * w - 330, (i // 7 + 2 * j) * h - 190)
+    o.save(out, scale=.5)
 
 
 if __name__ == "__main__":
