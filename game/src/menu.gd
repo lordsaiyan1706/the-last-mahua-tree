@@ -66,11 +66,15 @@ func back() -> void:
 
 
 func clear() -> void:
+	if _thanks: _thanks = false; Sound.homecoming(false)
 	_pages.clear()
 	for c in get_children(): remove_child(c); c.queue_free()
 
 
 func depth() -> int: return _pages.size()
+
+
+var _thanks := false                     # the page of thanks is open
 
 
 func _show(keep := 0) -> void:
@@ -84,6 +88,9 @@ func _show(keep := 0) -> void:
 		_brush = Brush.new()
 		_brush.menu = self
 		add_child(_brush, false, Node.INTERNAL_MODE_FRONT)                    # behind the words, and no word itself
+	if (_pages[-1] == Callable(self, &"credits")) != _thanks:                 # who made all this: over the whole song of the tree
+		_thanks = not _thanks
+		Sound.homecoming(_thanks)
 	if _page_of != _pages.size() or keep == 0 and not _again: _brush.new_page()
 	_page_of = _pages.size()
 	_again = false

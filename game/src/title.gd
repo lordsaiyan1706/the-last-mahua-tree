@@ -165,6 +165,7 @@ func _chapters() -> Control:
 func _leave(then: Callable) -> void:
 	_menu.process_mode = Node.PROCESS_MODE_DISABLED
 	Sound.silence()
+	Sound.homecoming(false)
 	var t := create_tween()
 	t.tween_property(_dark, ^"color:a", 1.0, 0.8)
 	await t.finished

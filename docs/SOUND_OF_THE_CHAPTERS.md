@@ -55,3 +55,26 @@ The lamp before the Watcher (0.68): each time its flame sinks it flutters (`flic
 A checkpoint (0.63), in the lead's words: "Deep wooden resonance, a distant bamboo flute and a warm sustained note. Ancient, spiritual, rooted." All of it is one note, D, so there is no melody and it fits all the music. In 0.64 cut from 5.2 to 1.3 seconds, the stroke and one breath of the flute, further away: "just a glimpse". Before it, in 0.62, four rising notes: the lead heard a jingle. **No jingles in this game.**
 
 Rule: **nothing she touches rings.** No metal, no glass, no bells. Code: `_hand_on` in `game/src/chapter.gd`. Making: `art/studio/hands.py`.
+
+## The overhaul (0.72)
+**One theme.** A F D, falling: the call of the Mahua, and of the grandmother, never said. Every new piece took the wood's piece as its reference.
+
+| Where | Piece | Who carries the call |
+|---|---|---|
+| Lamp Road | `score_lamps` | felt piano, a flute far off |
+| Water Stairs | `score_stairs` | flute over a rippling piano |
+| Ridge of Winds | `score_ridge` | high flute over wide strings |
+| Night Garden | `score_garden` | high felt piano, violins like glass |
+| Stepped Well | `score_well` | cello, answered from below |
+| Painted cave | `score_cave` | deep flute in stone |
+| River, bamboo, night, ruin | the old piece and `_b` in turn | cello and piano; two flutes; viola; a violin that forgets |
+| A level begins | `arrive_*` | the instrument of the place, 12 to 17 s, under its name |
+| She learns something | `wonder` | piano, three notes |
+| A level ends | `leave` | strings, piano, the flute's last note |
+| She glides | bed `glide` | nobody: D and A, so that it goes with every piece |
+| After the last scene, page of thanks | `home` | everyone, from minor into major |
+
+Rules kept: no guitar, no bells, no jingles, no drums; quiet; it visits and leaves; none near Baghdev or the Watcher, none over a scene, and "Music: off" means off. The two women of `voices.mp3` are not in the new pieces.
+
+**The sounds** (`art/studio/overhaul.py`): each begins when the old one began. Deep ones got overtones, because a telephone cannot play 90 Hz.
+**Choosing**: `earshot rank` against a plain description, then our own measuring. Prompts and ids: `art/sfx/prompts.json`.

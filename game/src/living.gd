@@ -34,34 +34,36 @@ const DAWN: Array[StringName] = [&"magpie_robin", &"bulbul", &"dove", &"iora", &
 const PLACES := {
 	# the evening of the first day. Night birds begin one after another
 	"lamps": {live = [[-200.0, 2600.0, [&"dove", &"cuckoo"], &""], [300.0, 14600.0, [&"nightjar", &"scops"], &""], [3600.0, 14600.0, [&"owlet", &"jungle_nightjar", &"spotted_owlet"], &""], [7300.0, 10400.0, [&"skitterfrog"], &""]],
-		pause = [[0.0, 8.0, 16.0], [5000.0, 9.0, 18.0], [11000.0, 14.0, 26.0]], music = [[500.0, 13200.0, &"score_night", 0.50, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.22, -500.0, 15000.0]]},
+		pause = [[0.0, 8.0, 16.0], [5000.0, 9.0, 18.0], [11000.0, 14.0, 26.0]], music = [[500.0, 13200.0, &"score_lamps", 0.50, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.22, -500.0, 15000.0]]},
 	# a wide river in the morning; where it is grey there is hardly anybody; with the water they come back
 	"chapter2": {live = [[-500.0, 6900.0, [&"kingfisher", &"waterhen", &"bulbul", &"lapwing", &"skitterfrog"], &""], [1500.0, 6900.0, [&"coucal", &"oriole", &"dove"], &""], [3300.0, 7850.0, [&"whistlingthrush"], &""], [7850.0, 20300.0, [&"dove", &"lapwing"], &"grey"],
 			[7850.0, 20300.0, [&"kingfisher", &"whistlingthrush", &"waterhen", &"lapwing"], &""], [20300.0, 27500.0, [&"kingfisher", &"waterhen", &"magpie_robin", &"coucal", &"skitterfrog", &"cuckoo"], &""]],
 		pause = [[0.0, 4.0, 9.0], [7000.0, 9.0, 18.0], [8200.0, 18.0, 34.0], [20300.0, 5.0, 11.0]], music = [[300.0, 6800.0, &"score_river", 0.52, &""], [8000.0, 20200.0, &"score_deep", 0.50, &"grey"], [20400.0, 25200.0, &"score_river", 0.52, &""]],
 		brush = &"brush", gust = &"leaf_gust_1", floor = [[&"floor", 4, 0.22, -500.0, 27000.0]], water = true},
 	"stairs": {live = [[-500.0, 14600.0, [&"kingfisher", &"whistlingthrush", &"waterhen", &"bulbul", &"skitterfrog"], &""], [5000.0, 14600.0, [&"drongo", &"cuckoo", &"lapwing"], &""]],
-		pause = [[0.0, 5.0, 11.0]], music = [[600.0, 13600.0, &"score_river", 0.48, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.20, -500.0, 15000.0]], water = true},
+		pause = [[0.0, 5.0, 11.0]], music = [[600.0, 13600.0, &"score_stairs", 0.48, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.20, -500.0, 15000.0]], water = true},
 	# babblers in the undergrowth, a whistle that falls. When the rain comes only toads and frogs go on. After the night the whole choir
 	"chapter3": {live = [[-500.0, 9800.0, [&"puffthroat", &"babbler", &"iora", &"drongo", &"shama"], &""], [3000.0, 9800.0, [&"junglefowl", &"treepie", &"coucal"], &""], [6000.0, 27000.0, [&"toad", &"skitterfrog"], &"rain"], [21000.0, 27000.0, [&"scops", &"nightjar"], &"night"], [21000.0, 27000.0, DAWN, &"dawn"]],
 		pause = [[0.0, 4.0, 9.0], [8800.0, 8.0, 16.0], [21000.0, 7.0, 14.0]], music = [[300.0, 9000.0, &"score_bamboo", 0.54, &""]], brush = &"canes", gust = &"cane_gust", floor = [[&"floor", 4, 0.22, -500.0, 9800.0]]},
 	# above the trees: birds of prey, a francolin in the grass. Mostly wind
 	"ridge": {live = [[-500.0, 1600.0, [&"puffthroat", &"babbler"], &""], [900.0, 15000.0, [&"serpenteagle", &"kite", &"francolin"], &""], [900.0, 7000.0, [&"lapwing", &"iora"], &""]],
-		pause = [[0.0, 7.0, 14.0], [3000.0, 11.0, 22.0]], music = [[1200.0, 13000.0, &"score_bamboo", 0.50, &""]], brush = &"hillgrass", gust = &"grass_gust", floor = []},
+		pause = [[0.0, 7.0, 14.0], [3000.0, 11.0, 22.0]], music = [[1200.0, 13000.0, &"score_ridge", 0.50, &""]], brush = &"hillgrass", gust = &"grass_gust", floor = []},
 	"chapter4": {live = [[-500.0, 9700.0, NIGHT, &"night"], [9700.0, 13250.0, [&"scops", &"toad"], &"night"], [13250.0, 15000.0, [&"owlet", &"nightjar"], &"night"], [21200.0, 28400.0, [&"scops", &"jungle_nightjar"], &"night"], [21200.0, 28400.0, DAWN, &"dawn"]],
 		pause = [[0.0, 9.0, 18.0], [9700.0, 14.0, 26.0], [21200.0, 14.0, 28.0]], music = [[300.0, 9500.0, &"score_night", 0.54, &"night"], [9900.0, 14600.0, &"score_night", 0.46, &"night"]], brush = &"brush", gust = &"leaf_gust_1", floor = [[&"floor", 4, 0.20, -500.0, 14800.0]]},
 	"garden": {live = [[-500.0, 7400.0, NIGHT, &""], [7400.0, 14900.0, [&"toad", &"scops", &"nightjar"], &""]],
-		pause = [[0.0, 9.0, 18.0], [7400.0, 13.0, 25.0]], music = [[500.0, 14400.0, &"score_night", 0.50, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.20, -500.0, 14900.0], [&"flower_fall", 5, 0.26, 2000.0, 14900.0]]},
+		pause = [[0.0, 9.0, 18.0], [7400.0, 13.0, 25.0]], music = [[500.0, 14400.0, &"score_garden", 0.50, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.20, -500.0, 14900.0], [&"flower_fall", 5, 0.26, 2000.0, 14900.0]]},
 	# a small brown bird that really does nest in old walls. Where the Watcher is nobody speaks. In a memory there is the village instead
 	"chapter5": {live = [[-500.0, 11050.0, [&"rockchat", &"indianrobin", &"hoopoe", &"dove"], &""], [3600.0, 11050.0, [&"babbler", &"parakeet", &"sunbird", &"peafowl_far"], &""], [20400.0, 22600.0, [&"rockchat", &"dove"], &""], [27400.0, 31000.0, [&"dove", &"hoopoe", &"rockchat"], &""]],
 		pause = [[0.0, 5.0, 11.0], [9500.0, 8.0, 16.0], [20400.0, 12.0, 22.0], [27400.0, 14.0, 26.0]], music = [[300.0, 10600.0, &"score_ruin", 0.54, &""], [20500.0, 22500.0, &"score_ruin", 0.46, &""]], brush = &"brush", gust = &"leaf_gust_1",
 		floor = [[&"crumbs", 5, 0.40, -500.0, 11000.0], [&"crumbs", 5, 0.40, 15400.0, 30500.0]], thin = [[27600.0, 28800.0, 0.45]]},
 	"well": {live = [[-500.0, 14300.0, [&"rockchat", &"indianrobin", &"hoopoe", &"dove", &"parakeet"], &""], [5400.0, 9400.0, [&"kingfisher"], &"water"], [-500.0, 14300.0, [&"bulbul", &"kingfisher", &"dove"], &"water"]],
-		pause = [[0.0, 6.0, 13.0]], music = [[400.0, 14000.0, &"score_ruin", 0.48, &""], [-500.0, 14300.0, &"score_river", 0.44, &"water"]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"crumbs", 5, 0.38, -500.0, 14300.0]], water = true},
+		pause = [[0.0, 6.0, 13.0]], music = [[400.0, 14000.0, &"score_well", 0.48, &""], [-500.0, 14300.0, &"score_river", 0.44, &"water"]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"crumbs", 5, 0.38, -500.0, 14300.0]], water = true},
 	# outside the last of the night; inside only the tree itself
 	"chapter6": {live = [[-500.0, 3500.0, [&"scops", &"jungle_nightjar", &"owlet"], &"night"], [-500.0, 17000.0, DAWN, &"dawn"]],
 		pause = [[0.0, 12.0, 24.0]], music = [[4000.0, 9400.0, &"score_heart", 0.54, &"inside"]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"settle", 4, 0.34, 3800.0, 12500.0], [&"floor", 4, 0.20, -500.0, 3400.0]], thin = [[9300.0, 10100.0, 0.5]]}}
 const PERCH := 620.0
+const SECOND := {&"score_river": &"score_river_b", &"score_bamboo": &"score_bamboo_b", &"score_night": &"score_night_b", &"score_ruin": &"score_ruin_b"}      # the same place on other instruments: they take turns, so that a long chapter does not repeat itself
+const PHRASES: Array[StringName] = [&"found", &"wonder", &"leave"]          # these end by themselves
 const OTHER_MUSIC: Array[StringName] = [&"theme", &"dance", &"ride", &"chase", &"battle", &"gallop", &"canes_sing"]          # what already is music, or as loud as it
 
 var world: Node2D
@@ -246,7 +248,7 @@ func _music(delta: float, x: float, s: StringName) -> void:
 	if s == &"then" and _region >= 0: here = _region                                  # a memory is short: the music of now waits for her
 	if here != _region:
 		var next: StringName = place.music[here][2] if here >= 0 else &""
-		if Sound.scoring() != &"" and Sound.scoring() != next: Sound.score_away(1.4 if s == &"none" else 5.0)
+		if Sound.scoring() != &"" and Sound.scoring() != next and Sound.scoring() != SECOND.get(next, &"") and not Sound.scoring() in PHRASES and not String(Sound.scoring()).begins_with("arrive"): Sound.score_away(1.4 if s == &"none" else 5.0)
 		_rest = 7.0 if not _been.has(here) else maxf(_rest, 32.0)
 		if here >= 0: _been[here] = true
 		_region = here
@@ -257,7 +259,9 @@ func _music(delta: float, x: float, s: StringName) -> void:
 	if world.busy or world.place.life < 0.8 or Sound.score_part < 0.9: return
 	_rest -= delta
 	if _rest > 0.0: return
-	if Sound.score(place.music[here][2], place.music[here][3], 6.0): played.append(place.music[here][2]); _rest = randf_range(75.0, 115.0)
+	var piece: StringName = place.music[here][2]
+	if SECOND.has(piece) and played.count(piece) > played.count(SECOND[piece]): piece = SECOND[piece]
+	if Sound.score(piece, place.music[here][3], 6.0): played.append(piece); _rest = randf_range(75.0, 115.0)
 	else: _rest = 20.0
 
 

@@ -98,7 +98,9 @@ func _lead_on(knocks := 3, power := 1.0) -> void:
 	_finish()
 
 
-func _title() -> void: if not ending: world.page.title(CARD[world.key][0], CARD[world.key][1])
+func _title() -> void:
+	if ending: return
+	world.page.title(CARD[world.key][0], CARD[world.key][1])
 
 
 # ------------------------------------------------------------------ Chapter 2: the river remembers someone
@@ -1164,5 +1166,6 @@ func _finish() -> void:
 		_over = true
 		Sound.music_away(3.0)
 		await world.page.fade(1.0, 1.2)
-		return Journey.title()
+		Journey.title()
+		return Sound.homecoming()                                          # the tree's whole song, over the title
 	_hand_over()

@@ -130,7 +130,7 @@ func begin(title: String, small: String) -> void:
 			director.play(self)
 	if director == null:
 		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty()
-		if _title_up: page.title(title, small)
+		if _title_up: page.title(title, small); arrive()
 		page.fade(0.0, 2.4)
 	Graphics.dress(self)
 	Engine.time_scale = TEMPO if director == null else 1.0
@@ -522,6 +522,14 @@ func let_go(at: Vector2, butterflies: int) -> void:
 		t.tween_callback(b.queue_free)
 
 
+const ARRIVE := {"lamps": &"arrive_dusk", "chapter2": &"arrive_river", "stairs": &"arrive_river", "chapter3": &"arrive_bamboo", "ridge": &"arrive_ridge", "chapter4": &"arrive_night", "garden": &"arrive_night", "chapter5": &"arrive_ruin", "well": &"arrive_ruin", "chapter6": &"arrive_heart"}
+
+
+## The first notes of the Mahua's call, on the instrument of this place, while its name is shown. Not over the music of a scene.
+func arrive() -> void:
+	if ARRIVE.has(key) and Sound._music == null: Sound.score(ARRIVE[key], 0.62, 0.3)
+
+
 ## The forest teaches her something: a pause, a light, one line, and how to use it.
 func learn(what: StringName) -> void:
 	if traveller.wisdom.has(what): return
@@ -531,6 +539,7 @@ func learn(what: StringName) -> void:
 	if page.may_pause == false: return
 	Sound.play(&"wake", 0.7, 1.12)
 	_bloomed()
+	if _company() >= 0.0: Sound.score(&"wonder", 0.55, 0.3)
 	page.wisdom(WISDOM[what])
 	await wait(3.4)
 
@@ -567,6 +576,7 @@ func wait(seconds: float) -> void: await get_tree().create_timer(seconds, false,
 func _the_end(big: String, small: String, next: String) -> void:
 	_save()
 	page.title(big, small)
+	if next != "" and Sound._music == null: Sound.score(&"leave", 0.62, 0.4)
 	await wait(4.5)
 	page.clear_title()
 	if not _saves: return _moment_over()                  # tests and films stay here

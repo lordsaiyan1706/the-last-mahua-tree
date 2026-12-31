@@ -446,6 +446,9 @@ func move_camera(delta: float) -> void:
 	_kick_up(delta)
 	# what her body sounds like from moment to moment
 	Sound.bed(cloth, (0.55 if cloth == &"cloth" else 0.30 + 0.50 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
+	# under the open scarf the air itself begins to sound: only an open fifth, which goes with every piece (0.72)
+	_under_scarf = _under_scarf + delta if traveller.gliding else 0.0
+	Sound.bed(&"glide", 0.50 if _under_scarf > 0.55 and place.life > 0.35 and get("silent") != true else 0.0)
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
@@ -513,6 +516,7 @@ func _look_forward(delta: float) -> void:
 	_fore_zoom = lerpf(_fore_zoom, float(COMING[_coming][1]) if on else 1.0, calm)
 
 
+var _under_scarf := 0.0                       # seconds under the open scarf
 var _ahead_pace := 0.0
 var _over := Vector2.ZERO               # down with a long fall, up with a great throw: px, and px a second
 var _stood := 0.0

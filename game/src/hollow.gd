@@ -80,6 +80,7 @@ func look() -> void:
 	await world.wait(0.9)
 	_busy = false
 	if card_up: world.page.card(FACT[0], FACT[1])
+	Sound.score(&"score_cave", 0.50, 5.0)                              # the old wall has something to say, for as long as she stays or longer
 
 
 ## Dust of the colour, out of its heap and up the wall.
