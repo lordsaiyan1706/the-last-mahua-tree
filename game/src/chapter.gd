@@ -213,7 +213,7 @@ func every_frame(delta: float) -> void:
 		if not busy and i > light_index and traveller.is_on_floor() and absf(traveller.position.x - c.node.position.x) < 80.0 and absf(traveller.position.y - c.node.position.y) < 80.0:
 			light_index = i
 			traveller.petals = Traveller.PETALS
-			Sound.play(&"checkpoint", 0.6, 1.0, 0, 2)
+			Sound.play(&"checkpoint", 0.8, 1.0, 0, 2)
 			if _lesson <= 0.0 and not _told and not Journey.read("told").get("checkpoint", false): _lesson = 6.5
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)

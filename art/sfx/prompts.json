@@ -1188,7 +1188,7 @@
    "menu_drum_d.mp3": "Ul10TB6hAtAjvyYJPeQL"
   }
  },
- "Short rewarding melody of four quick rising notes on a warm wooden marimba with bamboo resonators, soft felt mallets, round and mellow, last note rings gently, close, no metal, no bells, no glass, silent background": {
+ "One single deep soft strike on a huge hollow old tree trunk, low warm wooden resonance that hums and slowly fades for three seconds, no metal, no bell, no click, silent background": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
   "plan": "Starter (paid)",
@@ -1196,10 +1196,10 @@
    "checkpoint"
   ],
   "recordings": {
-   "checkpoint_notes.mp3": "m2cn2esMNoXsrq23MvCl"
+   "checkpoint_wood.mp3": "l7ADuVHJambE7CnWBpPa"
   }
  },
- "One soft magical bloom, a large flower opening with a warm airy swell rising and a flutter of many petals, gentle and round, two seconds, no metal, no bells, no chimes, no voice, silent background": {
+ "One warm low sustained bowed wooden string note, a single steady drone, dark, soft and round, slowly swelling and fading away over four seconds, no melody, no rhythm, no synth, no voice": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
   "plan": "Starter (paid)",
@@ -1207,7 +1207,18 @@
    "checkpoint"
   ],
   "recordings": {
-   "checkpoint_petals.mp3": "kQZZC83XTlCiooIPtS3P"
+   "checkpoint_string.mp3": "21J8PimtpE3WpcY6zKag"
+  }
+ },
+ "Distant low bamboo flute, one single long breathy note, slow gentle swell and fade, far away in a quiet valley, soft natural echo, no melody, no other instruments": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-31",
+  "plan": "Starter (paid)",
+  "files": [
+   "checkpoint"
+  ],
+  "recordings": {
+   "checkpoint_flute.mp3": "J8E3iJC1SFZw9MdpqRbQ"
   }
  }
 }
