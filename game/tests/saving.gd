@@ -120,6 +120,13 @@ func _go() -> void:
 	await _arrive("Chapter1")
 	var one := current_scene
 	var half: bool = one.blowing() == 1 and one.get_node(^"StoneLow").stuck and not one.get_node(^"StoneHigh").stuck
+	j.write("chapter1", {version = 2, light = 1, scarf = true, wisdom = ["wind"], hollow = [false, true], hollow_stones = [1, 2]})
+	j.go("lamps")
+	await _arrive("Lamps")
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	one = current_scene
+	half = half and one.plugged == [false, true, true] and one.blowing() == 0 and absf(one.get_node(^"StoneLow").position.x - 6530.0) < 2.0 and absf(one.get_node(^"StoneHigh").position.x - 7100.0) < 2.0
 	j.write("chapter1", {version = 2, light = 3, scarf = true, bridge = true, wisdom = ["wind"]})
 	j.go("lamps")
 	await _arrive("Lamps")

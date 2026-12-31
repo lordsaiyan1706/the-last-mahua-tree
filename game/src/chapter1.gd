@@ -25,7 +25,8 @@ var awake := {&"First": false, &"Second": false}
 var gate_open := false
 var bloom_air := 0.0                     # the opening: the glade as it was before the fading
 var pall := 0.0                          # 0..1 of it
-var plugged := [false, false, false]     # the mouths of the breathing hollow, from left to right; the last one is never plugged
+var lies := [-1, -1]                     # in which mouth the low and the high boulder lie, -1: in none
+var plugged := [false, false, false]     # the mouths of the breathing hollow, from left to right. Two of them, whichever, and the way is open
 var _breath: Array[Area2D] = []          # what blows out of each
 var _fluff: Array[CPUParticles2D] = []
 var old_wall := false                    # the painting on the hidden house is awake
@@ -422,7 +423,8 @@ const MOUTHS := [5650.0, 6530.0, 7100.0]
 const HOLLOW_LIGHT := 2                  # the light beyond the gate of roots: who has woken it has been through
 
 
-## The hollow has one breath. It leaves by the first mouth that is open. So one of them always lifts her: nobody is ever shut in.
+## The hollow has one breath. It leaves by the first mouth that is open. There are two boulders and three mouths, so one of them always lifts her: nobody is
+## ever shut in. With two mouths shut the breath is strong enough for the roots across the way. Which two does not matter: a boulder may be pushed either way.
 func blowing() -> int: return plugged.find(false)
 
 
@@ -473,15 +475,18 @@ func _hollow(delta: float) -> void:
 	place.lean.y -= 150.0 * smoothstep(900.0, 1150.0, traveller.position.y) * smoothstep(5500.0, 5800.0, traveller.position.x) * (1.0 - smoothstep(7100.0, 7250.0, traveller.position.x))          # down there the way out is above her
 	for s: PushStone in [$StoneLow, $StoneHigh]:
 		if s.stuck: continue
-		if s == $StoneHigh and s.position.y > 520.0 and not s.is_on_floor(): s.position.x = move_toward(s.position.x, MOUTHS[1], 160.0 * delta)          # pushed off the bough it falls straight into the mouth below
+		if s == $StoneHigh and s.position.y > 520.0 and not s.is_on_floor():          # a mouth lies under each end of the bough: it falls straight in. If that one is full, beside it
+			var under := 1 if s.position.x < 6810.0 else 2
+			s.position.x = move_toward(s.position.x, MOUTHS[under] if not plugged[under] else MOUTHS[under] + 200.0, (160.0 if not plugged[under] else 420.0) * delta)
 		if not s.is_on_floor() or s.position.y < 1000.0: continue
-		for i in 2: if not plugged[i] and absf(s.position.x - MOUTHS[i]) < 18.0: _plug(s, i); break
+		for i in 3: if not plugged[i] and absf(s.position.x - MOUTHS[i]) < 18.0: _plug(s, i); break
 
 
 ## A boulder sinks into a mouth. The breath finds another way, and the picture goes to see which.
 func _plug(s: PushStone, i: int) -> void:
 	var before := blowing()
 	plugged[i] = true
+	lies[0 if s == $StoneLow else 1] = i
 	s.stuck = true
 	_no_more_word()
 	_sink(s, i, 0.5)
@@ -493,31 +498,49 @@ func _plug(s: PushStone, i: int) -> void:
 	await wait(0.7)
 	var now := blowing()
 	Sound.play_at(&"openair", Vector2(MOUTHS[now], 1200.0), 0.9, 0.55, 0, 2600.0)
-	if now == before:                                        # that one was not breathing: the other only sighs harder
+	var both: bool = plugged.count(true) == 2
+	if not both:                                             # the roots feel it: they give a little, and one sees that there is more to come
+		_roots_to(ROOTS_HALF, 1.6)
+		if now == before: place.glance(Vector2(7160, 560), 0.86, 3.4)
+	if now == before and not both:                                        # that one was not breathing: the other only sighs harder
 		_sigh(now, 14)
 		return
-	place.glance(Vector2(MOUTHS[now] + (160.0 if now == 2 else 0.0), 900.0 if now < 2 else 560.0), 0.80 if now < 2 else 0.96, 4.0)
+	if both: place.glance(Vector2(7230, 560), 0.92, 4.0)
+	else: place.glance(Vector2(MOUTHS[now], 900.0), 0.80, 4.0)
 	_sigh(now, 34)
-	if now < 2: return
+	if not both: return
 	_open_hollow(2.4)
 	place.gust(1.0)
 	shake(4.0, 1.4)
-	bloom.wave(MOUTHS[2], 2600.0, 1500.0)
+	bloom.wave(MOUTHS[now], 2600.0, 1500.0)
 	bloom.flow = 1.0
 	Sound.play(&"memory", 0.40, 0.9, 0, 2)
-	for k in 2: _sigh(k, 24)
+	for k in 3: if plugged[k]: _sigh(k, 24)
 
 
 ## The breath goes through the roots across the way, and they give way to it.
 func _open_hollow(seconds: float) -> void:
-	var shut: Node2D = $Path/HollowGate
 	($HollowGateBody/Shape as CollisionShape2D).set_deferred(&"disabled", true)
-	if seconds <= 0.0:
-		shut.position.y += 470.0
-		return
+	if seconds <= 0.0: return _roots_to(470.0, 0.0)
 	Sound.play_at(&"gate_sink", Vector2(7300, 500), 0.8, 1.05, 0, 2600.0)
 	for i in 6: get_tree().create_timer(0.3 + 0.3 * i, false, true).timeout.connect(func() -> void: _puff(Vector2(7300 + randf_range(-60, 60), on_land(7300) - 6.0), [-1.0, 1.0][i % 2], 0.7))
-	create_tween().tween_property(shut, ^"position:y", shut.position.y + 470.0, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_roots_to(470.0, seconds)
+
+
+const ROOTS_HALF := 72.0                # how far one closed mouth lets them down. They still stand higher than she can leap
+var _roots_home := INF
+var _roots_tween: Tween
+
+func _roots_to(down: float, seconds: float) -> void:
+	var shut: Node2D = $Path/HollowGate
+	if _roots_home == INF: _roots_home = shut.position.y
+	if _roots_tween != null: _roots_tween.kill()
+	if seconds <= 0.0: shut.position.y = _roots_home + down; return
+	if down < 400.0:
+		Sound.play_at(&"gate_sink", Vector2(7300, 500), 0.4, 1.25, 0, 2600.0)
+		for i in 3: get_tree().create_timer(0.2 + 0.35 * i, false, true).timeout.connect(func() -> void: _puff(Vector2(7300 + randf_range(-60, 60), on_land(7300) - 6.0), [-1.0, 1.0][i % 2], 0.5))
+	_roots_tween = create_tween()
+	_roots_tween.tween_property(shut, ^"position:y", _roots_home + down, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 func _no_more_word() -> void:
@@ -548,16 +571,21 @@ func _sigh(i: int, many: int) -> void:
 	get_tree().create_timer(5.0, false, true).timeout.connect(f.queue_free)
 
 
-## i: which mouths were plugged when she left. Who has the light on the crest has solved it, whatever an older save knows.
-func _restore_hollow(from: Array) -> void:
-	for i in 2:
-		if not (i < from.size() and from[i]) and light_index < HOLLOW_LIGHT: continue
-		var s: PushStone = $StoneLow if i == 0 else $StoneHigh
+## Where the boulders lay when she left. Who has the light on the crest has solved it, whatever an older save knows; older journeys only know which of the
+## first two mouths were shut, and then it was always the low one in the first and the high one in the second.
+func _restore_hollow(from: Array, where: Array) -> void:
+	for k in 2:
+		var i := int(where[k]) if where.size() == 2 else (k if k < from.size() and from[k] else -1)
+		if i < 0 and light_index >= HOLLOW_LIGHT: i = k if not plugged[k] else plugged.find(false)
+		if i < 0 or i > 2 or plugged[i]: continue
+		var s: PushStone = $StoneLow if k == 0 else $StoneHigh
 		plugged[i] = true
+		lies[k] = i
 		s.stuck = true
 		_sink(s, i, 0.0)
 		_no_more_word()
-	if blowing() == 2: _open_hollow(0.0)
+	if plugged.count(true) == 2: _open_hollow(0.0)
+	elif plugged.has(true): _roots_to(ROOTS_HALF, 0.0)
 	_blow()
 
 
@@ -759,12 +787,12 @@ func _tree_life(v: float) -> void:
 
 # ------------------------------------------------------------------ saving
 
-func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]], old_wall = old_wall, led = led, old_stone = $StoneWest.position.x if _freed else 0.0}
+func _state() -> Dictionary: return {scarf = traveller.scarf_awake, bridge = bridge_grown, first = awake[&"First"], second = awake[&"Second"], hollow = [plugged[0], plugged[1]], hollow_stones = lies.duplicate(), old_wall = old_wall, led = led, old_stone = $StoneWest.position.x if _freed else 0.0}
 
 
 func _restore(from: Dictionary) -> void:
 	if from.get("scarf", false): _restore_scarf()
-	_restore_hollow(from.get("hollow", []))
+	_restore_hollow(from.get("hollow", []), from.get("hollow_stones", []))
 	if from.get("led", false) or from.get("old_wall", false) or float(from.get("old_stone", 0.0)) != 0.0: open_the_leaves()
 	if from.get("old_wall", false): old_wall = true; _wall_awake(4000.0)
 	if float(from.get("old_stone", 0.0)) != 0.0: $StoneWest.position.x = from.old_stone; $StoneWest.position.y = on_land(from.old_stone) - 62.0

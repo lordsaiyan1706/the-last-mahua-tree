@@ -6382,7 +6382,6 @@ material = SubResource("m41")
 script = ExtResource("g_push_stone")
 position = Vector2(6060, 1210)
 floor_snap_length = 12.0
-only = -1.0
 
 [node name="Picture" type="Sprite2D" parent="StoneLow"]
 position = Vector2(0, 60)
@@ -6400,7 +6399,6 @@ position = Vector2(0, 2)
 script = ExtResource("g_push_stone")
 position = Vector2(6785, 424)
 floor_snap_length = 12.0
-only = -1.0
 
 [node name="Picture" type="Sprite2D" parent="StoneHigh"]
 position = Vector2(0, 60)

@@ -151,7 +151,7 @@ for x, h, s in ((3790, 520, .62), (4700, 640, .74), (13480, 610, .72)):       # 
 N = node("Mouths", "Node2D")                                                        # the hollow under the high boughs has one breath and three mouths (chapter1.gd)
 for x in (5650, 6530, 7100): put("mouth", N, x, ground(x) + 6, .62 if x == 7100 else .70, False, mat("depth"), name="Mouth")
 for n, x, y in (("StoneLow", 6060, ground(6060)), ("StoneHigh", 6785, 484)):
-    a = node(n, "CharacterBody2D", script=S.script("push_stone"), position=f"Vector2({x}, {y - 60:.0f})", floor_snap_length=12.0, only=-1.0); put("stone", a, 0, 60, 1.0, x == 6785, mat("depth"), name="Picture"); node("Shape", "CollisionShape2D", a, shape=S.box(120, 116), position="Vector2(0, 2)")
+    a = node(n, "CharacterBody2D", script=S.script("push_stone"), position=f"Vector2({x}, {y - 60:.0f})", floor_snap_length=12.0); put("stone", a, 0, 60, 1.0, x == 6785, mat("depth"), name="Picture"); node("Shape", "CollisionShape2D", a, shape=S.box(120, 116), position="Vector2(0, 2)")
 O = node("WarmAir", "Node2D")
 for x, y0, y1, w in ((3480, 640, 1410, 230), (7100, 400, 1300, 150), (10470, 330, 1000, 220), (14450, 60, 980, 260), (19170, 330, 1100, 190), (5650, 400, 1300, 150), (6530, 250, 1300, 170)):
     a = node("Draft", "Area2D", O, position=f"Vector2({x}, {(y0 + y1) / 2:.0f})", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(w, y1 - y0))

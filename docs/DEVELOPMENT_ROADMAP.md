@@ -133,6 +133,9 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.61, 31 Dec 2026: no wrong push
+- ✅ The breathing hollow of Chapter 1: both boulders go either way, and any two closed mouths open the roots. No stone in the game goes only one way any more: [CHAPTER_1.md](CHAPTER_1.md)
+
 ## 0.60, 31 Dec 2026: weight, wind, and a nearer eye
 - ✅ **Landing:** a fifth of a second before the ground her legs reach for it, her toes come up and her free arm rises. Then she gives way, deep if she stands, less if she runs on, and comes up a little too far before she is still. The staff stays before her until then. More dust, rolling outwards; the picture dips a little further (`puppet.gd _see_the_ground, land`, `world.gd _touchdown`)
 - ✅ **Shawl:** heavy at her neck, light at the ends; the air lets go and takes hold again, more so in the gusts of a level; a landing runs down it like a wave; it turns its edge to us as it flutters

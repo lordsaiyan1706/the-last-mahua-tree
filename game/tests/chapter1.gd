@@ -293,6 +293,49 @@ func hollow(other: bool) -> void:
 	await check(game.light_index == 2, "the roots have given way; third light woke")
 
 
+## Both boulders, pushed whichever way, one or the other first: two mouths are shut, the third breathes, she gets out, and the way is open.
+func hollow_any(first: String, low_way: float, high_way: float) -> void:
+	var low: PushStone = game.get_node(^"StoneLow")
+	var high: PushStone = game.get_node(^"StoneHigh")
+	for k in 2:
+		var it := first if k == 0 else ("high" if first == "low" else "low")
+		var s := low if it == "low" else high
+		var way := low_way if it == "low" else high_way
+		for turn in 3:                                               # against a mouth that is full it goes no further: then the other way
+			if s.stuck: break
+			she.place(s.position + Vector2(-way * 125.0, 40.0 if s.position.y < 700.0 else 50.0))
+			await frames(14)
+			Input.action_press(&"move_right" if way > 0.0 else &"move_left")
+			var end := time + 8.0
+			var still := 0
+			var was := s.position.x
+			while not s.stuck and time < end and still < 50:
+				await frames(1)
+				still = still + 1 if absf(s.position.x - was) < 0.2 and s.is_on_floor() else 0
+				was = s.position.x
+				if s == high and s.position.y > 560.0 and she.position.y < 700.0: Input.action_release(&"move_right"); Input.action_release(&"move_left")
+			Input.action_release(&"move_right")
+			Input.action_release(&"move_left")
+			await frames(50)
+			if not s.stuck: way = 1.0 if s.position.x > 6530.0 else -1.0
+		await check(s.stuck, "%s boulder, pushed to the %s, lies in a mouth %s" % [it, "right" if (low_way if it == "low" else high_way) > 0.0 else "left", game.plugged])
+		await check((game.get_node(^"HollowGateBody/Shape") as CollisionShape2D).disabled == (k == 1), "the roots %s" % ("are open" if k == 1 else "still close the way"))
+	var now: int = game.blowing()
+	await check(game.plugged.count(true) == 2 and now >= 0, "the breath leaves by the third mouth: %d" % (now + 1))
+	await frames(60)
+	she.place(Vector2(game.MOUTHS[now], 1180.0))
+	await frames(10)
+	await rise(game.MOUTHS[now], [500.0, 440.0, 560.0][now], [5490.0, 6680.0, 7215.0][now])
+	await check(she.position.y < 700.0, "it lifts her out (%d, %d)" % [she.position.x, she.position.y])
+	if now == 0:
+		await check(she.is_on_floor(), "to the boughs she came by")
+		await run(6220, [5530])
+		await run(6700, [6300])
+	if now < 2: await glide(7030, 7235, 6.0)
+	await run(7430)
+	await check(game.light_index == 2, "and she walks on, through the roots")
+
+
 func _push_low(stone: PushStone) -> void:
 	if she.position.y < 1000.0:
 		she.place(Vector2(5700, 1190))
@@ -447,6 +490,16 @@ func _play() -> void:
 		return
 	if "--stroll" in OS.get_cmdline_user_args(): await _stroll(); get_tree().quit(); return          # somebody who looks about, for the ear
 	if "--tree" in OS.get_cmdline_user_args(): await _to_the_tree(); get_tree().quit(); return
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--ways="): continue             # --ways=low,-1,1: which boulder first, and which way the low and the high one are pushed
+		var q := arg.get_slice("=", 1).split(",")
+		game._restore_scarf()
+		game.light_index = 1
+		await frames(30)
+		await hollow_any(q[0], q[1].to_float(), q[2].to_float())
+		print("chapter ok   the hollow, %s" % arg)
+		get_tree().quit()
+		return
 	if "--hollow" in OS.get_cmdline_user_args():                 # only the breathing hollow, for looking at it
 		game._restore_scarf()
 		game.light_index = 1

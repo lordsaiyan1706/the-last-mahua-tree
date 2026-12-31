@@ -76,6 +76,8 @@ The pit under the boughs has one breath and three mouths. The breath leaves by t
 | Joined | the last breath goes through the roots, and they give way. It lifts her too, if she is down there |
 
 - Any order works, and one mouth always breathes: she can never be shut in. `-- --other` plays it the other way round.
+- **No wrong push (0.61, asked for by the lead).** Both boulders used to go only to the left, and nothing told her why. Now each goes either way, and **any two** closed mouths open the roots. A mouth lies under each end of the bough, so the high boulder always falls into one; if that one is full, it lands beside it, on the side of the next. After the first closed mouth the roots give a little and the picture goes to see it: there is more to come.
+- `-- --ways=low,-1,1` plays any of the eight ways: which boulder first, and where the low and the high one are pushed (-1 left, 1 right).
 - The two rescue mushrooms down there are gone; the breath does their work.
 - 0.37 had a cliff here with a view of the bare Mahua, and the forest melted away for it. The lead found the change of picture random: both are gone since 0.38. The Mahua is first seen at the end of the chapter, as before.
 
