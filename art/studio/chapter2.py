@@ -25,7 +25,7 @@ C.ROCKS = [([(3950, 430), (4150, 380), (4380, 440)], [(4400, 1370), (4180, 1480)
 C.BOTTOM, C.DEEPEST, C.HANG, C.FADE = 2900, 2570, 1700, (1450, 1750)          # painted as far down as the camera looks (floor_line)
 C.SOIL = [(38, 24, 15), (86, 56, 32), (142, 98, 52), (212, 166, 96)]
 C.VAULT = (6860, 6960, 7760, 7900)
-C.AIR = "river"
+C.AIR = "river"; C.HONOURED = ((300, 850), (19300, 20400), (25000, 26300))
 C.life_at = lambda x: float(np.interp(x, [0, 5000, 8000, 11000, 12500, 19000, 26000], [.62, .55, .5, .42, .8, 1, .95]))
 RIVER = (38, 120, 124)
 

@@ -137,9 +137,9 @@ TRUNKS = {"a": ([(370, 1770), (356, 1420), (406, 960), (376, 480), (426, -20)], 
 
 def bark(a, kind, figure=True):
     """What is painted on the great trunks: bands wound round them and one creature on each."""
-    P, W = TRUNKS[kind]; m = Art(a.w, a.h); bound(m, P, W, {"a": (.13, .55, .80), "b": (.15, .40, .70), "c": (.12, .50, .78)}[kind], "abc".index(kind), gap=21, bold=1.55)
-    if not figure: pass
-    elif kind == "a": deer_(m, 372, 1290, 1.0, WHITE, RED)
+    if not figure: return a                                                                 # ordinary trees are only trees (0.70)
+    P, W = TRUNKS[kind]; m = Art(a.w, a.h); bound(m, P, W, {"a": (.13, .66), "b": (.15, .64), "c": (.12, .70)}[kind], "abc".index(kind), gap=21, bold=1.55)
+    if kind == "a": deer_(m, 372, 1290, 1.0, WHITE, RED)
     elif kind == "b": bird_(m, 362, 1250, 1.05, BLUE, YELLOW)
     else: bird_(m, 436, 1180, 1.55, TEAL, YELLOW, True, tail=ROSE); fish_(m, 420, 1290, 1.35, BLUE, ORANGE)
     return lay(a, m, .97, .34, ord(kind), floor=.66)
@@ -151,19 +151,19 @@ def small_bark(a, spine, widths, ats=(.2, .6), seed=0, gap=11, k=.95): m = Art(a
 EARTH = {"forest": (RED, YELLOW, WHITE, TEAL), "river": (BLUE, YELLOW, WHITE, TEAL), "bamboo": (GREEN, YELLOW, WHITE, RED), "night": (BLUE, ROSE, WHITE, TEAL), "ruin": (RED, YELLOW, WHITE, BLUE), "heart": (ORANGE, YELLOW, WHITE, RED)}
 
 
-def earth(a, x0, y0, lines, air="forest", seed=0):
-    """Rows of colour in the cut face of the ground, a hand's breadth under the moss, in long stretches with bare earth between."""
+def earth(a, x0, y0, lines, air="forest", seed=0, where=()):
+    """Rows of colour in the cut face of the ground, a hand's breadth under the moss. Only in the stretches of where (0.70): ordinary earth is bare, so that paint is seen where it is."""
     c = EARTH[air]; m = Art(a.w, a.h); m.c.translate(-x0, -y0)
-    ROWS = [("dot", c[2], 5.0, 16), ("line", c[1], 6.5, 0), ("diamond", [c[1], c[2], c[3]], 8.0, 25), ("line", c[0], 9.0, 0), ("dash", c[3], 5.6, 25), ("dot", c[2], 4.6, 15), ("line", c[1], 5.5, 0), ("dot", c[0], 6.2, 20)]; D = [0, 16, 37, 58, 76, 92, 106, 122]
+    ROWS = [("dot", c[2], 4.8, 17), ("diamond", [c[1], c[2], c[3]], 8.0, 27), ("line", c[0], 7.0, 0), ("dash", c[3], 5.2, 26), ("dot", c[2], 4.2, 17)]; D = [0, 22, 42, 58, 76]
     for q, L in enumerate(lines):
-        S = resample(np.asarray(L, float)[:, :2], 22); T = np.gradient(S, axis=0); ok = np.abs(T[:, 1]) < np.abs(T[:, 0]) * 1.1; on = noise(S[:, 0] / 620 + seed * 3.7 + q * 9, np.full(len(S), seed + q * 5.3), 1) + .10 * np.sin(S[:, 0] / 410) > .41; good = ok & on; i = 0
+        S = resample(np.asarray(L, float)[:, :2], 22); T = np.gradient(S, axis=0); ok = np.abs(T[:, 1]) < np.abs(T[:, 0]) * 1.1; on = noise(S[:, 0] / 620 + seed * 3.7 + q * 9, np.full(len(S), seed + q * 5.3), 1) + .10 * np.sin(S[:, 0] / 410) > .41; on = np.any([(S[:, 0] > a_) & (S[:, 0] < b_) for a_, b_ in where], axis=0) if len(where) else on & False; good = ok & on; i = 0
         while i < len(S):
             if not good[i]: i += 1; continue
             j = i
             while j + 1 < len(S) and good[j + 1]: j += 1
             if j - i > 8 and S[j, 0] > x0 - 40 and S[i, 0] < x0 + a.w + 40:
                 P = S[i:j + 1]; u = np.linspace(0, 1, len(P)); wave = 11 * np.sin(P[:, 0] / 88 + q) + 6 * np.sin(P[:, 0] / 37)
-                for k, (kind, col_, r, g) in enumerate(ROWS): cut_ = int(abs(k - 3.2) * 2.4) + (int(P[0, 0]) + k * 7) % 4; R = P[cut_:len(P) - cut_]; w_ = wave[cut_:len(P) - cut_]; row(m, R + np.c_[np.zeros(len(R)), 82 + D[k] + w_], kind, col_, r, g, int(abs(S[i, 0])) % 9973 + k)
+                for k, (kind, col_, r, g) in enumerate(ROWS): cut_ = int(abs(k - 2) * 3) + (int(P[0, 0]) + k * 7) % 4; R = P[cut_:len(P) - cut_]; w_ = wave[cut_:len(P) - cut_]; row(m, R + np.c_[np.zeros(len(R)), 82 + D[k] + w_], kind, col_, r, g, int(abs(S[i, 0])) % 9973 + k)
             i = j + 1
     return lay(a, m, .92, .50, seed, 7, .50)
 

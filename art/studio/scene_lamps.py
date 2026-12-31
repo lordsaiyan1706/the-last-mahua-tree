@@ -77,7 +77,7 @@ for i in range(14): span(2350 + i * 100, 540, i, 1.2)
 for i in range(8): span(10950 + i * 100, 240, i + 1, 6.0)
 for x, y, k in ((2150, 350, 0), (1880, 210, 1), (6330, 430, 0), (6440, 240, 1)): bough(x, y, k)
 for i, (x, y) in enumerate(((7790, 330), (8050, 400), (8310, 330), (8560, 410), (8810, 340), (9060, 260), (9340, 400), (9600, 330), (9860, 390))): bough(x, y, i, .9)
-for x, r in ((4330, 270.0), (4740, 270.0), (7010, 300.0), (11300, 240.0)): briar(x, r)
+for x, r in ((4330, 270.0), (4740, 270.0), (7010, 308.0), (11300, 240.0)): briar(x, r)
 
 c = node("Lamp", "CharacterBody2D", position=f"Vector2(800, {ground(800):.1f})", script=S.script("roll_lamp")); a = node("Art", "Node2D", c, position="Vector2(0, -55)")
 node("Shut", "Sprite2D", a, texture=S.tex("lamp_shut"), scale="Vector2(0.72, 0.72)", material=mat("depth")); node("Open", "Sprite2D", a, texture=S.tex("lamp_open"), scale="Vector2(0.72, 0.72)", modulate="Color(1, 1, 1, 0)"); node("Shape", "CollisionShape2D", c, position="Vector2(0, -55)", shape=S.box(108, 108))

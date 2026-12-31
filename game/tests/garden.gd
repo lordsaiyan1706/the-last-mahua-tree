@@ -292,6 +292,10 @@ func _moon() -> void:
 	await check(game._open[&"GateB"] > 0.9, "the moonlight goes up, and down again to the second gate")
 	await fight(700.0)
 	await _leap_to(9640.0)
+	var end := time + 12.0                                               # if the flower was pushed out of the light in the fight, it can be brought back from this side
+	while game.get_node(^"CartA").position.x > 9454.0 and time < end: Input.action_press(&"move_left"); await frames(1)
+	still()
+	await until(func() -> bool: return game._open[&"GateB"] > 0.9, 5.0)
 	await run(10850.0, [], 8.0)
 	await check(game.light_index == 4, "through to the fifth light")
 

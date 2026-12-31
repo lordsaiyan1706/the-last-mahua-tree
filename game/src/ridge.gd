@@ -2,13 +2,13 @@ extends Chapter
 ## The Ridge of Winds, between Chapters 3 and 4. Above the bamboo there is only grass, and one wind. A woven screen lets it go on or sends it up.
 ## Canes bow in it and are a path; when it lets go they throw her. At the end she lets it into the hollow canes, and they hum.
 
-const EDGE := {near = Color("ffdf96"), away = Color("4f8c84"), shade = Color(0.84, 0.82, 0.74), sun = Vector2(0.70, 0.30), zoom = 0.86, lift = 0.0}
-const OPEN := {near = Color("ffd88c"), away = Color("5a94a0"), shade = Color(0.86, 0.80, 0.72), sun = Vector2(0.72, 0.36), zoom = 0.72, lift = 30.0}
-const OVER := {near = Color("ffd488"), away = Color("5a94a0"), shade = Color(0.86, 0.80, 0.72), sun = Vector2(0.73, 0.38), zoom = 0.60, lift = -40.0}
-const HIGH := {near = Color("ffcc7c"), away = Color("5b8ea6"), shade = Color(0.88, 0.80, 0.72), sun = Vector2(0.74, 0.40), zoom = 0.66, lift = 20.0}
-const FLIGHT := {near = Color("ffb868"), away = Color("6a86a4"), shade = Color(0.90, 0.78, 0.72), sun = Vector2(0.76, 0.46), zoom = 0.60, lift = -60.0}
-const LATE := {near = Color("ff9c56"), away = Color("7a6c9a"), shade = Color(0.92, 0.76, 0.72), sun = Vector2(0.78, 0.50), zoom = 0.72, lift = 20.0}
-const EVENING := {near = Color("ff8a4c"), away = Color("74589a"), shade = Color(0.92, 0.74, 0.72), sun = Vector2(0.80, 0.54), zoom = 0.72, lift = 70.0}
+const EDGE := {near = Color("f0c67c"), away = Color("2c5654"), shade = Color(0.84, 0.82, 0.74), sun = Vector2(0.70, 0.30), zoom = 0.86, lift = 0.0}
+const OPEN := {near = Color("f2c47a"), away = Color("3c6c78"), shade = Color(0.86, 0.80, 0.72), sun = Vector2(0.72, 0.36), zoom = 0.72, lift = 30.0}
+const OVER := {near = Color("f2c078"), away = Color("3c6c78"), shade = Color(0.86, 0.80, 0.72), sun = Vector2(0.73, 0.38), zoom = 0.60, lift = -40.0}
+const HIGH := {near = Color("f0b86c"), away = Color("3e6880"), shade = Color(0.88, 0.80, 0.72), sun = Vector2(0.74, 0.40), zoom = 0.66, lift = 20.0}
+const FLIGHT := {near = Color("f0a85c"), away = Color("4a6480"), shade = Color(0.90, 0.78, 0.72), sun = Vector2(0.76, 0.46), zoom = 0.60, lift = -60.0}
+const LATE := {near = Color("f08e4c"), away = Color("584c76"), shade = Color(0.92, 0.76, 0.72), sun = Vector2(0.78, 0.50), zoom = 0.72, lift = 20.0}
+const EVENING := {near = Color("f07e44"), away = Color("543f76"), shade = Color(0.92, 0.74, 0.72), sun = Vector2(0.80, 0.54), zoom = 0.72, lift = 70.0}
 const WAY: Array = [[600, EDGE], [1700, OPEN], [2300, OPEN], [3000, OVER], [4000, OVER], [4500, OPEN], [6300, HIGH], [7300, HIGH], [8200, FLIGHT], [9500, FLIGHT], [10300, LATE], [12500, LATE], [13300, EVENING]]
 const PATIENCE := 12.0
 const BORNE := {"ScreenB": Vector2(4290, 70), "ScreenE": Vector2(9890, -720)}      # up to this x the wind carries her, and never lower than this y, as long as she holds the scarf open
@@ -28,6 +28,7 @@ var _wide := false                        # dark bars above and below while the 
 
 
 func _ready() -> void:
+	edge.kind = &"open"
 	key = "ridge"
 	middle = 7000.0
 	width = 14900.0

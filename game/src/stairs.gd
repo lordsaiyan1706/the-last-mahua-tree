@@ -2,9 +2,9 @@ extends Chapter
 ## The Water Stairs, in the middle of Chapter 2. There is only one water: called into one pool, it leaves the one it was in.
 ## She brings it along with her, and uses what floats on it. At the top she lets it go, and it is everywhere.
 
-const LOW := {near = Color("ffdf9c"), away = Color("3f6e5c"), shade = Color(0.80, 0.85, 0.78), sun = Vector2(0.64, 0.26), zoom = 0.78, lift = 0.0}
-const MIDDLE := {near = Color("f0dfa4"), away = Color("38705f"), shade = Color(0.80, 0.86, 0.80), sun = Vector2(0.60, 0.24), zoom = 0.72, lift = 0.0}
-const TOP := {near = Color("ffd68c"), away = Color("4c7f68"), shade = Color(0.88, 0.90, 0.82), sun = Vector2(0.70, 0.30), zoom = 0.68, lift = 30.0}
+const LOW := {near = Color("e6bd74"), away = Color("1e3e38"), shade = Color(0.80, 0.85, 0.78), sun = Vector2(0.64, 0.26), zoom = 0.78, lift = 0.0}
+const MIDDLE := {near = Color("d4bd7e"), away = Color("1b3e38"), shade = Color(0.80, 0.86, 0.80), sun = Vector2(0.60, 0.24), zoom = 0.72, lift = 0.0}
+const TOP := {near = Color("e8bc74"), away = Color("284a40"), shade = Color(0.88, 0.90, 0.82), sun = Vector2(0.70, 0.30), zoom = 0.68, lift = 30.0}
 const WAY: Array = [[1800, LOW], [2400, MIDDLE], [9300, MIDDLE], [10200, TOP]]
 # each pool: left, right, its floor, and how high the water stands in it
 const POOLS := [[902.0, 1898.0, 1300.0, 908.0], [2502.0, 3498.0, 1060.0, 722.0], [4402.0, 5498.0, 1060.0, 694.0], [6902.0, 7898.0, 1090.0, 694.0], [8502.0, 9498.0, 1090.0, 694.0], [10302.0, 12598.0, 780.0, 372.0]]

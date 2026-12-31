@@ -62,8 +62,38 @@ def strands(k):                                                        # over th
     return finish(f"strands_{k}", a)
 
 
+def fronds(k):                                                         # from below, at the corners of the picture: long arching leaves, each a comb of narrow ones (0.70)
+    r = np.random.default_rng(160 + k); a = Art(1300, 760)
+    for i, t in enumerate(np.linspace(-1.15, 1.2, 8 - k) + r.normal(0, .06, 8 - k)):
+        n = r.uniform(430, 640) * (1 - .16 * abs(t)); x0 = 650 + t * 70; tip = np.array([x0 + math.sin(t) * n * 1.05, 760 - math.cos(t) * n * .92 + abs(t) * 40]); mid = np.array([x0 + math.sin(t) * n * .42, 760 - n * .74])
+        Q = spline([(x0, 780), tuple(mid), tuple(tip)], False); a.brush(Q, [15, 10, 3], INK)
+        for j in range(5, len(Q) - 1, max(1, len(Q) // 26)):
+            u = j / len(Q); d = Q[min(j + 1, len(Q) - 1)] - Q[j - 1]; d = d / max(1e-6, np.linalg.norm(d)); N = np.array([-d[1], d[0]]); L_ = 118 * math.sin(math.pi * min(1, .16 + u * .80)) ** .7
+            for s in (-1, 1): e = Q[j] + (N * s * .86 + d * .62) * L_ + (0, L_ * .26); a.brush(np.array([Q[j], (Q[j] + e) / 2 + d * 5, e]), [5, 21, 1.5], INK)
+    return finish(f"fronds_{k}", a, 750, 3.4)
+
+
+def boughs(k):                                                         # from above: one bough and its leaves, each large enough to be read
+    r = np.random.default_rng(180 + k); a = Art(1400, 700)
+    Q = spline([(-40, 40), (300, 90 + 40 * k), (720, 70), (1120, 190 + 50 * k)], False); a.brush(Q, [44, 32, 20, 6], INK)
+    for j in range(6, len(Q), max(1, len(Q) // 15)):
+        q = Q[j]; t = r.uniform(.5, 1.9); n = r.uniform(90, 230); e = q + np.array([math.cos(t), math.sin(t)]) * n; a.brush(np.array([q, (q + e) / 2 + (8, 0), e]), [9, 7, 4], INK)
+        for m in range(5):
+            b = q + (e - q) * (.35 + .16 * m); z = t + (-1) ** m * r.uniform(.35, .95); l = r.uniform(120, 190); f = b + np.array([math.cos(z), math.sin(z)]) * l; a.brush(np.array([b, b + (f - b) * .45, f]), [6, r.uniform(48, 64), 2], INK)
+    return finish(f"boughs_{k}", a, None, 3.4)
+
+
+def sprays(k):                                                         # from above, in the bamboo: narrow leaves in fans
+    r = np.random.default_rng(200 + k); a = Art(1300, 640)
+    for x, n, t in ((160, 520, .55), (520, 420, .95), (930, 330, 1.2))[:3 - k]:
+        Q = spline([(x - 90, -30), (x + n * .4 * math.cos(t), n * .4 * math.sin(t)), (x + n * math.cos(t), n * math.sin(t))], False); a.brush(Q, [13, 8, 3], INK)
+        for j in range(8, len(Q), max(1, len(Q) // 7)):
+            for m in range(5): z = t + (m - 2) * .36 + r.normal(0, .08); l = r.uniform(150, 260); e = Q[j] + np.array([math.cos(z), math.sin(z)]) * l; a.brush(np.array([Q[j], Q[j] + (e - Q[j]) * .4, e]), [4, 27, 1.5], INK)
+    return finish(f"sprays_{k}", a, None, 3.0)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); book = {}
-    for f in (twigs, roots, dry, canes, strands):
+    for f in (twigs, roots, dry, canes, strands, fronds, boughs, sprays):
         for k in (0, 1): book.update(f(k))
     json.dump(book, open(f"{OUT}/pieces.json", "w")); print(book)

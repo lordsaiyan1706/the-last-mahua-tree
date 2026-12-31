@@ -375,7 +375,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_legs = _spring(_legs, legs_to, 34.0, 4.4, delta)
 	# springs: heavy things settle, light things whip
 	_knees = _spring(_knees, 0.0, 230.0, 20.0, delta)                    # down, and up a little too far, and still
-	_lean = _spring(_lean, clampf(_accel * facing * 0.00011, -0.20, 0.20) if action != &"swing" else 0.0, 120.0 if action != &"swing" else 900.0, 18.0 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
+	_lean = _spring(_lean, clampf(_accel * facing * 0.00013, -0.22, 0.24) if action != &"swing" else 0.0, 120.0 if action != &"swing" else 900.0, 18.0 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
 	var gust := 0.03 * sin(_time * 1.3)
 	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 190.0, 9.0, delta)
 	_basket = _spring(_basket, clampf(_accel * facing * 0.00005 + velocity.y * 0.00010, -0.11, 0.13), 150.0, 11.0, delta)
@@ -387,16 +387,21 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	if action == &"swim":
 		turn = angle_difference(0.0, velocity.angle() + PI * 0.5) * smoothstep(40.0, 190.0, velocity.length()) if velocity.length() > 1.0 else 0.0
 		turn = clampf(turn, -2.5, 2.5) + 0.10 * facing
+	elif action == &"" and not grounded:                                    # in the air she lies into her way: forward as she rises, upright over the top, a little back as she comes down
+		turn = facing * clampf(forward / 430.0, 0.0, 1.35) * lerpf(-0.055, 0.15, smoothstep(330.0, -520.0, velocity.y))
 	_flying = maxf(0.0, _flying - delta)
+	if _tumbling < 1.0:
+		_tumbling = 1.0 if grounded or action != &"" else minf(1.0, _tumbling + delta / TUMBLE)
 	if action == &"swing": _roll = _hung.lie                               # exactly: her hands are where it says
 	elif _flying > 0.0:                                                     # let go: she turns on a little, and rights herself
 		_roll += _spin * delta
 		_spin *= exp(-6.0 * delta)
 		_roll = lerp_angle(_roll, 0.0, 1.0 - exp(-lerpf(11.0, 2.0, _flying / 0.45) * delta))
-	else: _roll = lerp_angle(_roll, turn, 1.0 - exp(-(6.0 if action == &"swim" else 11.0) * delta))
+	else: _roll = lerp_angle(_roll, turn, 1.0 - exp(-(6.0 if action == &"swim" else (7.0 if not grounded else 14.0)) * delta))
 	if grounded: _flying = 0.0
-	rotation = _roll
-	var shift := Vector2(0, -98) - Vector2(0, -98).rotated(_roll)
+	var over := facing * TAU * (1.0 - pow(1.0 - _tumbling, 2.2)) if _tumbling < 1.0 else 0.0           # quick at first, and slower as she opens out
+	rotation = _roll + over
+	var shift := Vector2(0, -98) - Vector2(0, -98).rotated(_roll + over)
 	position += shift - _shift
 	_shift = shift
 
@@ -875,6 +880,14 @@ func _air(vy: float) -> PackedFloat32Array:
 	q[FORE_F] = -0.55
 	q[CARRY] = 1.0
 	q[STAFF_A] = lerpf(1.18, 0.98, rise)
+	# her legs do not hang in the air like a picture: they go on a little, one against the other
+	var tread := sin(_time * 6.2) * (1.0 - down)
+	q[FOOT_NX] += 15.0 * tread
+	q[FOOT_FX] -= 13.0 * tread
+	q[FOOT_FY] += 9.0 * cos(_time * 6.2) * (1.0 - down)
+	var ball := smoothstep(0.0, 0.14, _tumbling) * (1.0 - smoothstep(0.55, 0.96, _tumbling))
+	if ball > 0.0:
+		for k: Array in [[SPINE, 0.62], [NECK, 0.16], [HEAD, 0.24], [FOOT_NX, 96.0], [FOOT_NY, -330.0], [FOOT_NA, 0.70], [FOOT_FX, 148.0], [FOOT_FY, -352.0], [FOOT_FA, 0.60], [ARM_F, -0.55], [FORE_F, -1.15], [ARM_N, -0.35]]: q[k[0]] = lerpf(q[k[0]], k[1], ball)
 	return q
 
 
@@ -964,6 +977,9 @@ var _hung := {up = Vector2.ZERO, low = Vector2.ZERO, lie = 0.0, load = 1.0}
 var _legs := Vector2.ZERO                   # where her legs are, forward or back, and how fast: they are heavy and come after
 var _spin := 0.0
 var _flying := 0.0
+var _tumbling := 1.0                        # 0..1 through the turn of her second leap
+const TUMBLE := 0.40                        # seconds
+var _drawn := Vector2.ZERO                  # how far from her body she is drawn (Traveller.between)
 
 
 ## Where her hands are, seen from her own feet while she stands upright; how she lies; how heavily she hangs. For the next advance(&"swing").
@@ -974,6 +990,16 @@ func hang(up: Vector2, low: Vector2, lie: float, load_: float) -> void: _hung = 
 func let_fly(spin: float) -> void:
 	_spin = clampf(spin, -3.0, 3.0)
 	_flying = 0.45
+
+
+## The second leap: she draws her knees up and goes once round, forward.
+func tumble() -> void: _tumbling = 0.0
+
+
+## Draws her a little apart from where the physics has her. off: world px.
+func apart(off: Vector2) -> void:
+	position += off - _drawn
+	_drawn = off
 
 
 func _hand(p: Vector2) -> Vector2: return Vector2(FOOT.x + p.x * _facing / UNIT, FOOT.y + p.y / UNIT)

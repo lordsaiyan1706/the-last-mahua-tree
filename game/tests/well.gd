@@ -407,6 +407,7 @@ func _climb() -> void:
 	for s: Array in [[7690.0, 8090.0, -160.0, true], [8090.0, 8490.0, -370.0, false], [8490.0, 8090.0, -580.0, true], [8090.0, 8490.0, -790.0, false]]: await _over(s[0], s[1], s[2], s[3])
 	await run(8375.0, [], 2.0)
 	await _up(8060.0, -1000.0)
+	await run(8090.0, [], 2.0)
 	await check(game.light_index == 7, "the light on the bridge")
 
 

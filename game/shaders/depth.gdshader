@@ -17,6 +17,7 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float wind = 0.0;                   // px at the free end
 uniform float anchor = 1.0;                 // UV.y that stays still (0 for hanging things)
 uniform float bend = 0.0;                   // px of give when she passes
+uniform float quiet : hint_range(0.0, 1.0) = 0.0;       // how far it steps back into a shape in the mist: far planes do by themselves
 uniform float sink = 0.0;                   // fade the foot into mist
 uniform float crest = 0.0;                  // lose the top in the crowns: 1 over almost a third of it, 0.35 only its cut end
 uniform float flank = 0.0;                  // and both sides, raggedly: where a painting would end in a straight line
@@ -74,8 +75,16 @@ void fragment() {
 	// what shines near it: lamps, the sun on the ground, the eye of the Watcher
 	vec3 lit = texture(light_map, SCREEN_UV).rgb * light_on;
 	c.rgb += c.rgb * lit * 2.4 * (1.0 - haze);
+	// 0.70: what she walks on takes the light, what stands behind is a shape. Light has the colour of the sun of this place
+	vec3 sun = haze_near_sun.rgb / max(0.05, max(haze_near_sun.r, max(haze_near_sun.g, haze_near_sun.b)));
+	float now = dot(c.rgb, vec3(0.3, 0.55, 0.15));
+	float back = max(quiet, smoothstep(0.16, 0.42, haze));
+	c.rgb *= mix(mix(0.62, 1.10, smoothstep(0.02, 0.26, now)), 1.0, back);
+	c.rgb *= mix(vec3(1.0), sun * 1.16, 0.55 * smoothstep(0.10, 0.42, now) * (1.0 - back));
+	vec3 shape = haze_away.rgb * 0.36 + mix(vec3(now), c.rgb, 0.30) * mix(vec3(1.0), haze_away.rgb / max(0.02, max(haze_away.r, max(haze_away.g, haze_away.b))), 0.75) * 0.165;
+	c.rgb = mix(c.rgb, shape, back * 0.94);
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
-	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 2.3);
+	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 2.9) * 0.72;
 	vec3 air = mix(haze_away.rgb, haze_near_sun.rgb, glow);
 	// light wraps round dark shapes standing before the sun
 	float thickness = clamp(haze + glow * 0.22 * smoothstep(0.02, 0.4, haze), 0.0, 1.0);

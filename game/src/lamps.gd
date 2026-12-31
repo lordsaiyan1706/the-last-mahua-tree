@@ -2,11 +2,11 @@ extends Chapter
 ## The Lamp Road, between Chapters 1 and 2. The tree woke for a breath and slept again: perhaps it is only the dark. So she takes the old lamp and rolls it
 ## along the road that once was lit every evening. Roots rise in its light; thorns close in it. At the end every lamp burns, and it was not the dark.
 
-const START := {near = Color("e08a5c"), away = Color("2b3157"), shade = Color(0.78, 0.76, 0.92), sun = Vector2(0.18, 0.62), zoom = 0.88, lift = 0.0}
-const ROAD := {near = Color("a8708a"), away = Color("1e2850"), shade = Color(0.74, 0.76, 0.96), sun = Vector2(0.30, 0.50), zoom = 0.82, lift = 0.0}
-const PIT := {near = Color("7f79ac"), away = Color("1a2448"), shade = Color(0.72, 0.76, 0.98), sun = Vector2(0.55, 0.20), zoom = 0.72, lift = -40.0}
-const STREAM := {near = Color("7d8fc0"), away = Color("182448"), shade = Color(0.76, 0.82, 1.02), sun = Vector2(0.62, 0.20), zoom = 0.70, lift = -90.0}
-const HILL := {near = Color("a9a0d0"), away = Color("232c5c"), shade = Color(0.80, 0.82, 1.02), sun = Vector2(0.74, 0.24), zoom = 0.76, lift = 70.0}
+const START := {near = Color("cc7a50"), away = Color("1e2340"), shade = Color(0.78, 0.76, 0.92), sun = Vector2(0.18, 0.62), zoom = 0.88, lift = 0.0}
+const ROAD := {near = Color("966078"), away = Color("161d3a"), shade = Color(0.74, 0.76, 0.96), sun = Vector2(0.30, 0.50), zoom = 0.82, lift = 0.0}
+const PIT := {near = Color("706a9a"), away = Color("131a34"), shade = Color(0.72, 0.76, 0.98), sun = Vector2(0.55, 0.20), zoom = 0.72, lift = -40.0}
+const STREAM := {near = Color("6f80ae"), away = Color("121b36"), shade = Color(0.76, 0.82, 1.02), sun = Vector2(0.62, 0.20), zoom = 0.70, lift = -90.0}
+const HILL := {near = Color("968ebc"), away = Color("1a2146"), shade = Color(0.80, 0.82, 1.02), sun = Vector2(0.74, 0.24), zoom = 0.76, lift = 70.0}
 const WAY: Array = [[700, START], [2300, ROAD], [5400, ROAD], [6200, PIT], [7000, PIT], [7900, STREAM], [9800, STREAM], [10700, ROAD], [11700, ROAD], [12500, HILL]]
 const REACH := 440.0
 const BANKS := Vector2(7512, 10288)      # the stream, and

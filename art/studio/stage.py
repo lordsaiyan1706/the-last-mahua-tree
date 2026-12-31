@@ -56,8 +56,29 @@ class Stage:
         self.nodes.append(head + "\n" + "".join(f"{a.replace('__', '/')} = {b}\n" for a, b in k.items()))
         return full if parent == "." else f"{parent}/{full}"
 
+    # How much of what grows is really there, 0.70: room round her, so that she and what matters are seen first. By place, never by chance: nothing else moves
+    ROOM = {"Path": (("tuft_", .52), ("fern_0", .40)), "Folk": (("leafy_", .34),), "Near": (("hang_", .16), ("sapling", .20), ("fern_", .34), ("bush_", .46), ("canopy_", .80), ("crown_", .80), ("clump_", .62)), "Far": (("bush_", .55), ("fern_", .40), ("clump_", .62), ("tree_c", .5)), "Distance": (("bush_", .60), ("clump_", .60))}
+    # and how far the near trees step back into shapes: painted ones stay to be seen, one in six
+    QUIET = (("trunk_", .58), ("bush_", .84), ("fern_", .84), ("sapling", .84), ("canopy_", .74), ("hang_", .70), ("clump_", .90), ("crown_", .88))
+
+    def composed(self, piece, plane, x, material):
+        """What becomes of a piece in its plane: (piece or None, material)."""
+        chance = (int(abs(x)) * 2654435761 + sum(map(ord, piece)) * 97) % 4294967296 / 4294967296
+        for a, much in self.ROOM.get(plane, ()):
+            if piece.startswith(a) and chance > much: return None, None
+        if plane == "Path" and piece in ("trunk_a", "trunk_b", "trunk_c") and chance > .34: piece += "_plain"
+        if plane != "Near" and not (plane == "Path" and piece.startswith("clump_")): return piece, material
+        if piece.startswith("trunk_"): piece = piece[:7] + ("" if chance < .16 else "_plain")
+        q = next((q for a, q in self.QUIET if piece.startswith(a)), 0)
+        if piece[-2] == "_": q = .20 if piece.startswith("trunk_") else q
+        if plane == "Path": q = .62
+        k = next((k for k, v in self.mats.items() if material == f'SubResource("{v}")'), None)
+        return piece, self.mat("depth", **{**dict(k[1]), "quiet": q}) if k and k[0] == "depth" and q else material
+
     def put(self, piece, parent, x, y=None, s=1.0, flip=False, material=None, turn=0.0, name=None, **more):
         """Stands a piece with its foot on y (default: the ground), or hangs it by its top edge if it has no foot."""
+        if name is None or name == "Weed": piece, material = self.composed(piece, parent.split("/")[0], x, material)
+        if piece is None: return None
         v = self.book[piece]; k_, m_ = v.get("k", 1), v.get("margin", 0); o_ = self.book[v.get("of", piece)]
         (w, h), foot = o_["size"], o_.get("foot")
         if y is None: y = self.ground(x) + 6
@@ -72,6 +93,7 @@ class Stage:
     def full(self, name, parent, material): self.node(name, "ColorRect", parent, anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, mouse_filter=2, material=material)
 
     def dust(self, n, x, y, ex, ey, amt, life, g, v, s0, s1, c, t=None, spin=0, add=True, sway=0, **more):
+        amt = max(3, round(amt * {"Pollen": .30, "FallingLeaves": .40, "Fireflies": .34}.get(n, 1)))                     # a few, where they are seen (0.70)
         self.node(n, "CPUParticles2D", position=f"Vector2({x}, {y})", amount=amt, texture=t or 'SubResource("dot")', lifetime=life, preprocess=life, emission_shape=3, emission_rect_extents=f"Vector2({ex}, {ey})", direction="Vector2(-1, 0.25)", spread=50.0, gravity=f"Vector2(0, {g})",
                   initial_velocity_min=v * .4, initial_velocity_max=v, scale_amount_min=s0, scale_amount_max=s1, color=f"Color({c})", color_ramp='SubResource("life")', **(dict(angle_min=-180.0, angle_max=180.0, angular_velocity_min=-spin, angular_velocity_max=spin) if spin else {}),
                   **(dict(tangential_accel_min=-sway, tangential_accel_max=sway) if sway else {}), **(dict(material='SubResource("add")') if add else {}), **more)
@@ -103,7 +125,7 @@ class Stage:
                 near = lambda q: any(abs(fx - q) < ((270 if p.startswith("slab") else 170) if still else (150 if p.startswith("slab") else 60)) and abs(fy - self.ground(q)) < 200 for fx, fy, still in foes)          # one that walks passes before it; one that stands must stand free
                 if near(x):                                                      # a little further, if there is room; else it is left out
                     was, x_ = x, next((x + s * k_ for k_ in range(20, 1100, 20) for s in (1, -1) if a + 60 < x + s * k_ < b - room and not near(x + s * k_) and flat(x + s * k_, room * .8) <= 26 and all(abs(tx - x - s * k_) > room + 40 or abs(ty - self.ground(x + s * k_)) > 330 for tx, ty in taken[:-1])), None)
-                    if x_ is None: print("   left out:", p, round(x)); (g.random(), g.choice((0, 1, 2))) if p.startswith("slab") else None; x += every * g.uniform(.75, 1.3); continue
+                    if x_ is None: print("   left out:", p, round(x)); (g.random(), g.choice((0, 1, 2))) if p.startswith("slab") else None; x += every * 1.7 * g.uniform(.75, 1.3); continue
                     print("   moved:", p, round(x), "->", round(x_)); x = x_; y = self.ground(x) + 5; taken.append((x, y))
                 else: was = x
                 if p.startswith("slab"):
@@ -111,7 +133,7 @@ class Stage:
                     if g.random() < .75: stand(q, x + g.choice((-105, 70, 120)), y - 199, .62, f)
                 elif p == "pots": self.put(p, G, x, y, .62, f, d)
                 else: stand(p, x, y, dict(peacock=.62, stag=.70, fawn=.78, langur=.66, tortoise=.62, porcupine=.72, owl=.62).get(p, .55), f, **(dict(metadata__roam=70.0) if p == "tortoise" and flat(x, 90) < 7 else {}))
-                x = was + every * g.uniform(.75, 1.3)
+                x = was + every * 1.7 * g.uniform(.75, 1.3)
             x = a + g.uniform(60, 260)
             while x < b - 60:
                 if flat(x, 60) < 30 and free(x, 120): self.put(f"leafy_{g.choice(leafy)}", G, x, self.ground(x) + 7, g.uniform(.34, .56), g.random() < .5, self.mat("depth", wind=1.2)); taken.append((x, self.ground(x)))

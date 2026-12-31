@@ -15,7 +15,7 @@ void fragment() {
 	float n = texture(cloud, world * vec2(0.00055, 0.0013) + vec2(TIME * 0.006, 0.0)).r * 0.6 + texture(cloud, world * vec2(0.0013, 0.0027) - vec2(TIME * 0.009, 0.0)).r * 0.4;
 	float band = smoothstep(0.0, 0.45, UV.y) * (1.0 - smoothstep(0.62, 1.0, UV.y));
 	float side = smoothstep(0.0, 0.12, UV.x) * (1.0 - smoothstep(0.88, 1.0, UV.x));
-	float g = exp(-length(SCREEN_UV - sun_on_screen) * 2.0);
+	float g = exp(-length(SCREEN_UV - sun_on_screen) * 2.8);
 	vec3 lit = texture(light_map, SCREEN_UV).rgb * light_on;             // mist is where light can be seen
-	COLOR = vec4(mix(haze_away.rgb, haze_near_sun.rgb, 0.18 + 0.82 * g) + lit * 0.55, band * side * smoothstep(0.30, 0.78, n) * strength);
+	COLOR = vec4(mix(haze_away.rgb, haze_near_sun.rgb, 0.05 + 0.50 * g) + lit * 0.55, band * side * smoothstep(0.30, 0.78, n) * strength);
 }

@@ -59,7 +59,7 @@ def walk(c):
     return backdrop(c)
 
 bare = lambda c: c > 7600
-for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84, (.36, .52), -20), ("Far", .56, 820, "_mid", .60, (.62, .76), 40), ("Near", .26, 900, "", .27, (.92, 1.06), 60)):
+for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84, (.36, .52), -20), ("Far", .56, 820, "_mid", .60, (.62, .76), 40), ("Near", .26, 900, "", .15, (.92, 1.06), 60)):
     L, at, up = layer(name, d); D = dict(haze=haze, sink=1.0)
     for c in spread(-300, W + 400, step * (.62 if name == "Distance" else 1), step * .26):
         if abs(c - MAHUA_X) < 900 and name == "Near": continue
@@ -215,7 +215,7 @@ def push_along():
 
 push_along()
 R = S.R = random.Random(39); A0, A1 = CUT + 120, CUT + PUT + 60                       # its own luck: nothing else changes when this does
-for name, d, step, kind, haze, size, tall in (("Distance", .80, 860, "_far", .84, (.36, .52), 560), ("Far", .56, 760, "_mid", .60, (.62, .76), 900), ("Near", .26, 900, "", .27, (1.16, 1.28), 1500)):
+for name, d, step, kind, haze, size, tall in (("Distance", .80, 860, "_far", .84, (.36, .52), 560), ("Far", .56, 760, "_mid", .60, (.62, .76), 900), ("Near", .26, 900, "", .15, (1.16, 1.28), 1500)):
     at, up = (lambda c: c * (1 - d) + MID * d), 1000 + 310 * d * .55; D = dict(haze=haze, sink=1.0)
     tops = []
     for c in spread(A0, A1, step, step * .24):
@@ -259,7 +259,7 @@ for x, y in ((14330, 60), (14330, -100), (14990, -300), (15470, -410), (16100, -
 # ------------------------------------------------------------------ the hidden place: left of where everything begins (0.40)
 LAND.append([tuple(q) for q in WEST]); R = S.R = random.Random(40); A0, A1 = -5320, -260; flip = lambda: R.random() < .5
 HOUSE = -3420
-for name, d, step, kind, haze, size in (("Distance", .80, 620, "_far", .84, (.36, .52)), ("Far", .56, 820, "_mid", .60, (.62, .76)), ("Near", .26, 900, "", .27, (.92, 1.06))):
+for name, d, step, kind, haze, size in (("Distance", .80, 620, "_far", .84, (.36, .52)), ("Far", .56, 820, "_mid", .60, (.62, .76)), ("Near", .26, 900, "", .15, (.92, 1.06))):
     at, up = (lambda c: c * (1 - d) + MID * d), (lambda c: 1330 - (1330 - 1310) * d * .55)
     for c in spread(A0, A1, step, step * .24):
         if name == "Near" and abs(c - HOUSE) < 760: continue                          # light behind the house

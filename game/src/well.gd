@@ -3,9 +3,9 @@ extends "res://src/remembers.gd"
 ## Garden: there was water for one seedling only, so what stands today is a choice. Far side: a stone that time does not touch.
 ## Well: how high the water stood then. When all three lamps burn, the water is here again, now; and above it she needs all of it at once.
 
-const DAY := {near = Color("cfdcae"), away = Color("35604f"), shade = Color(0.82, 0.86, 0.86), sun = Vector2(0.62, 0.24), zoom = 0.76, lift = 0.0}
-const DEEP := {near = Color("93cdbf"), away = Color("1c4a50"), shade = Color(0.76, 0.84, 0.86), sun = Vector2(0.54, 0.14), zoom = 0.66, lift = -20.0}
-const SKY := {near = Color("f3dc9c"), away = Color("54786a"), shade = Color(0.92, 0.92, 0.88), sun = Vector2(0.68, 0.34), zoom = 0.66, lift = 10.0}
+const DAY := {near = Color("b0bc8c"), away = Color("1d3a34"), shade = Color(0.82, 0.86, 0.86), sun = Vector2(0.62, 0.24), zoom = 0.76, lift = 0.0}
+const DEEP := {near = Color("80b6a8"), away = Color("123238"), shade = Color(0.76, 0.84, 0.86), sun = Vector2(0.54, 0.14), zoom = 0.66, lift = -20.0}
+const SKY := {near = Color("dcc080"), away = Color("2f4a42"), shade = Color(0.92, 0.92, 0.88), sun = Vector2(0.68, 0.34), zoom = 0.66, lift = 10.0}
 const WAY: Array = [[4800, DAY], [5900, DEEP], [8800, DEEP], [9600, DAY]]
 const BEDS := {&"a": Vector2(2980, 900), &"b": Vector2(4560, 900), &"c": Vector2(7450, 960)}
 const BUDS := {&"west": Vector2(900, 20), &"well": Vector2(7450, 700), &"east": Vector2(12900, 640)}

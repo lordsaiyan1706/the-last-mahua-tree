@@ -9,5 +9,5 @@ void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
 void fragment() {
 	float n = texture(cloud, vec2((world.x - speed * TIME * 1.4) * 0.0010, world.y * 0.0085 + 0.03 * sin(world.x * 0.008 + TIME))).r;
 	float fade = smoothstep(0.0, 0.12, UV.x) * (1.0 - smoothstep(0.88, 1.0, UV.x)) * sin(UV.y * 3.1416);
-	COLOR = vec4(0.72, 1.0, 0.92, smoothstep(0.52, 0.76, n) * 0.62 * fade);
+	COLOR = vec4(0.72, 1.0, 0.92, smoothstep(0.54, 0.80, n) * 0.30 * fade);
 }

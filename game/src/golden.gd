@@ -3,8 +3,8 @@ extends ForestWorld
 ## Press V to compare with the first version (scenes/forest.tscn). The real chapter is scenes/chapter1.tscn.
 
 const POOLS: Array[Vector3] = [Vector3(640, 230, 1.0), Vector3(1240, 210, 0.95), Vector3(1840, 150, 0.7), Vector3(2560, 260, 1.0), Vector3(3240, 340, 1.0), Vector3(3790, 130, 0.5), Vector3(4730, 170, 0.35)]
-const GOLD := {near = Color("ffd27a"), away = Color("6b6230"), shade = Color(0.74, 0.74, 0.66), sun = Vector2(0.64, 0.30), zoom = 1.0, lift = 0.0}
-const OLD := {near = Color("ea8436"), away = Color("173a37"), shade = Color(0.66, 0.70, 0.68), sun = Vector2(0.52, 0.52), zoom = 0.70, lift = 0.0}
+const GOLD := {near = Color("e6b45c"), away = Color("3a4028"), shade = Color(0.74, 0.74, 0.66), sun = Vector2(0.64, 0.30), zoom = 1.0, lift = 0.0}
+const OLD := {near = Color("e08038"), away = Color("122a2a"), shade = Color(0.66, 0.70, 0.68), sun = Vector2(0.52, 0.52), zoom = 0.70, lift = 0.0}
 
 var bloom := 1.0
 var showcase := false                    # behind the title screen: no player, no keys, a drifting camera

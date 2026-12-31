@@ -1,6 +1,6 @@
 class_name Traveller
 extends CharacterBody2D
-## A first pass at movement, enough to judge the animation. Tuning is Milestone 4.
+## How she moves. Every force comes on and goes off along a curve, never at a switch (0.70): docs/characters/MOVING.md
 
 @export_group("Ground")
 @export var run_speed := 430.0
@@ -11,8 +11,9 @@ extends CharacterBody2D
 @export_group("Air")
 @export var jump_height := 250.0
 @export var time_to_top := 0.42
-@export var fall_multiplier := 1.55
-@export var air_control := 0.62
+@export var fall_multiplier := 1.95     # reached only once she is well over the top: as high, as long and as far as with the 1.55 it had from the top on
+@export var air_control := 0.84
+@export var air_drag := 0.42             # of the braking: letting go in the air, she keeps most of what she has
 @export var max_fall := 1150.0
 @export_group("Scarf")
 @export var glide_fall := 130.0
@@ -84,7 +85,7 @@ var _bend_time := 0.0
 const RIDE := 760.0
 const SADDLE := 104.0                   # how high she sits, px
 var lightness := 1.0                    # the forest carries her a little: up to 8 % faster
-const GATHER := 0.05                    # she sinks into her knees this long before she leaves the ground
+const GATHER := 0.034                    # she sinks into her knees this long before she leaves the ground
 var _gather := 0.0
 var _settle := 0.0                      # after a hard landing her legs need a moment
 var climbable: Area2D
@@ -97,6 +98,8 @@ var _hop := 0.0                         # carrying her over the top of a vine
 var _pushed := 0.0
 var _looks := 0.0                       # how long up or down has been held while she stands
 var _push_pace := 1.0
+var _leaned := 0.0                      # how long she has been pushing
+var _stone: PushStone                   # what her hands are on
 var _sprung := false                    # thrown up by a mushroom: letting go of jump must not cut it short
 
 @onready var puppet: TravellerPuppet = $Puppet
@@ -107,7 +110,19 @@ func _ready() -> void:
 	platform_floor_layers = 0                                                  # she is carried by hand, see _move
 
 
+var _was := Vector2.ZERO                # where she was one step of the physics ago
+
+
+## Where to draw her between two steps of the physics: on a screen faster than 60 pictures a second she would otherwise stand still in every other one.
+func between() -> Vector2:
+	if Engine.get_frames_per_second() < 66.0 or rope != null or bend != null or mounted: return position
+	var back := _was + Vector2(carry * get_physics_process_delta_time(), 0.0) - position
+	if back.length_squared() > 90.0 * 90.0: return position                    # put somewhere else
+	return position + back * (1.0 - Engine.get_physics_interpolation_fraction())
+
+
 func _physics_process(delta: float) -> void:
+	_was = position
 	var wish := lead if held else Input.get_axis(&"move_left", &"move_right")
 	var up := 0.0 if held else Input.get_axis(&"move_down", &"move_up")
 	_early = early_jump if Input.is_action_just_pressed(&"jump") and not held else maxf(0.0, _early - delta)
@@ -285,18 +300,22 @@ func _move(delta: float, wish: float, up: float) -> void:
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed
 	if not grounded: for w in gusts: goal += (w as Gust).force() * (1.0 if gliding else 0.45)
-	var rate := braking if absf(goal) < absf(velocity.x) or wish == 0.0 else acceleration
+	# quick off the mark, easing into her stride; letting go she loses most at once and rolls out the rest
+	var pace := clampf(absf(velocity.x) / run_speed, 0.0, 1.2)
+	var rate := acceleration * lerpf(1.60, 0.72, minf(pace, 1.0))
+	if absf(goal) < absf(velocity.x) or wish == 0.0: rate = braking * lerpf(0.55, 1.25, minf(pace, 1.0))
 	if goal * velocity.x < 0.0: rate = turning
+	var hold := 1.0 if grounded else (air_control if wish != 0.0 else air_drag)
 	if _flung > 0.0 and wish * velocity.x >= 0.0: rate = 0.0
 	_settle = maxf(0.0, _settle - delta)
 	if _settle > 0.0: rate *= 0.45
-	velocity.x = move_toward(velocity.x, goal, rate * (1.0 if grounded else air_control) * delta)
+	velocity.x = move_toward(velocity.x, goal, rate * hold * delta)
 
 	if velocity.y >= 0.0: _sprung = false
 	var gravity := 2.0 * jump_height / (time_to_top * time_to_top)
-	if velocity.y > 0.0: gravity *= fall_multiplier
+	if velocity.y > 0.0: gravity *= lerpf(0.62, fall_multiplier, smoothstep(0.0, 250.0, velocity.y)) if not grounded else fall_multiplier          # over the top she goes in a round, not over an edge
 	elif velocity.y < 0.0 and not Input.is_action_pressed(&"jump") and _hop <= 0.0 and not _sprung: gravity *= 2.6      # let go early: lower jump
-	elif absf(velocity.y) < 90.0 and not grounded: gravity *= 0.6                        # a breath at the top
+	elif not grounded: gravity *= lerpf(0.62, 1.0, smoothstep(0.0, 190.0, -velocity.y))      # a breath at the top
 	if gliding and not drafts.is_empty(): velocity.y = move_toward(velocity.y, -warm_air, 2400.0 * delta)
 	elif gliding and velocity.y > 0.0: velocity.y = move_toward(velocity.y, glide_fall, (gravity if velocity.y < glide_fall else 4200.0) * delta)
 	else: velocity.y = minf(velocity.y + gravity * delta, max_fall)
@@ -322,6 +341,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 		_flung = 0.0
 		gliding = false
 		puppet.leave_ground()
+		puppet.tumble()
 		leapt.emit()
 	if grounded: _air_jump = true
 
@@ -330,12 +350,14 @@ func _move(delta: float, wish: float, up: float) -> void:
 	var falling := velocity.y
 	if water != null and grounded: velocity.x = move_toward(velocity.x, velocity.x * 0.72, 900.0 * delta)          # wading
 	velocity.x += carry
+	_forgive(delta, wish, grounded)
 	move_and_slide()
 	if is_on_floor() and not grounded and falling > 60.0:
 		puppet.land(falling)
 		if falling > 900.0: _settle = 0.16
 		landed.emit(falling)
 	if is_on_floor() and wish != 0.0:
+		var touched := false
 		for i in get_slide_collision_count():
 			var hit := get_slide_collision(i)
 			var other := hit.get_collider()
@@ -344,11 +366,41 @@ func _move(delta: float, wish: float, up: float) -> void:
 				(other as PushStone).push(signf(wish) * PUSH_SPEED * _push_pace)
 				_pushed = 0.12
 				velocity.x = signf(wish) * PUSH_SPEED * _push_pace
+				_stone = other
+				touched = true
+		# it rolled a hair ahead of her hands: they are still on it. Without this it stood still in every other step
+		# (only once she has leaned on it for a moment: a bump does not move what has been put in its place)
+		_leaned = _leaned + delta if _pushed > 0.0 else 0.0
+		if not touched and _leaned > 0.45 and _pushed > 0.0 and _stone != null and is_instance_valid(_stone) and (_stone.position.x - position.x) * wish > 0.0: _stone.push(signf(wish) * PUSH_SPEED * _push_pace)
 	if climbable != null and _regrab <= 0.0 and up > 0.4 and interacting <= 0.0: _grab()
 	# standing still, up turns her to the forest behind and down to us. It changes nothing but where she looks
 	_looks = _looks + delta if is_on_floor() and wish == 0.0 and absf(up) > 0.5 and not held and not resting else 0.0
 	puppet.glance = (-90.0 if up > 0.0 else 90.0) if _looks > 0.22 else NAN
 	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
+
+
+const HEAD_ROOM := 30.0                 # so far a corner over her head may be in the way and she still slips by it
+const STEP_UP := 26.0                   # so much of a rim may be above her feet and she still gets over it
+
+
+## What a player would have done if they had seen it in time: past the corner of a ledge instead of against it with her head, and over a rim her toes have all but reached.
+func _forgive(delta: float, wish: float, grounded: bool) -> void:
+	if grounded or held or _hop > 0.0: return
+	if velocity.y < -120.0 and test_move(global_transform, Vector2(0.0, velocity.y * delta)):
+		for far in range(6, int(HEAD_ROOM) + 1, 6):
+			for way: float in ([signf(velocity.x), -signf(velocity.x)] if absf(velocity.x) > 1.0 else [1.0, -1.0]):
+				if way * wish < 0.0: continue                                         # never against where she wants to go
+				var aside := global_transform.translated(Vector2(way * far, 0.0))
+				if not test_move(global_transform, Vector2(way * far, 0.0)) and not test_move(aside, Vector2(0.0, velocity.y * delta)): position.x += way * far; return
+	if wish != 0.0 and velocity.y > -160.0 and velocity.y < 420.0 and velocity.x * wish >= 0.0 and test_move(global_transform, Vector2(wish * 8.0, 0.0)):
+		for high in range(6, int(STEP_UP) + 1, 5):
+			var over := global_transform.translated(Vector2(0.0, -high))
+			if test_move(global_transform, Vector2(0.0, -high)): return
+			if not test_move(over, Vector2(wish * 14.0, 0.0)):
+				position.y -= high
+				velocity.y = minf(velocity.y, 0.0)
+				velocity.x = wish * maxf(absf(velocity.x), 190.0)
+				return
 
 
 const PUSH_SPEED := 105.0

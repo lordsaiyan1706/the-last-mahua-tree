@@ -35,7 +35,8 @@ def mesa(k):
     a.c.restore()
     m = Art(w, h); xs = np.arange(150, w - 150, 12.0)
     for q, (kind, c, rr, g) in enumerate([("dot", W_, 4, 15), ("line", Y_, 4, 0), ("tooth", R_, 7, 24), ("dot", W_, 4, 15), ("dash", W_, 4, 22), ("diamond", O_, 7, 26), ("dash", W_, 4, 22)]): L = np.array([(x, y_at(x) + 40 + q * 22 + (60 if q > 3 else 0) + 5 * math.sin(x / 70)) for x in xs]); G_.row(m, L, kind, c, rr, g, q)
-    G_.lay(a, m, .9, .5, k, 8, .6); yy = np.arange(h)[:, None, None]; a.px[:] = (a.px * (1 - step(h - 220, h - 10, yy.astype(float)))).astype(np.uint8); return a, dict(foot=h - 60)
+    yy = np.arange(h)                       # far hills are only hills (0.70): the marks stay on what people made
+    yy = yy[:, None, None]; a.px[:] = (a.px * (1 - step(h - 220, h - 10, yy.astype(float)))).astype(np.uint8); return a, dict(foot=h - 60)
 
 
 def field(k):

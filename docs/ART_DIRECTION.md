@@ -15,6 +15,14 @@
 | Marks | rows of dots, dashes, lines, triangles and diamonds in the colours of Gond walls: [GOND_ART.md](GOND_ART.md) |
 | Not | plants that spring up round her; grey air; excessive glow |
 
+## Light and room (0.70, the lead's four pictures)
+1. **She** is seen first, then what can be used, then the forest. Her red is the strongest red in any picture.
+2. **Dark is the ground, light is the event.** Deep green and teal behind; amber on the upper edges of moss and bark; one or two shafts of sun, never a curtain of them.
+3. **Empty places are part of the picture.** A thing that adds nothing to mood, story or play is left out.
+4. **Far things are shapes**: one tone, soft, no detail. Detail belongs to the plane she walks on.
+5. **Paint is rare.** Gond marks are on great trees, bridges, thresholds, houses and story stones, so that they are noticed.
+6. Never a dark sheet over the picture: the paint itself is dark.
+
 ## Depth, from far to near
 Air, Hills (.90), Distance (.80: round trees), Far (.56: trees and stems), Near (.26: stems, crowns, thickets), the way she walks, then dark leaves against the lens. Each plane has less air over it than the one behind.
 

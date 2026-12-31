@@ -2,12 +2,12 @@ extends Chapter
 ## Chapter 2: The River's Memory. The same fading has reached the river. She learns to swim, wakes its stones,
 ## rides the flood they set free, and finds water that still remembers the Mahua in bloom.
 
-const MORNING := {near = Color("ffe0a0"), away = Color("4d6f62"), shade = Color(0.76, 0.80, 0.76), sun = Vector2(0.64, 0.28), zoom = 0.90, lift = 0.0}
-const GORGE := {near = Color("d9dca6"), away = Color("2f5a56"), shade = Color(0.70, 0.80, 0.78), sun = Vector2(0.56, 0.16), zoom = 0.86, lift = 0.0}
-const WELL := {near = Color("86b8a0"), away = Color("0f2c30"), shade = Color(0.66, 0.78, 0.78), sun = Vector2(0.50, 0.04), zoom = 0.90, lift = -40.0}
-const ASHEN := {near = Color("c9c2ac"), away = Color("4c5658"), shade = Color(0.76, 0.78, 0.80), sun = Vector2(0.60, 0.30), zoom = 0.78, lift = 0.0}
-const FLOOD := {near = Color("ffe6ae"), away = Color("3f7a70"), shade = Color(0.82, 0.88, 0.82), sun = Vector2(0.74, 0.28), zoom = 0.74, lift = -30.0}
-const EVENING := {near = Color("ffc47e"), away = Color("3b5a68"), shade = Color(0.80, 0.78, 0.78), sun = Vector2(0.66, 0.40), zoom = 0.80, lift = 0.0}
+const MORNING := {near = Color("e6b868"), away = Color("21423f"), shade = Color(0.76, 0.80, 0.76), sun = Vector2(0.64, 0.28), zoom = 0.90, lift = 0.0}
+const GORGE := {near = Color("b9b377"), away = Color("1a3e40"), shade = Color(0.70, 0.80, 0.78), sun = Vector2(0.56, 0.16), zoom = 0.86, lift = 0.0}
+const WELL := {near = Color("6fa58f"), away = Color("0b2226"), shade = Color(0.66, 0.78, 0.78), sun = Vector2(0.50, 0.04), zoom = 0.90, lift = -40.0}
+const ASHEN := {near = Color("9a978c"), away = Color("2a3336"), shade = Color(0.76, 0.78, 0.80), sun = Vector2(0.60, 0.30), zoom = 0.78, lift = 0.0}
+const FLOOD := {near = Color("e6bd74"), away = Color("20484a"), shade = Color(0.82, 0.88, 0.82), sun = Vector2(0.74, 0.28), zoom = 0.74, lift = -30.0}
+const EVENING := {near = Color("e8a55e"), away = Color("1d3442"), shade = Color(0.80, 0.78, 0.78), sun = Vector2(0.66, 0.40), zoom = 0.80, lift = 0.0}
 const WAY: Array = [[2900, MORNING], [3700, GORGE], [5500, GORGE], [6100, MORNING], [6800, MORNING], [7100, WELL], [7750, WELL], [8200, ASHEN], [11600, ASHEN], [12300, FLOOD], [18800, FLOOD], [20200, EVENING], [23100, EVENING]]
 const POOLS := [[420, 220, 1.0], [980, 180, 0.8], [2900, 200, 0.9], [5900, 220, 0.9], [6480, 170, 0.7], [8240, 200, 0.5], [11180, 200, 0.5], [23200, 260, 0.9]]
 const LOW_WELL := 1930.0
@@ -411,7 +411,7 @@ func _ride(delta: float) -> void:
 	if _in_river > 5.0: return _swept()
 	if traveller.position.x > LIP + 30.0 and riding:
 		riding = false
-		look_ahead = 130.0
+		look_ahead = 170.0
 		traveller.velocity.x = minf(traveller.velocity.x, 470.0)
 
 
@@ -450,7 +450,7 @@ func _calm_down() -> void:
 		for d: Sprite2D in $WellRoots.get_children(): d.modulate.a = 1.0; d.rotation = 0.0
 		_settle_well()
 	riding = false
-	look_ahead = 130.0
+	look_ahead = 170.0
 	_in_river = 0.0
 	_gone.clear()
 	_warned.clear()

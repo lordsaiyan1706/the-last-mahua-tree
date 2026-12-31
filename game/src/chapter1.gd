@@ -3,12 +3,12 @@ extends Chapter
 ## under the old roots, and up to the tree that has stopped flowering.
 ## Placement lives in the scene; this script only says what happens.
 
-const GOLD := {near = Color("ffd684"), away = Color("5c6c48"), shade = Color(0.76, 0.76, 0.68), sun = Vector2(0.64, 0.30), zoom = 0.92, lift = 0.0}
-const HIGH := {near = Color("ffe19a"), away = Color("6c8052"), shade = Color(0.80, 0.82, 0.72), sun = Vector2(0.60, 0.26), zoom = 0.80, lift = -60.0}
-const PALE := {near = Color("f0cf8c"), away = Color("56705c"), shade = Color(0.74, 0.76, 0.76), sun = Vector2(0.62, 0.28), zoom = 0.86, lift = 0.0}
-const DREAD := {near = Color("d8a468"), away = Color("3c4c48"), shade = Color(0.76, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.80, lift = 20.0}
-const OLD := {near = Color("f0923e"), away = Color("2a3a30"), shade = Color(0.68, 0.72, 0.70), sun = Vector2(0.52, 0.50), zoom = 0.78, lift = 0.0}
-const PALL := {near = Color("aeb09a"), away = Color("38483f"), shade = Color(0.60, 0.64, 0.66)}      # the first silence: the sun goes out of the grove
+const GOLD := {near = Color("e8b25c"), away = Color("22403a"), shade = Color(0.76, 0.76, 0.68), sun = Vector2(0.64, 0.30), zoom = 0.92, lift = 0.0}
+const HIGH := {near = Color("ecbd6a"), away = Color("284a40"), shade = Color(0.80, 0.82, 0.72), sun = Vector2(0.60, 0.26), zoom = 0.80, lift = -60.0}
+const PALE := {near = Color("d9ab62"), away = Color("23403c"), shade = Color(0.74, 0.76, 0.76), sun = Vector2(0.62, 0.28), zoom = 0.86, lift = 0.0}
+const DREAD := {near = Color("c8824a"), away = Color("1b2c30"), shade = Color(0.76, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.80, lift = 20.0}
+const OLD := {near = Color("e08038"), away = Color("1c2c2c"), shade = Color(0.68, 0.72, 0.70), sun = Vector2(0.52, 0.50), zoom = 0.78, lift = 0.0}
+const PALL := {near = Color("7f8c7c"), away = Color("1a2a2b"), shade = Color(0.60, 0.64, 0.66)}      # the first silence: the sun goes out of the grove
 const WAY: Array = [[2900, GOLD], [3300, HIGH], [3800, HIGH], [4300, GOLD], [5300, HIGH], [6900, HIGH], [7900, PALE], [9250, PALE], [9700, DREAD], [22068, DREAD], [23168, OLD], [24668, OLD], [25368, PALE], [27468, PALE]]
 const POOLS := [[520, 210, 1.0], [1450, 260, 1.0], [2660, 190, 0.9], [4300, 240, 1.0], [5240, 190, 1.0], [6060, 200, 0.8], [6900, 160, 0.6], [7560, 170, 0.6], [8330, 130, 0.4], [9500, 170, 0.5], [22728, 160, 0.4], [26788, 180, 0.6], [27768, 210, 0.6], [28808, 340, 0.8]]
 const CHASE_FROM := 9600.0               # the Fade comes when she passes here
@@ -193,7 +193,7 @@ func _chase() -> void:
 		_through_the_trees()
 		shake(clampf(1.0 - (traveller.position.x - fade.x) / 900.0, 0.0, 1.0) * 5.0 + 1.0, 0.4)
 	else:
-		look_ahead = 130.0
+		look_ahead = 170.0
 		if light_index == CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 22168.0:
 			fade.start()
 			shake(14.0, 1.4)

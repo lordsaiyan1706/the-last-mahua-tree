@@ -1,0 +1,19 @@
+# How she moves
+
+Aim: light enough to answer at once, heavy enough to belong to the ground. No force is switched on or off; each comes and goes along a curve.
+
+| | |
+|---|---|
+| Starting | strongest from standing, easing as she reaches her stride (`_move`, 1.60 to 0.72 of `acceleration`) |
+| Stopping | most of the speed at once, the last of it rolled out |
+| In the air | she steers almost as on the ground (0.84); letting go, she keeps most of her speed (0.42 of the braking) |
+| Top of a jump | gravity fades to 0.62 and comes back over 250 px/s, so the path is round. Height (261 px) and time in the air (0.78 s) are those of before: levels depend on them |
+| Before a jump | two steps of the physics (0.034 s) in her knees |
+| Second leap | one roll forward in 0.40 s, knees drawn up; it ends when she lands, glides or takes hold |
+| Lying into her way | forward as she rises, upright over the top, a little back as she comes down |
+| Corners | a corner up to 30 px over her head is slipped by; a rim up to 26 px above her feet is stepped over. Never against the way she wants to go |
+| Fast screens | above 66 pictures a second she is drawn between two steps of the physics (`between`), and the camera with her |
+
+**Camera** (`world.gd`): lead 170 px on a spring; 150 px down in a long fall, 90 px up in a great throw; after 3.5 s of standing it opens by 5 %.
+
+Checked by `game/tests/flow.gd`. How she swings: [SWINGING.md](SWINGING.md). How she turns: [TURNING.md](TURNING.md).

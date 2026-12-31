@@ -15,7 +15,7 @@ var west := 0.0                          # how far left the picture may go
 var ceiling := -200.0                   # highest the camera's top edge may go
 var floor_line := 1790.0                # lowest its bottom edge may go
 var follow := 5.0
-var look_ahead := 130.0
+var look_ahead := 170.0
 var player_zoom := 1.08
 var sunlight := 1.0                     # 0..1, dims shafts of light on her
 
@@ -61,6 +61,9 @@ var place: Place = Place.new()            # what this place does to the ear, the
 @onready var dot: Texture2D = ($Pollen as CPUParticles2D).texture
 
 
+var edge = preload("res://src/lens_leaves.gd").new()      # dark leaves at the edges of the picture
+
+
 func open_world() -> void:
 	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_ray.exclude = [traveller.get_rid()]
@@ -81,6 +84,9 @@ func open_world() -> void:
 	add_child(place)
 	light.world = self
 	add_child(light)
+	if not still:
+		edge.world = self
+		add_child(edge)
 	small.world = self
 	add_child(small)
 	move_child(small, traveller.get_index())
@@ -364,8 +370,11 @@ func _light_the_traveller(here: Dictionary) -> void:
 	var x := traveller.position.x
 	var sun := sun_at(x) * sunlight
 	var c: Color = (here.shade as Color).lerp(SUNLIT, sun)
-	var edge := (here.near as Color).lerp(Color.WHITE, 0.12)
-	edge.a = 0.80 + 0.20 * sun
+	# she is what the eye looks for: however dark the place, her colours stay hers (0.70)
+	var bright := maxf(c.r, maxf(c.g, c.b))
+	if bright < 1.0: c = Color(c.r / bright, c.g / bright, c.b / bright).lerp(c, 0.35)
+	var edge := (here.near as Color).lerp(Color("ffe6b4"), 0.42)
+	edge.a = 0.92 + 0.08 * sun
 	var way := Vector2(0.55, -0.83)
 	for lamp in lamps:
 		for s: Sprite2D in lamp.sprites: s.modulate.a = float(s.get_meta(&"full")) * lamp.power
@@ -379,16 +388,17 @@ func _light_the_traveller(here: Dictionary) -> void:
 	pale.a = 0.26
 	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / 1.12      # near a lamp she warms, and never burns out
 	traveller.puppet.light(Color(c.r / most, c.g / most, c.b / most), edge, pale, way)
-	_halo.position = traveller.position + Vector2(0, -110)
-	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.13)
+	_halo.position = traveller.between() + Vector2(0, -110)
+	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.17)
 	# contact: one soft shadow for the body, a darker one under each foot
 	var ground := ground_height(x)
 	var up := clampf((ground - traveller.position.y) / 300.0, 0.0, 1.0)
 	var rise := ground_height(x + 20.0) - ground_height(x - 20.0)
 	var slope := atan2(rise, 40.0) if absf(rise) < 60.0 else 0.0
+	x = traveller.between().x
 	_shadow.position = Vector2(x - 12.0 - 26.0 * up, ground + 6.0)
 	_shadow.rotation = slope
-	_shadow.modulate.a = (0.40 + 0.34 * sun) * (1.0 - up) * (0.0 if traveller.climbing or traveller.swimming else 1.0)
+	_shadow.modulate.a = (0.62 + 0.26 * sun) * (1.0 - up) * (0.0 if traveller.climbing or traveller.swimming else 1.0)
 	_shadow.scale = Vector2(74, 15) / 32.0 * (1.0 + up * 0.5)
 	for i in 2:
 		var f := traveller.puppet.foot_world[i]
@@ -429,6 +439,8 @@ func move_camera(delta: float) -> void:
 		_dip.y += (-_dip.x * 210.0 - _dip.y * 19.0) * step
 		_dip.x += _dip.y * step
 	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake + Vector2(0.0, _dip.x)
+	var she := traveller.between()
+	traveller.puppet.apart(she - traveller.position)
 	_thump.z += delta
 	RenderingServer.global_shader_parameter_set(&"thump", _thump)
 	_kick_up(delta)
@@ -437,11 +449,22 @@ func move_camera(delta: float) -> void:
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
-	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom * _opens if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
 	if still: return
-	_ahead = lerpf(_ahead, traveller.facing * look_ahead * clampf(absf(traveller.velocity.x) / 300.0, 0.25, 1.0), 1.0 - exp(-1.8 * delta))
+	# the picture goes before her: a heavy thing on a spring, so it neither starts nor turns with a jerk
+	var goes := traveller.facing * look_ahead * lerpf(0.22, 1.0, smoothstep(60.0, 400.0, absf(traveller.velocity.x)))
+	var fell := smoothstep(560.0, 1050.0, traveller.velocity.y) if not traveller.is_on_floor() else 0.0          # falling far: where to; thrown high: how far up
+	var rose := smoothstep(760.0, 1500.0, -traveller.velocity.y) if not traveller.is_on_floor() else 0.0
+	for i in 2:
+		_ahead_pace += ((goes - _ahead) * 13.0 - _ahead_pace * 6.4) * step
+		_ahead += _ahead_pace * step
+		_over.y += ((fell * 150.0 - rose * 90.0 - _over.x) * 20.0 - _over.y * 9.0) * step
+		_over.x += _over.y * step
+	# standing a while, she and we look about: the picture opens slowly on where she is
+	_stood = _stood + delta if absf(traveller.velocity.x) < 12.0 and traveller.is_on_floor() and not traveller.held and focus == Vector2.INF and not calm_eye else 0.0
+	_opens = lerpf(_opens, 0.945 if _stood > 3.5 else 1.0, 1.0 - exp(-(0.35 if _stood > 3.5 else 1.5) * delta))
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
-	var y := traveller.position.y
+	var y := she.y
 	Sound.under_water = traveller.head_under
 	Sound.ear = camera.position
 	Sound.ear_wide = get_viewport_rect().size.x * 0.5 / camera.zoom.x
@@ -488,12 +511,16 @@ func _look_forward(delta: float) -> void:
 	_fore_zoom = lerpf(_fore_zoom, float(COMING[_coming][1]) if on else 1.0, calm)
 
 
+var _ahead_pace := 0.0
+var _over := Vector2.ZERO               # down with a long fall, up with a great throw: px, and px a second
+var _stood := 0.0
+var _opens := 1.0
 var calm_eye := false                    # where a chapter frames everything itself
 
 
 func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
-	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore
+	var p := focus if focus != Vector2.INF else Vector2(traveller.between().x + _ahead, _height + _over.x - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore
 	return Vector2(clampf(p.x, west + half.x, maxf(west + half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
 
 

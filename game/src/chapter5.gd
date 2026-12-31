@@ -2,11 +2,11 @@ extends "res://src/remembers.gd"
 ## Chapter 5: The Lost Patterns. An old settlement the forest has taken. She learns to remember: for a few breaths the place is what it was.
 ## Bridges are whole, the tank is full, a sapling can be tended. What she changes then is different now. And the Watcher walks in both, now with light in its eye and then with darkness.
 
-const COLD := {near = Color("b9d8b4"), away = Color("2c5a58"), shade = Color(0.78, 0.84, 0.88), sun = Vector2(0.60, 0.24), zoom = 0.84, lift = 0.0}
-const TANK := {near = Color("8fd0c0"), away = Color("1c4c58"), shade = Color(0.74, 0.82, 0.86), sun = Vector2(0.56, 0.14), zoom = 0.72, lift = -40.0}
-const HIGH := {near = Color("e8d79c"), away = Color("4c6e5c"), shade = Color(0.82, 0.86, 0.88), sun = Vector2(0.66, 0.30), zoom = 0.68, lift = 0.0}
-const WATCHED := {near = Color("8cc4b4"), away = Color("173c4c"), shade = Color(0.70, 0.78, 0.84), sun = Vector2(0.44, 0.20), zoom = 0.70, lift = 40.0}
-const DREAD := {near = Color("d88a62"), away = Color("2e2438"), shade = Color(0.80, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.72, lift = 20.0}
+const COLD := {near = Color("9cc0a0"), away = Color("1b3c3e"), shade = Color(0.78, 0.84, 0.88), sun = Vector2(0.60, 0.24), zoom = 0.84, lift = 0.0}
+const TANK := {near = Color("7cbcae"), away = Color("143840"), shade = Color(0.74, 0.82, 0.86), sun = Vector2(0.56, 0.14), zoom = 0.72, lift = -40.0}
+const HIGH := {near = Color("d4bf84"), away = Color("2c463e"), shade = Color(0.82, 0.86, 0.88), sun = Vector2(0.66, 0.30), zoom = 0.68, lift = 0.0}
+const WATCHED := {near = Color("78b0a0"), away = Color("102c38"), shade = Color(0.70, 0.78, 0.84), sun = Vector2(0.44, 0.20), zoom = 0.70, lift = 40.0}
+const DREAD := {near = Color("c87c56"), away = Color("221c2c"), shade = Color(0.80, 0.76, 0.78), sun = Vector2(0.80, 0.34), zoom = 0.72, lift = 20.0}
 const WAY: Array = [[4300, COLD], [5200, TANK], [6000, TANK], [6500, COLD], [7300, HIGH], [10700, HIGH], [11600, WATCHED], [19900, WATCHED], [20800, COLD], [22420, COLD], [23120, DREAD], [26820, DREAD], [27720, COLD], [29920, COLD]]
 const WET := 730.0
 const DRY := 1245.0
@@ -386,7 +386,7 @@ func _chase() -> void:
 		look_ahead = 330.0
 		shake(clampf(1.0 - (traveller.position.x - fade.x) / 900.0, 0.0, 1.0) * 5.0 + 1.0, 0.4)
 	else:
-		look_ahead = 130.0
+		look_ahead = 170.0
 		if light_index == CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 26920.0: fade.start(); shake(14.0, 1.4)
 
 

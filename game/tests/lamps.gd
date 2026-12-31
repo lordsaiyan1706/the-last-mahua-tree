@@ -439,6 +439,8 @@ func _stream() -> void:
 		if she.position.y > q.y + 30.0: await check(false, "onto the root at %d" % q.x)
 	await check(true, "over the stream, from root to root in the lamp's light")
 	await run(9900, [], 1.0)
+	await until(func() -> bool: return lamp.position.y < 330.0, 20.0)          # the last root brings the lamp up, and is the step to the bank
+	if she.position.x < 10000.0: await hop(10112)
 	await hop(10380)
 	await check(she.position.x > 9930.0 and she.position.y < 260.0, "the far bank")
 	await until(func() -> bool: return lift("LiftD").up >= 1.0, 12.0)

@@ -110,7 +110,7 @@ func frame(delta: float, here: Dictionary) -> void:
 	var seen := world.get_viewport_rect().size
 	_view.canvas_transform = Transform2D().scaled(Vector2(SIZE) / seen) * world.get_viewport().canvas_transform
 	for p: Dictionary in world.pools:
-		if p.power > 0.02: shine(Vector2(p.x + 20.0, p.y - 40.0), p.half * 1.5, SUN * (0.34 * p.power * world.sunlight), 0.72)
+		if p.power > 0.02: shine(Vector2(p.x + 20.0, p.y - 40.0), p.half * 1.5, SUN * (0.52 * p.power * world.sunlight), 0.72)
 	for i in world.lamps.size():
 		var l: Dictionary = world.lamps[i]
 		if l.power <= 0.02: continue
@@ -124,7 +124,7 @@ func frame(delta: float, here: Dictionary) -> void:
 	var most := maxf(0.05, maxf(air.r, maxf(air.g, air.b)))
 	var hue: Color = (_place[0] as Color).lerp(Color(air.r / most, air.g / most, air.b / most) * 0.55, 0.22)
 	# where there is little light already the shadows stay open: a storm on a telephone in the sun has to be seen
-	var day := smoothstep(0.38, 0.80, (here.near as Color).get_luminance())
+	var day := smoothstep(0.26, 0.62, (here.near as Color).get_luminance())
 	RenderingServer.global_shader_parameter_set(&"dusk", Color(hue.r, hue.g, hue.b, float(_place[1]) * lerpf(0.56, 1.0, day)))
 	if _lens == null: return
 	var y: float = (world.get_viewport().canvas_transform * Vector2(0.0, maxf(world._height, world.traveller.position.y - 240.0))).y / seen.y

@@ -10,6 +10,7 @@ import os, sys, json
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gond as G_
+HONOURED = None                                         # where the earth is painted: great trees, thresholds, places of the story. None: only where a road begins and ends
 AIR = "forest"                                         # which colours lie in the earth (gond.EARTH)
 from painterly import *
 import kit
@@ -35,6 +36,7 @@ LAND = [
     [(19320, 566, 1), (19560, 570), (19980, 640), (20400, 716), (20860, 744), (21400, 730), (21700, 724), (22100, 732), (22600, 752), (23300, 760)],
 ]
 LAND = [[(q[0] + PUT, *q[1:]) if q[0] > 14500 else q for q in line] for line in LAND]
+HONOURED = ((900, 1750), (6900, 7650), (17350 + PUT, 18250 + PUT), (MAHUA_X - 900, MAHUA_X + 700)) if __name__ == "__main__" else None
 # Settings another chapter may change before painting its own ground
 ROCKS = []                                       # free-standing rock: (top edge left to right, underside right to left)
 BOTTOM, DEEPEST = 2300, 2140
@@ -188,7 +190,7 @@ def ground(i, y0, y1):
             E.root([(x, ys[0] + 26), (x + n * .3, ys[1] + dep * .4 + 14), (x + n * .65, ys[2] + dep), (x + n, ys[3] + dep * 1.5 + 60)], [24 * q, 52 * q, 44 * q, 12], 60 + int(z), BARK if z % 3 else BARK_GREY)
     a = E.brushed()
     if abs((i + .5) * TILE - MAHUA_X) < 1900: a = ornament(a, x0, y0)
-    else: G_.earth(a, x0, y0, [top_line(k) for k in range(len(LAND))], AIR, sum(map(ord, AIR)))
+    else: G_.earth(a, x0, y0, [top_line(k) for k in range(len(LAND))], AIR, sum(map(ord, AIR)), HONOURED if HONOURED is not None else ((LAND[0][0][0] + 260, LAND[0][0][0] + 860), (LAND[-1][-1][0] - 1000, LAND[-1][-1][0] - 300)))
     X = np.arange(w) + x0
     life = np.array([life_at(x) for x in X[::16]]).repeat(16)[:w]
     px = a.px[..., :3].astype(np.float32); grey = px @ np.array([.3, .55, .15]); dry = np.dstack([grey * 1.10, grey * .98, grey * .74])

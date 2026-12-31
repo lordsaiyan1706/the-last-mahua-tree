@@ -14,8 +14,10 @@ float bars(float x) {
 void fragment() {
 	float x = (UV.x + UV.y * slant) * count * 3.0;
 	float s = bars(x + TIME * 0.035) * 0.65 + bars(x * 1.7 - TIME * 0.05 + 3.0) * 0.35;
-	float beam = smoothstep(0.0, 0.62, s);
+	// they fall in one or two places and nowhere else: light that is everywhere is not seen
+	float where = smoothstep(0.35, 0.95, sin((UV.x + UV.y * slant) * 9.4 + seed * 1.7));
+	float beam = smoothstep(-0.10, 0.62, s) * where;
 	float fall = smoothstep(0.0, 0.16, UV.y) * (1.0 - smoothstep(0.35, 1.0, UV.y));
 	float side = smoothstep(0.0, 0.22, UV.x) * (1.0 - smoothstep(0.78, 1.0, UV.x));
-	COLOR = vec4(haze_near_sun.rgb, beam * fall * side * strength * 0.8);
+	COLOR = vec4(haze_near_sun.rgb, beam * fall * side * strength * 0.95);
 }
