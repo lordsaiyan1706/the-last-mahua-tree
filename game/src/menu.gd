@@ -305,7 +305,7 @@ func times() -> Array:
 
 func controls() -> Array:
 	if Controls.touch: return [["Controls"], ["Left thumb     lean to walk and run, up to climb"], ["A     jump. Hold it in the air to glide"], ["X     touch, when there is something to touch"], ["B     strike. Hold and let go: Bloom"], ["RB     rush through danger"], ["Y     send your light, or remember"], ["Back", back]]
-	return [["Controls"], ["Move     A  D   or arrows"], ["Jump, glide     Space, and hold it in the air"], ["Climb, swim     W  S"], ["Touch     E"], ["Bamboo     hold W, let it bow, Space"], ["Strike     J   or left mouse. Hold and let go: Bloom"], ["River's Way     K   or right mouse"], ["Send your light, remember     B"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
+	return [["Controls"], ["Move     A  D   or arrows"], ["Jump, glide     Space, and hold it in the air"], ["Climb, swim     W  S"], ["Touch     E"], ["Bamboo     hold W, let it bow, Space"], ["Strike     J   or left mouse. Hold and let go: Bloom"], ["River's Way     K   or right mouse"], ["Send your light, remember     B"], ["Walk slowly     Shift"], ["Look round     W  S,  standing still"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
 
 
 ## Asks once before something that cannot be undone.

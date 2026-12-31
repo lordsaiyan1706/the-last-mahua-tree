@@ -1,5 +1,7 @@
 # The Traveller: design specification
 
+> **She turns, 31 Dec 2026** ([TURNING.md](TURNING.md)): the same girl painted from before, behind and between. The staff no longer changes hands.
+>
 > **Fifth painting, 28 Dec 2026: the concept is in the game**, asked for by the lead. [The concept](HEROINE_CONCEPT.md)'s head, bun, tie and basket at half size; body, limbs, shawl and staff repainted with the same brushes (`heroine.py`, `wanderer.py`). Joints, movement and size are unchanged. All eight expressions are painted.
 
 

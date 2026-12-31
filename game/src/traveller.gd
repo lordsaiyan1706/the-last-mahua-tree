@@ -95,6 +95,7 @@ var _early := 0.0
 var _regrab := 0.0
 var _hop := 0.0                         # carrying her over the top of a vine
 var _pushed := 0.0
+var _looks := 0.0                       # how long up or down has been held while she stands
 var _push_pace := 1.0
 var _sprung := false                    # thrown up by a mushroom: letting go of jump must not cut it short
 
@@ -343,6 +344,9 @@ func _move(delta: float, wish: float, up: float) -> void:
 				_pushed = 0.12
 				velocity.x = signf(wish) * PUSH_SPEED * _push_pace
 	if climbable != null and _regrab <= 0.0 and up > 0.4 and interacting <= 0.0: _grab()
+	# standing still, up turns her to the forest behind and down to us. It changes nothing but where she looks
+	_looks = _looks + delta if is_on_floor() and wish == 0.0 and absf(up) > 0.5 and not held and not resting else 0.0
+	puppet.glance = (-90.0 if up > 0.0 else 90.0) if _looks > 0.22 else NAN
 	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
 
 

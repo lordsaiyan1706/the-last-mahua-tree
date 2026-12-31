@@ -8,6 +8,10 @@ extends Node2D
 ## Everything inside is in the drawing's own pixels (6 of them make 1 world pixel), with the
 ## bind pose, joints and part positions read from traveller_parts.json. Angles are radians,
 ## positive clockwise. Poses are plain arrays, so states blend by weighted average.
+##
+## She turns (docs/characters/TURNING.md). A pose is made as if seen from the side; then every joint is carried round her upright axis to where it is seen from
+## before, behind or between, and each part that is not round takes the painting made for that side. Yaw, in degrees: 0 facing right, 90 facing us, 180 facing
+## left, 270 (or -90) her back to us. Her head goes first, then her chest, then her hips. "near" in the names of parts and poses is her right side, "far" her left.
 
 const UNIT := 1.0 / 6.0
 const FOOT := Vector2(668.0, 1492.0)          # point of the drawing that sits on the node's origin
@@ -54,7 +58,6 @@ signal footstep(foot: int, strength: float)
 var _atlas: Texture2D
 var _joints := {}
 var _sprites: Array[Dictionary] = []
-var _faces := {}
 var _stowed: Array[Sprite2D] = []
 var _held: Array[Sprite2D] = []
 var _edges: Array[Sprite2D] = []
@@ -66,7 +69,22 @@ var _rates := {}                              # speed of change of each weight: 
 var _pose := PackedFloat32Array()
 var _time := 0.0
 var _facing := 1.0
-var _turn := 1.0
+## Where a scene or the player wants her to look, seen from the way she faces: 0 along it, 90 to us, -90 into the picture. NAN: as she likes.
+var glance := NAN
+const AXIS := 668.0
+const TILT := 0.10                            # we look down on her a little: what is nearer to us stands lower
+const HEADS: Array[int] = [0, 30, 60, 90, -30, -60, -90]
+const BODIES: Array[int] = [0, 45, 90, -45, -90]
+const DUSK := Color(0.66, 0.61, 0.66)         # the limbs on her far side
+var _yaw: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]        # head, chest, hips: degrees, and degrees a second
+var _views := {}                              # part/layer/view/face: [texture, place]
+var _seen := {}                               # part: the view it shows
+var _order := ""
+var _changing := true
+var _atlas_image: Image
+var _side_h := 1.0                            # does head, chest, hips face right (1) or left (-1)?
+var _side_c := 1.0
+var _side_p := 1.0
 var _accel := 0.0
 var _last_velocity := Vector2.ZERO
 var _climb_phase := 0.0
@@ -120,20 +138,18 @@ func _ready() -> void:
 
 func _build(data: Dictionary) -> void:
 	var scale_up: float = 1.0 / float(data.scale)
-	var by_layer := {}
-	for p: Dictionary in data.parts:
-		by_layer.get_or_add(p.layer, []).append(p)
-	for p: Dictionary in by_layer.outline:                         # every ivory edge first
-		_add(p, scale_up)
-		if p.name == "staff": _add(p, scale_up, true)
-	for group: Array in data.groups:
-		if group[0] == "basket":                                   # the stowed staff rides between back and basket
-			for p: Dictionary in by_layer.fill:
-				if p.name == "staff": _add(p, scale_up, true)
-		for layer: String in ["ink", "fill"]:
-			for part_name: String in group:
-				for p: Dictionary in by_layer[layer]:
-					if p.name == part_name: _add(p, scale_up)
+	for p: Dictionary in data.parts: _add(p, scale_up)
+	for s: Dictionary in _sprites.duplicate():                        # what changes with the view keeps its last painting over the new one for two frames, going. Not her head: two pairs of eyes are worse than a clean step
+		if s.layer != "fill" or not s.name in [&"torso", &"skirt", &"wrap"]: continue
+		var g := s.duplicate()
+		g.node = (s.node as Sprite2D).duplicate()
+		(g.node as Sprite2D).hide()
+		g.ghost = true
+		add_child(g.node)
+		_sprites.append(g)
+		s.under = g
+	_atlas_image = null
+	_arrange()
 
 
 ## Her picture, and only the one these parts were cut from. After an update Godot may still hold an older copy of it:
@@ -150,9 +166,8 @@ static func _matching(data: Dictionary) -> Texture2D:
 
 func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 	var region := Rect2(p.rect[0], p.rect[1], p.rect[2], p.rect[3])
-	var texture := AtlasTexture.new()
-	texture.atlas = _atlas
-	texture.region = region
+	var texture: Texture2D
+	var at := Vector2(p.at[0], p.at[1])
 	if p.name == "scarf":
 		var line := Line2D.new()
 		line.texture = _strip(region)
@@ -163,9 +178,20 @@ func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 		add_child(line)
 		_scarf_lines.append(line)
 		return
-	if p.has("face"):
-		_faces[StringName(p.face)] = texture
-		if p.face != "neutral": return
+	if p.name == "skirt":                          # room for the hem to swing: the shader reads outside the picture and must not hit a neighbour in the atlas
+		texture = _padded(region, 36)
+		at -= Vector2(36.0, 36.0) * scale_up
+	else:
+		texture = AtlasTexture.new()
+		texture.atlas = _atlas
+		texture.region = region
+	var view: int = int(p.get("view", 0))
+	var names: Array = ["foot_near", "foot_far"] if p.name == "foot" else [p.name]
+	for n: String in names:
+		var shift := Vector2(46.0, 0.0) if n == "foot_far" and p.name == "foot" else Vector2.ZERO
+		_views["%s/%s/%d/%s" % [n, p.layer, view, p.get("face", "")]] = [texture, at + shift]
+		if view != 0: _seen[StringName(n)] = 0
+	if view != 0 or p.has("face") and p.face != "neutral": return
 	var s := Sprite2D.new()
 	s.name = "%s_%s%s" % [p.name, p.layer, "_stowed" if stowed else ""]
 	s.texture = texture
@@ -176,19 +202,19 @@ func _add(p: Dictionary, scale_up: float, stowed := false) -> void:
 		if _skirt_material == null:
 			_skirt_material = ShaderMaterial.new()
 			_skirt_material.shader = CLOTH
-		# room for the hem to swing: the shader reads outside the picture and must not hit a neighbour in the atlas
-		s.texture = _padded(region, 36)
 		s.material = _skirt_material
-		p = p.duplicate()
-		p.at = [p.at[0] - 36.0 * scale_up, p.at[1] - 36.0 * scale_up]
 	elif p.layer == "outline":
 		if _rim == null:
 			_rim = ShaderMaterial.new()
 			_rim.shader = RIM
 		s.material = _rim
 		_edges.append(s)
-	_sprites.append({node = s, name = StringName(p.name), at = Vector2(p.at[0], p.at[1]), scale = scale_up, face = p.has("face"), stowed = stowed})
-	if p.name == "staff": (_stowed if stowed else _held).append(s)
+	_sprites.append({node = s, name = StringName(p.name), layer = p.layer, at = at, scale = scale_up, face = p.has("face"), stowed = stowed, ghost = false, under = null, fresh = 1.0, view = 0, shade = -1.0,
+		of = 0 if p.name in ["head", "bun"] else (2 if p.name == "skirt" or p.name.begins_with("thigh") or p.name.begins_with("shin") or p.name.begins_with("foot") else 1),          # turns with her head, chest or hips
+		limb = 0.0 if p.layer != "fill" or p.name == "staff" or not (p.name.ends_with("_near") or p.name.ends_with("_far")) else (1.0 if p.name.ends_with("_far") else -1.0)})
+	if p.name == "staff":
+		(_stowed if stowed else _held).append(s)
+		if not stowed: _add(p, scale_up, true)
 
 
 func _strip(region: Rect2) -> Texture2D:
@@ -196,10 +222,12 @@ func _strip(region: Rect2) -> Texture2D:
 
 
 func _padded(region: Rect2, margin: int) -> Texture2D:
-	var source := _atlas.get_image()
-	if source.is_compressed(): source.decompress()
-	source.convert(Image.FORMAT_RGBA8)
-	source.clear_mipmaps()
+	if _atlas_image == null:
+		_atlas_image = _atlas.get_image()
+		if _atlas_image.is_compressed(): _atlas_image.decompress()
+		_atlas_image.convert(Image.FORMAT_RGBA8)
+		_atlas_image.clear_mipmaps()
+	var source := _atlas_image
 	var image := Image.create_empty(int(region.size.x) + margin * 2, int(region.size.y) + margin * 2, false, Image.FORMAT_RGBA8)
 	image.blit_rect(source, Rect2i(region), Vector2i(margin, margin))
 	image.generate_mipmaps()
@@ -213,7 +241,7 @@ func _padded(region: Rect2, margin: int) -> Texture2D:
 func light(colour: Color, sun: Color, shade: Color, way: Vector2) -> void:
 	modulate = Color(colour, 1.0)
 	for s in _edges:
-		var local := way.rotated(-s.rotation) if _turn > 0.0 else (way * Vector2(-1, 1)).rotated(-s.rotation)
+		var local := s.transform.affine_inverse().basis_xform(way).normalized() * way.length()
 		s.set_instance_shader_parameter(&"sun_edge", sun)
 		s.set_instance_shader_parameter(&"shade_edge", shade)
 		s.set_instance_shader_parameter(&"sun_way", local)
@@ -337,7 +365,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_shift = shift
 
 	_facing = signf(facing) if facing != 0.0 else _facing
-	_turn = move_toward(_turn, _facing, delta / 0.11)           # a paper turn: narrows, flips, opens
+	_look_about(delta, speed, grounded, action)
 	_expression(delta, velocity, grounded, action, speed)
 	_apply(delta)
 	_steps(before, grounded and _weights[&"move"] > 0.5, speed)
@@ -437,6 +465,179 @@ func _spring(s: Vector2, target: float, stiffness: float, damping: float, delta:
 	return s
 
 
+# ------------------------------------------------------------------ turning
+
+## Which way her head, chest and hips want to go, and how fast they get there.
+func _look_about(delta: float, speed: float, grounded: bool, action: StringName) -> void:
+	var calm := grounded and action == &"" and speed < 12.0 and _strike_time > 0.6
+	_stood = _stood + delta if calm else 0.0
+	var h := 0.0
+	var c := 0.0
+	var p := 0.0
+	if action == &"interact": h = -36.0; c = -29.0; p = -28.0            # what she reaches for stands behind the path
+	elif calm:
+		if not is_nan(glance): h = glance; c = glance * 0.95; p = glance * 0.86
+		elif feeling == &"wonder": h = -44.0; c = -34.0; p = -24.0       # it is out there in the picture: she turns to it, and we look with her
+		elif feeling != &"afraid" and _stood > 0.9:                       # at ease she stands half turned to us
+			h = 32.0 if absf(_gaze) < 0.05 else 14.0
+			c = 28.0
+			p = 25.0
+			var t := fmod(_still - 5.0, 15.0) if _still > 5.0 else -1.0
+			if t >= 0.0 and t < 3.0: h = 90.0 if t > 0.5 and t < 1.7 else (-24.0 if t >= 1.7 else h)          # a long look around, at us too
+			elif t > 5.8 and t < 9.0: h = 90.0; c = 88.0; p = 84.0        # and the stretch is for whoever is watching
+	var quick := lerpf(12.5, 21.0, smoothstep(30.0, 260.0, speed)) if grounded else 19.0
+	if _strike_time < 0.4 or action in [&"climb", &"push", &"ride"]: quick = 30.0
+	var goals: Array[float] = [h, c, p]
+	var pace: Array[float] = [1.28, 1.0, 0.86]
+	for i in 3:
+		var goal := goals[i] if _facing > 0.0 else 180.0 - goals[i]
+		var way := wrapf(goal - _yaw[i].x, -180.0, 180.0)
+		if absf(goal - _yaw[i].x) < 250.0 and absf(way) > 168.0: way = goal - _yaw[i].x          # right about: she shows us her face, not her back
+		var w := quick * pace[i]
+		_yaw[i] = _spring(_yaw[i], _yaw[i].x + way, w * w, w * 2.0, delta)
+	_yaw[0].x = clampf(_yaw[0].x, _yaw[1].x - 78.0, _yaw[1].x + 78.0)
+	if _yaw[1].x < -135.0 or _yaw[1].x > 315.0:
+		var round_ := 360.0 if _yaw[1].x < 0.0 else -360.0
+		for i in 3: _yaw[i].x += round_
+	# on her feet she does not turn like a plate: one foot is set round after the other
+	if grounded and action == &"":
+		var a := deg_to_rad(_yaw[2].x)
+		var much: float = clampf(absf(_yaw[2].y) / 420.0, 0.0, 1.0) * float(_weights[&"idle"])
+		_pose[FOOT_NY] -= 46.0 * maxf(0.0, sin(a * 2.0)) * much
+		_pose[FOOT_FY] -= 46.0 * maxf(0.0, -sin(a * 2.0)) * much
+		_pose[DROP] += 15.0 * absf(sin(a)) * clampf(absf(_yaw[2].y) / 420.0, 0.0, 1.0)
+
+
+var _stood := 0.0
+
+
+## At once, for a new place: no turning seen.
+func _face_now() -> void:
+	for i in 3: _yaw[i] = Vector2(0.0 if _facing > 0.0 else 180.0, 0.0)
+
+
+## A yaw as the paintings know it, -90..90: those who face left are their mirror.
+static func _painted(yaw: float) -> float:
+	var a := wrapf(yaw, -180.0, 180.0)
+	return a if absf(a) <= 90.0 else (180.0 - a if a > 0.0 else -180.0 - a)
+
+
+static func _nearest(yaw: float, of: Array[int], now: int) -> int:
+	var best := now
+	var off := absf(yaw - now) - 4.0                                    # it stays with what it shows until another is clearly better
+	for v in of: if absf(yaw - v) < off: off = absf(yaw - v); best = v
+	return best
+
+
+## Each part that is not round shows the painting for the side we see.
+func _show_sides(delta: float) -> void:
+	var h := _painted(_yaw[0].x)
+	var c := _painted(_yaw[1].x)
+	var p := _painted(_yaw[2].x)
+	var foot := 0
+	if absf(p) > 64.0: foot = 90 if p > 0.0 else -90
+	var want := {&"head": _nearest(h, HEADS, _seen[&"head"]), &"bun": _nearest(h, HEADS, _seen[&"bun"]), &"torso": _nearest(c, BODIES, _seen[&"torso"]), &"wrap": _nearest(c, BODIES, _seen[&"wrap"]),
+		&"skirt": _nearest(p, BODIES, _seen[&"skirt"]), &"basket": 90 if absf(c) > 22.0 else 0, &"foot_near": foot, &"foot_far": foot}
+	if want == _seen and not _changing: return
+	_changing = false
+	for s: Dictionary in _sprites:
+		if s.ghost: continue
+		if s.under != null and s.fresh < 1.0:
+			_changing = true
+			s.fresh = minf(1.0, s.fresh + delta / 0.05)
+			(s.under.node as Sprite2D).self_modulate.a = 1.0 - s.fresh
+			if s.fresh >= 1.0: (s.under.node as Sprite2D).hide()
+		if not want.has(s.name) or s.get("view", 0) == want[s.name] and not s.has("new_face"): continue
+		var view: int = want[s.name]
+		var picture: Array = _picture(s, view)
+		if s.under != null and s.get("view", 0) != view:
+			var g: Dictionary = s.under
+			(g.node as Sprite2D).texture = (s.node as Sprite2D).texture
+			(g.node as Sprite2D).visible = true
+			g.at = s.at
+			g.side = s.get("side", 1.0)
+			s.fresh = 0.25
+			_changing = true
+			(g.node as Sprite2D).self_modulate = Color(1, 1, 1, 0.75)
+		(s.node as Sprite2D).texture = picture[0]
+		s.at = picture[1]
+		s.view = view
+		s.erase("new_face")
+	for k: StringName in want: _seen[k] = want[k]
+
+
+func _picture(s: Dictionary, view: int) -> Array:
+	var face := String(_face) if s.name == &"head" and s.layer == "fill" and view >= 0 else ("neutral" if s.name == &"head" and s.layer == "fill" else "")
+	return _views["%s/%s/%d/%s" % [s.name, s.layer, view, face]]
+
+
+const PARTS := {arm_r = [&"forearm_near", &"arm_near"], arm_l = [&"arm_far", &"forearm_far"], leg_r = [&"thigh_near", &"shin_near", &"foot_near"], leg_l = [&"thigh_far", &"shin_far", &"foot_far"], body = [&"torso"], skirt = [&"skirt"], neck = [&"neck"], wrap = [&"wrap"], bun = [&"bun"], head = [&"head"], basket = [&"basket"]}
+const ORDERS := {
+	right = ["arm_l", "leg_l", "stow", "basket", "scarf", "leg_r", "body", "skirt", "neck", "wrap", "HEAD", "staff", "arm_r"],
+	right_us = ["stow", "basket", "scarf", "arm_l", "leg_l", "leg_r", "body", "skirt", "neck", "wrap", "HEAD", "staff", "arm_r"],
+	us = ["stow", "basket", "scarf", "leg_l", "leg_r", "body", "skirt", "neck", "wrap", "HEAD", "arm_l", "staff", "arm_r"],
+	left_us = ["staff", "arm_r", "stow", "basket", "scarf", "leg_r", "leg_l", "body", "skirt", "neck", "wrap", "HEAD", "arm_l"],
+	left = ["staff", "arm_r", "leg_r", "stow", "basket", "scarf", "leg_l", "body", "skirt", "neck", "wrap", "HEAD", "arm_l"],
+	right_away = ["arm_l", "leg_l", "leg_r", "body", "skirt", "neck", "wrap", "HEAD", "stow", "basket", "scarf", "staff", "arm_r"],
+	away = ["staff", "arm_r", "arm_l", "leg_r", "leg_l", "body", "skirt", "neck", "wrap", "HEAD", "stow", "basket", "scarf"],
+	left_away = ["staff", "arm_r", "leg_r", "leg_l", "body", "skirt", "neck", "wrap", "HEAD", "stow", "basket", "scarf", "arm_l"]}
+
+
+## What lies over what, from this side.
+func _arrange() -> void:
+	var a := wrapf(_yaw[1].x, -90.0, 270.0)
+	var o := "right"
+	if a < -66.0 or a > 246.0: o = "away"
+	elif a < -20.0: o = "right_away"
+	elif a > 200.0: o = "left_away"
+	elif a > 158.0: o = "left"
+	elif a > 112.0: o = "left_us"
+	elif a > 66.0: o = "us"
+	elif a > 20.0: o = "right_us"
+	var behind := _painted(_yaw[0].x) < -14.0
+	var key := o + str(behind)
+	if key == _order: return
+	_order = key
+	var by := {}
+	for s: Dictionary in _sprites: by.get_or_add("%s/%s%s" % [s.name, s.layer, "/stowed" if s.stowed else ""], []).append(s)
+	var row: Array[Node] = []
+	for s: Dictionary in _sprites: if s.layer == "outline": row.append(s.node)          # every ivory edge first: it goes round the whole figure
+	if not _scarf_lines.is_empty(): row.append(_scarf_lines[0])
+	for g: String in ORDERS[o]:
+		if g == "scarf":
+			for i in range(1, _scarf_lines.size()): row.append(_scarf_lines[i])
+			continue
+		if g == "stow" or g == "staff":
+			for s: Dictionary in by["staff/fill" + ("/stowed" if g == "stow" else "")]: row.append(s.node)
+			continue
+		for part: String in ((["head", "bun"] if behind else ["bun", "head"]) if g == "HEAD" else [g]):
+			for layer: String in ["ink", "fill"]:
+				for n: StringName in PARTS[part]:
+					var all: Array = by.get("%s/%s" % [n, layer], [])
+					for s: Dictionary in all: if not s.ghost: row.append(s.node)
+					for s: Dictionary in all: if s.ghost: row.append(s.node)
+	for i in row.size(): move_child(row[i], i)
+
+
+## A joint made for the side view, carried round her axis. side: -1 on her right, 1 on her left, 0 in the middle. out: how far from the middle.
+func _seen_at(p: Vector2, yaw: float, side: float, out: float) -> Vector2:
+	var a := deg_to_rad(yaw)
+	return Vector2(AXIS + (p.x - AXIS) * cos(a) + side * out * sin(a), p.y + (p.x - AXIS) * sin(a) * TILT)
+
+
+## Lays a painted limb from a to b. from, to: where its joints are in the painting. It grows shorter as it points at us, never thinner.
+static func _laid(from: Vector2, to: Vector2, a: Vector2, b: Vector2, mirrored: float) -> Transform2D:
+	var bone := to - from
+	var now := b - a
+	var long_ := bone.length()
+	var share := now.length() / long_
+	var turn := now.angle() if share > 0.02 else PI * 0.5
+	share = clampf(share, 0.34, 1.25)
+	var m := Transform2D(turn, Vector2(share, mirrored), 0.0, Vector2.ZERO) * Transform2D(-bone.angle(), Vector2.ZERO)
+	m.origin = a - m.basis_xform(from)
+	return m
+
+
 # ------------------------------------------------------------------ states
 
 func _run_amount(speed: float) -> float:
@@ -500,8 +701,8 @@ func _idle() -> PackedFloat32Array:
 	q[ARM_N] = 0.02 - breath * 0.012
 	q[ARM_F] = 0.05 + breath * 0.02
 	q[FORE_F] = -0.05 - breath * 0.02
-	q[FOOT_NX] = STAND_N
-	q[FOOT_FX] = STAND_F
+	q[FOOT_NX] = STAND_N if _side_p > 0.0 else STAND_F
+	q[FOOT_FX] = STAND_F if _side_p > 0.0 else STAND_N
 	q[FOOT_NY] = -SOLE
 	q[FOOT_FY] = -SOLE
 	q[STAFF_X] = TIP.x - FOOT.x - 34.0          # leaning a little forward: the knob stays clear of her face
@@ -520,10 +721,10 @@ func _gait(speed: float) -> PackedFloat32Array:
 	var centre := lerpf(4.0, -34.0, r)                             # runners land closer under the body
 	var near := _foot(phase, duty, stance, lift, strike, push)
 	var far := _foot(fposmod(phase + 0.5, 1.0), duty, stance, lift, strike, push)
-	q[FOOT_NX] = near.x + centre - 8.0
+	q[FOOT_NX] = near.x + centre - 8.0 * _side_p
 	q[FOOT_NY] = near.y
 	q[FOOT_NA] = near.z
-	q[FOOT_FX] = far.x + centre + 10.0
+	q[FOOT_FX] = far.x + centre + 10.0 * _side_p
 	q[FOOT_FY] = far.y
 	q[FOOT_FA] = far.z
 	# body height: a walk vaults over the standing leg; a run sinks into it, then flies
@@ -810,9 +1011,13 @@ func _arm_angles(point: Vector2, near: bool, spine: float) -> Vector2:
 	var shoulder: Vector2 = _joints[&"arm_near" if near else &"arm_far"]
 	var elbow: Vector2 = _joints[&"forearm_near" if near else &"forearm_far"]
 	var hand := GRIP if near else Vector2(738.0, 966.0)
-	var local := _about(_joints[&"spine"], spine).affine_inverse() * point
+	var local := _about(_joints[&"spine"], spine).affine_inverse() * point - Vector2(_slot(near, _side_c), 0.0)
 	var s := _bend(shoulder, elbow, hand, local, 1.0)
 	return Vector2(s.x, s.y - s.x)
+
+
+## Facing left, her right side is the far one: seen from the side it lies where the other lay.
+static func _slot(near: bool, side: float) -> float: return 0.0 if side > 0.0 else (48.0 if near else -48.0)
 
 
 ## Two-bone reach. Returns the turn of the upper and lower bone from the bind pose. side: which way the middle joint bends.
@@ -831,68 +1036,141 @@ func _bend(root: Vector2, mid: Vector2, end: Vector2, target: Vector2, side: flo
 func _apply(delta: float) -> void:
 	var q := _pose
 	var form := clampf(_squash.x, -0.27, 0.22)
-	scale = Vector2(UNIT * (_turn if absf(_turn) > 0.12 else 0.12 * _facing) * (1.0 - form * 0.72), UNIT * (1.0 + form))
+	scale = Vector2(UNIT * (1.0 - form * 0.72), UNIT * (1.0 + form))
+	_side_h = 1.0 if cos(deg_to_rad(_yaw[0].x)) >= 0.0 else -1.0
+	_side_c = 1.0 if cos(deg_to_rad(_yaw[1].x)) >= 0.0 else -1.0
+	_side_p = 1.0 if cos(deg_to_rad(_yaw[2].x)) >= 0.0 else -1.0
+	_show_sides(delta)
+	_arrange()
+	var ch := cos(deg_to_rad(_yaw[0].x))                            # how much of the side view is left in each
+	var cc := cos(deg_to_rad(_yaw[1].x))
+	var cp := cos(deg_to_rad(_yaw[2].x))
+	var sc := sin(deg_to_rad(_yaw[1].x))
 	var air := q[AIR]
 	# slopes: each foot finds its own ground, and the hips come down to the lower one
-	var gn := _ground_offset(q[FOOT_NX]) * (1.0 - air)
-	var gf := _ground_offset(q[FOOT_FX]) * (1.0 - air)
+	var gn := _ground_offset(_seen_at(Vector2(AXIS + q[FOOT_NX], 0), _yaw[2].x, -1.0, 44.0).x - AXIS) * (1.0 - air)
+	var gf := _ground_offset(_seen_at(Vector2(AXIS + q[FOOT_FX], 0), _yaw[2].x, 1.0, 44.0).x - AXIS) * (1.0 - air)
 	var drop := q[DROP] + clampf(_knees.x, -40.0, 170.0) + maxf(0.0, maxf(gn, gf)) * 0.7
+	# the pose, as it is from the side
 	var hips := Transform2D(0.0, Vector2(q[SHIFT], drop))
+	var bow := q[SPINE] + _lean.x
 	var m := {}
-	m[&"root"] = hips
 	var chest: float = 1.0 + (0.010 + 0.010 * _feel[&"tired"]) * sin(_time * (1.9 + 2.5 * _feel[&"tired"])) * (1.0 - _weights[&"move"] * 0.6)
-	m[&"spine"] = hips * _about(_joints[&"spine"], q[SPINE] + _lean.x) * Transform2D(0.0, Vector2(1.0, chest), 0.0, Vector2(0.0, _joints[&"spine"].y * (1.0 - chest)))
-	m[&"skirt"] = hips * _about(_joints[&"skirt"], (q[SPINE] + _lean.x) * 0.35)
-	m[&"neck"] = m[&"spine"] * _about(_joints[&"neck"], q[NECK] - _lean.x * 0.4)
-	m[&"head"] = m[&"neck"] * _about(_joints[&"head"], q[HEAD] - _lean.x * 0.4 + _gaze)
-	m[&"bun"] = m[&"head"] * _about(_joints[&"bun"], _bun.x)
-	m[&"basket"] = m[&"spine"] * _about(_joints[&"basket"], _basket.x)
-	m[&"arm_near"] = m[&"spine"] * _about(_joints[&"arm_near"], q[ARM_N])
-	m[&"forearm_near"] = m[&"arm_near"] * _about(_joints[&"forearm_near"], q[FORE_N])
-	m[&"arm_far"] = m[&"spine"] * _about(_joints[&"arm_far"], q[ARM_F])
-	m[&"forearm_far"] = m[&"arm_far"] * _about(_joints[&"forearm_far"], q[FORE_F])
-	_leg(m, hips, true, Vector2(FOOT.x + q[FOOT_NX], FOOT.y + q[FOOT_NY] + gn + air * (drop - LONG)), q[FOOT_NA], q[FOOT_NX], air)
-	_leg(m, hips, false, Vector2(FOOT.x + q[FOOT_FX], FOOT.y + q[FOOT_FY] + gf + air * (drop - LONG)), q[FOOT_FA], q[FOOT_FX], air)
-	m[&"staff"] = _staff(m[&"forearm_near"] * GRIP, q)
+	var swell := Transform2D(0.0, Vector2(1.0, chest), 0.0, Vector2(0.0, _joints[&"spine"].y * (1.0 - chest)))
+	m[&"spine"] = hips * _about(_joints[&"spine"], bow) * swell
+	for near: bool in [true, false]:
+		var tag := "near" if near else "far"
+		var up := StringName("arm_" + tag)
+		var low := StringName("forearm_" + tag)
+		m[up] = m[&"spine"] * Transform2D(0.0, Vector2(_slot(near, _side_c), 0.0)) * _about(_joints[up], q[ARM_N if near else ARM_F])
+		m[low] = m[up] * _about(_joints[low], q[FORE_N if near else FORE_F])
+	var staff := _staff(m[&"forearm_near"] * GRIP, q)
+	# turned to us she holds it further from her: it must not stand before her face
+	var before: float = maxf(0.0, sc) * float(_weights[&"idle"])
+	var clear := Vector2(118.0 * before * absf(cc) * (1.6 if cc > 0.0 else 0.4), 0.0)
+	# and carried round her: her arms and legs from joint to joint,
+	var at := {}
+	for near: bool in [true, false]:
+		var tag := "near" if near else "far"
+		var side := -1.0 if near else 1.0
+		var up := StringName("arm_" + tag)
+		var low := StringName("forearm_" + tag)
+		var hand := GRIP if near else Vector2(738.0, 966.0)
+		var a := _seen_at(m[up] * (_joints[up] as Vector2), _yaw[1].x, side, 78.0)
+		var b := _seen_at(m[low] * (_joints[low] as Vector2), _yaw[1].x, side, 98.0)
+		var c := _seen_at(m[low] * hand + (clear if near else Vector2.ZERO), _yaw[1].x, side, 108.0 + 64.0 * before if near else 108.0 * (1.0 - float(_weights[&"interact"])))          # what she reaches for is before her, not beside her
+		at[up] = _laid(_joints[up], _joints[low], a, b, _side_c)
+		at[low] = _laid(_joints[low], hand, b, c, _side_c)
+		_leg(at, hips, near, Vector2(FOOT.x + (q[FOOT_NX] if near else q[FOOT_FX]), FOOT.y + (q[FOOT_NY] + gn if near else q[FOOT_FY] + gf) + air * (drop - LONG)), q[FOOT_NA] if near else q[FOOT_FA], air)
+	at[&"staff"] = _laid(GRIP, TIP, _seen_at(staff * GRIP + clear, _yaw[1].x, -1.0, 108.0 + 64.0 * before), _seen_at(staff * TIP + clear * 1.1, _yaw[1].x, -1.0, 122.0 + 64.0 * before), _side_c)
+	# her body upright round the axis: a bow to the front is a bow to the side only as far as we see her from the side
+	var sink := (1.0 - absf(cc)) * (1.0 - cos(bow)) * 300.0 + sin(bow) * 300.0 * sc * TILT * 1.6
+	var trunk := Transform2D(0.0, Vector2(q[SHIFT] * cc, drop)) * _about(Vector2(AXIS, _joints[&"spine"].y), bow * cc) * swell
+	var flip_c := _mirror(_side_c)
+	at[&"torso"] = trunk * flip_c
+	at[&"skirt"] = Transform2D(0.0, Vector2(q[SHIFT] * cp, drop)) * _about(Vector2(AXIS, _joints[&"skirt"].y), bow * 0.35 * cp) * _mirror(_side_p)
+	var neck_turn := bow * cc + (q[NECK] - _lean.x * 0.4) * cc
+	var throat := trunk * Vector2(AXIS - 6.0 * cc, _joints[&"neck"].y) + Vector2(0.0, sink * 0.6)
+	at[&"wrap"] = trunk.translated(Vector2(0.0, sink * 0.5)) * flip_c
+	at[&"neck"] = _put(Vector2(AXIS - 6.0, _joints[&"neck"].y), throat, neck_turn, _side_c)
+	var nod := q[HEAD] - _lean.x * 0.4 + _gaze
+	var skull := throat + Vector2(10.0 * cc, _joints[&"head"].y - _joints[&"neck"].y).rotated(neck_turn) + Vector2(0.0, sink * 0.4 + nod * 74.0 * (1.0 - absf(ch)))
+	var tilt := neck_turn + nod * ch
+	at[&"head"] = _put(Vector2(AXIS + 4.0, _joints[&"head"].y), skull, tilt, _side_h)
+	var knot: Vector2 = _joints[&"bun"] if _seen[&"bun"] == 0 else Vector2(AXIS - 150.0 * absf(ch), 392.0)
+	at[&"bun"] = (at[&"head"] as Transform2D) * _about(knot, _bun.x * (0.35 + 0.65 * absf(ch)))
+	var hang: Transform2D = trunk * flip_c
+	var load_ := hang * _about(Vector2(AXIS - 64.0 * absf(cc), 630.0), _basket.x * absf(cc))
+	at[&"basket"] = load_ if _seen[&"basket"] == 0 else load_ * Transform2D(0.0, Vector2(-117.0 * absf(cc), -9.0 * (1.0 - absf(cc))))
 	# stowed: slung through the straps, head up over the far shoulder
-	var stow: Transform2D = m[&"basket"] * Transform2D(-0.42, Vector2(520.0, 720.0) - GRIP.rotated(-0.42))
+	var slung := lerpf(-0.30, -0.42, absf(cc))
+	var stow: Transform2D = load_ * Transform2D(slung, Vector2(AXIS - 148.0 * absf(cc), 720.0) - GRIP.rotated(slung))
 	var climbing: bool = _weights[&"climb"] + _weights[&"push"] + _weights[&"glide"] + _weights[&"swim"] + _weights[&"rest"] > 0.5 and not _striking      # both hands busy: the staff rides on her back
 	for s in _stowed: s.visible = climbing and _weights[&"rest"] < 0.5          # at rest it leans on the tree
 	for s in _held: s.visible = not climbing
 
 	var origin := Transform2D(0.0, -FOOT)
 	for s: Dictionary in _sprites:
-		var j: Transform2D = stow if s.stowed else m[_PART_JOINT.get(s.name, s.name)]
-		(s.node as Sprite2D).transform = origin * j * Transform2D(0.0, Vector2(s.scale, s.scale), 0.0, s.at)
-	_skirt_material.set_shader_parameter(&"sway", _sway.x / 3.0)
-	_skirt_material.set_shader_parameter(&"lift", _lift.x / 3.0)
-	_simulate_scarf(delta, global_transform * origin * (m[&"spine"] * NAPE), global_transform * origin * (m[&"spine"] * (NAPE + Vector2(-60.0, 6.0))))
+		var node := s.node as Sprite2D
+		if not node.visible: continue
+		var j: Transform2D = stow if s.stowed else at[s.name]
+		var side_ := _side_c if s.of == 1 else (_side_p if s.of == 2 else _side_h)
+		if not s.ghost: s.side = side_
+		elif s.get("side", side_) != side_: j = j * _mirror(-1.0)          # it goes as it was, on the side it was
+		node.transform = origin * j * Transform2D(0.0, Vector2(s.scale, s.scale), 0.0, s.at)
+		if s.limb != 0:                                                # the far arm and leg lie in her shade, whichever they are just now
+			var far := smoothstep(0.15, 0.9, (cc if s.of == 1 else cp) * s.limb)
+			if absf(far - s.shade) > 0.004: s.shade = far; node.self_modulate = Color.WHITE.lerp(DUSK, far)
+	_skirt_material.set_shader_parameter(&"sway", _sway.x / 3.0 * lerpf(0.4, 1.0, absf(cp)) + clampf(-_yaw[2].y * 0.028, -14.0, 14.0) * _side_p)
+	_skirt_material.set_shader_parameter(&"lift", _lift.x / 3.0 * absf(cp))
+	var nape := origin * hang * Vector2(AXIS - 48.0 * absf(cc), NAPE.y)
+	var back := origin * hang * Vector2(AXIS - 108.0 * absf(cc), NAPE.y + 6.0 + 60.0 * (1.0 - absf(cc)))
+	_simulate_scarf(delta, global_transform * nape, global_transform * back)
 
 
-const _PART_JOINT := {&"torso": &"spine", &"wrap": &"spine"}
+static func _mirror(side: float) -> Transform2D: return Transform2D.IDENTITY if side > 0.0 else Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * AXIS, 0))
 
 
-func _leg(m: Dictionary, hips: Transform2D, near: bool, ankle: Vector2, angle: float, foot_x: float, air: float) -> void:
+## A painting by one of its points: that point there, turned so far, mirrored if she faces left.
+static func _put(point: Vector2, there: Vector2, turn: float, side: float) -> Transform2D:
+	var m := Transform2D(turn, Vector2.ZERO) * Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO)
+	m.origin = there - m.basis_xform(point)
+	return m
+
+
+func _leg(at: Dictionary, hips: Transform2D, near: bool, ankle: Vector2, angle: float, air: float) -> void:
+	var slot := Vector2(_slot(near, _side_p), 0.0)
 	var hip := HIP_N if near else HIP_F
 	var knee := KNEE_N if near else KNEE_F
 	var rest := ANKLE_N if near else ANKLE_F
-	var at := hips * hip
+	var side := -1.0 if near else 1.0
+	var yaw := _yaw[2].x
+	var from := hips * (hip + slot)
 	var reach := hip.distance_to(knee) + knee.distance_to(rest) - 1.0
-	if at.distance_to(ankle) > reach:                              # leg too short: go up on the toes rather than float
-		ankle = at + (ankle - at).normalized() * reach
-	var s := _bend(at, at + (knee - hip), at + (rest - hip), ankle, -1.0)
-	var knee_now := at + (knee - hip).rotated(s.x)
-	var slope := _ground_slope(foot_x) * (1.0 - air) * (1.0 - clampf(absf(angle) * 1.5, 0.0, 1.0))
+	if from.distance_to(ankle) > reach:                              # leg too short: go up on the toes rather than float
+		ankle = from + (ankle - from).normalized() * reach
+	var s := _bend(from, from + (knee - hip), from + (rest - hip), ankle, -1.0)
+	var bent := from + (knee - hip).rotated(s.x)
+	var a := _seen_at(from, yaw, side, 36.0)
+	var b := _seen_at(bent, yaw, side, 42.0)
+	var c := _seen_at(ankle, yaw, side, 44.0)
+	var slope := _ground_slope(c.x - AXIS) * _side_p * (1.0 - air) * (1.0 - clampf(absf(angle) * 1.5, 0.0, 1.0))
 	var tag := "near" if near else "far"
-	m[StringName("thigh_" + tag)] = Transform2D(s.x, at - hip.rotated(s.x))
-	m[StringName("shin_" + tag)] = Transform2D(s.y, knee_now - knee.rotated(s.y))
-	m[StringName("foot_" + tag)] = Transform2D(angle + slope, ankle - rest.rotated(angle + slope))
+	at[StringName("thigh_" + tag)] = _laid(hip, knee, a, b, _side_p)
+	at[StringName("shin_" + tag)] = _laid(knee, rest, b, c, _side_p)
+	# a foot points where she goes: from the side it is long, towards us short
+	var along := absf(cos(deg_to_rad(yaw)))
+	var short := maxf(along, 0.60) if absf(_painted(yaw)) <= 64.0 else 1.0
+	var roll := angle * (along if short < 1.0 or along > 0.6 else 0.15) + slope
+	var f := Transform2D(0.0, Vector2(_side_p * short, 1.0), 0.0, Vector2.ZERO) * Transform2D(roll, Vector2.ZERO)
+	f.origin = c - f.basis_xform(rest)
+	at[StringName("foot_" + tag)] = f
 	var pivot := Vector2(BALL if angle > 0.0 else -HEEL, SOLE).rotated(angle + slope)
-	foot_world[0 if near else 1] = global_transform * (ankle + pivot - FOOT)
+	foot_world[0 if near else 1] = global_transform * (c + Vector2(pivot.x * cos(deg_to_rad(yaw)), pivot.y) - FOOT)
 
 
 func _staff(hand: Vector2, q: PackedFloat32Array) -> Transform2D:
-	var tip := Vector2(FOOT.x + q[STAFF_X], FOOT.y - 4.0 + q[STAFF_Y] + _ground_offset(q[STAFF_X]) * (1.0 - q[AIR]))
+	var tip := Vector2(FOOT.x + q[STAFF_X], FOOT.y - 4.0 + q[STAFF_Y] + _ground_offset(q[STAFF_X] * cos(deg_to_rad(_yaw[1].x))) * (1.0 - q[AIR]))
 	var reach := tip - hand
 	var rest := TIP - GRIP
 	var angle := lerp_angle(angle_difference(rest.angle(), reach.angle()), q[STAFF_A], q[CARRY])
@@ -903,19 +1181,20 @@ func _staff(hand: Vector2, q: PackedFloat32Array) -> Transform2D:
 
 func _ground_offset(local_x: float) -> float:
 	if not ground_height.is_valid(): return 0.0
-	var x := global_position.x + local_x * UNIT * _facing
+	var x := global_position.x + local_x * UNIT
 	return clampf((float(ground_height.call(x)) - global_position.y) / UNIT, -90.0, 90.0)
 
 
 func _ground_slope(local_x: float) -> float:
 	if not ground_height.is_valid(): return 0.0
-	var x := global_position.x + local_x * UNIT * _facing
-	return atan2(float(ground_height.call(x + 8.0)) - float(ground_height.call(x - 8.0)), 16.0) * _facing
+	var x := global_position.x + local_x * UNIT
+	return atan2(float(ground_height.call(x + 8.0)) - float(ground_height.call(x - 8.0)), 16.0)
 
 
 # ------------------------------------------------------------------ cloth, face, steps
 
 func reset_cloth() -> void:
+	_face_now()
 	_scarf.resize(LINKS)
 	_scarf_old.resize(LINKS)
 	var nape := global_position + Vector2(-12.0 * _facing, -142.0)
@@ -930,6 +1209,9 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 	var h := delta / steps
 	var from := _scarf[0]
 	var rush := _last_velocity.length()
+	var a_ := deg_to_rad(_yaw[1].x)
+	var calm_ := lerpf(0.30, 1.0, smoothstep(0.0, 0.7, absf(cos(a_))))
+	var behind := cos(a_) + 0.45 * sin(a_) * sin(_time * 0.8)         # from the front it hangs at her back and drifts to one side and the other
 	_flutter += delta * (2.3 + rush * 0.022)                        # faster air, quicker ripples
 	for k in steps:
 		var a := from.lerp(anchor, float(k + 1) / steps)
@@ -938,8 +1220,8 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 			var v := (p - _scarf_old[i]) / h
 			var u := float(i) / (LINKS - 1)
 			# a light breeze keeps it alive; thicker air at speed makes it stream behind her
-			var wind := Vector2(-_facing * (120.0 + 60.0 * sin(_time * 1.7 - u * 3.0)), -90.0 * u + (80.0 + rush * 0.8) * sin(_flutter - u * 5.0)) * (0.1 + 1.5 * u * u)
-			v += (Vector2(0.0, 520.0) + (wind - v) * 3.6) * h
+			var wind := Vector2(-behind * (120.0 + 60.0 * sin(_time * 1.7 - u * 3.0)), -90.0 * u + (80.0 + rush * 0.8) * sin(_flutter - u * 5.0)) * (0.1 + 1.5 * u * u) * calm_
+			v += (Vector2(0.0, 520.0 + 1500.0 * (1.0 - calm_)) + (wind - v) * 3.6) * h
 			_scarf_old[i] = p
 			_scarf[i] = p + v * h
 		_scarf[0] = a
@@ -972,6 +1254,7 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 			var u := float(i) / (points.size() - 1)
 			var t := PI * u
 			var arch := from_hand.lerp(to_hand, u) + Vector2(-cos(t) * 150.0 * sin(t) - cos(t) * 90.0, -sin(t) * (430.0 + 14.0 * sin(_time * 9.0 + u * 5.0)))
+			arch.x *= cos(deg_to_rad(_yaw[1].x))
 			points[i] = points[i].lerp(arch, smoothstep(0.0, 1.0, open))
 	for line in _scarf_lines:
 		if not line.has_meta(&"width"): line.set_meta(&"width", line.width)
@@ -998,8 +1281,7 @@ func _expression(delta: float, velocity: Vector2, grounded: bool, action: String
 		if _blink < -0.11: _blink = randf_range(1.8, 5.0)
 	if want == _face: return
 	_face = want
-	for s: Dictionary in _sprites:
-		if s.face: (s.node as Sprite2D).texture = _faces[want]
+	for s: Dictionary in _sprites: if s.face and not s.ghost: s.new_face = true; _changing = true          # _show_sides() finds it for the side we see
 
 
 func _steps(before: float, walking: bool, speed: float) -> void:

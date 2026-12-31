@@ -13,6 +13,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import wanderer as T
+import angles as V
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{ROOT}/game/assets/characters/traveller"
@@ -52,6 +53,9 @@ def main():
     def add(name, joint, layer, art, **extra):
         im, at = cut(art); pics.append(im); parts.append(dict(name=name, joint=joint, layer=layer, at=at, **extra))
 
+    # the left limbs in full light: which side is the far one, and so the darker, changes as she turns
+    T.GROUPS[0] = [("arm_far", lambda a, p: V.left_arm(a, "upper")), ("forearm_far", lambda a, p: V.left_arm(a, "fore"))]
+    T.GROUPS[1] = [(n, (lambda fn: lambda a, p: V.left_leg(a, fn))(fn)) for n, fn in (("thigh_far", T.thigh), ("shin_far", T.shin), ("foot_far", T.foot))]
     for names, group in zip(NAMES, T.GROUPS):
         for name, (joint, fn) in zip(names, group):
             if name == "scarf": continue
@@ -64,6 +68,20 @@ def main():
                 for f in faces:
                     a = both if f is None else rendered(fn, {"face": f}, ("ink", "fill"))
                     add(name, joint, "fill", a, **({"face": f} if f else {}))
+    # her from the other sides (angles.py). view: the yaw it is painted for. What has no view is round, or the side view itself
+    whole = lambda fn: rendered(lambda a, p: fn(a), {}, ("ink", "fill"))
+    for y in V.HEADS:
+        for f in (list(T.EXPRESSIONS) if y > 0 else ["neutral"]):
+            a = whole(lambda a: V.head_turned(a, y, f))
+            if f == "neutral": add("head", "head", "outline", outline_of(a), view=y)
+            add("head", "head", "fill", a, face=f, view=y)
+        a = whole(lambda a: V.bun_turned(a, y)); add("bun", "bun", "outline", outline_of(a), view=y); add("bun", "bun", "fill", a, view=y)
+    for y in V.BODIES:
+        for name, fn in (("torso", V.torso_turned), ("skirt", V.skirt_turned), ("wrap", V.wrap_turned)): a = whole(lambda a: fn(a, y)); add(name, name, "outline", outline_of(a), view=y); add(name, name, "fill", a, view=y)
+    a = whole(lambda a: V.basket_turned(a, 90)); add("basket", "basket", "outline", outline_of(a), view=90); add("basket", "basket", "fill", a, view=90)
+    for y in (90, -90):
+        a = whole(lambda a: V.foot_turned(a, y)); add("foot", "foot_near", "outline", outline_of(a), view=y)
+        for m in ("ink", "fill"): add("foot", "foot_near", m, rendered(lambda a, p: V.foot_turned(a, y), {}, (m,)), view=y)
     # the scarf, laid out straight, start at x = 0, centre line y = 200: the game bends it along a simulated chain
     strip = Art(620, 400); strip.c.translate(20, 0)
     for m in ("ink", "fill"):
@@ -75,7 +93,7 @@ def main():
         pics.append(im); parts.append(dict(name="scarf", joint="spine", layer=layer, at=[0, 0]))
 
     # shelf packing, tallest first; 4 px gutters keep mipmaps from bleeding
-    W, x, y, row = 1024, 4, 4, 0
+    W, x, y, row = 2048, 4, 4, 0
     for i in sorted(range(len(pics)), key=lambda i: -pics[i].height):
         w, h = pics[i].size
         if x + w + 4 > W: x, y, row = 4, y + row + 4, 0

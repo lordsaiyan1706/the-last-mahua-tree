@@ -58,6 +58,7 @@ func _measure() -> void:
 			_check("foot slip per frame, %d px/s %s" % [speed, "right" if facing > 0 else "left"], worst, 0.6)
 			_check("planted foot above or below ground, %d px/s" % speed, float_up, 2.0)
 			p.free()
+	_turning()
 	# nothing may jump between two frames when states change
 	var q := _puppet(Vector2.ZERO)
 	var last := {}
@@ -82,6 +83,54 @@ func _measure() -> void:
 					last[child.name] = c
 	_check("largest part movement in one frame, px (%s)" % where, worst_jump, 30.0)
 	q.free()
+
+
+## She turns through all her sides, her size does not change, the staff stays in her right hand, and nothing jumps (docs/characters/TURNING.md).
+func _turning() -> void:
+	for what: Array in [["standing", 0.0, true], ["running", 430.0, true], ["in the air", 260.0, false]]:
+		for from: float in [1.0, -1.0]:
+			var p := _puppet(Vector2.ZERO)
+			var to := -from
+			_run(p, Vector2(what[1] * from, 0.0), 0.8, true, &"", from)
+			var last := {}
+			var jump := 0.0
+			var heads: Array[int] = []
+			var led := 0.0
+			var high := Vector2(INF, 0.0)
+			var frames := 0
+			for i in 60:
+				var v: float = move_toward(what[1] * from, what[1] * to, i * 60.0)
+				_run(p, Vector2(v, -200.0 if not what[2] else 0.0), STEP, what[2], &"", to, to)
+				if heads.is_empty() or heads[-1] != p._seen[&"head"]: heads.append(p._seen[&"head"])
+				led = maxf(led, absf(p._yaw[0].x - p._yaw[2].x))
+				if absf(p._yaw[1].x - (0.0 if to > 0.0 else 180.0)) > 32.0: frames = i + 1
+				var top := (p.get_node(^"head_fill") as Sprite2D).get_transform()
+				high = Vector2(minf(high.x, top.y.length()), maxf(high.y, top.y.length()))
+				for n: String in ["arm_near_fill", "arm_far_fill", "thigh_near_fill", "thigh_far_fill", "head_fill", "torso_fill", "skirt_fill", "staff_fill"]:
+					var s := p.get_node(NodePath(n)) as Sprite2D
+					var c: Vector2 = s.transform * (s.texture.get_size() * 0.5) * TravellerPuppet.UNIT
+					if last.has(n): jump = maxf(jump, last[n].distance_to(c))
+					last[n] = c
+			var name_of := "%s, to the %s" % [what[0], "right" if to > 0.0 else "left"]
+			_check("turn %s: through her face, %s" % [name_of, heads], 0.0 if str(heads).contains("30, 60, 90, 60, 30") else 1.0, 0.0)
+			_check("turn %s: frames until her chest is there" % name_of, frames, 28.0)
+			_check("turn %s: the most a part moves in a frame, px" % name_of, jump, 34.0)
+			_check("turn %s: her head stays as large, %%" % name_of, (high.y / high.x - 1.0) * 100.0, 0.1)
+			_check("turn %s: her head leads her hips by degrees (at least 10)" % name_of, 10.0 - led, 0.0)
+			var at := {}
+			for s: Dictionary in p._sprites: if s.layer == "fill" and not s.stowed and s.name in [&"staff", &"forearm_near"]: at[s.name] = (s.node as Sprite2D).transform * ((TravellerPuppet.GRIP - s.at) / s.scale) * TravellerPuppet.UNIT
+			_check("turn %s: the staff is in her right hand, px" % name_of, at[&"staff"].distance_to(at[&"forearm_near"]), 2.5)          # it slides a little through her fist
+			p.free()
+	for glance: float in [-90.0, -45.0, 45.0, 90.0]:
+		for way: float in [1.0, -1.0]:
+			var p := _puppet(Vector2.ZERO)
+			p.glance = glance
+			_run(p, Vector2.ZERO, 2.0, true, &"", way)
+			_check("looking %d, facing %d: the painting for it (%d, %d)" % [glance, way, p._seen[&"head"], p._seen[&"torso"]], absf(p._seen[&"torso"] - glance), 1.0)
+			p.glance = NAN
+			_run(p, Vector2(430.0 * way, 0.0), 0.6, true, &"", way, way)
+			_check("and running she is seen from the side again", absf(p._seen[&"torso"]) + absf(p._seen[&"head"]), 0.0)
+			p.free()
 
 
 func _label(text: String, y: float) -> void:
