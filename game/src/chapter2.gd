@@ -42,6 +42,9 @@ var _gone := {}
 var _warned := {}
 var _waters := {}
 var _met_fish := false
+const Hollow := preload("res://src/hollow.gd")
+var hollow := Hollow.new()               # the hidden river, and what is painted at its end
+var near_wall := false                   # touch.gd asks: there is something to look at
 
 
 func _ready() -> void:
@@ -50,7 +53,7 @@ func _ready() -> void:
 	middle = 13000.0
 	width = 26000.0
 	ceiling = -900.0
-	floor_line = 2560.0
+	floor_line = 2640.0
 	for w: Array in WAY:
 		var m: Dictionary = (w[1] as Dictionary).duplicate()
 		m.x = float(w[0])
@@ -65,7 +68,8 @@ func _ready() -> void:
 	for p: Array in POOLS: pools.append({x = float(p[0]), y = on_land(p[0]), half = float(p[1]), power = float(p[2]), warm = 0.0})
 	var rocks: Array = (load("res://assets/environment/chapter2/pieces.json") as JSON).data.rocks
 	for w: Node in $Waters.get_children():
-		if w is Water: (w as Water).cut(land[0], rocks, {&"Well": HIGH_WELL, &"River": HIGH_RIVER}.get(w.name, (w as Water).position.y))
+		if w is Water and w.name == "Hollow": _cut_hollow(w)
+		elif w is Water: (w as Water).cut(land[0], rocks, {&"Well": HIGH_WELL, &"River": HIGH_RIVER}.get(w.name, (w as Water).position.y))
 	for n in $Birds.get_children() + $Fish.get_children() + $Afloat.get_children(): n.set(&"traveller", traveller)
 	for l: Drifter in _logs(): l.driven = true; _float_log(l)
 	for s: Sprite2D in $Snags.get_children(): _snag_homes[s] = [s.position, s.rotation]; s.modulate.a = 0.0
@@ -83,6 +87,8 @@ func _ready() -> void:
 	($Elder as Elder).lamp = _elder_lamp
 	for n in $Swings.get_children() + $Springs.get_children(): n.set(&"traveller", traveller)
 	($Afloat/Lotus as Drifter).driven = true
+	add_child(hollow)
+	hollow.setup(self)
 	_settle_well()
 	traveller.out_of_air.connect(_fallen.bind(true))
 	_show_stones()
@@ -103,11 +109,13 @@ func _set_the_place() -> void:
 	small.leaping = true
 	small.waters = func() -> Array:
 		var out: Array = []
-		for w in $Waters.get_children(): if w is Water and w.name != "Well" and w.life > 0.3 and not riding: out.append([w.position.x, w.position.x + w.size.x, w.position.y])
+		for w in $Waters.get_children(): if w is Water and w.name != "Well" and w.name != "Hollow" and w.life > 0.3 and not riding: out.append([w.position.x, w.position.x + w.size.x, w.position.y])
 		return out
 	place.surfaces = [[-900, 6850, &"moss"], [6850, 7900, &"stone"], [7900, 12300, &"leaf"], [12300, 27000, &"moss"]]
+	_open = place.surfaces
 	place.zones = [
-		{from = -2000.0, to = 3350.0, ease = 700.0, beds = {&"wood_air": 0.52, &"wood_insects": 0.42}, details = [place.BIRDS, place.BIRDS, place.TWIG]},
+		{from = -2000.0, to = 3350.0, ease = 700.0, beds = {&"wood_air": 0.52, &"wood_insects": 0.42}, details = [place.BIRDS, place.BIRDS, place.TWIG], when = func() -> float: return 1.0 - hollow.inside},
+		{from = -2000.0, to = 3500.0, ease = 300.0, beds = {&"air_cave": 0.70}, room = Vector2(0.42, 0.72), details = [place.DRIP], when = func() -> float: return hollow.inside},
 		{from = 3350.0, to = 5650.0, ease = 700.0, beds = {&"air_chasm": 0.42}, room = Vector2(0.20, 0.85), details = [place.DRIP]},
 		{from = 5650.0, to = 6900.0, ease = 500.0, beds = {&"wood_air": 0.46, &"wood_insects": 0.40}, details = [place.BIRDS]},
 		{from = 6900.0, to = 7850.0, ease = 300.0, beds = {&"air_cave": 0.75}, room = Vector2(0.42, 0.72), details = [place.DRIP]},
@@ -118,6 +126,29 @@ func _set_the_place() -> void:
 		{from = 3500.0, to = 5400.0, ease = 700.0, zoom = 0.94},                                    # room for the old fish
 		{from = 6950.0, to = 7750.0, ease = 300.0, zoom = 0.93, look = Vector2(0, -60)}]
 	place.arrivals = [{at = 8300.0, zoom = 0.84, seconds = 6.0}, {at = 23000.0, zoom = 0.86, seconds = 6.0, look = Vector2(24330, 1700)}]
+
+
+const DEEP_STONE: Array = [[-900, 3400, &"stone"]]
+var _open: Array = []
+
+
+## The lower river ends at its own roof and floor, and is as dark at its mouth as the gorge is there.
+func _cut_hollow(w: Water) -> void:
+	var it: Dictionary = (load("res://assets/environment/chapter2/pieces.json") as JSON).data.hollow
+	var shape: Array = (it.floor as Array).duplicate()
+	shape.reverse()
+	w.cut(shape, [(it.roof as Array) + [[3400.0, 1400.0], [400.0, 1400.0], [400.0, 1760.0]]], w.position.y)
+	w.sink(3320.0, 940.0)
+
+
+func mood(x: float) -> Dictionary:
+	if hollow.inside <= 0.0: return super(x)
+	var m := super(x).duplicate()
+	for k: String in m: if hollow.AIR.has(k): m[k] = lerp(m[k], hollow.AIR[k], smoothstep(0.0, 1.0, hollow.inside))
+	return m
+
+
+func lights() -> Array: return hollow.lights()
 
 
 func _logs() -> Array: return [$Afloat/LogA, $Afloat/LogB, $Afloat/LogC]
@@ -138,6 +169,9 @@ func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	every_frame(delta)
 	_beds()
+	hollow.frame(delta)
+	for n: CanvasItem in [$Pollen, $FallingLeaves, small]: n.modulate.a = 1.0 - hollow.inside
+	place.surfaces = DEEP_STONE if hollow.inside > 0.5 else _open
 	page.breath(traveller.breath if traveller.head_under or traveller.breath < 0.98 else -1.0)
 	finish_frame(delta)
 
@@ -470,7 +504,6 @@ func _own_feeling() -> StringName:
 func _own_hint() -> StringName:
 	if traveller.breath < 0.36: return &"air"
 	var p := traveller.position
-	if traveller.swimming and p.x > 3400.0 and p.x < 4500.0: return &"follow"
 	if p.x > 6890.0 and p.x < 7900.0 and p.y > 1000.0:
 		if rising: return &"lean" if p.y > 1250.0 else &""
 		if root_awake and not awake[&"Second"]: return &"aboard"
@@ -526,6 +559,7 @@ func _company() -> float: return maxf(super(), 1.0 - smoothstep(700.0, 1100.0, (
 
 
 func _touchable() -> StringName:
+	if hollow.near(): return &"wall" if not hollow.card_up else &""
 	if not traveller.is_on_floor(): return &""
 	if not traveller.wisdom.has(&"root") and near($RootStone.position): return &"root"
 	if not traveller.wisdom.has(&"light") and near($FlowerStone.position): return &"light"
@@ -554,6 +588,7 @@ func _things() -> Dictionary:
 func _touch(what: StringName) -> void:
 	match what:
 		&"root", &"light": _teach(what)
+		&"wall": hollow.look()
 		&"First": _wake(what, Vector2(7400, 1640), 0.72, func(t: Tween) -> void: _raise(t, $Waters/Well, MID_WELL, 0.75, 3.4))
 		&"stream": _turn_stream()
 		&"root_hand": _the_root()
@@ -700,18 +735,21 @@ func _remember() -> void:
 
 # ------------------------------------------------------------------ saving
 
-func _state() -> Dictionary: return {lotus = lotus_open, root = root_awake, first = awake[&"First"], second = awake[&"Second"], third = awake[&"Third"]}
+func _state() -> Dictionary: return {lotus = lotus_open, root = root_awake, first = awake[&"First"], second = awake[&"Second"], third = awake[&"Third"], fish_wall = hollow.awake}
 
 
 func _restore(from: Dictionary) -> void:
 	for k: StringName in awake: awake[k] = from.get(String(k).to_lower(), false)
 	lotus_open = from.get("lotus", false)
 	root_awake = from.get("root", false)
+	hollow.awake = from.get("fish_wall", false)
+	hollow.show_all()
 	if lotus_open: $Afloat/Lotus.position.x = BEAM
 	if awake[&"Second"]: _after_burst.call_deferred()          # left between the rising and the lesson
 	_show_stones()
 
 
 func hearing() -> StringName:
+	if hollow.inside > 0.4: return &"inside"
 	if finished or riding or guardian.awake and not guardian.gone: return &"none"
 	return &"grey" if traveller.position.x > 7850.0 and traveller.position.x < 20300.0 and not awake[&"Third"] else &""

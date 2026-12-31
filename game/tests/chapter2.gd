@@ -144,8 +144,10 @@ func section() -> void:
 	await run(3420)
 	var elder: Elder = game.get_node(^"Elder")
 	var towed := 0
+	for p: Vector2 in [Vector2(3800, 1400), Vector2(3900, 1640), Vector2(4320, 1660)]: await swim(p, 14.0)          # on to the right: it comes after her
 	var end := time + 40.0
-	while time < end and not game.busy and not elder._done:
+	await check(elder.way == &"east", "she swims on, and the old fish comes to help")
+	while time < end and not game.busy and not elder.has_led:
 		if she.breath < 0.45 and absf(she.position.x - 4570.0) < 330.0: await swim(Vector2(4570, 1010), 4.0); await frames(40)
 		var ahead := elder.position + Vector2(-90.0, 0.0)
 		await swim(ahead, 0.12, 60.0)
@@ -243,6 +245,74 @@ func section() -> void:
 		await frames(30)
 	await check(she.position.x > 10880.0 and she.position.y < 370, "crossed the grey lake (%d tries)" % tries)
 	print("section ok   %.0f s, petals %.1f" % [time - from, she.petals])
+
+
+## The hidden river. Nobody has told her: she only stays near the old fish.
+func hidden() -> void:
+	var elder: Elder = game.get_node(^"Elder")
+	game.light_index = 1
+	she.place(Vector2(3420, 1060))
+	game.settle_camera()
+	var said := {}
+	var least := 1.0
+	var end := time + 60.0
+	while time < end and not game.busy and not (game.hollow.inside > 0.5 and she.position.x < 1720.0):
+		await swim(elder.position + Vector2(40, -30), 0.12, 60.0)
+		if game.page.hint != &"": said[game.page.hint] = true
+		least = minf(least, she.breath)
+		await frames(1)
+	still()
+	await check(game.hollow.inside > 0.5 and she.position.x < 1720.0 and elder.way == &"home", "it took her through the hidden river, air never under %.2f" % least)
+	await check(said.is_empty(), "and nothing was said about it %s" % [said.keys()])
+	await ashore()
+	await check(she.is_on_floor() and not she.swimming and she.position.y < 1930.0, "out of the water, in the cave")
+	await run(980, [], 6.0)
+	await check(game.near_wall and game._touchable() == &"wall" and not game.hollow.awake, "there is something on the wall")
+	await touch()
+	await check(game.hollow.awake and game.page._card == null and not she.held, "the colours come back, and she is free")
+	await frames(420)
+	await check(game.page._card != null, "then it is told")
+	var all := true
+	for n: String in ["Black", "Yellow", "Red", "White", "Green"]: all = all and float(((game.get_node(NodePath("Path/FishWall/" + n)) as Sprite2D).material as ShaderMaterial).get_shader_parameter(&"reach")) > 2000.0
+	await check(all, "all five of them")
+	await run(1360, [], 5.0)
+	await swim(Vector2(1560, 2010), 5.0)
+	await check(game.page._card == null, "the card has gone")
+	# and home again behind it
+	end = time + 60.0
+	while time < end and not game.busy and she.position.x < 3480.0:
+		await swim(elder.position + Vector2(-40, -30), 0.12, 60.0)
+		await frames(1)
+	still()
+	await check(she.position.x > 3400.0 and not game.busy, "it saw her out again, air left %.2f" % she.breath)
+	for p: Vector2 in [Vector2(3560, 1400), Vector2(3560, 1010)]: await swim(p, 12.0)
+	await check(not she.head_under and not game.busy, "up to the air")
+	var kept: Dictionary = game._state()
+	game.hollow.awake = false
+	game.hollow.show_all()
+	game._restore(kept)
+	await check(game.hollow.awake, "and the painting stays awake")
+	# alone, without it: there and back on her own breath
+	elder.traveller = null
+	she.wake = Vector2.ZERO
+	await frames(60)
+	for p: Vector2 in [Vector2(3480, 1900), Vector2(3240, 2110), Vector2(2840, 2150), Vector2(2470, 2100), Vector2(2460, 1930)]: await swim(p, 12.0)
+	await check(not she.head_under and not game.busy and game.hollow.inside > 0.5, "alone as far as the air under the roof, %.2f left" % she.breath)
+	await frames(60)
+	for p: Vector2 in [Vector2(2440, 2120), Vector2(2080, 2170), Vector2(1760, 2100), Vector2(1580, 2010)]: await swim(p, 12.0)
+	await ashore()
+	await check(she.is_on_floor() and she.position.y < 1930.0, "and into the cave")
+	print("hidden ok   %.0f s" % time)
+
+
+func ashore() -> void:
+	var end := time + 15.0
+	while not (she.is_on_floor() and not she.swimming and she.position.x < 1330.0) and time < end:
+		Input.action_press(&"move_left")
+		if she.swimming and she.position.x < 1560.0: await tap(&"jump", 12)
+		await frames(1)
+	still()
+	await frames(20)
 
 
 ## What people do wrong in the showpiece. Each must end with a way on.
@@ -478,6 +548,10 @@ func _play() -> void:
 		await section()
 		get_tree().quit()
 		return
+	if "--hidden" in OS.get_cmdline_user_args():
+		await hidden()
+		get_tree().quit()
+		return
 	if "--guardian" in OS.get_cmdline_user_args():           # only the great fight, for filming and tuning
 		she.wisdom = [&"wind", &"root", &"river", &"light"]
 		game.light_index = 5
@@ -544,5 +618,5 @@ func _play() -> void:
 	await touch()
 	while game.busy and time < 400.0: await frames(1)
 	await check(game.finished, "the water remembered")
-	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 3" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
+	print("chapter ok   %.0f s, flowers %d of %d, feathers %d of 4" % [time, game.count("Flowers"), game.get_node(^"Flowers").get_child_count(), game.count("Feathers")])
 	get_tree().quit()

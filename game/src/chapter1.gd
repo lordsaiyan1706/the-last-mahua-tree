@@ -370,7 +370,7 @@ func _look_at_the_wall() -> void:
 	_card_up = true
 	if old_wall: page.card(FACT[0], FACT[1]); return
 	old_wall = true
-	Sound.play(&"pat", 0.7)
+	Sound.play(&"hand_stone", 0.7, 1.0, 4)
 	var stuff := ($Path/OldMural as Sprite2D).material as ShaderMaterial
 	stuff.set_shader_parameter(&"hand", traveller.position + Vector2(traveller.facing * 34.0, -120.0))
 	Sound.play(&"grow", 0.30, 0.8)

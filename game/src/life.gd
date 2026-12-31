@@ -131,6 +131,8 @@ func _move(one: Dictionary, eye: Vector2, half: Vector2, delta: float) -> void:
 	one.at += (one.speed + Vector2(sin(t * 5.3) * 26.0, sin(t * 7.9) * (34.0 if one.kind != &"dragonfly" else 7.0)) * (0.25 if one.rest > 0.0 and quick < 30.0 else 1.0) + Vector2(260.0 * world.place.breeze, 0.0)) * delta
 	s.position = one.at
 	if one.kind == &"butterfly" and rain.is_valid(): s.modulate.a = move_toward(s.modulate.a, 0.0 if rain.call() > 0.3 else 1.0, delta)      # nobody flies in a storm
+	if one.kind != &"moth":                                                   # what flies does not fly under water
+		for w: Node2D in get_tree().get_nodes_in_group(&"water"): if w.holds(one.at): one.at.y = w.surface() - 30.0; one.speed.y = -60.0
 	if one.kind == &"dragonfly":
 		s.frame = int(t * 28.0) % 2
 		if absf(one.speed.x) > 20.0: s.flip_h = one.speed.x < 0.0

@@ -133,6 +133,13 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.66, 31 Dec 2026: where the old fish lives
+A second secret place, in Chapter 2. See [CHAPTER_2.md](CHAPTER_2.md).
+- A hidden river under the first bank, and a painted cave. The old fish swims there; nothing says so.
+- A new painting whose colours wake one by one, and a new card: what Gond painters made their colours from.
+- The hint "Follow the old fish" is gone.
+- On the way: butterflies no longer fly under water; her hand on the old wall in Chapter 1 is heard again (its sound had been missing since 0.48).
+
 ## 0.65, 31 Dec 2026: her face again
 The lead: in the cinematics her expressions were gone. Since 0.57 she had been turned 40 degrees into the painted wall there.
 - In every scene she is seen from the side, and turns a little towards us and back. Each feeling has its own angle. See [TURNING.md](characters/TURNING.md).

@@ -17,6 +17,10 @@ def ground(x, gap=None):
     return LINE[-1][1]
 
 
+def was(x):                                                # the bed of the gorge before the hole was dug (0.66)
+    return float(ground(x)) if not 3322 < x < 4400 else (1480 + (x - 3320) * 260 / 380 if x < 3700 else 1740 + (x - 3700) * 40 / 700)
+
+
 def way(c): return next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WALK, WALK[1:]) if a <= c <= e), 900)
 
 
@@ -33,6 +37,7 @@ for x0, x1, y0, c in ((3300, 5600, 1010, "0.030, 0.052, 0.052"), (6860, 7920, 33
     n = max(3, int((x1 - x0) / 120)); top = [(x0 + (x1 - x0) * i / n, y0 + (0 if i in (0, n) else R.uniform(-26, 60))) for i in range(n + 1)]
     bed = [(x0 + (x1 - x0) * i / n, ground(x0 + (x1 - x0) * i / n) + 120) for i in range(n, -1, -1)]
     if x0 == 6860: top = [(x0, 372), (x1, 372)]; bed = [(x1, 2230), (x0, 2230)]
+    if x0 == 3300: bed[-1] = (3300, 2380)                                          # the wall falls straight down: behind it there is rock too
     node("BackRock", "Polygon2D", P, color=f"Color({c}, 1)", polygon=poly(top + bed))
 B = node("Bodies", "StaticBody2D")
 lo, hi = LINE[0][0], LINE[-1][0]; xs = [lo + (hi - lo) * i / 1400 for i in range(1401)]
@@ -44,7 +49,18 @@ node("MahuaRoot", "Sprite2D", P, position="Vector2(7728, 1476)", texture=S.tex("
 S.rect("Beam", P, 7060, 300, 900, 1800, mat("sunbeam", cloud=CLOUD))
 for n, v in BOOK.items():
     if n.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth"))
-S.solid("Land", B, [tuple(p) for p in LINE] + [(hi, 2900), (lo, 2900)])
+# the hidden river (hollow.py): cut out of the land at the wall of the gorge, and painted over it
+HOL = BOOK["hollow"]; k_ = next(i for i, (a, b) in enumerate(LINE) if a > 3295 and b > 1936); CUT = [tuple(p) for p in HOL["roof"][::-1]] + [tuple(p) for p in HOL["floor"][::-1]]
+rim = [tuple(p) for p in LINE[:k_]] + CUT + [tuple(p) for p in LINE if p[0] > 3321]
+S.solid("Land", B, [p for i, p in enumerate(rim) if i == 0 or p != rim[i - 1]] + [(hi, 2900), (lo, 2900)])
+for n, v in BOOK.items():
+    if n.startswith("hollow_"): node("Hollow", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth"))
+WX, WY = HOL["wall"]; ws = HOL["scale"]; HS = .62; HX = WX - 40; FW = node("FishWall", "Node2D", P, position=f"Vector2({WX}, {WY})", metadata__heaps="[" + ", ".join(f"{HX + (q - 390) * HS:.1f}" for q in BOOK["heaps"]["at"]) + "]")
+wall_ = lambda n, t, m: node(n, "Sprite2D", FW, texture=S.tex(t), scale=f"Vector2({ws}, {ws})", material=m)
+wall_("Ghost", "fish_ghost", mat("depth"))
+for n in ("red", "yellow", "green", "black", "white"): wall_(n.capitalize(), "fish_" + n, mat("mural", True))
+S.rect("CaveBeam", P, 820, 1366, 560, 560, mat("sunbeam", cloud=CLOUD, across="Vector2(0.66, 0.42)", half_wide="Vector2(0.03, 0.17)", strength=.55))
+put("heaps", P, HX, 1897, HS, False, mat("depth"), name="Heaps")
 for r_ in BOOK["rocks"]: S.solid("Rock", B, [tuple(p) for p in r_])
 for x, y, v in ((23990, 1432, 2), (24760, 1436, 1)):                               # boughs over the still pool
     w = BOOK1[f"platform_{v}"]["walk"][2]; x -= w / 2; put(f"platform_{v}", P, x - 90 + (w + 160) / 2, y - 60, 1.0, False, mat("depth"), name="Bough")
@@ -57,9 +73,10 @@ wet = lambda x: 1500 < x < 2640 or 3320 < x < 5570 or 8790 < x < 10880 or 11720 
 x = 60
 while x < W:
     q = x + R.uniform(-44, 44); x += 108
-    if abs(ground(q + 40) - ground(q - 40)) > 70: continue
+    if abs(was(q + 40) - was(q - 40)) > 70: continue
+    lost = 4000 if 3300 < q < 4100 and abs(ground(q + 40) - ground(q - 40)) > 70 else None          # steep now; all that stands behind it stays where it was
     if wet(q):
-        if R.random() < .62: put(R.choice(["reed_1", "reed_1", "fern_0", "tuft_1"]), P, q, None, R.uniform(.45, .95) if not 11720 < q < 19400 else R.uniform(.35, .6), flip(), weed, name="Weed")
+        if R.random() < .62: put(R.choice(["reed_1", "reed_1", "fern_0", "tuft_1"]), P, q, lost, R.uniform(.45, .95) if not 11720 < q < 19400 else R.uniform(.35, .6), flip(), weed, name="Weed")
     elif not 6890 < q < 7890: put(R.choice(["tuft_0", "tuft_1", "tuft_0", "fern_0", "reed_0"]), P, q, None, R.uniform(.45, .8), flip(), soft)
 for q, k, s in ((300, "fern_1", .6), (820, "mushrooms_0", .6), (2900, "sapling", .5), (5900, "mushrooms_1", .6), (6300, "fern_0", .6), (7030, "mushrooms_1", .6), (7500, "mushrooms_1", .7), (8200, "fern_1", .6), (11200, "fern_0", .6), (22900, "mushrooms_0", .6), (25300, "sapling", .5)): put(k, P, q, None, s, flip(), soft if "mush" not in k else mat("depth"))
 for q in (1330, 1430, 2690, 5660, 22560, 22640, 23540, 25260): put("reed_0", P, q, ground(q) + 14, R.uniform(.55, .85), flip(), weed, name="Reeds")
@@ -72,9 +89,9 @@ for x in (1080, 2860, 5760, 6760, 8640, 11000, 22960): door = "way_water" if x =
 F = node("Flowers", "Node2D")
 for x, y in ((700, 760), (1650, 1090), (1840, 1210), (2080, 1260), (2330, 1170), (3480, 1200), (3700, 1420), (3950, 1570), (4180, 1600), (4420, 1500), (4570, 1220), (4800, 1430), (5080, 1430), (5350, 1300), (6210, 610), (6390, 460), (7100, 1240), (7680, 1010), (7100, 760), (7680, 520), (7990, 120), (8140, 60), (8300, 90),
              (9080, 250), (9430, 90), (9880, 330), (10120, 60), (10330, 230), (10640, 90), (12420, 220), (12700, 170), (12960, 220), (13620, 200), (14330, 210), (15140, 180), (15700, 200), (16380, 190), (17120, 200), (17720, 190), (18420, 190), (19050, 200),
-             (19700, 520), (19950, 700), (20250, 640), (20600, 860), (20950, 1040), (21300, 1220), (21700, 1640), (22200, 1500), (23300, 1290)): put("flower", F, x, y, .62, name="Flower")
+             (19700, 520), (19950, 700), (20250, 640), (20600, 860), (20950, 1040), (21300, 1220), (21700, 1640), (22200, 1500), (23300, 1290), (3070, 2090), (2740, 2150), (2130, 2130), (1790, 2060)): put("flower", F, x, y, .62, name="Flower")
 Q = node("Feathers", "Node2D")
-for x, y in ((2220, 1300), (4960, 1590), (20600, 1960)): put("feather", Q, x, y, .66, name="Feather")
+for x, y in ((2220, 1300), (4960, 1590), (20600, 1960), (690, 1700)): put("feather", Q, x, y, .66, name="Feather")
 G = node("Birds", "Node2D")
 for x, y in ((460, None), (900, None), (3150, None), (6000, None), (8300, None), (11480, None), (23150, None), (23330, None)): node("Bird", "Sprite2D", G, position=f"Vector2({x}, {ground(x) + 2:.0f})", texture=S.tex("birds"), hframes=4, centered="false", offset="Vector2(-50, -73)", scale="Vector2(0.62, 0.62)", script=S.script("bird"))
 I = node("Fish", "Node2D")
@@ -93,7 +110,7 @@ X_ = node("Springs", "Node2D")
 for x, h in ((9440, 340), (10680, 330)): node("Lotus", "Sprite2D", X_, position=f"Vector2({x}, 558)", texture=S.tex("lotus"), hframes=5, frame=4, centered="false", offset="Vector2(-230, -386)", scale="Vector2(0.8, 0.8)", material=mat("depth"), script=S.script("spring"), metadata__height=float(h))
 T_ = node("WellRoots", "Node2D")
 for y, right in ((1330, 0), (1090, 1), (850, 0), (620, 1)): node("Dead", "Sprite2D", T_, position=f"Vector2({7892 if right else 6886}, {y})", texture=S.tex("wellroot"), centered="false", offset="Vector2(0, -88)", scale=f"Vector2({-.82 if right else .82}, 0.82)", material=mat("depth", haze=.02))
-node("Elder", "Sprite2D", position="Vector2(3640, 1430)", texture=S.tex("elder"), hframes=3, scale="Vector2(1.2, 1.2)", script=S.script("elder"))
+node("Elder", "Sprite2D", position="Vector2(3700, 1500)", texture=S.tex("elder"), hframes=3, scale="Vector2(1.2, 1.2)", script=S.script("elder"))
 for n, x in (("LogA", 11900), ("LogB", 14560), ("LogC", 17180)): afloat(n, "raft", x, 862, 232, .92, 52)
 K = node("Snags", "Node2D")
 for x in (12680, 13420, 15240, 16060, 17940, 18620): put("snag", K, x, 474, .86, flip(), mat("depth"), name="Snag")
@@ -101,7 +118,7 @@ U = node("WarmAir", "Node2D")
 for x, y0, y1, w in ((20260, 620, 1480, 230), (8560, -60, 330, 200)):
     a = node("Draft", "Area2D", U, position=f"Vector2({x}, {(y0 + y1) / 2:.0f})", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(w, y1 - y0)); S.rect("Threads", a, -w * .65, (y0 - y1) / 2 - 60, w * 1.3, y1 - y0 + 60, mat("warm_air", cloud=CLOUD))
 N = node("Currents", "Node2D")
-for x0, x1, y0, y1, push in ((3560, 4420, 1520, 1790, 150.0), (4640, 5330, 1580, 1800, -215.0)):
+for x0, x1, y0, y1, push in ((3900, 4420, 1520, 1790, 150.0), (4640, 5330, 1580, 1800, -215.0)):
     a = node("Current", "Area2D", N, position=f"Vector2({(x0 + x1) / 2}, {(y0 + y1) / 2})", script=S.script("current"), metadata__push=push); node("Shape", "CollisionShape2D", a, shape=S.box(x1 - x0, y1 - y0)); S.rect("Threads", a, (x0 - x1) / 2, (y0 - y1) / 2, x1 - x0, y1 - y0, mat("stream", speed=push, cloud=CLOUD))
 for n, x in (("RootStone", 560), ("FlowerStone", 8440)): a = node(n, "Node2D", position=f"Vector2({x}, {ground(x) + 12:.0f})"); put("scarf_asleep", a, 0, 0, .72, n == "FlowerStone", mat("depth"), name="Asleep"); put("scarf_awake", a, 0, 0, .72, n == "FlowerStone", name="Awake", modulate="Color(1, 1, 1, 0)")
 W_ = node("Foes", "Node2D")
@@ -118,7 +135,7 @@ for n, t in (("Crown", "mahua_crown"), ("Wood", "mahua_wood"), ("Leaves", "mahua
 S.folk([(150, 1350), (2720, 3250), (5650, 6560), (8020, 8720), (10960, 11600), (22750, 26000)], ["tortoise", "slab_2", "langur", "pots"], ["kingfisher", "finch"], (0, 0, 2), 14, avoid=(1345,))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {ground(300):.0f})")
 Y = node("Waters", "Node2D")
-for n, x, y, w, h, life, more in (("Pool", 1400, 985, 1270, 560, .42, {}), ("Gorge", 3300, 990, 2300, 930, .40, dict(murk=0.0017)), ("Well", 6880, 1930, 1030, 185, .40, {}), ("Grey", 8762, 430, 2140, 720, .0, dict(foul="true")), ("River", 11702, 878, 7700, 240, .12, {}), ("Lake", 19404, 1500, 3300, 760, .20, {}), ("Still", 23602, 1470, 1600, 1060, .25, dict(mirror=.35))):
+for n, x, y, w, h, life, more in (("Pool", 1400, 985, 1270, 560, .42, {}), ("Gorge", 3300, 990, 2300, 1300, .40, dict(murk=0.0017)), ("Hollow", 560, 1930, 2764, 440, .46, dict(murk=0.0017)), ("Well", 6880, 1930, 1030, 185, .40, {}), ("Grey", 8762, 430, 2140, 720, .0, dict(foul="true")), ("River", 11702, 878, 7700, 240, .12, {}), ("Lake", 19404, 1500, 3300, 760, .20, {}), ("Still", 23602, 1470, 1600, 1060, .25, dict(mirror=.35))):
     node(n, "Node2D", Y, position=f"Vector2({x}, {y})", script=S.script("water"), size=f"Vector2({w}, {h})", life=life, **more)
 for x, k, y in ((1950, 1, 985), (2380, 0, 985), (4540, 1, 990), (5400, 0, 990), (20800, 1, 1500), (21500, 0, 1500), (22000, 1, 1500), (25000, 1, 1470)): put(f"lily_{k}", Y, x, y - 58, .74, flip(), name="Lily")
 

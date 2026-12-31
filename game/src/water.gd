@@ -45,6 +45,10 @@ func cut(line: Array, rocks: Array, highest: float) -> void:
 		_sheets.add_child(sheet)
 
 
+## Far from the light: at x it is as dark as so many px deeper, and less and less beyond it (the hidden river of Chapter 2).
+func sink(x: float, deeper: float) -> void: _paint.set_shader_parameter(&"sunk", Vector2(x, deeper))
+
+
 func surface() -> float: return global_position.y
 
 
