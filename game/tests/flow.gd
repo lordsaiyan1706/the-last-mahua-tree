@@ -70,18 +70,16 @@ func _go() -> void:
 		if not she.is_on_floor(): air += 1
 		elif air > 5: break
 	check(top < -254.0 and top > -268.0 and air > 44 and air < 51, "a jump is %.0f px high and %d steps long" % [-top, air])
-	# the second leap turns her once, and she comes down upright
+	# the second leap keeps her upright: no roll (the lead, 0.71)
 	await rest(0)
 	Input.action_press(&"jump"); await steps(22); Input.action_release(&"jump"); await steps(3); Input.action_press(&"jump")
-	var turned := 0.0
-	var was: float = she.puppet.rotation
+	var most := 0.0
 	for i in 80:
 		await physics_frame
-		turned += angle_difference(was, she.puppet.rotation)
-		was = she.puppet.rotation
+		most = maxf(most, absf(she.puppet.rotation))
 		if she.is_on_floor() and i > 10: break
 	await steps(20)
-	check(absf(absf(turned) - TAU) < 0.6, "once round in her second leap (%.2f)" % turned)
+	check(most < 0.35, "upright all through her second leap (%.2f)" % most)
 	check(absf(she.puppet.rotation) < 0.02 and (she.puppet.position as Vector2).length() < 1.0, "and stands upright where she is")
 	# a corner just over her head
 	var lid := box(8, -330, 300, 40)

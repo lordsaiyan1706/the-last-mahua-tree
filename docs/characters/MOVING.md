@@ -9,7 +9,7 @@ Aim: light enough to answer at once, heavy enough to belong to the ground. No fo
 | In the air | she steers almost as on the ground (0.84); letting go, she keeps most of her speed (0.42 of the braking) |
 | Top of a jump | gravity fades to 0.62 and comes back over 250 px/s, so the path is round. Height (261 px) and time in the air (0.78 s) are those of before: levels depend on them |
 | Before a jump | two steps of the physics (0.034 s) in her knees |
-| Second leap | one roll forward in 0.40 s, knees drawn up; it ends when she lands, glides or takes hold |
+| Second leap | the same pose as the first, upright. A forward roll was tried in 0.70 and turned down by the lead: it looked worse |
 | Lying into her way | forward as she rises, upright over the top, a little back as she comes down |
 | Corners | a corner up to 30 px over her head is slipped by; a rim up to 26 px above her feet is stepped over. Never against the way she wants to go |
 | Fast screens | above 66 pictures a second she is drawn between two steps of the physics (`between`), and the camera with her |

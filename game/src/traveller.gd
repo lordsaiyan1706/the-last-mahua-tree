@@ -341,7 +341,6 @@ func _move(delta: float, wish: float, up: float) -> void:
 		_flung = 0.0
 		gliding = false
 		puppet.leave_ground()
-		puppet.tumble()
 		leapt.emit()
 	if grounded: _air_jump = true
 
