@@ -133,6 +133,13 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.50, 31 Dec 2026: light, shadow, and what was cut off
+- ✅ Light falls on things, shadows have the colour of their place, the earth sinks away under her: [LIGHT.md](LIGHT.md)
+- ✅ The Watcher's eye is a source of light: a shaft with dust in it, shadows behind the pillars, darkness instead of light in a memory
+- ✅ Repaired: cut treetops in every forest, the severed root and straight walls in Chapter 6, bushes that floated with a hard edge, earth that ran like a tunnel (Ridge of Winds, the hanging rocks of Chapter 2)
+- ✅ Tests: `tests/light.gd`
+- 🔒 Needs eyes: Chapter 3's storm and Chapter 5 on a telephone in daylight
+
 ## 0.49, 30 Dec 2026: what the hands feel
 - ✅ Controller vibration for the whole game, from one place: [HAPTICS.md](HAPTICS.md). Settings > Vibration: strength 0 to 10, and ground, water and wind by themselves
 - ✅ Tests: `tests/haptics.gd`; recorded through all eleven levels while the automated players played them

@@ -44,6 +44,8 @@ var _add := CanvasItemMaterial.new()
 var _ray := PhysicsRayQueryParameters2D.new()
 const Place := preload("res://src/place.gd")
 const Life := preload("res://src/life.gd")
+const Light := preload("res://src/light.gd")
+var light := Light.new()                 # what shines falls on things
 var small: Life = Life.new()              # butterflies, moths, dragonflies, a kingfisher, drops of rain: what the level asks for
 var hop := {sound = &"hop", loud = 0.45, of = 0}      # what a jump and the open scarf sound like; a chapter may have its own
 var cloth: StringName = &"cloth"
@@ -72,6 +74,8 @@ func open_world() -> void:
 	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
 	place.world = self
 	add_child(place)
+	light.world = self
+	add_child(light)
 	small.world = self
 	add_child(small)
 	move_child(small, traveller.get_index())
@@ -364,6 +368,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 		c += Color(0.34, 0.20, 0.08) * near
 		edge.a = maxf(edge.a, near)
 		way = way.lerp(d.normalized(), clampf(near * 1.4, 0.0, 1.0))
+	c += light.on_her
 	var pale := Color("f2e2bd").lerp(here.near, 0.30)         # a pale edge all round, as of old: it lifts her off the dark
 	pale.a = 0.26
 	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / 1.12      # near a lamp she warms, and never burns out
@@ -399,6 +404,7 @@ func update_air() -> void:
 	for l in _layers:
 		var depth: float = l.get_meta(&"depth")
 		l.position = Vector2((camera.position.x - middle) * depth, (camera.position.y - 1080.0) * depth * 0.55)
+	if light.is_inside_tree(): light.frame(get_process_delta_time(), here)
 	_light_the_traveller(mood(traveller.position.x))
 
 

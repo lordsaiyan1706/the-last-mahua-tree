@@ -24,7 +24,7 @@ node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly
 for i, (a, b, f) in enumerate(POOLS):                                                  # each pool's far wall
     top = max(ground(a - 12), ground(b + 12)) - 30; q = 1160 * ((b - a) / 1130 if b - a < 1400 else 1.0) / 1160; sy = (f - top + 30) / 500
     for k in range(1 if b - a < 1400 else 2): node("Basin", "Sprite2D", P, position=f"Vector2({a - 16 + k * 1150}, {top:.0f})", scale=f"Vector2({q:.3f}, {sy:.3f})", texture=S.tex(f"basin_{i % 2}"), centered="false", material=mat("depth", haze=.04))
-for x, k, s in ((160, "a_plain", .9), (760, "b_plain", .7), (2160, "b", .75), (3900, "a_plain", .85), (5760, "c_plain", .85), (6480, "b_plain", .8), (8200, "a", .8), (9700, "c_plain", .8), (10120, "b_plain", .8), (12950, "a_plain", .9), (13900, "c", 1.0)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10))
+for x, k, s in ((160, "a_plain", .9), (760, "b_plain", .7), (2160, "b", .75), (3900, "a_plain", .85), (5760, "c_plain", .85), (6480, "b_plain", .8), (8200, "a", .8), (9700, "c_plain", .8), (10120, "b_plain", .8), (12950, "a_plain", .9), (13900, "c", 1.0)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10, crest=.35))
 for q, v in BOOK.items():
     if q.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(q), centered="false", material=mat("depth"))
 B = node("Bodies", "StaticBody2D")

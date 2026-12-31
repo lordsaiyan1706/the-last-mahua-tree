@@ -283,6 +283,22 @@ func _hits(f: Dictionary, way: Vector2, at: Vector2) -> bool:
 	return along > 80.0 and along < f.long + 10.0 and absf(d.cross(way)) < 62.0
 
 
+## What shines at night, besides the lamps: her light, wherever it is, the bushes, the moon, the great flower (light.gd).
+func lights() -> Array:
+	var mine := Color(0.80, 0.95, 0.30)
+	var moon := Color(0.36, 0.56, 1.0)
+	var all: Array = []
+	if kept >= 0: all.append([_bowls[kept], REACH + 80.0, mine * 0.6])
+	elif not _sent.is_empty(): all.append([_sent.at, 460.0, mine * 0.7])
+	else: all.append([_heart(), 260.0 + 330.0 * glow, mine * (0.06 + 0.36 * glow)])
+	for x: float in BUSHES: all.append([Vector2(x, on_land(x) - 70.0), 300.0, Color(0.65, 0.80, 0.22) * 0.42])
+	for x: float in SHAFTS: all.append([Vector2(x, on_land(x) - 200.0), 340.0, moon * 0.45])
+	for n: StringName in _flowers: if _flowers[n].awake: all.append([_flowers[n].at, 360.0, moon * 0.6])
+	if _shine > 0.02: all.append([Vector2(12250, 640), 760.0, moon * 0.55 * _shine])
+	if _wide > 0.02: all.append([GREAT + Vector2(0, -250), 2600.0 * _wide, Color(1.0, 0.80, 0.50) * 0.6])
+	return all
+
+
 func _draw_night() -> void:
 	var view := get_viewport_rect().size / camera.zoom
 	var corner := camera.get_screen_center_position() - view * 0.5

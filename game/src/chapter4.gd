@@ -287,6 +287,16 @@ func _shine(delta: float) -> void:
 		s.scale = Vector2.ONE * (0.42 + 0.14 * sin(t * 5.0))
 
 
+## What shines at night, besides the lamps: her own light, the glowing bushes, the moon where it comes through (light.gd).
+func lights() -> Array:
+	var all: Array = [[traveller.position + Vector2(0, -98), 260.0 + 330.0 * glow, Color(0.80, 0.95, 0.30) * (0.42 * glow if _sent.is_empty() else 0.06)]]
+	if not _sent.is_empty(): all.append([_sent.at, 460.0, Color(0.80, 0.95, 0.30) * 0.7])
+	for b: Array in BUSHES: all.append([Vector2(b[0], b[1] - 70.0), 300.0, Color(0.65, 0.80, 0.22) * 0.42])
+	for i in BEAMS.size(): all.append([Vector2(beam(i), 430.0), 330.0, Color(0.36, 0.56, 1.0) * 0.45])
+	if bud_open: all.append([FAR_BUD, 700.0, Color(0.95, 0.72, 0.42) * 0.5])
+	return all
+
+
 func _draw_night(heart: Vector2) -> void:
 	var view := get_viewport_rect().size / camera.zoom
 	var corner := camera.get_screen_center_position() - view * 0.5

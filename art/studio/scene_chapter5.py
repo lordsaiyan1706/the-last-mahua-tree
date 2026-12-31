@@ -34,7 +34,7 @@ for k, line in enumerate(LAND):
 # what is left of the place, standing behind the way
 for x, k, s, h, f in ((700, 0, .92, .10, 0), (4350, 1, .86, .10, 0), (13400, 1, .9, .18, 0), (14700, 0, .84, .16, 0), (16100, 1, .92, .12, 1), (22700, 0, .95, .10, 0)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
 for x, k, s in ((180, "a", .9), (1240, "b", .85), (4950, "c", .72), (7050, "a", .78), (7700, "b", .76), (11420, "b", .8), (15480, "a", .84), (17050, "c", .8), (19980, "b", .7), (22200, "a", .9), (25000, "c", 1.0)):
-    if ground(x) is not None: put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08, **(dict(crest=1.0) if 6500 < x < 7300 or 11300 < x < 11500 else {})))
+    if ground(x) is not None: put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08, crest=1.0 if 6500 < x < 7300 or 11300 < x < 11500 else .35))
 for n, v in BOOK.items():
     if n.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth"))
 B = node("Bodies", "StaticBody2D")
@@ -138,7 +138,7 @@ def among(parent, build):
 
 def behind():
     for x, k, s, h, f in ((15980, 1, .86, .15, 0), (17560, 0, .90, .16, 1), (18800, 1, .88, .17, 1)): put(f"hut_{k}", P, x, None, s, bool(f), mat("depth", haze=h), name="Hut")
-    for x, k, s in ((15420, "c", .78), (16840, "a", .80), (18330, "b", .76)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08))
+    for x, k, s in ((15420, "c", .78), (16840, "a", .80), (18330, "b", .76)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.08, crest=.35))
     x = 15390
     while x < 20450: put(R.choice(["tuft_0", "tuft_1", "tuft_1", "fern_0", "tuft_2"]), P, x + R.uniform(-44, 44), None, R.uniform(.4, .85), flip(), soft); x += 84
 

@@ -64,7 +64,7 @@ for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84
     for c in spread(-300, W + 400, step * (.62 if name == "Distance" else 1), step * .26):
         if abs(c - MAHUA_X) < 900 and name == "Near": continue
         if abs(c - MAHUA_X) < 420: continue
-        put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", **D, **({} if kind else dict(figures=.45))))
+        put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", crest=1.0 if kind else .35, **D, **({} if kind else dict(figures=.45))))
         if 4700 < c < 7300: put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
     leaves = {"_far": "ab", "_mid": "abc", "": "abc"}[kind]
     for c in spread(-300, W + 400, 1000 if name != "Near" else 860, 220):
@@ -163,7 +163,7 @@ for x, y in ((11930, 830), (12420, 770)):
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["crumble"]]\n', 1); put("platform_1", a, -10, -60, 1.0, False, mat("depth", tint="Color(0.78, 0.74, 0.70, 1)"), name="Picture")
     h = w / 2; S.solid("Shape", a, [(-h, 6), (-h + 40, 0), (0, -9), (h - 60, 4), (h - 20, 14), (h - 20, 30), (-h, 26)], True)
 for x, k, s, way in ((9720, "a", .74, 1), (10060, "c", .66, -1), (10960, "b", .78, 1), (11480, "a", .70, 1), (13070, "c", .62, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
-    put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
+    put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, crest=.35, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); fallers.append(S.nodes.pop())
 S.folk([(500, 9400), (9500, 12000), (17300, 20900)], ["langur", "slab_0", "tortoise", "peacock", "stag", "slab_1", "fawn"], ["parrot", "finch"], (1, 2, 2, 0), 7, avoid=(2620, 17925, 5650, 5850, 6060, 6530, 6850, 7100))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {ground(300):.0f})")
@@ -246,7 +246,7 @@ for name, d in (("Far", .56), ("Near", .26)):                                   
         if CUT + PUT + 60 < (x - MID * d) / (1 - d) < CUT + PUT + 1900: put("canopy_c" + ("_mid" if name == "Far" else ""), name, x, y - high - 200, 1.0, flip(), mat("depth", haze=.20 if name == "Near" else .53, wind=3.5))
 first = next(i for i, n in enumerate(S.nodes) if 'parent="Path"' in n and 'name="Bough' in n); keep = len(S.nodes)
 for x, y, k, s, way in ((14900, 1250, "a", 1.22, 1), (15700, 1240, "c", 1.26, -1), (16630, 1330, "b", 1.28, 1), (17700, 1260, "a", 1.22, 1), (18220, 1300, "c", 1.26, -1)):          # the great trees that carry the boughs; they fall when it reaches them
-    put("trunk_" + k, P, x, y, s, flip(), mat("depth", haze=.12, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0); S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); own = "Path/" + re.search(r'name="([^"]+)"', S.nodes[-1])[1]
+    put("trunk_" + k, P, x, y, s, flip(), mat("depth", haze=.12, crest=.35, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0); S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); own = "Path/" + re.search(r'name="([^"]+)"', S.nodes[-1])[1]
     for dx, dy, q in ((-150, -1990, .62), (170, -1940, .58)): put("canopy_c", own, dx, dy, q, flip(), mat("depth", haze=.08, wind=4.0), name="Leaves")
 S.nodes[first:first] = [S.nodes.pop() for _ in range(len(S.nodes) - keep)][::-1]
 for x, y in ((14600, -90), (15080, -230), (15560, -330), (17110, -60), (17560, -190)): dying(x, y)
@@ -263,7 +263,7 @@ for name, d, step, kind, haze, size in (("Distance", .80, 620, "_far", .84, (.36
     at, up = (lambda c: c * (1 - d) + MID * d), (lambda c: 1330 - (1330 - 1310) * d * .55)
     for c in spread(A0, A1, step, step * .24):
         if name == "Near" and abs(c - HOUSE) < 760: continue                          # light behind the house
-        put(f"trunk_{R.choice('abc')}{kind or '_plain'}", name, at(c), up(c) + 50, R.uniform(*size), flip(), mat("depth", haze=haze, sink=1.0, **({} if kind else dict(figures=.45))))
+        put(f"trunk_{R.choice('abc')}{kind or '_plain'}", name, at(c), up(c) + 50, R.uniform(*size), flip(), mat("depth", haze=haze, sink=1.0, crest=1.0 if kind else .35, **({} if kind else dict(figures=.45))))
     for c in spread(A0, A1, 1000, 220):
         if name == "Near" and abs(c - HOUSE) < 500: continue
         put(f"canopy_{R.choice('ab')}{kind}", name, at(c), up(c) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.9, 1.1), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 4.0}[kind]))

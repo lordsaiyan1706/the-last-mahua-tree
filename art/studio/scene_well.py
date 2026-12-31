@@ -24,7 +24,7 @@ node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly
 # the well's far wall, so that it is a place and not a window
 for k in range(2): node("Shaft", "Sprite2D", P, position=f"Vector2({5680 + k * 1646}, 880)", texture=S.tex(f"shaft_{k}"), centered="false", material=mat("depth", haze=.05))
 for x, k, s, h, f in ((1300, 0, .8, .12, 0), (3350, 1, .86, .12, 1), (5150, 0, .74, .10, 0), (9350, 1, .8, .12, 1), (12700, 0, .95, .10, 0), (13500, 1, .8, .14, 1)): put(f"hut_{k}", P, x, ground(x) + 8, s, bool(f), mat("depth", haze=h), name="Hut")
-for x, k, s in ((250, "c_plain", .9), (3850, "b_plain", .8), (9150, "a", .74), (11700, "b", .8), (13250, "c_plain", .9), (13850, "a_plain", .9)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10))
+for x, k, s in ((250, "c_plain", .9), (3850, "b_plain", .8), (9150, "a", .74), (11700, "b", .8), (13250, "c_plain", .9), (13850, "a_plain", .9)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10, crest=.35))
 for q, v in BOOK.items():
     if q.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(q), centered="false", material=mat("depth"))
 B = node("Bodies", "StaticBody2D"); L_ = [tuple(p) for p in LAND[0]]

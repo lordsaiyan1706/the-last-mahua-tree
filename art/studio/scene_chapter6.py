@@ -39,18 +39,18 @@ L, X, Y = plane("ViewNear", .26)
 row(L, X, Y, 1, -3270, 1.0, .10)
 P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")"
 # the inside of the great tree: its living walls, near and far, from the hall of the heart up to the crown
-for x, top in [(x, top) for top in (-820, -2560) for x in range(3700, 12000, 640)]: put(f"inner_{x // 640 % 2}", P, x, top + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0), name="Hall")
-for x, big in ((3560, .86), (7560, .86), (10210, .70), (11350, .86)): put("root_arch", P, x, ground(x) + 80, big, flip(), D(haze=.20, crest=1.0), name="Arch")
+for x, top in [(x, top) for top in (-820, -2560) for x in range(3700, 12000, 640)]: put(f"inner_{x // 640 % 2}", P, x, top + (x * 7) % 160, 1.62, flip(), D(haze=.46, sink=1.0, crest=1.0, flank=1.0), name="Hall")
+for x, big in ((3560, .86), (7560, .86), (10210, .70), (11350, .86)): put("root_arch", P, x, ground(x) + 80, big, flip(), D(haze=.20, crest=1.0, sink=1.0), name="Arch")
 # each stretch of wall melts into the one above it: tops and feet fade over the same 420 pixels
 RISE = (-470, -1550, -2630, -3270)
 for i, top in enumerate(RISE):
-    for x in (12380, 13090, 13800): put(f"inner_{(i + x // 700) % 2}", P, x, top + (x % 90), 1.0, (i + x // 700) % 2 == 0, D(haze=.30, crest=1.0, sink=float(i > 0)), name="Wall")
+    for x in (12380, 13090, 13800): put(f"inner_{(i + x // 700) % 2}", P, x, top + (x % 90), 1.34, (i + x // 700) % 2 == 0, D(haze=.30, crest=1.0, flank=1.0, sink=float(i > 0)), name="Wall")
 for i, top in enumerate(RISE):
-    for x, f in ((11780, False), (14420, True)): put(f"inner_{i % 2}", P, x, top - 20, 1.0, f, D(haze=.05, tint="Color(0.55, 0.55, 0.55, 1)", crest=1.0, sink=float(i > 0)), name="Side")
+    for x, f in ((11780, False), (14420, True)): put(f"inner_{i % 2}", P, x, top - 20, 1.0, f, D(haze=.05, tint="Color(0.55, 0.55, 0.55, 1)", crest=1.0, flank=1.0, sink=float(i > 0)), name="Side")
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; q = max(6, int((hi - lo) / 20)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330; top = [(lo + (hi - lo) * i / q, low(lo + (hi - lo) * i / q)) for i in range(q + 1)]
     node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly(top + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
-for x, k, s in ((260, "a", 1.0), (900, "c", .9), (1700, "b", 1.0), (2500, "c", 1.15), (3300, "a", 1.1)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), D(haze=.07))
+for x, k, s in ((260, "a", 1.0), (900, "c", .9), (1700, "b", 1.0), (2500, "c", 1.15), (3300, "a", 1.1)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), D(haze=.07, crest=.35))
 M = node("Mahua", "Node2D", P, position=f"Vector2({13560 - 858 * 1.35:.0f}, {-3330 - GOLD['mahua_wood']['foot'] * 1.35:.0f})", scale="Vector2(1.35, 1.35)")
 for n, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0)), ("Wood", "mahua_wood", mat("mahua_light", True)), ("DryLeaves", "mahua_leaves_dry", mat("depth", True, wind=5.0)), ("Leaves", "mahua_leaves", mat("depth", True, wind=6.0)), ("Flowers", "mahua_flowers", mat("depth", True, wind=9.0))): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", material=m)
 for n, v in BOOK.items():

@@ -134,6 +134,7 @@ func _ready() -> void:
 	add_child(_gloom)
 	_shade = Polygon2D.new()                                             # in a memory no light falls out of its eye, but darkness
 	_shade.color = Color.WHITE
+	_shade.material = _gaze()
 	_shade.z_index = 1                                                   # over huts and pillars and her: where it looks must be plain to see
 	add_child(_shade)
 	_shadow = Sprite2D.new()
@@ -141,8 +142,12 @@ func _ready() -> void:
 	add_child(_shadow)
 	_beam = Polygon2D.new()
 	_beam.color = Color.WHITE
-	_beam.material = add
+	_beam.material = _gaze()
 	add_child(_beam)                                                     # its light falls behind its own body, not over it
+	_veil = Polygon2D.new()                                              # and a thin veil of it over everything: where it looks must be plain to see
+	_veil.material = _gaze()
+	_veil.z_index = 1
+	add_child(_veil)
 	# back to front
 	_strip("tail", "tail", 0.62, 0.38)
 	_limb(&"arm_far", 0.30)
@@ -496,19 +501,51 @@ func _light(ground: float, here: Dictionary) -> void:
 	_pool.position = Vector2(beam_x, ground + 4.0)
 	_pool.scale = Vector2(13.0, 1.5)
 	var tint := Color(0.92, 0.88, 0.66).lerp(Color(1.3, 0.55, 0.30), alarm)
-	_pool.modulate = Color(tint, (0.20 + 0.25 * alarm) * open * (1.0 - dark))
+	_pool.modulate = Color(tint, (0.30 + 0.25 * alarm) * open * (1.0 - dark))
 	_shadow.texture = world.dot
 	_shadow.position = _pool.position
 	_shadow.scale = Vector2(16.0, 3.6)
 	var night := Color(0.045, 0.030, 0.13).lerp(Color(0.34, 0.03, 0.03), alarm)
 	_shadow.modulate = Color(night, 0.96 * open * dark)
-	_beam.polygon = PackedVector2Array([_head + Vector2(-11, 8), _head + Vector2(11, 8), Vector2(beam_x + 215.0, ground + 6.0), Vector2(beam_x - 215.0, ground + 6.0)])
 	var shown := open * (1.0 - dark)
-	_beam.vertex_colors = PackedColorArray([Color(tint, 0.34 * shown), Color(tint, 0.34 * shown), Color(tint, (0.05 + 0.10 * alarm) * shown), Color(tint, (0.05 + 0.10 * alarm) * shown)])
-	_shade.polygon = _beam.polygon
-	var deep := Color(night, 0.58 * open * dark)
-	var thin := Color(night, 0.88 * open * dark)
-	_shade.vertex_colors = PackedColorArray([deep, deep, thin, thin])
+	var foot := Vector2(beam_x, ground + 6.0)
+	var sheet := PackedVector2Array([_head + Vector2(-14, 2), _head + Vector2(14, 2), foot + Vector2(270.0, 0), foot + Vector2(-270.0, 0)])
+	_ray(_beam, sheet, foot, Color(tint, (0.36 + 0.20 * alarm) * shown), 0.0)
+	_ray(_veil, sheet, foot, Color(tint, (0.24 + 0.16 * alarm) * shown), 0.0)
+	_ray(_shade, sheet, foot, Color(night, 0.98 * open * dark), 1.0)
+
+
+func _ray(on: Polygon2D, sheet: PackedVector2Array, foot: Vector2, colour: Color, takes: float) -> void:
+	on.visible = colour.a > 0.005
+	if not on.visible: return
+	on.polygon = sheet
+	var m := on.material as ShaderMaterial
+	var here := on.get_global_transform()
+	m.set_shader_parameter(&"eye", here * _head)
+	m.set_shader_parameter(&"ends", here * foot)
+	m.set_shader_parameter(&"wide", (235.0 if not (is_nan(post) and is_nan(lure)) else 190.0) * here.get_scale().x)
+	m.set_shader_parameter(&"tint", colour)
+	m.set_shader_parameter(&"night", takes)
+
+
+func _gaze() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/gaze.gdshader")
+	if _motes == null:
+		_motes = NoiseTexture2D.new()
+		_motes.width = 256
+		_motes.height = 256
+		_motes.seamless = true
+		var n := FastNoiseLite.new()
+		n.frequency = 0.012
+		n.fractal_octaves = 3
+		_motes.noise = n
+	m.set_shader_parameter(&"cloud", _motes)
+	return m
+
+
+var _motes: NoiseTexture2D
+var _veil: Polygon2D
 
 
 ## One arm goes up, high over everything, and comes down there.

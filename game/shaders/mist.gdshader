@@ -3,6 +3,8 @@ shader_type canvas_item;
 global uniform vec4 haze_near_sun : source_color;
 global uniform vec4 haze_away : source_color;
 global uniform vec2 sun_on_screen;
+global uniform sampler2D light_map : filter_linear, repeat_disable;
+global uniform float light_on;
 uniform float strength = 0.5;
 uniform sampler2D cloud : repeat_enable, filter_linear_mipmap;
 varying vec2 world;
@@ -14,5 +16,6 @@ void fragment() {
 	float band = smoothstep(0.0, 0.45, UV.y) * (1.0 - smoothstep(0.62, 1.0, UV.y));
 	float side = smoothstep(0.0, 0.12, UV.x) * (1.0 - smoothstep(0.88, 1.0, UV.x));
 	float g = exp(-length(SCREEN_UV - sun_on_screen) * 2.0);
-	COLOR = vec4(mix(haze_away.rgb, haze_near_sun.rgb, 0.25 + 0.75 * g), band * side * smoothstep(0.30, 0.78, n) * strength);
+	vec3 lit = texture(light_map, SCREEN_UV).rgb * light_on;             // mist is where light can be seen
+	COLOR = vec4(mix(haze_away.rgb, haze_near_sun.rgb, 0.18 + 0.82 * g) + lit * 0.55, band * side * smoothstep(0.30, 0.78, n) * strength);
 }

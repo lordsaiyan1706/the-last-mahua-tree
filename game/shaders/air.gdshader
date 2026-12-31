@@ -7,7 +7,7 @@ global uniform vec2 sun_on_screen;
 void fragment() {
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float d = length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0));
-	vec3 c = mix(haze_away.rgb, haze_near_sun.rgb, exp(-d * 1.7));
+	vec3 c = mix(haze_away.rgb, haze_near_sun.rgb, exp(-d * 2.1));
 	c += haze_near_sun.rgb * exp(-d * 5.5) * 0.75;
 	COLOR = vec4(c, 1.0);
 }

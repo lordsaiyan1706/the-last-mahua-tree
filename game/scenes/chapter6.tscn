@@ -211,6 +211,7 @@ shader_parameter/cloud = SubResource("cloud")
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.11
 shader_parameter/sink = 1.0
+shader_parameter/crest = 0.35
 
 [sub_resource type="ShaderMaterial" id="m13"]
 shader = ExtResource("s_depth")
@@ -225,6 +226,7 @@ shader_parameter/haze = 0.08
 [sub_resource type="ShaderMaterial" id="m15"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.11
+shader_parameter/sink = 1.0
 shader_parameter/wind = 5.0
 
 [sub_resource type="ShaderMaterial" id="m16"]
@@ -508,18 +510,21 @@ shader_parameter/toned = 1.0
 shader_parameter/haze = 0.46
 shader_parameter/sink = 1.0
 shader_parameter/crest = 1.0
+shader_parameter/flank = 1.0
 
 [sub_resource type="ShaderMaterial" id="m73"]
 shader = ExtResource("s_depth")
 shader_parameter/toned = 1.0
 shader_parameter/haze = 0.2
 shader_parameter/crest = 1.0
+shader_parameter/sink = 1.0
 
 [sub_resource type="ShaderMaterial" id="m74"]
 shader = ExtResource("s_depth")
 shader_parameter/toned = 1.0
 shader_parameter/haze = 0.3
 shader_parameter/crest = 1.0
+shader_parameter/flank = 1.0
 shader_parameter/sink = 0.0
 
 [sub_resource type="ShaderMaterial" id="m75"]
@@ -527,6 +532,7 @@ shader = ExtResource("s_depth")
 shader_parameter/toned = 1.0
 shader_parameter/haze = 0.3
 shader_parameter/crest = 1.0
+shader_parameter/flank = 1.0
 shader_parameter/sink = 1.0
 
 [sub_resource type="ShaderMaterial" id="m76"]
@@ -535,6 +541,7 @@ shader_parameter/toned = 1.0
 shader_parameter/haze = 0.05
 shader_parameter/tint = Color(0.55, 0.55, 0.55, 1)
 shader_parameter/crest = 1.0
+shader_parameter/flank = 1.0
 shader_parameter/sink = 0.0
 
 [sub_resource type="ShaderMaterial" id="m77"]
@@ -543,12 +550,14 @@ shader_parameter/toned = 1.0
 shader_parameter/haze = 0.05
 shader_parameter/tint = Color(0.55, 0.55, 0.55, 1)
 shader_parameter/crest = 1.0
+shader_parameter/flank = 1.0
 shader_parameter/sink = 1.0
 
 [sub_resource type="ShaderMaterial" id="m78"]
 shader = ExtResource("s_depth")
 shader_parameter/toned = 1.0
 shader_parameter/haze = 0.07
+shader_parameter/crest = 0.35
 
 [sub_resource type="ShaderMaterial" id="m79"]
 shader = ExtResource("s_depth")
@@ -1663,7 +1672,7 @@ material = SubResource("m73")
 
 [node name="Wall" type="Sprite2D" parent="Path"]
 position = Vector2(12380, -420)
-scale = Vector2(1.000, 1.000)
+scale = Vector2(1.340, 1.340)
 texture = ExtResource("inner_1")
 centered = false
 offset = Vector2(-350, 0)
@@ -1671,7 +1680,7 @@ material = SubResource("m74")
 
 [node name="Wall2" type="Sprite2D" parent="Path"]
 position = Vector2(13090, -430)
-scale = Vector2(-1.000, 1.000)
+scale = Vector2(-1.340, 1.340)
 texture = ExtResource("inner_0")
 centered = false
 offset = Vector2(-350, 0)
@@ -1679,7 +1688,7 @@ material = SubResource("m74")
 
 [node name="Wall3" type="Sprite2D" parent="Path"]
 position = Vector2(13800, -440)
-scale = Vector2(1.000, 1.000)
+scale = Vector2(1.340, 1.340)
 texture = ExtResource("inner_1")
 centered = false
 offset = Vector2(-350, 0)
@@ -1687,7 +1696,7 @@ material = SubResource("m74")
 
 [node name="Wall4" type="Sprite2D" parent="Path"]
 position = Vector2(12380, -1500)
-scale = Vector2(-1.000, 1.000)
+scale = Vector2(-1.340, 1.340)
 texture = ExtResource("inner_0")
 centered = false
 offset = Vector2(-350, 0)
@@ -1695,7 +1704,7 @@ material = SubResource("m75")
 
 [node name="Wall5" type="Sprite2D" parent="Path"]
 position = Vector2(13090, -1510)
-scale = Vector2(1.000, 1.000)
+scale = Vector2(1.340, 1.340)
 texture = ExtResource("inner_1")
 centered = false
 offset = Vector2(-350, 0)
@@ -1703,7 +1712,7 @@ material = SubResource("m75")
 
 [node name="Wall6" type="Sprite2D" parent="Path"]
 position = Vector2(13800, -1520)
-scale = Vector2(-1.000, 1.000)
+scale = Vector2(-1.340, 1.340)
 texture = ExtResource("inner_0")
 centered = false
 offset = Vector2(-350, 0)
@@ -1711,7 +1720,7 @@ material = SubResource("m75")
 
 [node name="Wall7" type="Sprite2D" parent="Path"]
 position = Vector2(12380, -2580)
-scale = Vector2(1.000, 1.000)
+scale = Vector2(1.340, 1.340)
 texture = ExtResource("inner_1")
 centered = false
 offset = Vector2(-350, 0)
@@ -1719,7 +1728,7 @@ material = SubResource("m75")
 
 [node name="Wall8" type="Sprite2D" parent="Path"]
 position = Vector2(13090, -2590)
-scale = Vector2(-1.000, 1.000)
+scale = Vector2(-1.340, 1.340)
 texture = ExtResource("inner_0")
 centered = false
 offset = Vector2(-350, 0)
@@ -1727,7 +1736,7 @@ material = SubResource("m75")
 
 [node name="Wall9" type="Sprite2D" parent="Path"]
 position = Vector2(13800, -2600)
-scale = Vector2(1.000, 1.000)
+scale = Vector2(1.340, 1.340)
 texture = ExtResource("inner_1")
 centered = false
 offset = Vector2(-350, 0)
@@ -1735,7 +1744,7 @@ material = SubResource("m75")
 
 [node name="Wall10" type="Sprite2D" parent="Path"]
 position = Vector2(12380, -3220)
-scale = Vector2(-1.000, 1.000)
+scale = Vector2(-1.340, 1.340)
 texture = ExtResource("inner_0")
 centered = false
 offset = Vector2(-350, 0)
@@ -1743,7 +1752,7 @@ material = SubResource("m75")
 
 [node name="Wall11" type="Sprite2D" parent="Path"]
 position = Vector2(13090, -3230)
-scale = Vector2(1.000, 1.000)
+scale = Vector2(1.340, 1.340)
 texture = ExtResource("inner_1")
 centered = false
 offset = Vector2(-350, 0)
@@ -1751,7 +1760,7 @@ material = SubResource("m75")
 
 [node name="Wall12" type="Sprite2D" parent="Path"]
 position = Vector2(13800, -3240)
-scale = Vector2(-1.000, 1.000)
+scale = Vector2(-1.340, 1.340)
 texture = ExtResource("inner_0")
 centered = false
 offset = Vector2(-350, 0)

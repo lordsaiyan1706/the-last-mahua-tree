@@ -70,6 +70,9 @@ def _hash(ix, iy, k):
     return ((h ^ (h >> 16)) & 0xffffff) / float(0x1000000)
 
 
+STRATA = False                       # for lands of narrow pillars (ridge_of_winds.py)
+
+
 class Earth:
     """Paints a window of the world. Every random choice is a function of world position, so windows join invisibly."""
 
@@ -78,13 +81,14 @@ class Earth:
         self.L = Layer(w, h)
 
     def soil(self, k, seed=7):
-        if k >= len(LAND): poly = rock(k - len(LAND)); return self._soil(poly, resample(np.r_[poly, poly[:1]], 5), seed)
+        if k >= len(LAND): poly = rock(k - len(LAND)); return self._soil(poly, resample(np.r_[poly, poly[:1]], 5), seed, True)
         poly, S = deep(k), resample(top_line(k), 5)
         side = [resample(np.array([S[-1], poly[-2]]), 5)[1:], resample(np.array([poly[-1], S[0]]), 5)[:-1]]
         R = np.r_[side[1], S, side[0]]                                              # the whole visible rim: left wall, top, right wall
         self._soil(poly, R, seed)
 
-    def _soil(self, poly, R, seed):
+    def _soil(self, poly, R, seed, strata=None):
+        strata = STRATA if strata is None else strata
         keep = (R[:, 0] > self.x0 - 700) & (R[:, 0] < self.x0 + self.w + 700)
         if not keep.any(): return
         m = Art(self.w, self.h); m.c.translate(-self.x0, -self.y0); m.fill(poly, (255, 255, 255))
@@ -94,6 +98,13 @@ class Earth:
         t = ndi.gaussian_filter1d(t, 6, axis=0); ang = np.arctan2(t[i, 1], t[i, 0]).reshape(xx.shape)
         arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=1))]
         u, v = arc[i].reshape(xx.shape) + R[0, 0] * .37, d.reshape(xx.shape)
+        if strata:                                                                   # deep inside a pillar the strokes run downward: following the nearest rim they met in the middle like a tunnel
+            top = np.interp(xx[0], R[:, 0], R[:, 1]) if len(R) < 2 else np.array([R[np.abs(R[:, 0] - q) < 14, 1].min() if (np.abs(R[:, 0] - q) < 14).any() else yy[0, 0] for q in xx[0]])
+            under = yy - top[None, :]; k_ = step(26, 95, np.minimum(v, under)) * step(40, 150, under)
+            lean = np.pi / 2 + (noise(xx / 260 + 5, yy / 420 + 5, 3) - .5) * .55
+            ang = np.where(np.abs(np.cos(ang)) > .5, ang, ang)
+            two = np.exp(2j * ang) * (1 - k_) + np.exp(2j * lean) * k_; ang = (np.angle(two) / 2).astype(np.float32)          # strokes have no direction, only a slant
+            u = u * (1 - k_) + (yy * .62 + 137) * k_; v0 = v; v = v * (1 - k_) + (np.abs(noise(xx / 170 + 9, yy / 900 + 9, 3) - .5) * 520 + xx * .55 % 1000) * k_
         o = seed * 3.7
         warp = (noise(xx / 230 + o, yy / 120 + o, 3) - .5) * 70
         a = ridge(u / 330 + o, (v + warp) / 52 + o, 0) ** 1.3
@@ -113,7 +124,7 @@ class Earth:
         base = base * (1 - moss[..., None]) + ramp(fuzz * .9 + .05, *MOSS) * moss[..., None]
         occ = step(.12, .55, g) * (1 - moss) + (.5 + .5 * fuzz) * moss
         light = (COOL * (.55 + .45 * nz)[..., None] + WARM * (lit ** 1.25)[..., None] * 1.05) * (.36 + .64 * occ)[..., None]
-        sink = 1 - .66 * step(80, 560, v)
+        sink = 1 - (.50 * step(120, 900, under) if strata else .66 * step(80, 560, v))
         self.L.put(0, 0, (blocks(base * light) * sink[..., None]).astype(np.float32), inside.astype(np.float32), ang.astype(np.float32))
         self.v = v
 

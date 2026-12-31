@@ -21,7 +21,7 @@ P = node("Path", "Node2D", metadata__depth=0.0); poly = lambda pts: "PackedVecto
 for k, line in enumerate(LAND):
     lo, hi = line[0][0], line[-1][0]; n = max(6, int((hi - lo) / 60)); low = lambda x: max(ground(min(hi, max(lo, x + o))) for o in (-60, 0, 60)) + 330
     node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon=poly([(lo + (hi - lo) * i / n, low(lo + (hi - lo) * i / n)) for i in range(n + 1)] + [(hi - (90 if k < len(LAND) - 1 else 0), 3000), (lo + (90 if k else 0), 3000)]))
-for x, k, s in ((180, "a_plain", .86), (1050, "b", .8), (3000, "c_plain", .8), (5050, "a", .8), (5560, "b_plain", .7), (7300, "c_plain", .8), (8400, "a_plain", .8), (9200, "b", .8), (10350, "c_plain", .8), (11600, "a_plain", .85), (13000, "b_plain", .82), (14300, "c_plain", .9), (17150, "a_plain", .9), (18150, "b", .9)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10))
+for x, k, s in ((180, "a_plain", .86), (1050, "b", .8), (3000, "c_plain", .8), (5050, "a", .8), (5560, "b_plain", .7), (7300, "c_plain", .8), (8400, "a_plain", .8), (9200, "b", .8), (10350, "c_plain", .8), (11600, "a_plain", .85), (13000, "b_plain", .82), (14300, "c_plain", .9), (17150, "a_plain", .9), (18150, "b", .9)): put(f"trunk_{k}", P, x, ground(x) + 26, s, flip(), mat("depth", haze=.10, crest=.35))
 for q, v in BOOK.items():
     if q.startswith("ground_"): node("Ground", "Sprite2D", P, position=f"Vector2({v['at'][0]}, {v['at'][1]})", texture=S.tex(q), centered="false", material=mat("depth"))
 B = node("Bodies", "StaticBody2D")

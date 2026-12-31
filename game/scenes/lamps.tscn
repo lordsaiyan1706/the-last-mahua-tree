@@ -199,6 +199,7 @@ shader_parameter/cloud = SubResource("cloud")
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.11
 shader_parameter/sink = 1.0
+shader_parameter/crest = 0.35
 
 [sub_resource type="ShaderMaterial" id="m14"]
 shader = ExtResource("s_depth")
@@ -213,6 +214,7 @@ shader_parameter/haze = 0.08
 [sub_resource type="ShaderMaterial" id="m16"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.11
+shader_parameter/sink = 1.0
 shader_parameter/wind = 5.0
 
 [sub_resource type="ShaderMaterial" id="m17"]
@@ -223,6 +225,7 @@ shader_parameter/cloud = SubResource("cloud")
 [sub_resource type="ShaderMaterial" id="m18"]
 shader = ExtResource("s_depth")
 shader_parameter/haze = 0.12
+shader_parameter/crest = 0.35
 
 [sub_resource type="ShaderMaterial" id="m19"]
 shader = ExtResource("s_depth")

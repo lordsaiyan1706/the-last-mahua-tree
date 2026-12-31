@@ -77,6 +77,18 @@ life_map={
 "type": "sampler2D",
 "value": ""
 }
+light_map={
+"type": "sampler2D",
+"value": ""
+}
+light_on={
+"type": "float",
+"value": 0.0
+}
+dusk={
+"type": "color",
+"value": Color(1, 1, 1, 0)
+}
 life_span={
 "type": "vec3",
 "value": Vector3(0, 1, 0)

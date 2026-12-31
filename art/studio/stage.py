@@ -133,7 +133,7 @@ class Stage:
                 if near and clear(q): continue
                 if kind and R.random() < (.70 if kind == "_far" else .52) * (1 - bare(q) * .5):         # whole trees stand further back, bare stems between them
                     k = "c" if kind == "_mid" and R.random() < .14 + bare(q) * .3 else R.choice("aab"); put(f"tree_{k}{kind}", L, at(q), up(q) + foot, R.uniform(.62, .84) if kind == "_far" else R.uniform(.82, 1.06), flip(), mat("depth", wind=1.5 if kind == "_far" else 2.5, **D))
-                else: put(f"trunk_{R.choice('abc')}{kind if kind else plain()}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D, **(dict(crest=1.0) if kind else {})))
+                else: put(f"trunk_{R.choice('abc')}{kind if kind else plain()}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D, crest=1.0 if kind else .35))
             c = -300
             while c < W + 400:
                 q = c + R.uniform(-220, 220); c += 940
@@ -148,7 +148,7 @@ class Stage:
             while c < W + 400:
                 q = c + R.uniform(-110, 110); c += 330 if near else 520
                 if near and clear(q): continue
-                put(R.choice({"_far": ["bush_0"], "_mid": ["bush_0", "bush_1", "fern_0"], "": ["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]}[kind]) + kind, L, at(q), up(q) + foot + R.uniform(-30, 0), R.uniform(1.0, 1.45) if kind else R.uniform(.8, 1.15), flip(), mat("depth", haze=haze, **(dict(wind=5.0) if near else dict(sink=1.0))))
+                put(R.choice({"_far": ["bush_0"], "_mid": ["bush_0", "bush_1", "fern_0"], "": ["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]}[kind]) + kind, L, at(q), up(q) + foot + R.uniform(-30, 0), R.uniform(1.0, 1.45) if kind else R.uniform(.8, 1.15), flip(), mat("depth", haze=haze, sink=1.0, **(dict(wind=5.0) if near else {})))
             for c in range(0, W, 2400):
                 x0, x1, y = at(c - 300), at(c + 2700), up(c + 1200)
                 self.rect("Mist", L, x0 - 700, y - {"_far": 430, "_mid": 370, "": 230}[kind], x1 - x0 + 1400, {"_far": 900, "_mid": 800, "": 620}[kind], mat("mist", strength={"_far": .52, "_mid": .40, "": .24}[kind], cloud='SubResource("cloud")'))
