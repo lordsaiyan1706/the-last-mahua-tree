@@ -341,7 +341,7 @@ func _hidden_place(delta: float) -> void:
 	# the picture leans after the deer while it is in the air, and comes back
 	_after = move_toward(_after, 1.0 if is_instance_valid(_shy) and _shy.position.x < -730.0 and _shy.position.x > -2770.0 and x > -1300.0 else 0.0, delta * (1.9 if _after < 1.0 and is_instance_valid(_shy) and _shy.position.x > -2770.0 else 0.7))
 	place.lean.x -= 640.0 * smoothstep(0.0, 1.0, _after)
-	if x > 900.0: page.bubble(Vector2.INF, ""); return
+	if x > 900.0: page.bubble(Vector2.INF); return
 	var stone := $StoneWest as PushStone
 	var free := absf(stone.position.x - WEST_MOUTH) > 78.0
 	if absf(stone.position.x - WEST_MOUTH) > 135.0: stone.stuck = true          # far enough: it is not rolled all through the wood
@@ -356,7 +356,7 @@ func _hidden_place(delta: float) -> void:
 	threads.modulate.a = move_toward(threads.modulate.a, 1.0 if free else 0.0, delta * 1.2)
 	var near := absf(x - MURAL.x) < 330.0 and traveller.position.y < 1300.0
 	near_wall = near and not _card_up
-	page.bubble(traveller.position + Vector2(-20, -226) if near and not _card_up and traveller.is_on_floor() and traveller.interacting <= 0.0 else Vector2.INF, "Look closer")
+	page.bubble(traveller.position + Vector2(-20, -226) if near and not _card_up and traveller.is_on_floor() and traveller.interacting <= 0.0 else Vector2.INF)
 	_aside = move_toward(_aside, 1.0 if _card_up else 0.0, delta * 0.7)          # room for the card beside the painting
 	var s := smoothstep(0.0, 1.0, _aside)
 	place.lean += Vector2(MURAL.x - x + 330.0, -60.0) * s
@@ -574,6 +574,16 @@ func _touchable() -> StringName:
 		if not awake[k] and absf(p.x - at.x) < TOUCH and p.y > at.y and p.y - at.y < 200.0: return k
 	if not finished and absf(p.x - 28788.0) < 150.0: return &"mahua"
 	return &""
+
+
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	if not traveller.scarf_awake: out[&"scarf"] = [$ScarfStone/Asleep]
+	if not bridge_grown: out[&"pattern"] = [$Pattern/Asleep]
+	for k: StringName in awake: if not awake[k]: out[k] = [$SeedLamps.get_node(NodePath(k))]
+	if not finished: out[&"mahua"] = [null, Vector2(28788, on_land(28788))]
+	return out
 
 
 func _touch(what: StringName) -> void:

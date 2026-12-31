@@ -308,6 +308,14 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	if everywhere: return {}
+	var out := {&"last": [$Wheels.get_child(6).get_node(^"Rest")]}
+	if _still(): for i in POOLS.size(): out[StringName("pool%d" % i)] = [$Wheels.get_child(i).get_node(^"Rest")]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	if what == &"last": _let_it_go()
 	elif String(what).begins_with("pool"): _call_or_send(String(what).trim_prefix("pool").to_int())

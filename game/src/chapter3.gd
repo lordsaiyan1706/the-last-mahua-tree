@@ -236,6 +236,17 @@ func _touchable() -> StringName:
 	return &""
 
 
+func _word(what: StringName) -> StringName: return &"mount" if what == &"deer" else &"touch"
+
+
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	if not traveller.wisdom.has(&"bamboo"): out[&"bamboo"] = [$BambooStone/Asleep]
+	if not ridden and not traveller.mounted: out[&"deer"] = [$Steed]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"bamboo":

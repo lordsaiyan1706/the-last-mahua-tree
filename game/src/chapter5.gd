@@ -432,6 +432,17 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	if not traveller.wisdom.has(&"memory"): out[&"memory"] = [$Memory/Asleep]
+	if past > 0.6:
+		if not tended: out[&"sapling"] = [$Times/Sapling/Art]
+		for i in _lamps.size(): if _lamps[i].left < 1.0: out[StringName("lamp_%d" % i)] = [(_lamps[i].node as Node2D).get_node(^"Asleep")]
+	if not finished: out[&"corner" if shown else &"patterns"] = [null, CORNER if shown else Vector2(28920, on_land(28920))]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"memory":

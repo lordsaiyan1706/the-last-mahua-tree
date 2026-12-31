@@ -385,6 +385,13 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {&"CartA": [$CartA/Head], &"CartB": [$CartB/Head]}
+	if not finished: out[&"great"] = [$Asleep]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"CartA", &"CartB":

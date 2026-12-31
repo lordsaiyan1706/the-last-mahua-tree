@@ -409,6 +409,15 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	for k: StringName in BUDS: if not lit[k]: out[k] = [$Buds.get_node(NodePath(String(k).capitalize()))]
+	if not heart_open and not lit.values().has(false) and seed_is in [0, 2]: out[&"seed"] = [$Hollow/Seed]
+	if not finished and traveller.position.y < -2500.0: out[&"day"] = [$Buds/Day]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"seed": _touch_seed()

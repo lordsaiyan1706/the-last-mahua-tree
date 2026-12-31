@@ -38,7 +38,10 @@ func _of_use(action: StringName) -> bool:
 
 
 func _process(delta: float) -> void:
-	for b in _buttons: b.there = move_toward(b.there, 1.0 if _of_use(b.action) else 0.0, delta * 3.0)
+	var named: PackedStringArray = page.named()
+	for b in _buttons:
+		b.there = move_toward(b.there, 1.0 if _of_use(b.action) else 0.0, delta * 3.0)
+		b.asked = move_toward(b.get("asked", 0.0), 1.0 if named.has(b.letter) else 0.0, delta * 3.0)
 	_shown = move_toward(_shown, 1.0 if _stick >= 0 else 0.0, delta * 5.0)
 	if get_tree().paused and (_stick >= 0 or not _fingers.is_empty()): _let_all_go()
 	queue_redraw()
@@ -49,10 +52,16 @@ func _draw() -> void:
 	for b in _buttons:
 		if b.there <= 0.0: continue
 		var c: Vector2 = corner + b.place
-		var a: float = b.there * (0.34 if b.down else 0.15)
+		var a: float = b.there * (0.46 if b.down else 0.26)
+		var asked: float = b.get("asked", 0.0)                    # the words on the screen name this one: it is gold
+		if asked > 0.0:
+			var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.0045)
+			draw_circle(c, b.size, Color(1.0, 0.70, 0.26, asked * b.there * (0.34 + 0.16 * beat)))
+			draw_arc(c, b.size + 7.0 + 7.0 * beat, 0.0, TAU, 56, Color(1.0, 0.74, 0.32, asked * b.there * (0.95 - 0.45 * beat)), 5.0, true)
 		draw_circle(c, b.size, Color(0.96, 0.90, 0.76, a * 0.55))
 		draw_arc(c, b.size, 0.0, TAU, 48, Color(0.96, 0.90, 0.76, a + 0.10 * b.there), 2.5, true)
-		draw_string(_font, c + Vector2(-60, 13), b.letter, HORIZONTAL_ALIGNMENT_CENTER, 120, 36, Color(0.96, 0.90, 0.76, 0.55 * b.there))
+		draw_string_outline(_font, c + Vector2(-60, 16), b.letter, HORIZONTAL_ALIGNMENT_CENTER, 120, 46, 8, Color(0.05, 0.03, 0.02, 0.55 * b.there))
+		draw_string(_font, c + Vector2(-60, 16), b.letter, HORIZONTAL_ALIGNMENT_CENTER, 120, 46, Color(1.0, 0.94, 0.80, lerpf(0.82, 1.0, asked) * b.there))
 	if page.may_pause and not get_tree().paused:
 		for i in 2: draw_rect(Rect2(corner.x - 86.0 + i * 17.0, 40.0, 7.0, 30.0), Color(0.96, 0.90, 0.76, 0.32))
 	if _shown > 0.0:

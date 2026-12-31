@@ -615,6 +615,14 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	if not traveller.wisdom.has(&"night") and not guarded($NightStone.position): out[&"night"] = [$NightStone/Asleep]
+	if not gate_open: for i in FLOWERS.size(): if _heads[i].frame == 1 and not guarded(FLOWERS[i][0]): out[StringName("flower%d" % i)] = [_heads[i]]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	if what == &"night":
 		_moment(traveller.position + Vector2(20, -150), 1.10)

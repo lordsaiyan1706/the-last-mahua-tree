@@ -203,6 +203,13 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	if not finished: for s: Node2D in $Screens.get_children(): out[StringName(s.name)] = [s.get_node(^"Mat")]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	if what == &"": return
 	if what == &"ScreenF": _open_hands(); return

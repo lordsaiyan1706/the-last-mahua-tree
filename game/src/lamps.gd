@@ -263,6 +263,14 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	if finished or afloat: return {}
+	var out := {&"lamp": [$Lamp/Art/Open if lamp.open else $Lamp/Art/Shut]}
+	if lamp.open and absf(lamp.position.x - $Great.position.x) < 330.0: out[&"great"] = [$Great/Asleep]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"great": _the_end_of_the_road()

@@ -536,6 +536,21 @@ func _touchable() -> StringName:
 	return &""
 
 
+func _word(what: StringName) -> StringName: return &"stream" if what == &"stream" else &"touch"
+
+
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	if not traveller.wisdom.has(&"root"): out[&"root"] = [$RootStone/Asleep]
+	if not traveller.wisdom.has(&"light"): out[&"light"] = [$FlowerStone/Asleep]
+	if awake[&"First"] and not lotus_open: out[&"stream"] = [$Second/Asleep]
+	if lotus_open and not root_awake: out[&"root_hand"] = [null, Vector2(7728, 1560)]
+	for k: StringName in awake: if k != &"Second" and not awake[k] and (k != &"Third" or guardian.gone): out[k] = [get_node(NodePath(String(k) + "/Asleep"))]
+	if not finished: out[&"water"] = [null, Vector2(23990, 1432)]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"root", &"light": _teach(what)

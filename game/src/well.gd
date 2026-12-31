@@ -241,6 +241,17 @@ func _touchable() -> StringName:
 	return &""
 
 
+## What can be touched now has a golden edge (gold.gd). The same conditions as in _touchable(); tests/gold.gd compares them.
+func _things() -> Dictionary:
+	var out := {}
+	for k: StringName in BUDS: if not lit[k]: out[k] = [$Buds.get_node(NodePath(String(k).capitalize()))]
+	if past > 0.6:
+		for k: StringName in BEDS: if tended != k and (k != &"c" or returned): out[StringName("bed_" + k)] = [null, BEDS[k]]
+		if not high: out[&"wheel"] = [$Times/WheelThen/Art]
+	if not finished: out[&"patterns"] = [null, END]
+	return out
+
+
 func _touch(what: StringName) -> void:
 	match what:
 		&"west", &"well", &"east": _light(what)

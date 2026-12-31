@@ -8,13 +8,13 @@ const TEMPO := 0.92                       # the whole forest a little slower: ev
 ## What the forest teaches, in the order it is learned: name, its one line, and how to use it (keyboard, gamepad).
 ## The lines are written for this game. They are not proverbs of the Gond or of anyone else.
 const WISDOM := {
-	&"wind": ["The Wind's Wisdom", "What is held too tightly cannot fly.", "Hold Space in the air to glide", "Hold A in the air to glide"],
-	&"root": ["The Root's Wisdom", "Stand still in yourself, and nothing can push you aside.", "J, or left mouse, to strike with the staff.  Three in a row strike hardest", "B to strike with the staff.  Three in a row strike hardest"],
-	&"river": ["The River's Wisdom", "Water does not fight the stone. It goes on.", "K, or right mouse, to rush straight through danger", "RB to rush straight through danger"],
-	&"light": ["The Flower's Wisdom", "Open, and the dark steps back.", "Hold J until you shine, then let go", "Hold B until you shine, then let go"],
-	&"night": ["The Night's Wisdom", "A light held close shows only your own feet.", "B to send your light ahead.  Hold W or S to send it up or down", "Y to send your light ahead.  Hold up or down to send it there"],
-	&"memory": ["The Memory's Wisdom", "What was, is still under what is.", "B to remember, for a few breaths.  B again to let go", "Y to remember, for a few breaths.  Y again to let go"],
-	&"bamboo": ["The Bamboo's Wisdom", "Bend, and you will rise higher than what stands stiff.", "Press Space again in the air to leap a second time", "Press A again in the air to leap a second time"],
+	&"wind": ["The Wind's Wisdom", "What is held too tightly cannot fly.", "Hold [Space] in the air to glide", "Hold [A] in the air to glide"],
+	&"root": ["The Root's Wisdom", "Stand still in yourself, and nothing can push you aside.", "[J], or [left mouse], to strike with the staff.  Three in a row strike hardest", "[B] to strike with the staff.  Three in a row strike hardest"],
+	&"river": ["The River's Wisdom", "Water does not fight the stone. It goes on.", "[K], or [right mouse], to rush straight through danger", "[RB] to rush straight through danger"],
+	&"light": ["The Flower's Wisdom", "Open, and the dark steps back.", "Hold [J] until you shine, then let go", "Hold [B] until you shine, then let go"],
+	&"night": ["The Night's Wisdom", "A light held close shows only your own feet.", "[B] to send your light ahead.  Hold [W] or [S] to send it up or down", "[Y] to send your light ahead.  Hold [Up] or [Down] to send it there"],
+	&"memory": ["The Memory's Wisdom", "What was, is still under what is.", "[B] to remember, for a few breaths.  [B] again to let go", "[Y] to remember, for a few breaths.  [Y] again to let go"],
+	&"bamboo": ["The Bamboo's Wisdom", "Bend, and you will rise higher than what stands stiff.", "Press [Space] again in the air to leap a second time", "Press [A] again in the air to leap a second time"],
 }
 @onready var page: Page = $Page
 var key := ""                            # its name in the save
@@ -40,6 +40,7 @@ const Song := preload("res://src/song.gd")
 const Story := preload("res://src/story.gd")
 var scene_air := &"air_dawn"             # what is heard of the place while a scene plays
 var bloom: Bloom
+var gold: Node2D = (load("res://src/gold.gd") as GDScript).new()          # the golden edge of what can be used
 var songs: Array[Song] = []
 var _songs_done: Array = []
 var _visitor: Sprite2D                   # the being of light a song has called
@@ -53,6 +54,7 @@ var _last_chime := -10000
 
 func _touchable() -> StringName: return &""              ## what her hand would find here
 func _touch(_what: StringName) -> void: pass
+func _things() -> Dictionary: return {}                  ## what can be touched now, wherever she is: {what: [its picture or null, its place]} (gold.gd)
 func _state() -> Dictionary: return {}                   ## what to save beyond the usual
 func _restore(_from: Dictionary) -> void: pass
 func _woke(_light: int) -> void: pass
@@ -70,6 +72,9 @@ func begin(title: String, small: String) -> void:
 	_start = traveller.position
 	open_world()
 	_glow = spot(Vector2.ZERO, Vector2(10, 10), Color(1.0, 0.72, 0.30, 0.7))
+	gold.world = self
+	add_child(gold)
+	move_child(gold, traveller.get_index())
 	for c: Node2D in $Lights.get_children():
 		if c.has_meta(&"way"):                                       # it leads into another level: a painted ring, with its own colour of light
 			var ring := add_lamp(c.position + Vector2(0, -216 * 0.8), c.position.y, 0.0)
@@ -388,9 +393,10 @@ func _word(_what: StringName) -> StringName: return &"touch"
 
 func _hints() -> void:
 	page.hint = ask
+	page.over = Vector2.INF
 	if busy: return
 	if _touchable() != &"":
-		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable())          # the wall has its own word, over her head
+		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable()); page.over = gold.over(_touchable())          # the wall has its own word, over her head
 		return
 	var own := _own_hint()
 	if own != &"": page.hint = own; return
