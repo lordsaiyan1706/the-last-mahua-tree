@@ -1199,17 +1199,6 @@
    "checkpoint_wood.mp3": "l7ADuVHJambE7CnWBpPa"
   }
  },
- "One warm low sustained bowed wooden string note, a single steady drone, dark, soft and round, slowly swelling and fading away over four seconds, no melody, no rhythm, no synth, no voice": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Starter (paid)",
-  "files": [
-   "checkpoint"
-  ],
-  "recordings": {
-   "checkpoint_string.mp3": "21J8PimtpE3WpcY6zKag"
-  }
- },
  "Distant low bamboo flute, one single long breathy note, slow gentle swell and fade, far away in a quiet valley, soft natural echo, no melody, no other instruments": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",

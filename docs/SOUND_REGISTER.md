@@ -59,7 +59,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | canes_sing | 12.00 | -22.9 | -10.5 | 181 | loop | ElevenLabs Sound Effects v3, paid plan |  |
 | caught | 1.20 | -17.1 | -1.1 | 13 | short | our own code (`art/studio/sound.py`) |  |
 | chase | 46.20 | -18.0 | -0.8 | 933 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
-| checkpoint | 5.20 | -18.3 | -1.9 | 68 | short | ElevenLabs Sound Effects v3, paid plan: `Distant low bamboo flute, one single long breathy note, slow gentle swell and fade, far away in a quiet valley, soft natural echo, no melody, no other instruments` |  |
+| checkpoint | 1.30 | -19.1 | -4.3 | 20 | short | ElevenLabs Sound Effects v3, paid plan: `Distant low bamboo flute, one single long breathy note, slow gentle swell and fade, far away in a quiet valley, soft natural echo, no melody, no other instruments` |  |
 | clack_0 | 0.42 | -35.1 | -7.3 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
 | clack_1 | 0.42 | -34.8 | -7.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
 | clack_2 | 0.42 | -32.3 | -7.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
