@@ -7,6 +7,9 @@ signal shown                             # another page, or the same one with a 
 const CREAM := Color(0.98, 0.90, 0.74)
 const LIT := Color(1.0, 0.72, 0.30)
 const INK := Color(0.028, 0.016, 0.006)
+const LIGHT := Color(0.931, 0.855, 0.703)          # CREAM, a little quieter: a word that is not chosen, where there is a stroke
+const STATES: Array[StringName] = [&"font_color", &"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]
+const Brush := preload("res://src/menu_brush.gd")
 var size_of_text := 46
 var room := 980.0                        # how high a page may be: a longer one is written smaller
 var align := HORIZONTAL_ALIGNMENT_CENTER
@@ -69,18 +72,16 @@ func _show(keep := 0) -> void:
 		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]: b.add_theme_color_override(state, LIT)
 		b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
 		if stroke != null:
-			for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]: b.add_theme_color_override(state, INK)
+			for state: StringName in STATES: b.add_theme_color_override(state, LIGHT)          # the brush darkens them (menu_brush.gd)
 			for quiet: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]: b.add_theme_stylebox_override(quiet, _nothing)
-			b.draw.connect(_paint_under.bind(b))
-			b.focus_entered.connect(b.queue_redraw)
-			b.focus_exited.connect(b.queue_redraw)
 		var number := i
-		b.focus_entered.connect(func() -> void: Sound.play(&"rustle_1", 0.18, 1.3))
+		b.focus_entered.connect(_moved)
 		b.mouse_entered.connect(b.grab_focus)
 		var act := func(which: int) -> void:
-			Sound.play(&"flower", 0.3, 0.7)
+			Sound.play(&"menu_choose", 0.55, randf_range(0.97, 1.03), 3)
+			if _brush != null: _brush.taken()
 			(entry[which] as Callable).call()
-			if entry.size() > 2 and not _pages.is_empty(): _show(number)         # a setting: show its new value
+			if entry.size() > 2 and not _pages.is_empty(): _again = true; _show(number)         # a setting: show its new value
 		b.pressed.connect(func() -> void: act.call(3 if entry.size() > 3 and _on_left_arrow(b) else 1))
 		if entry.size() > 3:                                                  # left and right: the one before, the next
 			b.gui_input.connect(func(e: InputEvent) -> void:
@@ -93,8 +94,33 @@ func _show(keep := 0) -> void:
 	if high > room:
 		for c: Control in get_children(): c.add_theme_font_size_override(&"font_size", int(c.get_theme_font_size(&"font_size") * room / high))
 	if not get_parent() is Container: reset_size()
+	_quiet = true                                                             # the page chooses this word, not the player
 	if first != null: first.grab_focus()
+	_quiet = false
+	if stroke != null:
+		if _brush == null:
+			_brush = Brush.new()
+			_brush.menu = self
+			add_child(_brush, false, Node.INTERNAL_MODE_FRONT)                # behind the words, and no word itself
+		if _page_of != _pages.size() or keep == 0 and not _again: _brush.new_page()
+		_page_of = _pages.size()
+	_again = false
 	shown.emit()
+
+
+var _brush: Brush                        # what shows the chosen word, where there is a stroke
+var _page_of := 0
+var _again := false                      # the same page once more, with a new value
+var _quiet := false
+var _last_moved := -1000
+
+
+## Another word is chosen: a fingertip on hollow wood. Running over many words it does not rattle.
+func _moved() -> void:
+	if _quiet: return
+	var now := Time.get_ticks_msec()
+	if now - _last_moved > 55: Sound.play(&"menu_move", 0.42 if now - _last_moved > 220 else 0.26, randf_range(0.94, 1.08), 3)
+	_last_moved = now
 
 
 ## Was it the arrow before the value that the mouse or the finger touched? Keys and gamepad have left and right for that.
@@ -108,21 +134,6 @@ func _on_left_arrow(b: Button) -> bool:
 
 
 var _nothing := StyleBoxEmpty.new()
-
-
-## The stroke of paint under the chosen word: as long as the word needs, never shorter than it was painted.
-func _paint_under(b: Button) -> void:
-	if not b.has_focus(): return
-	var size := b.get_theme_font_size(&"font_size")
-	var k := stroke_scale * size / float(first_size)
-	var from := stroke_from * size / float(first_size)
-	var wide := maxf(stroke.get_width() * k, _font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x - from.x + 70.0 * k)
-	var high := stroke.get_height() * k
-	var y := b.size.y * 0.5 + from.y - high * 0.5
-	var cut := 62.0                                                           # the end with the little sign keeps its shape
-	b.draw_texture_rect_region(stroke, Rect2(from.x, y, cut * k, high), Rect2(0, 0, cut, stroke.get_height()))
-	b.draw_texture_rect_region(stroke, Rect2(from.x + cut * k, y, wide - cut * k, high), Rect2(cut, 0, stroke.get_width() - cut, stroke.get_height()))
-	b.draw_string(_font, Vector2(0, (b.size.y + _font.get_ascent(size) - _font.get_descent(size)) * 0.5), b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
 
 
 var _touched := Vector2.ZERO

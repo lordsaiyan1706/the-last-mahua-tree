@@ -2,7 +2,7 @@
 
 Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
 
-483 files, 53.4 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+489 files, 53.4 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
 
 | Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
 |---|---|---|---|---|---|---|---|
@@ -243,6 +243,12 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | magpie_robin_2 | 1.39 | -14.1 | -4.3 | 15 | short | real recording, India: oriental magpie-robin (CREDITS.md) |  |
 | magpie_robin_3 | 1.53 | -16.5 | -5.8 | 14 | short | real recording, India: oriental magpie-robin (CREDITS.md) |  |
 | memory | 15.00 | -13.1 | -3.0 | 177 | scene | our own code (`art/studio/sound.py`) | starts 468 ms late |
+| menu_choose_0 | 0.60 | -23.4 | -4.0 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `One single gentle stroke with the soft pads of the fingers on a small handmade wooden hand drum with a skin head, low, warm and round, muted, short natural decay, very close, no metal, no jingles, no bell, no reverb, silent background` |  |
+| menu_choose_1 | 0.60 | -22.7 | -4.7 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `One single gentle stroke with the soft pads of the fingers on a small handmade wooden hand drum with a skin head, low, warm and round, muted, short natural decay, very close, no metal, no jingles, no bell, no reverb, silent background` |  |
+| menu_choose_2 | 0.60 | -22.4 | -4.7 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `One single gentle stroke with the soft pads of the fingers on a small handmade wooden hand drum with a skin head, low, warm and round, muted, short natural decay, very close, no metal, no jingles, no bell, no reverb, silent background` |  |
+| menu_move_0 | 0.22 | -28.8 | -9.5 | 6 | short | ElevenLabs Sound Effects v3, paid plan: `One single very soft fingertip tap on a small hollow bamboo and wood slit block, warm, dry and round, tiny and close, short natural wooden decay, no metal, no bell, no click, no reverb, silent background` |  |
+| menu_move_1 | 0.25 | -31.0 | -9.0 | 6 | short | ElevenLabs Sound Effects v3, paid plan: `One single very soft fingertip tap on a small hollow bamboo and wood slit block, warm, dry and round, tiny and close, short natural wooden decay, no metal, no bell, no click, no reverb, silent background` |  |
+| menu_move_2 | 0.25 | -29.4 | -9.5 | 6 | short | ElevenLabs Sound Effects v3, paid plan: `One single very soft fingertip tap on a small hollow bamboo and wood slit block, warm, dry and round, tiny and close, short natural wooden decay, no metal, no bell, no click, no reverb, silent background` |  |
 | mist | 48.00 | -16.9 | -3.8 | 670 | loop | our own code (`art/studio/sound.py`) |  |
 | morning | 44.00 | -16.0 | -3.4 | 365 | loop | our own code (`art/studio/sound.py`) |  |
 | moss_0 | 0.31 | -30.8 | -6.9 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Bare feet walking slowly on thick damp moss, soft dull muffled steps, close microphone, dry outdoors, ten separate steps with silence between them` |  |

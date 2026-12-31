@@ -118,6 +118,63 @@ func opened(n: int) -> void:
 func words() -> String: return " | ".join(root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree()).map(func(b: Button) -> String: return b.text))
 
 
+## The stroke of paint, its flower and the two sounds.
+func _brush() -> void:
+	Journey_title()
+	await opened(60)
+	var m: Node = current_scene._menu
+	var b: Node2D = m._brush
+	var sound: Node = root.get_node(^"Sound")
+	var heard: Array[String] = []
+	var ear := func(what: StringName, _v: float, _p: float) -> void: heard.append(String(what).left(String(what).rfind("_")))
+	sound.began.connect(ear)
+	var under := func() -> float:
+		var c := root.gui_get_focus_owner() as Button
+		return absf(c.position.y + c.size.y * 0.5 + m.stroke_from.y - b._y)
+	check(b._there == 1.0 and under.call() < 1.0 and b._laid == 1.0, "the paint lies under \"%s\"" % chosen())
+	check(not m.get_children().has(b) and b._flower.texture != null, "with a flower on it, and is no word itself")
+	var was: float = b._y
+	await press(&"ui_down")
+	check(chosen() == "New Journey", "the choice is made at once")
+	check(b._y > was + 1.0 and under.call() > 0.5, "and the paint is on its way (%.0f px to go)" % under.call())
+	check(heard == ["menu_move"], "one fingertip on wood %s" % [heard])
+	var swung := 0.0
+	for i in 40: await process_frame; swung = maxf(swung, absf(b._swing))
+	check(under.call() < 0.6 and swung > 0.03 and swung < 0.5, "it arrives, and the flower has swung (%.2f)" % swung)
+	var dark := m.get_children().filter(func(c: Node) -> bool: return c is Button and c.get_theme_color(&"font_color").get_luminance() < 0.2)
+	check(dark.size() == 1 and dark[0].text == chosen(), "only the chosen word is dark")
+	# quickly over everything, and round the end
+	for i in 9:
+		await press(&"ui_down")
+	check(under.call() < 400.0, "nine quick presses: it keeps up")
+	await frames(40)
+	check(under.call() < 0.6, "and rests under \"%s\"" % chosen())
+	# the mouse: hovering chooses
+	for c: Node in m.get_children(): if c is Button and c.text == "Chapters": c.mouse_entered.emit()
+	await frames(40)
+	check(chosen() == "Chapters" and under.call() < 0.6, "the mouse, too")
+	heard.clear()
+	await press(&"ui_accept")
+	check(heard == ["menu_choose"], "taken: one touch of a drum, nothing else %s" % [heard])
+	await frames(40)
+	check(under.call() < 0.6 and b._there == 1.0, "on the next page it is there: \"%s\"" % chosen())
+	await press(&"ui_cancel")
+	await choose("Settings")
+	await frames(30)
+	await choose("Vibration")
+	await frames(30)
+	was = b._y
+	await press(&"ui_right")
+	await frames(3)
+	check(absf(b._y - was) < 1.0 and b._there == 1.0, "a new value: the paint stays where it is")
+	await press(&"ui_left")
+	root.gui_release_focus()
+	await frames(40)
+	check(b._there == 0.0, "nothing is chosen: no paint")
+	sound.began.disconnect(ear)
+	await press(&"ui_down")
+
+
 func _go() -> void:
 	if FileAccess.file_exists(SAVE): _kept = FileAccess.get_file_as_bytes(SAVE); DirAccess.remove_absolute(SAVE)
 	change_scene_to_file("res://scenes/title.tscn")
@@ -202,6 +259,7 @@ func _go() -> void:
 	check(current_scene.name == "Chapter1" and current_scene.director == null and not current_scene.busy, "Space held skips it")
 	check(current_scene.page._skip.modulate.a < 0.01, "and nothing about skipping stays while she plays")
 	await _gamepad()
+	await _brush()
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("menus ok" if _bad == 0 else "MENUS FAILED %d" % _bad)

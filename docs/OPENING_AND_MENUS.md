@@ -99,3 +99,16 @@ The lead's picture, full screen: the girl sits against the roots of the Mahua an
 
 ## Gamepad and skipping since 0.26
 Menus: stick or cross to choose, **A** to take, **B** to go back, Start for the pause menu; any gamepad, not only the first. Scenes are skipped by **holding** Space, A, E, Esc or a finger anywhere on the screen for 1.1 seconds; a ring in the corner fills meanwhile. A short press only shows how (`game/src/cinema.gd`, `controls.gd`). `tests/menus.gd` goes the whole way with gamepad buttons, `tests/touch.gd` with fingers.
+
+## The chosen word (0.51, 31 Dec 2026)
+Layout, lettering and the lead's gold stroke are as they were. What moves:
+
+| | |
+|---|---|
+| The stroke | one stroke for the whole menu, which glides from word to word (nine tenths of the way in 0.14 s), a little thinner while it is quick, its end laid down anew. The choice itself is made at once: the paint only follows. Words are dark where the paint is |
+| The light on it | one soft band of gold crosses it in three seconds and rests for two (`brush.gdshader`) |
+| The flower | the game's own Mahua flower, inked like the letters, with three dots on its cap. It took the place of the small sign that was painted into the stroke. It hangs by its cap and swings after the stroke |
+| Another word | a fingertip on hollow wood (`menu_move`, three takes), softer when running over many |
+| A word is taken | the pads of the fingers on a small wooden hand drum (`menu_choose`, three takes), and the paint warms for a moment |
+
+Files: `game/src/menu_brush.gd`, `menu.gd`; sounds: `art/studio/menu_sounds.py` (ElevenLabs Sound Effects v3, about 11 credits). They are inspired by wood and hand drums in general and are not called the sound of any one people. The pause menu has the same sounds; it has no stroke, as before.

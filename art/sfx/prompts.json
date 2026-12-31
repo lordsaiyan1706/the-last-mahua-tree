@@ -1155,5 +1155,37 @@
    "feather_air_c.mp3": "gX0DThCqlw0zD9HgbgbA",
    "feather_air_d.mp3": "SYKha14HVAIFTBCWFixC"
   }
+ },
+ "One single very soft fingertip tap on a small hollow bamboo and wood slit block, warm, dry and round, tiny and close, short natural wooden decay, no metal, no bell, no click, no reverb, silent background": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-31",
+  "plan": "Starter (paid)",
+  "files": [
+   "menu_move_0",
+   "menu_move_1",
+   "menu_move_2"
+  ],
+  "recordings": {
+   "menu_wood_a.mp3": "J4I0D3LhJgcqIfU1WuZP",
+   "menu_wood_b.mp3": "lk5YfCXaI4XLEo5h0YDs",
+   "menu_wood_c.mp3": "2yaO8D1nlcjChmZbmSWB",
+   "menu_wood_d.mp3": "yIUCO5AbAT5il8YEfL73"
+  }
+ },
+ "One single gentle stroke with the soft pads of the fingers on a small handmade wooden hand drum with a skin head, low, warm and round, muted, short natural decay, very close, no metal, no jingles, no bell, no reverb, silent background": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-31",
+  "plan": "Starter (paid)",
+  "files": [
+   "menu_choose_0",
+   "menu_choose_1",
+   "menu_choose_2"
+  ],
+  "recordings": {
+   "menu_drum_a.mp3": "B8HRYv3bzP3ivX6qiusz",
+   "menu_drum_b.mp3": "aq6ifGcBznVH19NyTFL1",
+   "menu_drum_c.mp3": "biNkHVosmsaysaFiqkjp",
+   "menu_drum_d.mp3": "Ul10TB6hAtAjvyYJPeQL"
+  }
  }
 }
