@@ -35,7 +35,7 @@ func _go() -> void:
 	g.traveller.place(Vector2(g.traveller.position.x, g.traveller.position.y - 900.0))
 	Input.action_press(&"jump")
 	await frames(95)
-	check(g.traveller.gliding and s._want[&"glide"] > 0.3, "under the open scarf the air sounds")
+	check(g.traveller.gliding and s._want[&"glide"] > 0.2, "under the open scarf the air sounds")
 	Input.action_release(&"jump")
 	await frames(10)
 	check(s._want[&"glide"] == 0.0, "and no longer when she lets go")

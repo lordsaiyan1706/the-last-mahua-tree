@@ -133,6 +133,14 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.73, 31 Dec 2026: the better one of the two
+The lead: "Bring the old leaf tap back, some of the things are worse. Compare both the versions and the mixing and decide."
+- Every pair was compared: how well it fits its moment (a listening model), sharpness, ringing, length, when its loudest point comes, how loud it is where ears and telephones hear. A new sound stays only where it is clearly better; in a tie the old one is back.
+- **30 old sounds are back**, the petal's tap and the rustle of leaves first. **43 new ones stay.** The list: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md).
+- **The mix of 0.72 was wrong**: loudness was matched with the deep bass in it, of which the old ones had much. So new ones stood out by up to 11 dB, others were lost. Now they are matched above 250 Hz.
+- Late ones come in time again: thunder after its flash, the forest's bloom, the fall of a tree.
+- The air under the scarf and the first notes of a level are softer.
+
 ## 0.72, 31 Dec 2026: the sound of the whole forest, anew
 The lead asked for a complete audio overhaul: nothing made by our own code any more, music of the quality of Ori, GRIS and Planet of Lana, with its own Central Indian voice.
 - **74 sounds of our own code are gone.** ElevenLabs made all of them anew, same names, same moments, same loudness; the old ones clipped, these do not. Her steps, jumps, landings, the staff, the scarf, all water, the lamps, the answers of stone and tree, the whole voice of the Fade, storm, and every bed of air.

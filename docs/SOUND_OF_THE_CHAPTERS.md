@@ -78,3 +78,11 @@ Rules kept: no guitar, no bells, no jingles, no drums; quiet; it visits and leav
 
 **The sounds** (`art/studio/overhaul.py`): each begins when the old one began. Deep ones got overtones, because a telephone cannot play 90 Hz.
 **Choosing**: `earshot rank` against a plain description, then our own measuring. Prompts and ids: `art/sfx/prompts.json`.
+
+### Which of the two (0.73)
+| | |
+|---|---|
+| Old ones back (30) | the petal's tap, rustle of leaves (3), footsteps where there is no ground of its own (5), hop, knock, twang of the cane, splash, wings, the forest waking (`wake`, `sing`), a creature set free, the Fade's roar and its retreat (`roar`, `held`), the stone's answer, the memory, one far sound; the air of the forest, lonely wood, leaves, insects, mist, morning, under water, the loose scarf |
+| New ones stay (43) | landing, scarf opening, rush, staff, hit, hurt, coming up for air, swimming stroke, bubbles, mushroom, creak, crack, hooves, bloom, lamp, the great tree's note, growing roots, caught, the Fade's presence, falling tree, flood, thunder, four far sounds, eight drops in the mist, the hollow's breath, rolling stone, gallop, river, rapids, falls, storm, cave, night |
+
+**How to match a new sound to an old one**: by what is heard above 250 Hz, not by the whole. And its loudest point belongs where the old one had it.

@@ -527,7 +527,7 @@ const ARRIVE := {"lamps": &"arrive_dusk", "chapter2": &"arrive_river", "stairs":
 
 ## The first notes of the Mahua's call, on the instrument of this place, while its name is shown. Not over the music of a scene.
 func arrive() -> void:
-	if ARRIVE.has(key) and Sound._music == null: Sound.score(ARRIVE[key], 0.62, 0.3)
+	if ARRIVE.has(key) and Sound._music == null: Sound.score(ARRIVE[key], 0.50, 0.3)
 
 
 ## The forest teaches her something: a pause, a light, one line, and how to use it.
@@ -539,7 +539,7 @@ func learn(what: StringName) -> void:
 	if page.may_pause == false: return
 	Sound.play(&"wake", 0.7, 1.12)
 	_bloomed()
-	if _company() >= 0.0: Sound.score(&"wonder", 0.55, 0.3)
+	if _company() >= 0.0: Sound.score(&"wonder", 0.42, 0.3)
 	page.wisdom(WISDOM[what])
 	await wait(3.4)
 
@@ -576,7 +576,7 @@ func wait(seconds: float) -> void: await get_tree().create_timer(seconds, false,
 func _the_end(big: String, small: String, next: String) -> void:
 	_save()
 	page.title(big, small)
-	if next != "" and Sound._music == null: Sound.score(&"leave", 0.62, 0.4)
+	if next != "" and Sound._music == null: Sound.score(&"leave", 0.52, 0.4)
 	await wait(4.5)
 	page.clear_title()
 	if not _saves: return _moment_over()                  # tests and films stay here

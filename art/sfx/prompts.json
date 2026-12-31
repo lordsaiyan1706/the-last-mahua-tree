@@ -1210,21 +1210,6 @@
    "checkpoint_flute.mp3": "J8E3iJC1SFZw9MdpqRbQ"
   }
  },
- "Bare feet of a small child stepping lightly on soft forest earth, eight separate quiet steps with silence between them, dull soft heel and toe, close microphone, dry": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "step_0",
-   "step_1",
-   "step_2",
-   "step_3",
-   "step_4"
-  ],
-  "recordings": {
-   "el_step.mp3": "Cpjb3cZ4BqUnlVpKb7WA"
-  }
- },
  "Light body landing on both bare feet on soft mossy ground, one soft low thump with a small rustle of leaves, close, dry, natural": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -1234,17 +1219,6 @@
   ],
   "recordings": {
    "el_land.mp3": "E3O7ExEZEFGkvD8j5Ykx"
-  }
- },
- "Quick light jump of a child in a cotton dress, soft cloth whisper and a small push off earth, very short, close, dry": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "hop"
-  ],
-  "recordings": {
-   "el_hop.mp3": "DizHjdBrByd8cuUH62D4"
   }
  },
  "A wooden staff strikes a hollow creature made of dry bark and leaves, one dull woody thud with a small dry crackle, short, close, no metal": {
@@ -1291,17 +1265,6 @@
    "el_swing.mp3": "4AVU6qiuFVb9XsEYrcc2"
   }
  },
- "One knock of wood against a thick hollow log, low, round and dry, short, close": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "knock"
-  ],
-  "recordings": {
-   "el_knock.mp3": "HXCSCXDHOFdOoscZ6nNN"
-  }
- },
  "A small body is bumped, one muffled low cloth thud and a scatter of dry leaves, no voice, short, close, soft": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -1311,17 +1274,6 @@
   ],
   "recordings": {
    "el_hurt.mp3": "bDYLLMmndlGI0WMhsDva"
-  }
- },
- "A small body slips into a calm forest pool, one round splash with a few drops falling back, close, natural": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "splash"
-  ],
-  "recordings": {
-   "el_splash.mp3": "exlUqzwqCNo4Nps9idFe"
   }
  },
  "Head breaking the surface of still water from below, soft water running off hair, short, close, no voice": {
@@ -1368,17 +1320,6 @@
    "el_boing.mp3": "na4oWIpviMJO8L0v42Sj"
   }
  },
- "A tall green bamboo cane bent to the ground is let go and whips upright, one woody spring with a quick low flutter and leaves shaking, close, natural": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "twang"
-  ],
-  "recordings": {
-   "el_twang.mp3": "e9JjBMiUESsDi9EcNjaW"
-  }
- },
  "Old thick root bending slowly under weight, one low wooden creak, dark and warm, close, dry": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -1399,41 +1340,6 @@
   ],
   "recordings": {
    "el_crack.mp3": "IxVyzOeCNOuRfDw8YAG7"
-  }
- },
- "A small forest bird takes off close by, soft quick wing flutter fading upward, no call": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "wings"
-  ],
-  "recordings": {
-   "el_wings.mp3": "SxxPvZLym3aYMHkqGYEx"
-  }
- },
- "Hand brushing through green leaves, six separate short soft rustles with silence between them, close microphone, dry": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "rustle_0",
-   "rustle_1",
-   "rustle_2"
-  ],
-  "recordings": {
-   "el_rustle.mp3": "FfoiF9kP1WIECTmejrZZ"
-  }
- },
- "A thin wooden paint brush handle tapped on the rim of a small unglazed clay bowl, five separate single taps with silence between them, dry, dull, tiny, close, no ringing": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "tap"
-  ],
-  "recordings": {
-   "el_tap.mp3": "p72QusyIvSRndELckplO"
   }
  },
  "Deer hooves cantering away over soft forest earth, light muffled three-beat steps fading into the distance": {
@@ -1458,39 +1364,6 @@
    "el_bloom.mp3": "0VjAvoROEeHTLAjFYyNA"
   }
  },
- "A huge old stone answers a hand: one very low warm resonance inside the rock swelling slowly, fine dust trickling, then fading into silence, ancient, calm, no bell, no synthesizer": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "stone_wakes"
-  ],
-  "recordings": {
-   "el_stone_wakes.mp3": "qlRZPh8d5VYGk8nFE676"
-  }
- },
- "A memory of a village long ago heard from very far away through mist: soft water, muffled distant murmur of people, faint wooden pestle, coming slowly nearer and fading again, tender, blurred, quiet": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "memory"
-  ],
-  "recordings": {
-   "el_memory.mp3": "OCmHx1ZgaSZVw1yG7qJx"
-  }
- },
- "The whole forest breathes in: a slow wide wave of wind runs through leaves from left to right, many small soft wings go up, and it settles, warm, airy, no bird calls": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "sing"
-  ],
-  "recordings": {
-   "el_sing.mp3": "cd78XaKlyTeEb1Zj7yhG"
-  }
- },
  "Roots growing quickly through damp earth, soft wooden stretching and tiny creaks, soil crumbling, leaves unfolding at the end, close, organic": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -1500,28 +1373,6 @@
   ],
   "recordings": {
    "el_grow.mp3": "CgLqogvg6c5f9n2dHoJU"
-  }
- },
- "A dry shell of bark falls open, a breath of air is let go, and a cloud of small soft wings flies up and away, relief, gentle, no calls": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "free"
-  ],
-  "recordings": {
-   "el_free.mp3": "uqqlIq08fAr40GGRaBPF"
-  }
- },
- "A vast dark pressure in a forest: very low earth rumble rising, dry leaves dragged across the ground toward it, old wood straining, no animal voice, no roar of a monster, frightening and slow": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "roar"
-  ],
-  "recordings": {
-   "el_roar.mp3": "jhVjje5fBkHqoR8Byl5K"
   }
  },
  "Swallowed by fog: air and dry leaves sucked inward quickly, sound going dull and muffled, then nothing, low, soft, no impact": {
@@ -1597,31 +1448,12 @@
   "date": "2026-12-31",
   "plan": "Creator (paid)",
   "files": [
-   "far_2",
    "far_3",
    "far_4"
   ],
   "recordings": {
-   "el_far_b_0.mp3": "zvOyyUoQGkGWp5p7Pguk",
    "el_far_b_1.mp3": "GpzzzY69mLbVlDMojcXU",
    "el_far_b_2.mp3": "bS47qLF2SCbPgfj193Rb"
-  }
- },
- "A single dry seed pod drops onto a hollow bamboo tube, one small soft low wooden tone with a natural forest echo, distant, gentle, mellow, no bell, no metal": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "ting_0",
-   "ting_1",
-   "ting_2",
-   "ting_3"
-  ],
-  "recordings": {
-   "el_ting_a_0.mp3": "hsEeZhSn3iu167eBDJoH",
-   "el_ting_a_1.mp3": "6oyzFaQVx7hcO2oPH5OY",
-   "el_ting_a_2.mp3": "vp4PYURRAnMGqzqS5qcc",
-   "el_ting_a_3.mp3": "irJIDRvZrOR2j3Ha1uA1"
   }
  },
  "One heavy drop of water falls from a leaf into a deep clay water pot, soft round low plop with a long dark natural echo, distant, mellow, no ringing": {
@@ -1629,6 +1461,10 @@
   "date": "2026-12-31",
   "plan": "Creator (paid)",
   "files": [
+   "ting_0",
+   "ting_1",
+   "ting_2",
+   "ting_3",
    "ting_4",
    "ting_5",
    "ting_6",
@@ -1650,17 +1486,6 @@
   ],
   "recordings": {
    "el_breath.mp3": "eXG0kkB8p19MaIx0ZKxR"
-  }
- },
- "A long cotton scarf held open in a steady wind, soft low cloth flutter and warm air, close, even, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "cloth"
-  ],
-  "recordings": {
-   "el_cloth.mp3": "ufiMhbGYcYQqaJ8rkovD"
   }
  },
  "A large round stone rolling slowly over packed earth, deep dull grinding, small grit, steady pace, seamless": {
@@ -1718,17 +1543,6 @@
    "el_falls.mp3": "gKGrSS6ggPDW731riNGj"
   }
  },
- "Under water in a quiet deep river pool, soft low pressure, slow currents turning, rare small bubbles, muffled, calm, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "under"
-  ],
-  "recordings": {
-   "el_under.mp3": "I6ADvoVaju2RatKZpiLY"
-  }
- },
  "Monsoon storm in a bamboo forest at night, heavy rain on broad leaves, strong gusts bending the canes, no thunder, full, steady, seamless": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -1740,28 +1554,6 @@
    "el_storm.mp3": "nZV3lDN3PiZizFU1Dsql"
   }
  },
- "Quiet air of a dense old Indian sal forest, soft wind high in the crowns, a leaf falling now and then, wide, calm, no birds, no insects, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "forest"
-  ],
-  "recordings": {
-   "el_forest.mp3": "jDAlftucQxhMKEzyKKQd"
-  }
- },
- "Lonely empty wood in winter, thin low wind between bare trunks, nothing alive, a rare dry twig, distant, sad, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "lonely"
-  ],
-  "recordings": {
-   "el_lonely.mp3": "GoFzT0v37Mqu5ZwpjGAj"
-  }
- },
  "Under giant old roots, slow cool air in a hollow earth cave, very low soft resonance, a few water drops far inside, dark, calm, seamless": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -1771,50 +1563,6 @@
   ],
   "recordings": {
    "el_deep.mp3": "Ob4LjrODMUVXh2sD9KUS"
-  }
- },
- "Wind walking slowly through thousands of dry sal leaves, soft papery rustle rising and sinking, close and far, no birds, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "leaves"
-  ],
-  "recordings": {
-   "el_leaves.mp3": "HrhwxPLSTToFSs2i2TBg"
-  }
- },
- "Soft warm afternoon insects in a central Indian forest, gentle distant crickets and a low cicada murmur, not shrill, wide, even, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "insects"
-  ],
-  "recordings": {
-   "el_insects.mp3": "h6Xpq77B0zzlKeZKQs00"
-  }
- },
- "Fog moving through a great forest, very slow deep breath of air through countless trees, almost a low chord made of wind, wide, soft, mysterious, no instruments, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "mist"
-  ],
-  "recordings": {
-   "el_mist.mp3": "u6FtQU5j3Qb4zVcrCnXt"
-  }
- },
- "Early morning in a central Indian forest, many small birds near and far, spotted dove, distant koel, spacious, gentle, natural field recording, seamless": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "morning"
-  ],
-  "recordings": {
-   "el_morning.mp3": "wnm0QxBs5BnkXzIVBeRC"
   }
  },
  "Deep night in a central Indian forest, soft low crickets, a far owl once in a while, frogs at a distant pool, dark, spacious, quiet, natural field recording, seamless": {
@@ -2091,17 +1839,6 @@
    "el_lamp.mp3": "UEuBGJr1JRulZT6WzSWP"
   }
  },
- "Slow swell of wind rising through a huge leafy tree from bottom to top, many leaves stirring softly, one long low wooden creak underneath, then calm, smooth, no impact, no thump": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "wake"
-  ],
-  "recordings": {
-   "el_wake.mp3": "mOliwEEHOwZvNWthOkZl"
-  }
- },
  "One long low D played softly on a bowed cello, woody and breathy, swelling very slowly and dying away, warm wooden room, solo, no melody, no vibrato": {
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
@@ -2111,17 +1848,6 @@
   ],
   "recordings": {
    "el_tree_remembers.mp3": "6VDobQTAkYAsWX6S7QBy"
-  }
- },
- "A heavy dark wind dies down quickly and withdraws into the distance, dry leaves drop and settle on the ground, then one gentle warm breath of leaves, relief, natural, no tone": {
-  "model": "eleven_text_to_sound_v3",
-  "date": "2026-12-31",
-  "plan": "Creator (paid)",
-  "files": [
-   "held"
-  ],
-  "recordings": {
-   "el_held.mp3": "XWxyZhkYg8NWZv8a7Aa5"
   }
  }
 }
