@@ -533,6 +533,11 @@ func _moment(look: Vector2, zoom: float) -> void:
 	traveller.held = true
 	focus = look
 	focus_zoom = zoom
+	# where she herself is what we are to see, the picture comes nearer to her: her face, not only her figure
+	var her := traveller.position + Vector2(0, -140)
+	if not calm_eye and zoom > 0.84 and look.distance_to(her) < 300.0:
+		focus = look.lerp(her, 0.30)
+		focus_zoom = minf(zoom * 1.17, 1.46)
 
 
 func _moment_over() -> void:

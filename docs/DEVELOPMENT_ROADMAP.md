@@ -133,6 +133,14 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.60, 31 Dec 2026: weight, wind, and a nearer eye
+- ✅ **Landing:** a fifth of a second before the ground her legs reach for it, her toes come up and her free arm rises. Then she gives way, deep if she stands, less if she runs on, and comes up a little too far before she is still. The staff stays before her until then. More dust, rolling outwards; the picture dips a little further (`puppet.gd _see_the_ground, land`, `world.gd _touchdown`)
+- ✅ **Shawl:** heavy at her neck, light at the ends; the air lets go and takes hold again, more so in the gusts of a level; a landing runs down it like a wave; it turns its edge to us as it flutters
+- ✅ **Camera:** it leans to a gap, a wall or a foe before she is there, and opens by at most 4 % (`world.gd _look_forward`). Not in scenes, not in water, not near Baghdev
+- ✅ **On the glass:** painted buttons in the gold of the menus, each with a picture of what her hands will do and the letter of the hints; lit by the place she is in; one that is not needed steps back (`art/studio/touch_buttons.py`, `touch.gd`). The places and sizes that answer the thumb are as before
+- ✅ **Nearer to her:** where she herself is what a moment shows, the picture comes 17 % closer (`chapter.gd _moment`). Wide looks stay wide, and near Baghdev nothing is changed
+- `tests/eye.gd` watches over the camera, `tests/motion.gd` over the fall
+
 ## 0.59, 31 Dec 2026
 - ✅ The card at the old house is headed "Gond heritage"
 

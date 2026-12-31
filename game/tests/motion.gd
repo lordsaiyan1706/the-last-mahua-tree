@@ -149,6 +149,31 @@ func _turning() -> void:
 		_check("and never both feet high", both, 0.0)
 		_check("and a standing foot does not slide, px in a frame", slid, 0.7)
 		p.free()
+	# a fall: she sees the ground, gives way, and is up again; her shawl feels it
+	for speed: float in [0.0, 430.0]:
+		var p := _puppet(Vector2(0, -420))
+		p.ground_height = func(_x: float) -> float: return 0.0
+		p.reset_cloth()
+		var v := 0.0
+		var ready_ := 0.0
+		var head := 0.0
+		var low := 0.0
+		var tail := 0.0
+		for i in 200:
+			if p.position.y < 0.0:
+				v += 4390.0 * STEP
+				p.position.y = minf(0.0, p.position.y + v * STEP)
+				ready_ = maxf(ready_, p._brace)
+				if p.position.y >= 0.0: p.land(v); v = 0.0; head = 1.0
+			elif head > 0.0:
+				low = maxf(low, p._pose[TravellerPuppet.DROP] + p._knees.x)
+				tail = maxf(tail, p._whip)
+			p.position.x += speed * STEP
+			p.advance(STEP, Vector2(speed, v), p.position.y >= 0.0, 1.0, 1.0 if speed > 0.0 else 0.0)
+		_check("a fall at %d px/s: she is ready for the ground (%.2f of 1)" % [speed, ready_], 0.6 - ready_, 0.0)
+		_check("a fall at %d px/s: she gives way (%d px of the drawing), and it runs through her shawl (%.1f)" % [speed, low, tail], maxf(110.0 - low, 0.5 - tail), 0.0)
+		_check("a fall at %d px/s: and she is up again" % speed, absf(p._knees.x), 4.0)
+		p.free()
 	for glance: float in [-90.0, -45.0, 45.0, 90.0]:
 		for way: float in [1.0, -1.0]:
 			var p := _puppet(Vector2.ZERO)

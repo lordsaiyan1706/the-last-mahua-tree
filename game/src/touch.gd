@@ -14,12 +14,19 @@ var _fingers := {}                       # finger: button
 var _buttons: Array[Dictionary] = []
 var _shown := 0.0
 var _font: Font
+var _art := {}
+var _cap := StyleBoxFlat.new()
+var _tone := Color.WHITE                 # the light of the place, a little of it
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = load("res://assets/fonts/Alegreya.ttf")
+	for n: String in ["ground", "ring", "jump", "strike", "dash", "bloom", "interact", "thumb", "pause"]: _art[n] = load("res://assets/ui/touch/%s.webp" % n)
+	_cap.set_corner_radius_all(9)
+	_cap.border_width_bottom = 4
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# name, letter, place from the lower right corner, radius
 	for b: Array in [[&"jump", "A", Vector2(-190, -170), 92.0], [&"strike", "B", Vector2(-390, -130), 68.0], [&"dash", "RB", Vector2(-350, -310), 62.0], [&"bloom", "Y", Vector2(-170, -385), 66.0], [&"interact", "X", Vector2(-560, -210), 66.0]]:
 		_buttons.append({action = b[0], letter = b[1], place = b[2], size = b[3], there = 0.0, down = false})
@@ -41,32 +48,50 @@ func _process(delta: float) -> void:
 	var named: PackedStringArray = page.named()
 	for b in _buttons:
 		b.there = move_toward(b.there, 1.0 if _of_use(b.action) else 0.0, delta * 3.0)
+		b.press = move_toward(b.get("press", 0.0), 1.0 if b.down else 0.0, delta * (16.0 if b.down else 7.0))
+		b.used = 0.0 if b.down or b.there < 0.5 else b.get("used", 0.0) + delta
+		b.awake = move_toward(b.get("awake", 1.0), 1.0 if b.used < 5.0 else 0.0, delta * (5.0 if b.used < 5.0 else 0.7))
 		b.asked = move_toward(b.get("asked", 0.0), 1.0 if named.has(b.letter) else 0.0, delta * 3.0)
+	var she := get_tree().current_scene.get_node_or_null(^"Traveller/Puppet") as Node2D if get_tree().current_scene != null else null
+	if she != null: _tone = _tone.lerp(Color.WHITE.lerp(Color(she.modulate, 1.0), 0.45), 1.0 - exp(-2.0 * delta))
 	_shown = move_toward(_shown, 1.0 if _stick >= 0 else 0.0, delta * 5.0)
 	if get_tree().paused and (_stick >= 0 or not _fingers.is_empty()): _let_all_go()
 	queue_redraw()
 
 
+## Painted, in the gold of the menus, and in the light she stands in. Each shows what her hands will do, and carries the letter the hints use. One that is not
+## needed for a while steps back; one that the words name is lit.
 func _draw() -> void:
 	var corner := get_viewport_rect().size
 	for b in _buttons:
 		if b.there <= 0.0: continue
 		var c: Vector2 = corner + b.place
-		var a: float = b.there * (0.46 if b.down else 0.26)
-		var asked: float = b.get("asked", 0.0)                    # the words on the screen name this one: it is gold
-		if asked > 0.0:
+		var asked: float = b.get("asked", 0.0)
+		var down: float = b.get("press", 0.0)
+		var a: float = b.there * maxf(lerpf(0.72, 1.0, b.get("awake", 1.0)), maxf(asked, down))
+		var size_ := Vector2.ONE * float(b.size) * 2.3 * (1.0 - 0.07 * down)
+		var box := Rect2(c - size_ * 0.5, size_)
+		var gold := _tone.lerp(Color(1.12, 1.04, 0.92), maxf(asked, down) * 0.8)
+		draw_texture_rect(_art.ground, box, false, Color(_tone, a * lerpf(0.74, 0.92, maxf(asked, down))))
+		if asked > 0.0 or down > 0.0:
 			var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.0045)
-			draw_circle(c, b.size, Color(1.0, 0.70, 0.26, asked * b.there * (0.34 + 0.16 * beat)))
-			draw_arc(c, b.size + 7.0 + 7.0 * beat, 0.0, TAU, 56, Color(1.0, 0.74, 0.32, asked * b.there * (0.95 - 0.45 * beat)), 5.0, true)
-		draw_circle(c, b.size, Color(0.96, 0.90, 0.76, a * 0.55))
-		draw_arc(c, b.size, 0.0, TAU, 48, Color(0.96, 0.90, 0.76, a + 0.10 * b.there), 2.5, true)
-		draw_string_outline(_font, c + Vector2(-60, 16), b.letter, HORIZONTAL_ALIGNMENT_CENTER, 120, 46, 8, Color(0.05, 0.03, 0.02, 0.55 * b.there))
-		draw_string(_font, c + Vector2(-60, 16), b.letter, HORIZONTAL_ALIGNMENT_CENTER, 120, 46, Color(1.0, 0.94, 0.80, lerpf(0.82, 1.0, asked) * b.there))
-	if page.may_pause and not get_tree().paused:
-		for i in 2: draw_rect(Rect2(corner.x - 86.0 + i * 17.0, 40.0, 7.0, 30.0), Color(0.96, 0.90, 0.76, 0.32))
+			draw_circle(c, b.size * 0.94, Color(1.0, 0.64, 0.20, b.there * maxf(down * 0.42, asked * (0.20 + 0.16 * beat))))
+			if asked > 0.0: draw_arc(c, b.size * 1.04 + 6.0 + 8.0 * beat, 0.0, TAU, 56, Color(1.0, 0.74, 0.32, asked * b.there * (0.95 - 0.5 * beat)), 5.0, true)
+		draw_texture_rect(_art.ring, box, false, Color(gold, a))
+		draw_texture_rect(_art[String(b.action)], box, false, Color(gold, a))
+		# its letter, on a small cap like those in the hints
+		var wide := _font.get_string_size(b.letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 19.0
+		var at := c + Vector2(0.62, 0.70) * float(b.size) * (1.0 - 0.07 * down)
+		_cap.bg_color = Color(Color(1.0, 0.73, 0.30) * _tone, a)
+		_cap.border_color = Color(0.60, 0.34, 0.10, a)
+		draw_style_box(_cap, Rect2(at - Vector2(wide * 0.5, 19.0), Vector2(wide, 38.0)))
+		draw_string(_font, at + Vector2(-wide * 0.5, 9.0), b.letter, HORIZONTAL_ALIGNMENT_CENTER, wide, 27, Color(0.10, 0.055, 0.02, a))
+	if page.may_pause and not get_tree().paused: draw_texture_rect(_art.pause, Rect2(corner.x - 112.0, 24.0, 66.0, 66.0), false, Color(_tone, 0.72))
 	if _shown > 0.0:
-		draw_arc(_from, LEAN, 0.0, TAU, 48, Color(0.96, 0.90, 0.76, 0.16 * _shown), 2.5, true)
-		draw_circle(_from + (_at - _from).limit_length(LEAN), 34.0, Color(0.96, 0.90, 0.76, 0.20 * _shown))
+		var at := _from + (_at - _from).limit_length(LEAN)
+		draw_texture_rect(_art.ground, Rect2(_from - Vector2.ONE * LEAN * 1.2, Vector2.ONE * LEAN * 2.4), false, Color(_tone, 0.42 * _shown))
+		draw_texture_rect(_art.ring, Rect2(_from - Vector2.ONE * LEAN * 1.2, Vector2.ONE * LEAN * 2.4), false, Color(_tone, 0.62 * _shown))
+		draw_texture_rect(_art.thumb, Rect2(at - Vector2(58, 58), Vector2(116, 116)), false, Color(_tone, 0.92 * _shown))
 
 
 func _input(event: InputEvent) -> void:

@@ -124,7 +124,7 @@ func _follow(m: Dictionary) -> void:
 		l.points = (m.art as Line2D).points
 		var cane: bool = (m.art as Line2D).width > 30.0                       # its picture does not fill the line, and lies a little to the left
 		l.width = 42.0 if cane else (m.art as Line2D).width + 7.0
-		l.position.x = -4.4 if cane else 0.0
+		l.position.x = -8.6 if cane else 0.0
 		l.default_color = Color(1.0, 0.66, 0.22, breath * 0.85)
 	else:
 		var s: Sprite2D = m.node

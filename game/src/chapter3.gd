@@ -125,8 +125,8 @@ func _weather(delta: float) -> void:
 	if _thunder > 0.0: return
 	_thunder = randf_range(2.6, 6.0) if traveller.mounted else randf_range(5.0, 10.0)
 	flash.color.a = 0.0 if Journey.soft_light else 0.13      # never a full white screen; settings can turn it off
-	get_tree().create_timer(0.12, false, true).timeout.connect(func() -> void: if not Journey.soft_light: flash.color.a = maxf(flash.color.a, 0.08))
-	get_tree().create_timer(randf_range(0.15, 0.9), false, true).timeout.connect(func() -> void: Sound.play(&"near_thunder" if storm > 0.7 and randf() < 0.4 else &"far_thunder", 0.38 + 0.22 * storm, randf_range(0.88, 1.1), 2, 2); shake(4.0, 0.8))
+	get_tree().create_timer(0.12, false, true).timeout.connect(func() -> void: if is_instance_valid(flash) and not Journey.soft_light: flash.color.a = maxf(flash.color.a, 0.08))
+	get_tree().create_timer(randf_range(0.15, 0.9), false, true).timeout.connect(func() -> void: if is_inside_tree(): Sound.play(&"near_thunder" if storm > 0.7 and randf() < 0.4 else &"far_thunder", 0.38 + 0.22 * storm, randf_range(0.88, 1.1), 2, 2); shake(4.0, 0.8))
 
 
 func _beds() -> void:

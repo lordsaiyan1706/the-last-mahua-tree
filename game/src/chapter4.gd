@@ -504,6 +504,7 @@ func _the_quiet() -> void:
 ## What passes between them. Nothing is said, and no key does anything to him.
 func _near_him(delta: float) -> void:
 	traveller.peaceful = silent
+	calm_eye = silent                                   # near him nothing is changed: the picture is his
 	if not silent or finished or busy: return
 	var her := traveller.position
 	var gap := baghdev.position.x - her.x

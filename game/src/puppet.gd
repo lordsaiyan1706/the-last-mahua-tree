@@ -110,6 +110,9 @@ var _squash := Vector2.ZERO                   # spring: above 0 drawn out tall, 
 var _press := 0.0                             # gathering for a jump
 var _landing := 0.0                           # how hard she last came down, 0..1: arms go out for balance
 var _since_landing := 9.0
+var _brace := 0.0                             # 0..1: she sees the ground come, and gets her feet ready for it
+const FALL := 4390.0                          # how fast she gains speed, falling: px/s2 (traveller.gd)
+var breeze := 0.0                             # the wind of the place she is in, 0..1 (world.gd)
 ## Something worth looking at, in the world. Her head follows it when it is before her. Vector2.INF: nothing.
 var interest := Vector2.INF
 var _gaze := 0.0
@@ -128,8 +131,10 @@ var _sway := Vector2.ZERO
 var _lift := Vector2.ZERO
 var _lean := Vector2.ZERO
 # scarf: a chain of points in world space
-const LINKS := 9
-const LINK := 534.0 / 8.0 * UNIT
+const LINKS := 11
+const LINK := 534.0 / 10.0 * UNIT
+var _whip := 0.0                              # what a landing sends through it
+var _folds := Curve.new()                     # how wide it shows along its length: cloth turns its edge to us as it flutters
 var _flutter := 0.0
 var _scarf := PackedVector2Array()
 var _scarf_old := PackedVector2Array()
@@ -143,6 +148,7 @@ func _ready() -> void:
 		var j: Array = data.joints[key]
 		_joints[StringName(key)] = Vector2(j[1], j[2])
 	_build(data)
+	for i in 7: _folds.add_point(Vector2(i / 6.0, 1.0), 0.0, 0.0, Curve.TANGENT_FREE, Curve.TANGENT_FREE)
 	reset_cloth()
 
 
@@ -325,10 +331,17 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		if to.x > 30.0: look = clampf(atan2(to.y, to.x), -0.42, 0.34) * (1.0 - 0.55 * _weights[&"move"]) * (1.0 - _weights[&"air"]) * (1.0 - _weights[&"climb"])
 	_gaze = lerpf(_gaze, look, 1.0 - exp(-3.2 * delta))
 	_show_feeling(delta, speed, grounded and action == &"")
+	_see_the_ground(delta, velocity, grounded or action != &"")
 	_since_landing += delta
 	if _landing > 0.0 and _since_landing < 0.52:
 		var out := _landing * smoothstep(0.0, 0.11, _since_landing) * (1.0 - smoothstep(0.15, 0.52, _since_landing))
-		_pose[ARM_F] -= 0.95 * out
+		var still_ := 1.0 - 0.6 * smoothstep(120.0, 380.0, speed)            # running on, she takes less of it in her knees
+		var deep := _landing * still_ * smoothstep(0.0, 0.07, _since_landing) * (1.0 - smoothstep(0.17, 0.50, _since_landing))
+		_pose[DROP] += 74.0 * deep
+		_pose[SPINE] += 0.22 * deep
+		_pose[NECK] += 0.10 * deep
+		_pose[SHIFT] -= 16.0 * deep
+		_pose[ARM_F] -= 0.72 * out
 		_pose[FORE_F] -= 0.35 * out
 		_pose[ARM_N] += 0.30 * out
 		_pose[SPINE] += 0.20 * out
@@ -353,7 +366,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	if action in [&"climb", &"swim", &"ride", &"glide"]: _squash = _spring(_squash, 0.0, 300.0, 30.0, delta)
 
 	# springs: heavy things settle, light things whip
-	_knees = _spring(_knees, 0.0, 260.0, 24.0, delta)
+	_knees = _spring(_knees, 0.0, 230.0, 20.0, delta)                    # down, and up a little too far, and still
 	_lean = _spring(_lean, clampf(_accel * facing * 0.00011, -0.20, 0.20), 120.0, 18.0, delta)
 	var gust := 0.03 * sin(_time * 1.3)
 	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 190.0, 9.0, delta)
@@ -380,12 +393,29 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_last_velocity = velocity
 
 
+## The last fifth of a second of a fall: legs long, toes up, her eyes on the place, her free arm rising for balance.
+func _see_the_ground(delta: float, v: Vector2, busy_: bool) -> void:
+	var soon := 9.0
+	if not busy_ and v.y > 90.0 and ground_height.is_valid():
+		var high: float = float(ground_height.call(global_position.x + v.x * 0.10)) - global_position.y
+		if high < 600.0: soon = (sqrt(v.y * v.y + 2.0 * FALL * maxf(0.0, high)) - v.y) / FALL
+	var want := (1.0 - smoothstep(0.05, 0.21, soon)) * clampf((v.y - 90.0) / 420.0, 0.0, 1.0)
+	_brace = move_toward(_brace, want, delta * (6.4 if want > _brace else 14.0))
+	if _brace < 0.01 or busy_: return
+	var b := smoothstep(0.0, 1.0, _brace) * float(_weights[&"air"])
+	for k: Array in [[FOOT_NX, -48.0], [FOOT_NY, -92.0], [FOOT_NA, 0.16], [FOOT_FX, 104.0], [FOOT_FY, -84.0], [FOOT_FA, -0.30], [ARM_F, -0.92], [FORE_F, -0.42], [ARM_N, -0.70]]: _pose[k[0]] = lerpf(_pose[k[0]], k[1], b)
+	_pose[SPINE] = lerpf(_pose[SPINE], -0.05, b)
+	_pose[HEAD] = lerpf(_pose[HEAD], 0.20, b)
+
+
 ## Called by the character on touchdown. impact: downward speed in world px/s.
 func land(impact: float) -> void:
-	_squash.y -= clampf(impact, 0.0, 1150.0) * 0.0052
-	_landing = clampf((impact - 380.0) / 700.0, 0.0, 1.0)
+	_squash.y -= clampf(impact, 0.0, 1150.0) * 0.0064
+	_brace = 0.0
+	_landing = clampf((impact - 300.0) / 700.0, 0.0, 1.0)
 	_since_landing = 0.0
-	_knees.y += impact * 2.7
+	_knees.y += impact * 2.95
+	_whip = clampf(impact / 1000.0, 0.0, 1.0)
 	phase = 0.52                                                   # come down on the leading (far) foot, then run on
 	_bun.y -= impact * 0.006
 	_basket.y += impact * 0.003
@@ -523,6 +553,7 @@ func _look_about(delta: float, speed: float, grounded: bool, action: StringName)
 	# the staff goes round low: its head under her chin, not across her face
 	var ends := _yaw[1].x + left[1]
 	var passes := absf(left[1]) > 34.0 and minf(_yaw[1].x, ends) < 78.0 and maxf(_yaw[1].x, ends) > 48.0
+	if _landing > 0.12 and _since_landing < 0.34: passes = true; _dip = maxf(_dip, 0.85)      # and it stays before her until she is up again
 	_dip = move_toward(_dip, 1.0 if passes else 0.0, delta * (15.0 if passes else 6.5))
 	var held_: float = lerpf(1.02, _pose[STAFF_A], _pose[CARRY])
 	_pose[STAFF_A] = lerpf(held_, maxf(held_, 1.02), smoothstep(0.0, 1.0, _dip))
@@ -1134,7 +1165,7 @@ func _apply(delta: float) -> void:
 	at[&"skirt"] = Transform2D(0.0, Vector2(q[SHIFT] * cp, drop)) * _about(Vector2(AXIS, _joints[&"skirt"].y), bow * 0.35 * cp) * _mirror(_side_p)
 	var neck_turn := bow * cc + (q[NECK] - _lean.x * 0.4) * cc
 	var throat := trunk * Vector2(AXIS - 6.0 * cc, _joints[&"neck"].y) + Vector2(0.0, sink * 0.6)
-	at[&"wrap"] = trunk.translated(Vector2(0.0, sink * 0.5)) * flip_c
+	at[&"wrap"] = trunk.translated(Vector2(0.0, sink * 0.5 + clampf(_knees.x * 0.10, -7.0, 14.0))) * _about(Vector2(AXIS, 560.0), _bun.x * 0.10 * cc) * flip_c
 	at[&"neck"] = _put(Vector2(AXIS - 6.0, _joints[&"neck"].y), throat, neck_turn, _side_c)
 	var nod := q[HEAD] - _lean.x * 0.4 + _gaze
 	var skull := throat + Vector2(10.0 * cc, _joints[&"head"].y - _joints[&"neck"].y).rotated(neck_turn) + Vector2(0.0, sink * 0.4 + nod * 74.0 * (1.0 - absf(ch)))
@@ -1261,38 +1292,50 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 	var thrown := sin(a_) * deg_to_rad(_trail.y) * 95.0               # carried round her by its own weight: it sweeps through before it streams the other way
 	var calm_ := lerpf(0.30, 1.0, smoothstep(0.0, 0.7, absf(cos(a_))))
 	var behind := cos(a_) + 0.45 * sin(a_) * sin(_time * 0.8)         # from the front it hangs at her back and drifts to one side and the other
-	_flutter += delta * (2.3 + rush * 0.022)                        # faster air, quicker ripples
+	_flutter += delta * (2.3 + rush * 0.022 + 5.0 * breeze)          # faster air, quicker ripples
+	# the air is never even: it lets go, and takes hold again
+	var gust := (0.62 + 0.38 * sin(_time * 0.83) * sin(_time * 0.37 + 1.1) + 0.24 * sin(_time * 2.3)) * (1.0 + 1.6 * breeze)
+	var struck := _whip
+	_whip = move_toward(_whip, 0.0, delta * 7.0)
+	# what the air does to each link is the same for all the small steps of a frame
+	var airs := PackedVector2Array()
+	var drags := PackedFloat32Array()
+	var weight := 520.0 + 3400.0 * (1.0 - calm_)
+	for i in LINKS:
+		var u := float(i) / (LINKS - 1)
+		airs.append(Vector2(-behind * (128.0 + 60.0 * sin(_time * 1.7 - u * 3.0)) * gust, -84.0 * u * gust + (74.0 + rush * 0.86 + 70.0 * breeze) * sin(_flutter - u * 5.6) + 0.35 * rush * sin(_flutter * 1.9 - u * 9.0) * u) * (0.1 + 1.5 * u * u) * calm_ + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u))
+		drags.append(lerpf(2.3, 4.6, u))                               # heavy at her neck, light at the ends: they come later, and go further
 	for k in steps:
 		var a := from.lerp(anchor, float(k + 1) / steps)
 		for i in range(1, LINKS):
 			var p := _scarf[i]
 			var v := (p - _scarf_old[i]) / h
-			var u := float(i) / (LINKS - 1)
-			# a light breeze keeps it alive; thicker air at speed makes it stream behind her
-			var wind := Vector2(-behind * (120.0 + 60.0 * sin(_time * 1.7 - u * 3.0)), -90.0 * u + (80.0 + rush * 0.8) * sin(_flutter - u * 5.0)) * (0.1 + 1.5 * u * u) * calm_ + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u)
-			v += (Vector2(0.0, 520.0 + 3400.0 * (1.0 - calm_)) + (wind - v) * 3.6) * h
+			v += (Vector2(0.0, weight) + (airs[i] - v) * drags[i]) * h
+			if struck > 0.0: v.y += struck * h * 5200.0 * sin(PI * clampf(float(i) / (LINKS - 1) * 1.6 - (1.0 - struck) * 0.9, 0.0, 1.0))      # her landing runs down it like a wave
 			_scarf_old[i] = p
 			_scarf[i] = p + v * h
 		_scarf[0] = a
 		_scarf_old[0] = a
-		for n in 10:
-			_scarf[1] = _scarf[1].lerp(a + (lead - a).normalized() * LINK, 0.12)       # it leaves the neck backwards
+		var out_ := a + (lead - a).normalized() * LINK
+		for n in 6:
+			_scarf[1] = _scarf[1].lerp(out_, 0.18)                       # it leaves the neck backwards
 			for i in LINKS - 1:
-				var d := _scarf[i + 1] - _scarf[i]
-				var length := maxf(0.001, d.length())
-				var fix := d * (1.0 - LINK / length)
+				var here := _scarf[i]
+				var d := _scarf[i + 1] - here
+				var fix := d * (1.0 - LINK / maxf(0.001, d.length()))
 				if i == 0: _scarf[1] -= fix
 				else:
-					_scarf[i] += fix * 0.5
-					_scarf[i + 1] -= fix * 0.5
+					fix *= 0.5
+					_scarf[i] = here + fix
+					_scarf[i + 1] -= fix
 		for i in range(1, LINKS - 1):                                    # cloth has body: resist only sharp folds
-			_scarf[i] = _scarf[i].lerp((_scarf[i - 1] + _scarf[i + 1]) * 0.5, 0.05)
+			_scarf[i] = _scarf[i].lerp((_scarf[i - 1] + _scarf[i + 1]) * 0.5, 0.035)
 	var back := global_transform.affine_inverse()
 	var points := PackedVector2Array()
 	for i in LINKS - 1:                                             # smooth curve through the chain
 		var p0 := _scarf[maxi(0, i - 1)]
 		var p3 := _scarf[mini(LINKS - 1, i + 2)]
-		for s in 3: points.append(back * _scarf[i].cubic_interpolate(_scarf[i + 1], p0, p3, s / 3.0))
+		for s in 2: points.append(back * _scarf[i].cubic_interpolate(_scarf[i + 1], p0, p3, s / 2.0))
 	points.append(back * _scarf[LINKS - 1])
 	# gliding: the same scarf, grown, held overhead by its two ends
 	var open: float = _weights[&"glide"]
@@ -1305,8 +1348,13 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 			var arch := from_hand.lerp(to_hand, u) + Vector2(-cos(t) * 150.0 * sin(t) - cos(t) * 90.0, -sin(t) * (430.0 + 14.0 * sin(_time * 9.0 + u * 5.0)))
 			arch.x *= cos(deg_to_rad(_yaw[1].x))
 			points[i] = points[i].lerp(arch, smoothstep(0.0, 1.0, open))
+	for i in 7:
+		var u := i / 6.0
+		_folds.set_point_value(i, 1.0 - (0.24 * u * (0.5 + 0.5 * sin(_flutter * 0.8 - u * 6.5))) * (1.0 - open))
 	for line in _scarf_lines:
-		if not line.has_meta(&"width"): line.set_meta(&"width", line.width)
+		if not line.has_meta(&"width"):
+			line.set_meta(&"width", line.width)
+			line.width_curve = _folds
 		line.width = float(line.get_meta(&"width")) * (1.0 + 0.9 * open)
 		line.points = points
 

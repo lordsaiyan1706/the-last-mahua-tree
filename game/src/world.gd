@@ -29,6 +29,11 @@ var still := false
 var _look_slow := 1.5                    # how quickly the camera goes to what it is shown
 var _layers: Array[Node2D] = []
 var _ahead := 0.0
+var _fore := Vector2.ZERO               # how far the look leans to what she is coming to
+var _fore_zoom := 1.0
+var _coming := &""                      # gap, wall, foe
+var _coming_for := 0.0
+var _probe := 0
 var _height := 0.0
 var _shake := 0.0
 var _shake_fade := 1.0
@@ -213,10 +218,11 @@ func _touchdown(impact: float) -> void:
 		Sound.play(&"land", clampf(impact / 1100.0, 0.15, 0.85), lerpf(1.18, 0.86, hard))
 		if hard > 0.55: Sound.play(&"step", 0.5, 0.6, 5)
 	else: place.land(impact, hard)
-	_dip.y += 60.0 + 330.0 * hard
+	_dip.y += 70.0 + 400.0 * hard
 	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 0.35 + 0.65 * hard)
-	if hard > 0.8: shake(3.5, 0.18)
-	for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 12.0, -3.0), way, 0.35 + 0.65 * hard)
+	if hard > 0.62: shake(lerpf(1.6, 4.4, (hard - 0.62) / 0.38), 0.20)
+	for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 12.0, -3.0), way, 0.35 + 0.80 * hard)
+	if hard > 0.45: for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 46.0, -2.0), way, 0.30 + 0.45 * hard)          # and it rolls on outwards
 	if hard > 0.35:
 		_dust.color = place.dust()
 		_dust.position = traveller.position
@@ -431,7 +437,7 @@ func move_camera(delta: float) -> void:
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
-	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness(), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
 	if still: return
 	_ahead = lerpf(_ahead, traveller.facing * look_ahead * clampf(absf(traveller.velocity.x) / 300.0, 0.25, 1.0), 1.0 - exp(-1.8 * delta))
 	# up and down only when she lands, climbs, or is about to leave the comfortable part of the frame
@@ -443,12 +449,51 @@ func move_camera(delta: float) -> void:
 	if traveller.gliding or traveller.swimming: _height = lerpf(_height, y + 60.0, 1.0 - exp(-3.2 * delta))
 	elif traveller.is_on_floor() or traveller.climbing: _height = lerpf(_height, y, 1.0 - exp(-4.0 * delta))
 	else: _height = clampf(_height, y - 20.0, y + maxf(60.0, get_viewport_rect().size.y * 0.5 / camera.zoom.y + 170.0 / camera.zoom.x - 210.0))
+	_look_forward(delta)
 	camera.position = camera.position.lerp(_goal(), 1.0 - exp(-(_look_slow if slow else follow) * delta))
+
+
+const COMING := {&"gap": [Vector2(74, 62), 0.955], &"wall": [Vector2(40, -58), 0.965], &"foe": [Vector2(92, 0), 0.955]}
+
+
+## Before she reaches a gap, a wall or something that means her harm, the picture leans a little that way and opens a little. It says nothing; one only sees in time.
+func _look_forward(delta: float) -> void:
+	traveller.puppet.breeze = clampf(place.breeze, 0.0, 1.0)
+	var way := traveller.facing
+	var goes := absf(traveller.velocity.x) > 130.0 and signf(traveller.velocity.x) == way
+	var sees := focus == Vector2.INF and not traveller.held and not traveller.mounted and not traveller.swimming and not traveller.climbing and not calm_eye
+	_coming_for = maxf(0.0, _coming_for - delta)
+	if sees and goes and traveller.is_on_floor():
+		_probe = (_probe + 1) % 6                                    # one look a frame is enough
+		var found := &""
+		if _probe < 3:
+			var x: float = traveller.position.x + way * (190.0 + 120.0 * _probe)
+			if ground_height(x) > traveller.position.y + 190.0: found = &"gap"
+		elif _probe == 3:
+			_ray.from = traveller.position + Vector2(0, -70)
+			_ray.to = _ray.from + Vector2(way * 430.0, 0)
+			var hit := get_world_2d().direct_space_state.intersect_ray(_ray)
+			if not hit.is_empty() and absf((hit.normal as Vector2).x) > 0.75: found = &"wall"
+		elif _probe == 4:
+			for f in get_tree().get_nodes_in_group(&"foe"):
+				if f is Node2D and f.get("gone") != true and (f as Node2D).is_visible_in_tree():
+					var d := ((f as Node2D).global_position - traveller.position) * Vector2(way, 1.0)
+					if d.x > 120.0 and d.x < 820.0 and absf(d.y) < 320.0: found = &"foe"
+		if found != &"" and (found == _coming or _coming_for <= 0.25 or found == &"foe"): _coming = found; _coming_for = 0.75
+	var on := sees and _coming_for > 0.0
+	var goal := Vector2.ZERO
+	if on: goal = (COMING[_coming][0] as Vector2) * Vector2(way, 1.0)
+	var calm := 1.0 - exp(-(1.7 if on else 1.1) * delta)
+	_fore = _fore.lerp(goal, calm)
+	_fore_zoom = lerpf(_fore_zoom, float(COMING[_coming][1]) if on else 1.0, calm)
+
+
+var calm_eye := false                    # where a chapter frames everything itself
 
 
 func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
-	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look
+	var p := focus if focus != Vector2.INF else Vector2(traveller.position.x + _ahead, _height - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore
 	return Vector2(clampf(p.x, west + half.x, maxf(west + half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
 
 
