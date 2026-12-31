@@ -402,17 +402,18 @@ def leaf(art, x, y, length, angle, c1, c2, width=0.42, seed=0, vein=IVORY, ink=2
     return m[-1]
 
 
-def blossom(art, x, y, s, angle=90, glow=0.5, faded=False, seed=0):
+def blossom(art, x, y, s, angle=90, glow=0.5, faded=False, seed=0, paint=None, ring=(120, 60, 24), aura=(255, 206, 110)):
     """A Mahua flower as in the key picture: an orange cap, and a skirt of cream petals that opens downward."""
     r = np.random.default_rng(seed + 5); a = math.radians(angle); u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)]); o = np.array([x, y], float); at = lambda p, q: o + u * p * s + v * q * s
-    if glow: halo_glow(art, *at(.55, 0), s * .8, (255, 206, 110), .30 * glow)
+    if glow: halo_glow(art, *at(.55, 0), s * .8, aura, .30 * glow)
     C, D, B, E = ((255, 240, 178), (246, 200, 104), (226, 142, 50), (255, 252, 226)) if not faded else ((150, 120, 84), (112, 82, 54), (88, 56, 34), (176, 148, 106))
+    if paint: C, D, B, E = paint                            # another flower than the Mahua: light, middle, dark, edge
     for k in (0, 4, 1, 3, 2):
         g = (k - 2) * .38 + r.normal(0, .04); L = s * (.80 if k in (0, 4) else .92 if k in (1, 3) else .98) * r.uniform(.95, 1.05); d = u * math.cos(g) + v * math.sin(g); n = np.array([-d[1], d[0]]); b = at(.20, (k - 2) * .07); w = s * .165
         P = spline([tuple(b - n * w * .35), tuple(b + d * L * .42 - n * w), tuple(b + d * L * .82 - n * w * .62), tuple(b + d * L) + (1,), tuple(b + d * L * .82 + n * w * .62), tuple(b + d * L * .42 + n * w), tuple(b + n * w * .35)]); back = k in (0, 4)
         art.fill(P, mix(C, D, .42 if back else .10)); art.fill(np.r_[P[len(P) // 2:], P[:1]], D, .50); art.brush(np.array([b, b + d * L * .8]), [s * .05, s * .012], B, .55); art.brush(spline([tuple(b + d * L * .4 - n * w * .7), tuple(b + d * L * .7 - n * w * .6), tuple(b + d * L * .92 - n * w * .15)], False), [s * .012, s * .05, s * .01], E, .9)
         art.line(P, B, max(1.0, s * .016), .55, closed=True)
-    K = spline([tuple(at(-.04, 0)), tuple(at(.04, -.17)), tuple(at(.24, -.20)), tuple(at(.31, 0)), tuple(at(.24, .20)), tuple(at(.04, .17))]); art.fill(K, B); art.fill(spline([tuple(at(.02, -.12)), tuple(at(.20, -.17)), tuple(at(.22, -.04)), tuple(at(.06, -.02))]), mix(B, E, .45), .8); art.line(K, (120, 60, 24), max(1.0, s * .02), .7, closed=True)
+    K = spline([tuple(at(-.04, 0)), tuple(at(.04, -.17)), tuple(at(.24, -.20)), tuple(at(.31, 0)), tuple(at(.24, .20)), tuple(at(.04, .17))]); art.fill(K, B); art.fill(spline([tuple(at(.02, -.12)), tuple(at(.20, -.17)), tuple(at(.22, -.04)), tuple(at(.06, -.02))]), mix(B, E, .45), .8); art.line(K, ring, max(1.0, s * .02), .7, closed=True)
 
 
 def fog(w, h, top, bottom, c, a0, a1):

@@ -2,7 +2,7 @@
 
 Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, not listened to.
 
-489 files, 53.4 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
+490 files, 53.5 MB. Every file may be sold under the terms read on 29 Dec 2026 ([ASSET_REGISTER.md](ASSET_REGISTER.md)).
 
 | Sound | Seconds | LUFS | Peak dB | kB | Kind | From | Found |
 |---|---|---|---|---|---|---|---|
@@ -59,6 +59,7 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | canes_sing | 12.00 | -22.9 | -10.5 | 181 | loop | ElevenLabs Sound Effects v3, paid plan |  |
 | caught | 1.20 | -17.1 | -1.1 | 13 | short | our own code (`art/studio/sound.py`) |  |
 | chase | 46.20 | -18.0 | -0.8 | 933 | loop | cut from the lead's ElevenLabs songs, paid plan |  |
+| checkpoint | 3.00 | -12.8 | -1.9 | 43 | short | ElevenLabs Sound Effects v3, paid plan: `One soft magical bloom, a large flower opening with a warm airy swell rising and a flutter of many petals, gentle and round, two seconds, no metal, no bells, no chimes, no voice, silent background` |  |
 | clack_0 | 0.42 | -35.1 | -7.3 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
 | clack_1 | 0.42 | -34.8 | -7.4 | 9 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |
 | clack_2 | 0.42 | -32.3 | -7.1 | 8 | short | ElevenLabs Sound Effects v3, paid plan: `Two thick bamboo stems touching in the wind, single soft hollow clacks, some distance away, five separate clacks with long silence between them` |  |

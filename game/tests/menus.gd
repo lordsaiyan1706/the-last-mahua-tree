@@ -337,7 +337,7 @@ func _go() -> void:
 	Input.action_release(&"move_right")
 	check(she.position.x > from + 150.0, "she can walk")
 	await press(&"pause")
-	check(paused and words().begins_with("Continue | Return to the last light | What the forest taught | Restart chapter | Settings | Main menu"), "Esc pauses: " + words())
+	check(paused and words().begins_with("Continue | Return to the last checkpoint | What the forest taught | Restart chapter | Settings | Main menu"), "Esc pauses: " + words())
 	from = she.position.x
 	Input.action_press(&"move_right")
 	await frames(30)

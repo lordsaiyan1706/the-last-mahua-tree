@@ -18,6 +18,8 @@ A player's review: the hints were too faint, and one could not see what can be u
 | to push, to swing on, to bend: stones, vines, bamboos | the same, while she is near; gone while she holds it |
 | places without a picture of their own: the old wall, the water's end | a little gold on the ground |
 
+**A checkpoint is turquoise (0.62), never gold.** The flower on the bent root was the same gold as the lamps, the flowers she gathers and the sun. Now no other light in the forest has its colour, asleep or awake. The first one in a journey says "Checkpoint! If you fall, you come back to this flower", for 6.5 seconds; no other does. Each one plays `checkpoint`: four rising wooden notes, the only rising phrase in the game. In the pause menu: "Return to the last checkpoint". Colours: `SAFE_FLOWER` in chapter.gd, `crook()` in art/studio/chapter1.py. Sound: art/studio/checkpoint_sound.py.
+
 **What it does not do**
 - It says that a thing can be used *now*, never what it is for. A lotus that wakes to light, or a stone held by roots, has none.
 - Nothing hidden has it (the wall of the secret place in Chapter 1, the shy deer).

@@ -145,6 +145,24 @@ func _go() -> void:
 	back = back and wall
 	print("the hollow comes back half done: ", half, ", and an older journey is past it: ", old)
 	back = back and half and old
+	# the first checkpoint of a journey says what it is, and no other
+	j.write("chapter1", {version = 2, light = -1, scarf = true, wisdom = ["wind"]})
+	j.go("lamps")
+	await _arrive("Lamps")
+	j.write("told", {})
+	j.go("chapter1")
+	await _arrive("Chapter1")
+	one = current_scene
+	var said: Array = []
+	for k in 2:
+		one.traveller.place(one._crooks[k].node.position + Vector2(-10, -8))
+		for i in 40: await process_frame
+		said.append(one.light_index == k and one.page.hint == &"checkpoint")
+		one._lesson = minf(one._lesson, 0.02)                         # read to its end
+		for i in 10: await process_frame
+	var told: bool = said == [true, false] and j.read("told").get("checkpoint", false)
+	print("the first checkpoint says what it is, the second does not: ", told, " ", said)
+	back = back and told
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("saving ok" if fresh and back and again else "SAVING FAILED fresh %s back %s again %s" % [fresh, back, again])

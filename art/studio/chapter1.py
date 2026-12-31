@@ -371,15 +371,16 @@ def gate():
 
 
 def crook():
-    """A living root bent like a shepherd's crook, with a seed lamp in it. Marks a safe place. Asleep; its light is a separate picture."""
+    """A living root bent like a shepherd's crook, with a turquoise flower in it. Marks a safe place (a checkpoint). Asleep; its light is a separate picture.
+    Nothing else in the forest is of this colour: it was gold until 0.62, as the seed lamps, the flowers she gathers and the sun are, and could not be told from them."""
     L = Layer(240, 330)
     L.tube([(84, 340), (78, 230), (92, 130), (142, 66), (186, 84), (190, 128)], [46, 32, 26, 20, 13, 5], BARK, 31, 6, .7, plates=.5)
     L.tube([(70, 300), (40, 322), (10, 336)], [28, 18, 6], BARK, 32, 5, .8, plates=.5); L.tube([(98, 300), (128, 322), (160, 336)], [28, 18, 6], BARK, 33, 5, .8, plates=.5)
     a = L.brushed(length=16, width=4)
     foliage(a, [(184, 122, 24, 13)], 20, LEAF_GREEN, 2, 1.6, heart=0)
-    kit.blossom(a, 189, 126, 54, 90, glow=0, faded=True)
-    a.px[126:190, 150:230, :3] = (a.px[126:190, 150:230, :3] * .62).astype(np.uint8)
-    b = Art(240, 330); kit.halo_glow(b, 189, 156, 50, (255, 196, 96), .9); kit.blossom(b, 189, 126, 54, 90, glow=1.0); b.dot(190, 152, 15, (255, 238, 190), .85, blur=8)
+    kit.blossom(a, 189, 126, 60, 90, glow=0, paint=((96, 150, 150), (52, 104, 110), (30, 62, 74), (136, 184, 180)), ring=(20, 40, 50))
+    a.px[126:190, 150:230, :3] = (a.px[126:190, 150:230, :3] * .74).astype(np.uint8)
+    b = Art(240, 330); kit.halo_glow(b, 189, 156, 50, (40, 200, 205), .9); kit.blossom(b, 189, 126, 60, 90, glow=1.0, paint=((150, 246, 236), (44, 190, 196), (14, 112, 134), (236, 255, 250)), ring=(8, 62, 84), aura=(70, 220, 220)); b.dot(190, 154, 14, (226, 255, 250), .80, blur=8)
     return {"crook": a, "crook_light": b}, dict(foot=322, light=[189, 154])
 
 

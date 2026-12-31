@@ -50,4 +50,6 @@ The lead, after listening to 0.47: the sound of E / X is "too sharp, that ting c
 | A flower picked | a bright drop | a small pluck and a petal |
 | A feather found | a bird's shrill call | the feather in the air, and one low wooden note |
 
+A checkpoint (0.62): four wooden notes that rise, D E G A, the last with the log drum under it, and petals that open.
+
 Rule: **nothing she touches rings.** No metal, no glass, no bells. Code: `_hand_on` in `game/src/chapter.gd`. Making: `art/studio/hands.py`.

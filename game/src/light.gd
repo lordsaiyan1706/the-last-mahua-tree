@@ -115,7 +115,7 @@ func frame(delta: float, here: Dictionary) -> void:
 		var l: Dictionary = world.lamps[i]
 		if l.power <= 0.02: continue
 		var t: float = _time * 5.0 + i * 1.9                                    # a flame is never still, and never nervous
-		shine(l.at, 620.0, FLAME * (float(l.power) * (0.95 + 0.05 * sin(t) + 0.03 * sin(t * 2.3))))
+		shine(l.at, 620.0, (l.shine if l.has("shine") else FLAME) * (float(l.power) * (0.95 + 0.05 * sin(t) + 0.03 * sin(t * 2.3))))
 	if world.has_method(&"lights"): for l: Array in world.lights(): shine(l[0], l[1], l[2])
 	_watcher()
 	for i in range(_used, _spots.size()): _spots[i].hide()

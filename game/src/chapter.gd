@@ -32,6 +32,9 @@ var _start: Vector2
 var _saves := false
 var _crooks: Array[Dictionary] = []
 const WAY_LIGHT := {"water": Color(0.25, 0.75, 0.95), "night": Color(0.62, 0.45, 1.0)}
+const SAFE_FLOWER := Color(0.08, 0.80, 0.80)      # the light of a checkpoint: of nothing else in the forest
+var _lesson := 0.0                       # seconds left of the word that says what a checkpoint is: once in a journey
+var _told := false
 var _title_up := false
 var _glow: Sprite2D
 var _full := false
@@ -81,7 +84,8 @@ func begin(title: String, small: String) -> void:
 			for s: Sprite2D in ring.sprites: s.modulate = Color(WAY_LIGHT[c.get_meta(&"way")], s.modulate.a)
 			_crooks.append({node = c, lamp = ring})
 			continue
-		_crooks.append({node = c, lamp = add_lamp(c.position + Vector2(39 * 0.8, -168 * 0.8), c.position.y, 0.0)})
+		_crooks.append({node = c, lamp = add_lamp(c.position + Vector2(39 * 0.8, -168 * 0.8), c.position.y, 0.0, SAFE_FLOWER)})
+		_crooks[-1].lamp.merge({shine = Color(0.12, 0.74, 0.74), on_her = Color(0.04, 0.17, 0.17)})
 	for v: Area2D in $Vines.get_children():
 		v.body_entered.connect(func(b: Node2D) -> void: if b == traveller: traveller.climbable = v)
 		v.body_exited.connect(func(b: Node2D) -> void: if b == traveller and traveller.climbable == v: traveller.climbable = null)
@@ -199,13 +203,18 @@ func every_frame(delta: float) -> void:
 	Sound.company = _company()
 	_gather()
 	_hints()
+	if page.hint == &"checkpoint":                                          # read to its end: once in a journey. A scene, or a thing to touch, comes first
+		_lesson -= delta
+		if _lesson <= 0.0:
+			_told = true
+			if _saves: Journey.write("told", {checkpoint = true})
 	for i in _crooks.size():
 		var c := _crooks[i]
 		if not busy and i > light_index and traveller.is_on_floor() and absf(traveller.position.x - c.node.position.x) < 80.0 and absf(traveller.position.y - c.node.position.y) < 80.0:
 			light_index = i
 			traveller.petals = Traveller.PETALS
-			Sound.play(&"lamp", 0.5)
-			if not place.spare: Sound.answer(0.30)
+			Sound.play(&"checkpoint", 0.6, 1.0, 0, 2)
+			if _lesson <= 0.0 and not _told and not Journey.read("told").get("checkpoint", false): _lesson = 6.5
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
 			_woke(i)
@@ -398,6 +407,7 @@ func _hints() -> void:
 	if _touchable() != &"":
 		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable()); page.over = gold.over(_touchable())          # the wall has its own word, over her head
 		return
+	if _lesson > 0.0: page.hint = &"checkpoint"; return
 	var own := _own_hint()
 	if own != &"": page.hint = own; return
 	for h: Marker2D in $Hints.get_children():

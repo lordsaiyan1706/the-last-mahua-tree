@@ -176,8 +176,8 @@ func dim_pool(p: Dictionary, to: float, seconds: float) -> void:
 	for i in 2: t.tween_property(p.sprites[i], ^"modulate:a", [0.10, 0.34][i] * float(p.full) * to, seconds)
 
 
-func add_lamp(at: Vector2, ground: float, power := 1.0) -> Dictionary:
-	var lamp := {at = at, power = power, sprites = [spot(at, Vector2(230, 230), Color(1.0, 0.50, 0.16, 0.55)), spot(Vector2(at.x, ground + 12.0), Vector2(320, 50), Color(1.0, 0.50, 0.16, 0.42))]}
+func add_lamp(at: Vector2, ground: float, power := 1.0, colour := Color(1.0, 0.50, 0.16)) -> Dictionary:
+	var lamp := {at = at, power = power, sprites = [spot(at, Vector2(230, 230), Color(colour, 0.55)), spot(Vector2(at.x, ground + 12.0), Vector2(320, 50), Color(colour, 0.42))]}
 	for s: Sprite2D in lamp.sprites: s.set_meta(&"full", s.modulate.a)
 	lamps.append(lamp)
 	return lamp
@@ -371,7 +371,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 		for s: Sprite2D in lamp.sprites: s.modulate.a = float(s.get_meta(&"full")) * lamp.power
 		var d: Vector2 = lamp.at - (traveller.position + Vector2(0, -110))
 		var near: float = exp(-d.length_squared() / (230.0 * 230.0)) * lamp.power
-		c += Color(0.34, 0.20, 0.08) * near
+		c += (lamp.on_her if lamp.has("on_her") else Color(0.34, 0.20, 0.08)) * near
 		edge.a = maxf(edge.a, near)
 		way = way.lerp(d.normalized(), clampf(near * 1.4, 0.0, 1.0))
 	c += light.on_her

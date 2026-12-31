@@ -133,6 +133,12 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.62, 31 Dec 2026: this is a checkpoint
+The lead: say what a checkpoint is, give its flower another colour, and give it a rewarding sound. See [HINTS.md](HINTS.md).
+- Its flower and its light are turquoise, asleep and awake, in all levels.
+- The first one of a journey says what it is. The pause menu says "checkpoint" too.
+- A sound of its own, made with ElevenLabs: four rising wooden notes and petals.
+
 ## 0.61, 31 Dec 2026: no wrong push
 - ✅ The breathing hollow of Chapter 1: both boulders go either way, and any two closed mouths open the roots. No stone in the game goes only one way any more: [CHAPTER_1.md](CHAPTER_1.md)
 
