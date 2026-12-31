@@ -6,7 +6,7 @@ const ART := "res://assets/ui/title/"
 const SEEN := Vector2(1846, 852)         # the size the picture was drawn in: everything stands where it stands there
 const K := 1080.0 / 852.0
 var _menu := Menu.new()
-var _night := ColorRect.new()
+var _night: ColorRect
 var _name: Node2D
 var _dark := ColorRect.new()
 var _forest := Sprite2D.new()
@@ -25,11 +25,8 @@ func _ready() -> void:
 	var paper := CanvasLayer.new()
 	paper.layer = 10
 	add_child(paper)
-	_night.color = Color(0.02, 0.03, 0.02, 0.0)
-	_night.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_night.anchor_right = 0.80
-	_night.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_night.material = _soft_edge()
+	_night = Menu.night()
+	_night.color.a = 0.0
 	paper.add_child(_night)
 	_name = Node2D.new()
 	paper.add_child(_name)
@@ -40,15 +37,7 @@ func _ready() -> void:
 		s.position = (p[1] as Vector2) * K
 		s.scale = Vector2.ONE * K
 		_name.add_child(s)
-	_menu.align = HORIZONTAL_ALIGNMENT_LEFT
-	_menu.room = 890.0
-	_menu.first_size = 38
-	_menu.tight = 12
-	_menu.plain = false
-	_menu.stroke = load(ART + "stroke.webp")
-	_menu.stroke_from = Vector2(-76.0 * K, 0.0)
-	_menu.stroke_scale = K
-	_menu.position = Vector2(208.0 * K, FIRST)
+	_menu.first_at = FIRST
 	_menu.closed.connect(func() -> void: _menu.open(_first))
 	_menu.shown.connect(_make_room)
 	paper.add_child(_menu)
@@ -81,6 +70,7 @@ func _ready() -> void:
 
 ## The picture covers the whole screen. A narrower one loses some of its right side, and on the left just so much that the leaves stay clear of the title.
 func _fit() -> void:
+	if not is_inside_tree(): return
 	var view := get_viewport_rect().size
 	var k := maxf(view.x / SEEN.x, view.y / SEEN.y)
 	_forest.scale = Vector2.ONE * k
@@ -143,16 +133,8 @@ const FIRST := 418.0 * K - 26.0          # so that the first word stands where i
 ## The first page stands under the name of the game. Every page behind it has the whole height, on a darker ground: the words have to be read.
 func _make_room() -> void:
 	var deep := _menu.depth() > 1
-	_menu.position = Vector2(208.0 * K, 110.0 if deep else FIRST) if _menu.own == null else Vector2(136.0 if Controls.touch else 70.0, (get_viewport_rect().size.y - 1080.0) * 0.5)          # beside the hole of a camera on a telephone
 	_name.visible = not deep
-	create_tween().tween_property(_night, ^"color:a", 0.80 if deep else 0.0, 0.25)
-
-
-func _soft_edge() -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = "shader_type canvas_item; void fragment() { COLOR.a *= 1.0 - smoothstep(0.35, 1.0, UV.x); }"
-	return m
+	create_tween().tween_property(_night, ^"color:a", Menu.DARK if deep else 0.0, 0.25)
 
 
 ## The end of the demo: thanks, and what is still hidden in the forest.

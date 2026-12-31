@@ -114,7 +114,7 @@ Layout, lettering and the lead's gold stroke are as they were. What moves:
 Files: `game/src/menu_brush.gd`, `menu.gd`; sounds: `art/studio/menu_sounds.py` (ElevenLabs Sound Effects v3, about 11 credits). They are inspired by wood and hand drums in general and are not called the sound of any one people. The pause menu has the same sounds; it has no stroke, as before.
 
 ## The chapters (0.54, 31 Dec 2026)
-A page of its own in the same menu, after the lead's picture ([chapters_page.webp](../art/reference/chapters_page.webp)): a thread with a knot for each chapter; under a chapter, on a branch, the levels that belong to it. The names in that picture were examples. The page shows the game's own (`Journey.told()`):
+A page of the menu like every other since 0.55 (its first version followed [the lead's picture](../art/reference/chapters_page.webp) with a thread, emblems and lines; the order was kept, the decoration turned down). Small gold words over each name; under a chapter, on a branch, the level that belongs to it. The names are the game's own (`Journey.told()`):
 
 | Chapter | What belongs to it |
 |---|---|
@@ -127,6 +127,19 @@ A page of its own in the same menu, after the lead's picture ([chapters_page.web
 
 - **Keys, gamepad:** up and down go through everything in the order of the journey, as before; a chapter opens as she comes to it. Left closes it, or goes from a level to its chapter; right opens. A begins.
 - **Mouse, finger:** a closed chapter is opened first, an open one begins; the hook only opens and closes. Rows of levels are higher where fingers play.
-- The chosen chapter has the gold, with the same slow light on it as in the first page. A chosen level has a quiet stroke and a ring, and its chapter keeps the gold.
-- Everything is painted for it (`art/studio/chapters_page.py`): a stroke, a four-petalled emblem, a knot, a small flower, a ring. Flowers and diamonds only; they mean nothing in particular.
-- As before, each begins from its beginning; the page says so beside "Back".
+- One stroke for everything: it lies under a chapter or, smaller and further in, under a level.
+
+## One look for every menu (0.55, 31 Dec 2026)
+The title screen is the parent of all menus. `game/src/menu.gd` holds the look, once; no menu sets its own.
+
+| | |
+|---|---|
+| Heading | the name of the page, and under it the ornament that stands under the name of the game |
+| Column | every word of every page begins at the same place, where "Continue" begins on the title screen |
+| Letters | three sizes only: heading 54, what can be chosen 38 (a level of a chapter 31), what is only said 28 |
+| Colours | cream; quieter for what is only said; gold only for small words that lead to others |
+| What is chosen | the lead's stroke with its sign, gliding, with its slow light. In the pause menu too, which had only orange letters before |
+| Ground | the same dark from the left, in play and on the title screen |
+| Tables | controls, times and what the forest taught are in two columns |
+
+A new page is a list of entries and gets all of this by itself. `tests/menus.gd` (`_one_look`) watches over it.

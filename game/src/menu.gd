@@ -4,28 +4,51 @@ extends VBoxContainer
 
 signal closed                            # back was pressed on the first page
 signal shown                             # another page, or the same one with a new value
+## All menus of the game look alike, and this is where that look is: the title screen's. A heading with the ornament of the title under it, one column of words
+## beginning at the same place, and one stroke of gold with its small sign that glides to whatever is chosen (menu_brush.gd). Nothing else.
 const CREAM := Color(0.98, 0.90, 0.74)
+const LIGHT := Color(0.931, 0.855, 0.703)          # CREAM, a little quieter: a word that is not chosen
+const QUIET := Color(0.80, 0.735, 0.61)            # what is only said
+const GOLD := Color(0.86, 0.58, 0.27)              # small words that lead to others
 const LIT := Color(1.0, 0.72, 0.30)
 const INK := Color(0.028, 0.016, 0.006)
-const LIGHT := Color(0.931, 0.855, 0.703)          # CREAM, a little quieter: a word that is not chosen, where there is a stroke
 const STATES: Array[StringName] = [&"font_color", &"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]
 const Brush := preload("res://src/menu_brush.gd")
-var size_of_text := 46
-var room := 980.0                        # how high a page may be: a longer one is written smaller
-var align := HORIZONTAL_ALIGNMENT_CENTER
-var stroke: Texture2D                     # a brush stroke behind the chosen word, which then is dark (the title screen)
-var stroke_from := Vector2.ZERO          # where the stroke begins, seen from the word, at the size the text has on the first page
-var stroke_scale := 1.0
-var first_size := 0                      # the first page may have its own size, and
-var tight := 14                          # its own room between the lines
-var plain := true                        # an outline round the letters
+const K := 1080.0 / 852.0                          # the lead's picture was drawn 852 high
+const COLUMN := 208.0 * K                          # where every word of every menu begins
+const DARK := 0.87                                 # of the ground words are read on
+const TOP := 118.0                                 # where a page begins
+const SIZE := 38                                   # of what can be chosen,
+const SAID := 28                                   # of what is only said,
+const HEAD := 54                                   # of a heading; a whole sentence is written smaller
+const GAP := 12                                    # between the lines
+const STROKE_FROM := Vector2(-76.0 * K, 0.0)       # where the stroke begins, seen from the word
+const TABLE := 330.0                               # where the second column of a table begins
+var room := 1080.0 - TOP - 54.0                    # how high a page may be: a longer one is written smaller
+var first_at := TOP                                # the first page of the title screen stands lower, under the name of the game
+var stroke: Texture2D = load("res://assets/ui/title/stroke.webp")
+var ornament: Texture2D = load("res://assets/ui/title/ornament.webp")
 var _pages: Array[Callable] = []
 var _font: Font = load("res://assets/fonts/Alegreya.ttf")
 
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_constant_override(&"separation", 14)
+	add_theme_constant_override(&"separation", GAP)
+
+
+## The dark that words are read on: strong at the left, where they are, and gone towards the right.
+static func night() -> ColorRect:
+	var n := ColorRect.new()
+	n.color = Color(0.02, 0.03, 0.02, DARK)
+	n.set_anchors_preset(Control.PRESET_FULL_RECT)
+	n.anchor_right = 0.86
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := ShaderMaterial.new()
+	s.shader = Shader.new()
+	s.shader.code = "shader_type canvas_item; void fragment() { COLOR.a *= 1.0 - smoothstep(0.42, 1.0, UV.x); }"
+	n.material = s
+	return n
 
 
 ## build returns the page's entries: [text or Callable giving text, what to do]. An entry with no action is a heading. A third part, true: it is a setting,
@@ -54,14 +77,19 @@ func _show(keep := 0) -> void:
 	for c in get_children(): remove_child(c); c.queue_free()
 	var first: Button = null
 	var i := 0
-	var big := first_size if first_size > 0 and depth() == 1 else size_of_text
-	add_theme_constant_override(&"separation", tight if first_size > 0 and depth() == 1 else 14)
+	position = Vector2(COLUMN, first_at if depth() == 1 else TOP)
 	var page: Variant = _pages[-1].call()
 	own = page as Control if page is Control else null
+	if _brush == null:
+		_brush = Brush.new()
+		_brush.menu = self
+		add_child(_brush, false, Node.INTERNAL_MODE_FRONT)                    # behind the words, and no word itself
+	if _page_of != _pages.size() or keep == 0 and not _again: _brush.new_page()
+	_page_of = _pages.size()
+	_again = false
 	if own != null:                                                           # it draws itself, and knows its own way about
 		add_child(own)
-		if not get_parent() is Container: reset_size()
-		_page_of = _pages.size()
+		reset_size()
 		_quiet = true
 		own.call(&"choose")
 		_quiet = false
@@ -69,28 +97,14 @@ func _show(keep := 0) -> void:
 		return
 	for entry: Array in page:
 		if entry.size() == 1:
-			var l := Label.new()
-			l.text = entry[0]
-			l.horizontal_alignment = align
-			_dress(l, big - 12, CREAM * Color(0.85, 0.85, 0.85, 0.85))
-			add_child(l)
+			add_child(_heading(entry[0]) if get_child_count() == 0 else _said(entry[0]))
 			continue
-		var b := Button.new()
-		b.text = entry[0]
-		b.flat = true
-		b.alignment = align
-		_dress(b, big, CREAM * (Color(0.82, 0.82, 0.82) if stroke == null else Color(0.95, 0.95, 0.95)))
-		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]: b.add_theme_color_override(state, LIT)
-		b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
-		if stroke != null:
-			for state: StringName in STATES: b.add_theme_color_override(state, LIGHT)          # the brush darkens them (menu_brush.gd)
-			for quiet: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]: b.add_theme_stylebox_override(quiet, _nothing)
+		var b := word(entry[0], SIZE)
 		var number := i
-		b.focus_entered.connect(_moved)
 		b.mouse_entered.connect(b.grab_focus)
 		var act := func(which: int) -> void:
 			took()
-			if _brush != null: _brush.taken()
+			_brush.taken()
 			(entry[which] as Callable).call()
 			if entry.size() > 2 and not _pages.is_empty(): _again = true; _show(number)         # a setting: show its new value
 		b.pressed.connect(func() -> void: act.call(3 if entry.size() > 3 and _on_left_arrow(b) else 1))
@@ -103,20 +117,65 @@ func _show(keep := 0) -> void:
 		i += 1
 	var high := get_combined_minimum_size().y
 	if high > room:
-		for c: Control in get_children(): c.add_theme_font_size_override(&"font_size", int(c.get_theme_font_size(&"font_size") * room / high))
-	if not get_parent() is Container: reset_size()
+		for c: Control in find_children("*", "Control", true, false): if c is Label or c is Button: c.add_theme_font_size_override(&"font_size", int(c.get_theme_font_size(&"font_size") * room / high))
+	reset_size()
 	_quiet = true                                                             # the page chooses this word, not the player
 	if first != null: first.grab_focus()
 	_quiet = false
-	if stroke != null:
-		if _brush == null:
-			_brush = Brush.new()
-			_brush.menu = self
-			add_child(_brush, false, Node.INTERNAL_MODE_FRONT)                # behind the words, and no word itself
-		if _page_of != _pages.size() or keep == 0 and not _again: _brush.new_page()
-		_page_of = _pages.size()
-	_again = false
 	shown.emit()
+
+
+## A word that can be chosen, as every menu writes it.
+func word(text: String, size_of: int) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.flat = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_dress(b, size_of, LIGHT)
+	for state: StringName in STATES: b.add_theme_color_override(state, LIGHT)                   # the brush darkens them
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]: b.add_theme_stylebox_override(state, _nothing)
+	b.focus_entered.connect(_moved)
+	return b
+
+
+## The name of a page, and under it the ornament that stands under the name of the game.
+func _heading(text: String) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 2)
+	var l := Label.new()
+	l.text = text
+	_dress(l, HEAD if text.length() < 30 else 40, CREAM)
+	box.add_child(l)
+	var o := TextureRect.new()
+	o.texture = ornament
+	o.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	o.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	o.custom_minimum_size = Vector2(ornament.get_width(), ornament.get_height()) * K * 0.80
+	box.add_child(o)
+	var air := Control.new()
+	air.custom_minimum_size.y = 10.0
+	box.add_child(air)
+	return box
+
+
+## Something that is only said. Wide gaps in it make a table.
+func _said(text: String) -> Control:
+	var parts := text.split("     ", false)
+	if parts.size() < 2: return _line(text, QUIET)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 24)
+	for i in parts.size():
+		var l := _line(parts[i].strip_edges(), LIGHT if i == 0 else QUIET)
+		if i < parts.size() - 1: l.custom_minimum_size.x = TABLE if i == 0 else 170.0
+		row.add_child(l)
+	return row
+
+
+func _line(text: String, colour: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	_dress(l, SAID, colour)
+	return l
 
 
 var own: Control                         # the page that is showing, if it is a control of its own
@@ -169,13 +228,12 @@ func _input(event: InputEvent) -> void:
 		for c in get_children(): if c is Button: (c as Button).grab_focus(); get_viewport().set_input_as_handled(); return
 
 
-func _dress(c: Control, size: int, colour: Color) -> void:
+func _dress(c: Control, size_of: int, colour: Color) -> void:
 	c.add_theme_font_override(&"font", _font)
-	c.add_theme_font_size_override(&"font_size", size)
+	c.add_theme_font_size_override(&"font_size", size_of)
 	c.add_theme_color_override(&"font_color", colour)
 	c.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7))
-	c.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.35))
-	c.add_theme_constant_override(&"outline_size", 6 if plain else 0)
+	c.add_theme_constant_override(&"outline_size", 0)
 
 
 # ------------------------------------------------------------------ pages every menu shares
@@ -185,7 +243,7 @@ func settings() -> Array: return [["Settings"], ["Music:  " + ("on" if Sound.mus
 
 ## The recordings of animals may be used if these names are where players can find them (docs/CREDITS.md).
 func credits() -> Array:
-	return [["The birds, frogs and squirrels were recorded in India by"], ["Arbor Chetia,  Ashwin,  Ashwin A,  Ben Costamagna"], ["Firos AK,  Jagdish Singh Negi,  JN Prasad,  Jono"], ["Malaika Mathew Chawla,  Nandan Sreejith,  P Jeganathan"], ["Ram Dayal Vaishnav,  renjus box,  Seema Merchant"], ["Siya ul haque,  Smruthi KP,  Stuart Fisher,  Sunny Joseph"], ["shared on iNaturalist under CC BY 4.0"], ["shortened and cleaned for this game"], ["creativecommons.org/licenses/by/4.0"], ["Back", back]]
+	return [["Credits"], ["The birds, frogs and squirrels were recorded in India by"], ["Arbor Chetia,  Ashwin,  Ashwin A,  Ben Costamagna"], ["Firos AK,  Jagdish Singh Negi,  JN Prasad,  Jono"], ["Malaika Mathew Chawla,  Nandan Sreejith,  P Jeganathan"], ["Ram Dayal Vaishnav,  renjus box,  Seema Merchant"], ["Siya ul haque,  Smruthi KP,  Stuart Fisher,  Sunny Joseph"], ["shared on iNaturalist under CC BY 4.0"], ["shortened and cleaned for this game"], ["creativecommons.org/licenses/by/4.0"], ["Back", back]]
 
 
 func sound() -> Array:
@@ -233,7 +291,7 @@ func help() -> Array:
 
 ## Minutes and falls in each chapter, kept on this device only.
 func times() -> Array:
-	var page: Array = [["Kept on this device only"]]
+	var page: Array = [["How long it took"], ["kept on this device only"]]
 	var t: Dictionary = Journey.times()
 	var all := 0.0
 	for c: Array in Journey.CHAPTERS:
@@ -246,8 +304,8 @@ func times() -> Array:
 
 
 func controls() -> Array:
-	if Controls.touch: return [["Left thumb     lean to walk and run, up to climb"], ["A     jump. Hold it in the air to glide"], ["X     touch, when there is something to touch"], ["B     strike. Hold and let go: Bloom"], ["RB     rush through danger"], ["Y     send your light, or remember"], ["Back", back]]
-	return [["Move     A  D   or arrows"], ["Jump, glide     Space   (hold in the air to glide)"], ["Climb, swim     W  S"], ["Touch     E"], ["Bamboo     hold W, let it bow, Space"], ["Strike     J   or left mouse   (hold and let go: Bloom)"], ["River's Way     K   or right mouse"], ["Send your light, remember     B"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
+	if Controls.touch: return [["Controls"], ["Left thumb     lean to walk and run, up to climb"], ["A     jump. Hold it in the air to glide"], ["X     touch, when there is something to touch"], ["B     strike. Hold and let go: Bloom"], ["RB     rush through danger"], ["Y     send your light, or remember"], ["Back", back]]
+	return [["Controls"], ["Move     A  D   or arrows"], ["Jump, glide     Space, and hold it in the air"], ["Climb, swim     W  S"], ["Touch     E"], ["Bamboo     hold W, let it bow, Space"], ["Strike     J   or left mouse. Hold and let go: Bloom"], ["River's Way     K   or right mouse"], ["Send your light, remember     B"], ["Walk slowly     Shift"], ["Pause     Esc"], ["A gamepad works too"], ["Back", back]]
 
 
 ## Asks once before something that cannot be undone.

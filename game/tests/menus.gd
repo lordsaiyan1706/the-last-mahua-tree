@@ -131,7 +131,7 @@ func _chapters() -> void:
 	check(told.size() == 6 and told[1] == [["chapter2", "The River's Memory"], [["stairs", "The Water Stairs"]]] and told[5][1].is_empty(), "six chapters, and what belongs to each")
 	var names: Array = j.CHAPTERS.map(func(c: Array) -> String: return c[1])
 	check(list._all.map(func(it: Dictionary) -> String: return it.name) == names + ["Back"], "every name as it is, in the order of the journey")
-	check(chosen() == "The Fading Bloom" and list.open == 0 and list._under == [0, -1], "the first is chosen and open")
+	check(chosen() == "The Fading Bloom" and list.open == 0, "the first is chosen and open")
 	var went: Array = [chosen()]
 	for i in names.size():
 		await press(&"ui_down")
@@ -147,7 +147,7 @@ func _chapters() -> void:
 	check(went == back, "up goes back the same way, also quickly")
 	await press(&"ui_down")
 	await frames(30)
-	check(chosen() == "The Lamp Road" and list._under[0] == 0 and list._under[1] == 1 and list.chosen().kind == &"level", "on a level its chapter stays gold, and the level has its own mark")
+	check(chosen() == "The Lamp Road" and list.chosen().kind == &"level" and absf(m._brush._y + m.global_position.y - list.chosen().button.global_position.y - list.small * 0.5) < 1.0 and m._brush._x > 0.0, "the same stroke lies under a level, further in")
 	await press(&"ui_left")
 	check(chosen() == "The Fading Bloom", "left goes to its chapter")
 	await press(&"ui_left")
@@ -210,11 +210,30 @@ func _chapters() -> void:
 	check(words().begins_with("Continue") and current_scene._menu.position.x > 200.0, "Esc goes back, and the first page stands where it stood")
 
 
+## Every page of every menu is made of the same things (menu.gd).
+func _one_look() -> void:
+	Journey_title()
+	await opened(60)
+	var m: Node = current_scene._menu
+	var pages := {"Settings": m.settings, "Sound": m.sound, "Graphics": m.graphics, "Light and effects": m.effects, "Frames": m.frames, "Vibration": m.vibration, "Help": m.help, "How long it took": m.times, "Controls": m.controls, "Credits": m.credits, "Chapters": current_scene._chapters}
+	for name_of: String in pages:
+		m.open(pages[name_of])
+		await frames(20)
+		var head: Node = (m.own if m.own != null else m).get_child(0)
+		var title := head.get_child(0) as Label
+		var words_: Array = (m.own if m.own != null else m).get_children().filter(func(c: Node) -> bool: return c is Button)
+		check(title != null and title.text == name_of and head.get_child(1) is TextureRect and title.get_theme_font_size(&"font_size") == m.HEAD, "%s: its name, and the ornament under it" % name_of)
+		check(m.position == Vector2(m.COLUMN, m.TOP) and words_.back().text == "Back" and words_.back().get_theme_font_size(&"font_size") == m.SIZE and absf(words_.back().global_position.x - m.COLUMN) < 1.0, "%s: in the same column, in the same letters" % name_of)
+		check(m._brush._there == 1.0 and m.global_position.y + m.size.y < 1060.0, "%s: the same stroke, and all of it in the picture (%d)" % [name_of, m.global_position.y + m.size.y])
+		m.back()
+	await frames(20)
+
+
 func click(list: Control, what: String, on_hook := false) -> void:
 	for it: Dictionary in list._all:
 		if it.name != what: continue
 		var b: Button = it.button
-		var at: Vector2 = b.global_position + Vector2(list.HOOK - b.position.x if on_hook else 120.0, b.size.y * 0.5)
+		var at: Vector2 = b.global_position + Vector2(list._chapters[it.of].hook if on_hook else 60.0, b.size.y * 0.5)
 		var to_window := root.get_final_transform() if root.get_final_transform() != Transform2D() else Transform2D()
 		for down: bool in [true, false]:
 			var e := InputEventMouseButton.new()
@@ -239,7 +258,7 @@ func _brush() -> void:
 	sound.began.connect(ear)
 	var under := func() -> float:
 		var c := root.gui_get_focus_owner() as Button
-		return absf(c.position.y + c.size.y * 0.5 + m.stroke_from.y - b._y)
+		return absf(c.global_position.y - m.global_position.y + c.size.y * 0.5 - b._y)
 	check(b._there == 1.0 and under.call() < 1.0 and b._laid == 1.0, "the paint lies under \"%s\"" % chosen())
 	check(not m.get_children().has(b), "and is no word itself")
 	var was: float = b._y
@@ -370,6 +389,7 @@ func _go() -> void:
 	await _gamepad()
 	await _brush()
 	await _chapters()
+	await _one_look()
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("menus ok" if _bad == 0 else "MENUS FAILED %d" % _bad)

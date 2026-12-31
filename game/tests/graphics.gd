@@ -243,9 +243,10 @@ func _paused() -> void:
 	check(not paused and page._hint.visible, "Continue goes on, and the help is back")
 
 
+## Every page of every menu begins at the same place, and is all in the picture.
 func middle(what: String) -> void:
 	var m: Control = current_scene.page._menu
 	var r := m.get_global_rect()
 	var all := root.get_visible_rect().size
-	var off := r.get_center() - all / 2.0
-	check(off.abs().x < 3.0 and off.abs().y < 3.0 and r.position.y > 10.0 and r.end.y < all.y - 10.0, "%s: %d, %d from the middle, from %d to %d of %d" % [what, off.x, off.y, r.position.y, r.end.y, all.y])
+	check(absf(r.position.x - m.COLUMN) < 1.0 and absf(r.position.y - m.TOP) < 1.0 and r.end.y < all.y - 20.0 and r.end.x < all.x - 20.0, "%s: begins at %d, %d and ends at %d of %d" % [what, r.position.x, r.position.y, r.end.y, all.y])
+

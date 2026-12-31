@@ -106,17 +106,14 @@ func _label(text: String, size: int) -> Label:
 
 func _make_menu() -> void:
 	_shade = ColorRect.new()
-	_shade.color = Color(0.02, 0.04, 0.03, 0.74)
+	_shade.color = Color(0.02, 0.03, 0.02, 0.54)                 # the forest steps back, and
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.hide()
 	add_child(_shade)
 	_menu = Menu.new()
 	_menu.closed.connect(resume)
-	var middle := CenterContainer.new()                    # keeps every page in the middle, however long it is
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shade.add_child(middle)
-	middle.add_child(_menu)
+	_shade.add_child(Menu.night())                              # the words stand where they stand on the title screen
+	_shade.add_child(_menu)
 
 
 func _paused_page() -> Array:
