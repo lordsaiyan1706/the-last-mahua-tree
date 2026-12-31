@@ -133,6 +133,10 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.53, 31 Dec 2026: the lamp that sank
+- ✅ The Lamp Road, found by the lead on the phone: jumping on the lamp while a root lifts it pressed it through the root, and under the last root the stream did not carry it. Now the root holds it and takes along who stands on it, and whatever falls into the stream floats up and is lifted again
+- ✅ Tests: `tests/lamp_floats.gd` (144 jumps on four roots, and the lamp laid on the bottom in six ways)
+
 ## 0.51, 31 Dec 2026: the chosen word in the menu
 - ✅ A gliding stroke with a slow gold light, two quiet wooden sounds: [OPENING_AND_MENUS.md](OPENING_AND_MENUS.md)
 - ✅ 0.52: the flower on it is taken away again, the old sign is back (the lead)

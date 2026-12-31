@@ -18,6 +18,7 @@ var _hold := 1.0
 var _reach := 440.0
 var _high := 0.0
 var _time := 0.0
+var _bears := false                      # the lamp lay on it a moment ago
 @onready var _shape: CollisionPolygon2D = $Shape
 
 
@@ -71,6 +72,15 @@ func _physics_process(delta: float) -> void:
 				else: who.position.y = y - 0.5; (who as PushStone).velocity.y = 0.0
 		top = y
 		position.y = y
+		# whoever lands on the lamp cannot press it through the root it lies on
+		var lamp: Node2D = world.lamp
+		var over: bool = absf(lamp.position.x - position.x) < 186.0 and not world.afloat
+		if _bears and over and lamp.position.y > y + 3.0 and lamp.position.y < y + 180.0: lamp.position.y = y - 0.5; (lamp as PushStone).velocity.y = 0.0
+		_bears = over and absf(lamp.position.y - y) < 26.0
+		# and who stands on it is taken along with it, or the two would wedge and the lamp would be pushed down a little in every frame
+		var she: Traveller = world.traveller
+		var on: float = lamp.position.y - 110.0
+		if _bears and dy < 0.0 and absf(she.position.x - lamp.position.x) < 84.0 and she.position.y > on and she.position.y < on + 46.0: she.position.y = on; she.velocity.y = minf(she.velocity.y, 0.0)
 	_show()
 
 

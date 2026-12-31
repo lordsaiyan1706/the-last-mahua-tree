@@ -11,6 +11,7 @@ const WAY: Array = [[700, START], [2300, ROAD], [5400, ROAD], [6200, PIT], [7000
 const REACH := 440.0
 const BANKS := Vector2(7512, 10288)      # the stream, and
 const SURFACE := 600.0
+const LANDING := 10112.0                 # where the stream sets the lamp down, on the last root
 const DRIFT := 185.0
 const PATIENCE := 20.0
 
@@ -135,7 +136,7 @@ func _physics_process(delta: float) -> void:
 	if director != null or finished: return
 	# into the stream: it floats away, and its light goes with it
 	var in_it: bool = lamp.position.x > BANKS.x + 40.0 and lamp.position.x < BANKS.y - 20.0 and lamp.position.y > SURFACE - 8.0
-	if in_it and not afloat and lamp.position.x < 10100.0:
+	if in_it and not afloat and (lamp.position.x < LANDING - 12.0 or lamp.position.y > SURFACE + 30.0):          # also under the last root: whatever falls in floats
 		afloat = true
 		_alone = 0.0
 		lamp.set_physics_process(false)
@@ -143,9 +144,9 @@ func _physics_process(delta: float) -> void:
 		($Stream as Water).splash(lamp.position.x, 1.0)
 	if afloat:
 		var slow := 0.5 if lamp.position.x > 8960.0 and lamp.position.x < 9130.0 else 1.0          # an eddy, half-way
-		lamp.position.x = minf(lamp.position.x + DRIFT * slow * delta, 10112.0)
+		lamp.position.x = move_toward(lamp.position.x, LANDING, DRIFT * slow * delta)
 		lamp.position.y = SURFACE + 3.0 + 4.0 * sin(Time.get_ticks_msec() * 0.003)
-		if lamp.position.x >= 10112.0:
+		if lamp.position.x == LANDING and ($Path/Lifts/LiftD as Node2D).up <= 0.0:                        # if the root is up it waits in the water until it has come down
 			afloat = false
 			lamp.position.y = 603.0
 			lamp.set_physics_process(true)
