@@ -1,6 +1,6 @@
 class_name Menu
 extends VBoxContainer
-## A column of words to choose from, by mouse, keys or gamepad. Pages stack: Esc or B goes back one.
+## A column of words to choose from, by mouse, keys or gamepad. Pages stack: Esc or B goes back one. A page may also be a control of its own (chapter_list.gd).
 
 signal closed                            # back was pressed on the first page
 signal shown                             # another page, or the same one with a new value
@@ -56,7 +56,18 @@ func _show(keep := 0) -> void:
 	var i := 0
 	var big := first_size if first_size > 0 and depth() == 1 else size_of_text
 	add_theme_constant_override(&"separation", tight if first_size > 0 and depth() == 1 else 14)
-	for entry: Array in _pages[-1].call():
+	var page: Variant = _pages[-1].call()
+	own = page as Control if page is Control else null
+	if own != null:                                                           # it draws itself, and knows its own way about
+		add_child(own)
+		if not get_parent() is Container: reset_size()
+		_page_of = _pages.size()
+		_quiet = true
+		own.call(&"choose")
+		_quiet = false
+		shown.emit()
+		return
+	for entry: Array in page:
 		if entry.size() == 1:
 			var l := Label.new()
 			l.text = entry[0]
@@ -78,7 +89,7 @@ func _show(keep := 0) -> void:
 		b.focus_entered.connect(_moved)
 		b.mouse_entered.connect(b.grab_focus)
 		var act := func(which: int) -> void:
-			Sound.play(&"menu_choose", 0.55, randf_range(0.97, 1.03), 3)
+			took()
 			if _brush != null: _brush.taken()
 			(entry[which] as Callable).call()
 			if entry.size() > 2 and not _pages.is_empty(): _again = true; _show(number)         # a setting: show its new value
@@ -108,11 +119,16 @@ func _show(keep := 0) -> void:
 	shown.emit()
 
 
+var own: Control                         # the page that is showing, if it is a control of its own
 var _brush: Brush                        # what shows the chosen word, where there is a stroke
 var _page_of := 0
 var _again := false                      # the same page once more, with a new value
 var _quiet := false
 var _last_moved := -1000
+
+
+## A word is taken.
+func took() -> void: Sound.play(&"menu_choose", 0.55, randf_range(0.97, 1.03), 3)
 
 
 ## Another word is chosen: a fingertip on hollow wood. Running over many words it does not rattle.
@@ -149,6 +165,7 @@ func _input(event: InputEvent) -> void:
 	if _pages.is_empty() or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null: return
 	for a: StringName in [&"ui_up", &"ui_down", &"ui_accept"]:
 		if not event.is_action_pressed(a): continue
+		if own != null: own.call(&"choose"); get_viewport().set_input_as_handled(); return
 		for c in get_children(): if c is Button: (c as Button).grab_focus(); get_viewport().set_input_as_handled(); return
 
 

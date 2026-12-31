@@ -112,3 +112,21 @@ Layout, lettering and the lead's gold stroke are as they were. What moves:
 | A word is taken | the pads of the fingers on a small wooden hand drum (`menu_choose`, three takes), and the paint warms for a moment |
 
 Files: `game/src/menu_brush.gd`, `menu.gd`; sounds: `art/studio/menu_sounds.py` (ElevenLabs Sound Effects v3, about 11 credits). They are inspired by wood and hand drums in general and are not called the sound of any one people. The pause menu has the same sounds; it has no stroke, as before.
+
+## The chapters (0.54, 31 Dec 2026)
+A page of its own in the same menu, after the lead's picture ([chapters_page.webp](../art/reference/chapters_page.webp)): a thread with a knot for each chapter; under a chapter, on a branch, the levels that belong to it. The names in that picture were examples. The page shows the game's own (`Journey.told()`):
+
+| Chapter | What belongs to it |
+|---|---|
+| I The Fading Bloom | The Lamp Road |
+| II The River's Memory | The Water Stairs |
+| III The Bamboo Realm | The Ridge of Winds |
+| IV The Spirit Woods | The Night Garden |
+| V The Lost Patterns | The Stepped Well |
+| VI The Heart of the Mahua | |
+
+- **Keys, gamepad:** up and down go through everything in the order of the journey, as before; a chapter opens as she comes to it. Left closes it, or goes from a level to its chapter; right opens. A begins.
+- **Mouse, finger:** a closed chapter is opened first, an open one begins; the hook only opens and closes. Rows of levels are higher where fingers play.
+- The chosen chapter has the gold, with the same slow light on it as in the first page. A chosen level has a quiet stroke and a ring, and its chapter keeps the gold.
+- Everything is painted for it (`art/studio/chapters_page.py`): a stroke, a four-petalled emblem, a knot, a small flower, a ring. Flowers and diamonds only; they mean nothing in particular.
+- As before, each begins from its beginning; the page says so beside "Back".

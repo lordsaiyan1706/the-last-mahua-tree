@@ -143,7 +143,7 @@ const FIRST := 418.0 * K - 26.0          # so that the first word stands where i
 ## The first page stands under the name of the game. Every page behind it has the whole height, on a darker ground: the words have to be read.
 func _make_room() -> void:
 	var deep := _menu.depth() > 1
-	_menu.position.y = 110.0 if deep else FIRST
+	_menu.position = Vector2(208.0 * K, 110.0 if deep else FIRST) if _menu.own == null else Vector2(136.0 if Controls.touch else 70.0, (get_viewport_rect().size.y - 1080.0) * 0.5)          # beside the hole of a camera on a telephone
 	_name.visible = not deep
 	create_tween().tween_property(_night, ^"color:a", 0.80 if deep else 0.0, 0.25)
 
@@ -173,11 +173,11 @@ func _first() -> Array:
 	return page
 
 
-func _chapters() -> Array:
-	var page: Array = [["Chapters, each from its beginning"]]
-	for c: Array in Journey.CHAPTERS: page.append([c[1], _leave.bind(Journey.go.bind(c[0], true))])
-	page.append(["Back", _menu.back])
-	return page
+func _chapters() -> Control:
+	var list: Control = (load("res://src/chapter_list.gd") as GDScript).new()
+	list.set(&"menu", _menu)
+	list.set(&"take", func(level: String) -> void: _leave(Journey.go.bind(level, true)))
+	return list
 
 
 func _leave(then: Callable) -> void:

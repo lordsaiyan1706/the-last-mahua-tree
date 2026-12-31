@@ -3,6 +3,18 @@ extends Node
 
 const SETTINGS := "user://settings.cfg"
 const CHAPTERS := [["chapter1", "The Fading Bloom"], ["lamps", "The Lamp Road"], ["chapter2", "The River's Memory"], ["stairs", "The Water Stairs"], ["chapter3", "The Bamboo Realm"], ["ridge", "The Ridge of Winds"], ["chapter4", "The Spirit Woods"], ["garden", "The Night Garden"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
+
+
+## The journey as it is told: each chapter and the levels that belong to it, [[chapter, [level, ...]], ...]. A level that is no chapter of its own comes
+## in the list right after the chapter it grew out of.
+static func told() -> Array:
+	var out: Array = []
+	for c: Array in CHAPTERS:
+		if c[0].begins_with("chapter"): out.append([c, []])
+		else: out[-1][1].append(c)
+	return out
+
+
 var play_opening := false
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey

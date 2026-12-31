@@ -61,7 +61,7 @@ func _gamepad() -> void:
 	await button(JOY_BUTTON_DPAD_DOWN)
 	check(chosen() == "Chapters", "the cross goes down to \"%s\"" % chosen())
 	await button(JOY_BUTTON_A)
-	check(words().contains("The Ridge of Winds"), "A opens the chapters")
+	check(words() == "The Fading Bloom | The Lamp Road | The River's Memory | The Bamboo Realm | The Spirit Woods | The Lost Patterns | The Heart of the Mahua | Back", "A opens the chapters, the first with what belongs to it: " + words())
 	await button(JOY_BUTTON_B)
 	check(words().begins_with("Continue"), "B goes back")
 	root.gui_release_focus()
@@ -118,6 +118,115 @@ func opened(n: int) -> void:
 func words() -> String: return " | ".join(root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree()).map(func(b: Button) -> String: return b.text))
 
 
+## The page of the chapters (chapter_list.gd): keys, stick, mouse and finger.
+func _chapters() -> void:
+	Journey_title()
+	await opened(60)
+	await choose("Chapters")
+	await frames(30)
+	var m: Node = current_scene._menu
+	var list: Control = m.own
+	var j: Node = root.get_node(^"Journey")
+	var told: Array = j.told()
+	check(told.size() == 6 and told[1] == [["chapter2", "The River's Memory"], [["stairs", "The Water Stairs"]]] and told[5][1].is_empty(), "six chapters, and what belongs to each")
+	var names: Array = j.CHAPTERS.map(func(c: Array) -> String: return c[1])
+	check(list._all.map(func(it: Dictionary) -> String: return it.name) == names + ["Back"], "every name as it is, in the order of the journey")
+	check(chosen() == "The Fading Bloom" and list.open == 0 and list._under == [0, -1], "the first is chosen and open")
+	var went: Array = [chosen()]
+	for i in names.size():
+		await press(&"ui_down")
+		went.append(chosen())
+		await frames(6)
+	check(went == names + ["Back"], "down goes through all of them %s" % [went])
+	await press(&"ui_down")
+	check(chosen() == "Back", "and stays at the end")
+	went = [chosen()]
+	for i in names.size(): await press(&"ui_up"); went.append(chosen())
+	var back := names + ["Back"]
+	back.reverse()
+	check(went == back, "up goes back the same way, also quickly")
+	await press(&"ui_down")
+	await frames(30)
+	check(chosen() == "The Lamp Road" and list._under[0] == 0 and list._under[1] == 1 and list.chosen().kind == &"level", "on a level its chapter stays gold, and the level has its own mark")
+	await press(&"ui_left")
+	check(chosen() == "The Fading Bloom", "left goes to its chapter")
+	await press(&"ui_left")
+	await frames(30)
+	check(list.open == -1 and not words().contains("The Lamp Road"), "left again closes it")
+	await press(&"ui_down")
+	check(chosen() == "The River's Memory" and list.open == 1, "past what is closed")
+	await press(&"ui_up")
+	await press(&"ui_left")
+	await press(&"ui_right")
+	await frames(30)
+	check(list.open == 0 and words().contains("The Lamp Road"), "right opens it again")
+	# a stick that is held goes one step
+	var e := InputEventJoypadMotion.new()
+	e.device = 2
+	e.axis = JOY_AXIS_LEFT_Y
+	for v: float in [0.9, 1.0, 0.95, 0.0]:
+		e = e.duplicate()
+		e.axis_value = v
+		Input.parse_input_event(e)
+		await frames(3)
+	check(chosen() == "The Lamp Road", "a stick held down goes one step: " + chosen())
+	# nothing overlaps, and all of it is in the picture
+	await frames(30)
+	var low := 0.0
+	var good := true
+	for it: Dictionary in list._all:
+		if not it.button.visible: continue
+		good = good and it.button.position.y >= low - 6.0
+		low = it.button.position.y + it.button.size.y
+	check(good and low < 1000.0, "the rows lie under one another and fit (%.0f)" % low)
+	# mouse and finger
+	await click(list, "The Spirit Woods")
+	await frames(40)
+	check(list.open == 3 and current_scene.name == "Title" and words().contains("The Night Garden"), "a press on a closed chapter opens it")
+	await click(list, "The Spirit Woods", true)
+	await frames(40)
+	check(list.open == -1, "its hook closes it")
+	await click(list, "The Spirit Woods", true)
+	await frames(40)
+	check(list.open == 3, "and opens it")
+	await click(list, "The Night Garden")
+	await opened(90)
+	check(current_scene.name.to_lower().contains("garden"), "a press on a level begins it: " + current_scene.name)
+	Journey_title()
+	await opened(40)
+	await choose("Chapters")
+	await frames(20)
+	for i in 10: await press(&"ui_down")
+	check(chosen() == "The Heart of the Mahua", "the last chapter")
+	await press(&"ui_accept")
+	await opened(90)
+	check(current_scene.name == "Chapter6", "begins with a key: " + current_scene.name)
+	Journey_title()
+	await opened(40)
+	await choose("Chapters")
+	await frames(20)
+	await press(&"ui_cancel")
+	await frames(20)
+	check(words().begins_with("Continue") and current_scene._menu.position.x > 200.0, "Esc goes back, and the first page stands where it stood")
+
+
+func click(list: Control, what: String, on_hook := false) -> void:
+	for it: Dictionary in list._all:
+		if it.name != what: continue
+		var b: Button = it.button
+		var at: Vector2 = b.global_position + Vector2(list.HOOK - b.position.x if on_hook else 120.0, b.size.y * 0.5)
+		var to_window := root.get_final_transform() if root.get_final_transform() != Transform2D() else Transform2D()
+		for down: bool in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			e.position = to_window * at
+			e.global_position = e.position
+			Input.parse_input_event(e)
+			await frames(3)
+		return
+
+
 ## The stroke of paint, and the two sounds.
 func _brush() -> void:
 	Journey_title()
@@ -152,6 +261,7 @@ func _brush() -> void:
 	for c: Node in m.get_children(): if c is Button and c.text == "Chapters": c.mouse_entered.emit()
 	await frames(40)
 	check(chosen() == "Chapters" and under.call() < 0.6, "the mouse, too")
+	await press(&"ui_down")
 	heard.clear()
 	await press(&"ui_accept")
 	check(heard == ["menu_choose"], "taken: one touch of a drum, nothing else %s" % [heard])
@@ -259,6 +369,7 @@ func _go() -> void:
 	check(current_scene.page._skip.modulate.a < 0.01, "and nothing about skipping stays while she plays")
 	await _gamepad()
 	await _brush()
+	await _chapters()
 	if FileAccess.file_exists(SAVE): DirAccess.remove_absolute(SAVE)
 	if not _kept.is_empty(): FileAccess.open(SAVE, FileAccess.WRITE).store_buffer(_kept)
 	print("menus ok" if _bad == 0 else "MENUS FAILED %d" % _bad)
