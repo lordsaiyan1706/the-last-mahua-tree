@@ -133,6 +133,10 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.78, 1 Jan 2027: one face, and a shape without a light
+- Her face at rest is always the painting from the side, in play and in the scenes ([TURNING.md](characters/TURNING.md), "One face").
+- The Watcher, seen far off in Chapters 1 and 2, is only a dark shape: no eye, no glow, no beam, no pattern. Its light belongs to its own chapter.
+
 ## 0.77, 1 Jan 2027: no dots behind her
 The lead: "Remove those painted dots, when she jumps swings". The trail along leaps, glides and staff swings is gone.
 

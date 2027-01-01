@@ -467,7 +467,11 @@ func _show(ground: float, delta: float) -> void:
 		m.set_shader_parameter(&"dark", dark)
 		m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.30) * (1.5 if distant else 1.0) if lost == 0.0 else (here.away as Color) * 0.50)
 		m.set_shader_parameter(&"still", 1.0 if lost > 0.0 else 0.0)
-	_light(ground, here)
+		if distant:                                                  # before its own chapter it is a shape between the trees and nothing else: no eye, no light (0.78)
+			m.set_shader_parameter(&"shape", 1.0)
+			m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.10) * 0.40)
+	if distant: for n: CanvasItem in [_ball, _pupil, _lid, _shine, _pool, _beam, _veil, _shade, _shadow, _gloom, _dust]: n.hide()
+	else: _light(ground, here)
 
 
 func _lay(named: String, made: Array, turn: float, swell: float, loose := 0.0) -> void:

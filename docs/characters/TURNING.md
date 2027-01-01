@@ -29,7 +29,7 @@ The other side view, facing left, is the mirror of the right one, which is true 
 
 ## When
 - **Turning about:** always through her face.
-- **Standing at ease:** half turned to us after a second. Now and then she looks round, at us too.
+- **Standing at ease:** her shoulders turn half to us after a second; her face stays the painting from the side (0.78, see below).
 - **In the story scenes** (`on_stage`, 0.65): from the side, and now and then up to half towards us. Never into the picture: until 0.64 she looked at the wall there, and nobody could see what she felt. The angle belongs to the feeling (`STAGE`).
 - **Reaching** for something, and in wonder: her shoulders may go to it, her face stays in sight.
 - **Bowed** (tired, afraid, cold) or reaching she holds the staff further off (`_reach_out`): it would stand before her face.
@@ -37,3 +37,10 @@ The other side view, facing left, is the mirror of the right one, which is true 
 - A scene can ask for it: `puppet.glance` in degrees, NAN for none.
 
 `tests/motion.gd` measures it: the order of the paintings, how far any part moves in one frame, her size, how far the head leads and the shawl trails, her steps, the staff in her right hand.
+
+## One face (0.78)
+The lead, with a recording and a picture from play: "The girl face is inconsistent. Make the side profile earlier one as the base." At 15 and 30 degrees other paintings of her head were shown, with another skull, hairline and nose, and in the scenes she rested just there.
+- **At rest her head is always the painting from the side**, in play and in scenes, in every mood. It moves by 6 degrees at most (`FACE_STAYS` in `puppet.gd`), which bends that painting and needs no other. Her expressions are all painted on it.
+- The paintings at 15, 30 and -15 degrees are no longer used. Those from 45 on are seen for a moment when she turns about, and when the player looks up or down.
+- Her open mouth was repainted smaller.
+- Test: `game/tests/face.gd`.

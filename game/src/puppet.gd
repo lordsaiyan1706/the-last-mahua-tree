@@ -76,7 +76,8 @@ var on_stage := false
 const STAGE := {&"": Vector3(20, 17, 13), &"wonder": Vector3(14, 10, 8), &"tired": Vector3(36, 26, 20), &"afraid": Vector3(26, 20, 15), &"joyful": Vector3(38, 28, 22), &"cold": Vector3(30, 22, 17)}
 const AXIS := 668.0
 const TILT := 0.10                            # we look down on her a little: what is nearer to us stands lower
-const HEADS: Array[int] = [0, 15, 30, 45, 60, 75, 90, -15, -30, -45, -60, -75, -90]
+const HEADS: Array[int] = [0, 45, 60, 75, 90, -30, -45, -60, -75, -90]
+const FACE_STAYS := 6.0                       # degrees her head turns from the side view without having to turn about
 const BODIES: Array[int] = [0, 22, 45, 68, 90, -22, -45, -68, -90]
 const FEET: Array[int] = [0, 45, 90, -45, -90]
 const ROUND := preload("res://shaders/round.gdshader")
@@ -551,8 +552,10 @@ func _look_about(delta: float, speed: float, grounded: bool, action: StringName)
 			c = 28.0
 			p = 25.0
 			var t := fmod(_still - 5.0, 15.0) if _still > 5.0 else -1.0
-			if t >= 0.0 and t < 3.0: h = 90.0 if t > 0.5 and t < 1.7 else (-24.0 if t >= 1.7 else h)          # a long look around, at us too
-			elif t > 5.8 and t < 9.0: h = 90.0; c = 88.0; p = 84.0        # and the stretch is for whoever is watching
+			if t >= 0.0 and t < 3.0: h = 90.0 if t > 0.5 and t < 1.7 else (-24.0 if t >= 1.7 else h)          # a long look around, as far as her head goes
+			elif t > 5.8 and t < 9.0: c = 22.0; p = 20.0                  # she stretches, seen from the side
+	# one face (0.78): at rest it is always the painting from the side, the lead's choice. Her shoulders may turn to us, her head stays. Only turning about, or when the player looks up or down, are the others seen
+	if is_nan(glance) or not calm: h = clampf(h, -FACE_STAYS, FACE_STAYS)
 	var quick := lerpf(12.5, 21.0, smoothstep(30.0, 260.0, speed)) if grounded else 19.0
 	if _strike_time < 0.4 or action in [&"climb", &"push", &"ride", &"swing"]: quick = 30.0
 	var goals: Array[float] = [h, c, p]
