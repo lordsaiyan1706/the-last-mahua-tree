@@ -395,8 +395,8 @@ func songs() -> void:
 		var from := time
 		match which:
 			0:
-				await run(3080, [2790])
-				await glide(3150, 3950)
+				await rise(2790, 690.0, 3060)
+				await glide(3120, 3950)
 			1:
 				await run(6675, [6300])
 				await run(6450, [6690])
@@ -511,14 +511,19 @@ func _play() -> void:
 	await frames(50)
 	await run(2120)
 	await check(she.position.y < 1345, "crossed the log")
-	await run(2210)
+	await run(2900, [2430], 7.0)                                 # past the stone: the first wall lets nobody by without the scarf
+	for k in 3: Input.action_press(&"jump"); Input.action_press(&"move_right"); await frames(40); Input.action_release(&"jump"); await frames(30)
+	Input.action_release(&"move_right"); await frames(150)
+	await check(she.position.x < 2916.0 and she.position.y > 1200.0 and game.page.hint == &"go_back", "without the scarf the first wall holds, and she is told of the stone")
+	await run(2240)
 	await touch()
 	await check(she.scarf_awake, "the stone woke her scarf")
 	await run(2420)
 	await check(game.light_index == 0, "first light woke")
-	await run(3080, [2430, 2790])
-	await check(she.position.y < 1070, "climbed the stone steps")
-	await glide(3150, 3950)
+	await run(2700, [2430])
+	await rise(2790, 690.0, 3060)
+	await check(she.position.y < 800, "the wind carried her up the first wall")
+	await glide(3120, 3950)
 	await check(she.position.y < 1060, "glided over the gully")
 	she.place(Vector2(3400, 1390))
 	await run(3960)

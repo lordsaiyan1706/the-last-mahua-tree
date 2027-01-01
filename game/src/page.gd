@@ -33,16 +33,34 @@ const WORDS := {   # keyboard, gamepad
 	&"skip": ["Hold [Space] to skip", "Hold [A] to skip", "Hold the screen to skip"],
 	&"no_light": ["It is awake. But it has no light of its own", "It is awake. But it has no light of its own"], &"seed_up": ["What its light opens stays open only while it is near", "What its light opens stays open only while it is near"], &"seed_down": ["It is up there now, and its light with it", "It is up there now, and its light with it"], &"knot": ["This root was thin once", "This root was thin once"],
 	&"look": ["[E]   Look closer", "[X]   Look closer"],
+	&"go_back": ["The stone behind you is still asleep", "The stone behind you is still asleep"],
 	&"touch": ["[E]   to touch", "[X]   to touch"], &"hold_it": ["Hold  [E]", "Hold  [X]"],
 }
+## With thumbs nothing is written over the forest: the button itself is lit, and beside it stands what it does (touch.gd). First what is still said below, without a button; then the buttons.
+const THUMBS := {
+	&"move": ["Lean your left thumb to walk", {"A": "jump"}], &"jump": ["", {"A": "hold: higher"}], &"climb": ["Lean up to climb", {}], &"glide": ["", {"A": "hold in the air"}],
+	&"swim": ["Lean your left thumb to swim", {"A": "kick"}], &"strike": ["", {"B": "strike"}], &"behind": ["Its bark is in front", {"RB": "rush through", "B": "then strike"}],
+	&"bend": ["Lean up at the bamboo, and let it bow", {"A": "then let go"}], &"swing": ["Lean to swing", {"A": "let go"}], &"double": ["", {"A": "again in the air"}], &"mount": ["", {"X": "climb on"}],
+	&"gallop": ["", {"A": "leap", "B": "strike", "RB": "rush"}], &"stream": ["", {"X": "turn the water"}], &"send": ["", {"Y": "send your light"}], &"remember": ["", {"Y": "remember"}],
+	&"leave_light": ["The flower will keep your light", {"Y": "leave it"}], &"call_light": ["", {"Y": "call it back"}], &"send_up": ["Lean up, to send it high", {"Y": "send"}], &"shut_lid": ["These thorns love the light", {"X": "shut the lid"}],
+	&"wind_up": ["", {"A": "hold in the wind"}], &"wind_along": ["", {"A": "hold: it carries you"}], &"look": ["", {"X": "look closer"}], &"touch": ["", {"X": "touch"}], &"hold_it": ["", {"X": "hold"}]}
+var about := &""                         # which thing the word over it is about,
+var does := "Touch"                      # and what her hand does there
+var says := {}                           # with thumbs: letter: what it does
+var says_now := 0.0
+var _thing := &""                        # the word over a thing: about what, for how long, and where it stands
+var _thing_for := 0.0
+var _thing_gone := 9.0
+var _spot := Vector2.INF
 var dark: ColorRect
 var hint := &""
 # a word says itself once and goes (0.67). Who has seen it twice is only told again after standing there as if she did not know
-const STAY := 4.5                        # seconds that it stands there
+const STAY := 3.8                        # seconds that it stands there
 const AGAIN := 24.0                      # and still there after so long: once more
 const UNSURE := 7.0                      # so long before a word that is known comes again
 const ALWAYS: Array[StringName] = [&"air", &"checkpoint", &"hold_it"]       # these go when they are no longer true
-const KNOWN := 3                         # so many things touched, and only the key is shown
+const OVER := 3.4                        # seconds that the word over a thing stands there,
+const OVER_AGAIN := 13.0                 # and comes once more, if she is still there
 var _told := {}                          # word: how often it has been seen in this journey
 var _word := &""
 var _word_for := 0.0
@@ -73,6 +91,7 @@ var _font := FontVariation.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 100                          # after the camera: a word over a thing trembles if it is put down before the picture has moved
 	if "--clean" in OS.get_cmdline_user_args(): hide()          # filming without words
 	_font.base_font = load("res://assets/fonts/Alegreya.ttf")
 	_title = VBoxContainer.new()
@@ -433,18 +452,58 @@ func _write(delta: float) -> void:
 	var way := 1 if _pad else 0
 	var speaks := _speaks(delta)
 	var at := _look if _look != Vector2.INF else (over if hint != &"" else Vector2.INF)
-	if at != Vector2.INF:
-		_bubble.text = WORDS[&"look" if _look != Vector2.INF else hint][way]
-		if hint == &"touch" and _look == Vector2.INF and _seen(&"touch") >= KNOWN: _bubble.text = "[X]" if way == 1 else "[E]"
-		var p: Vector2 = get_viewport().get_canvas_transform() * at - Vector2(_bubble.size.x * 0.5, _bubble.size.y + 22.0)
-		_bubble.position = p.clamp(Vector2(40, 40), view - _bubble.size - Vector2(40, 130))
-	_bubble.modulate.a = move_toward(_bubble.modulate.a, 1.0 if at != Vector2.INF else 0.0, delta * 5.0)
+	var what := &"look" if _look != Vector2.INF else (StringName(String(hint) + String(about)) if at != Vector2.INF else &"")
+	var thing := _over_it(what, at, delta)
 	var below := hint != &"" and over == Vector2.INF and speaks
-	if below:
-		_hint.widest = minf(1500.0, view.x - (1000.0 if Controls.touch else 240.0))          # clear of the buttons on the glass
-		_hint.text = WORDS[hint][way]
-	_hint.position = Vector2((view.x - _hint.size.x) * 0.5, view.y - 64.0 - _hint.size.y)          # well inside the picture, whatever covers its edge
-	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if below else 0.0, delta * (2.6 if below else 1.5))
+	if Controls.touch:
+		var key := &"look" if _look != Vector2.INF else hint
+		var of: Dictionary = THUMBS[key][1] if (thing or below) and THUMBS.has(key) else {}
+		if thing and key == &"touch": of = {"X": does.to_lower()}
+		var wanted := not of.is_empty()
+		if wanted and of != says and says_now > 0.02: wanted = false          # first the old word goes
+		elif wanted: says = of
+		says_now = move_toward(says_now, 1.0 if wanted else 0.0, delta * (3.0 if wanted else 2.2))
+		_bubble.modulate.a = 0.0
+		var line: String = (THUMBS[hint][0] if THUMBS.has(hint) else WORDS[hint][1]) if below else ""
+		below = line != ""
+		_say_below(line, below, view, delta)
+		return
+	if thing: _change(_bubble, (WORDS[&"look"][way] if _look != Vector2.INF else (WORDS[&"touch"][way].get_slice(" ", 0) + "  " + does if hint == &"touch" else WORDS[hint][way])), delta)
+	if _spot != Vector2.INF:
+		var p: Vector2 = get_viewport().get_canvas_transform() * _spot - Vector2(_bubble.size.x * 0.5, _bubble.size.y + 14.0)
+		_bubble.position = p.clamp(Vector2(40, 40), view - _bubble.size - Vector2(40, 130))
+	if not thing: _bubble.modulate.a = move_toward(_bubble.modulate.a, 0.0, delta * 1.9)
+	_say_below(WORDS[hint][way] if below else "", below, view, delta)
+
+
+## The word over a thing comes when she is there, says itself, and goes, while she may stay. It stands where it came: it does not follow her about.
+func _over_it(what: StringName, at: Vector2, delta: float) -> bool:
+	if what == &"":
+		_thing_gone += delta
+		if _thing_gone > 2.5: _thing = &""; _thing_for = 0.0          # only stepped aside: the same word goes on where it was
+		return false
+	_thing_gone = 0.0
+	if what != _thing: _thing = what; _thing_for = 0.0
+	if _thing_for <= 0.0: _spot = at
+	elif absf(_spot.x - at.x) > 150.0 or what == &"look": _spot = _spot.lerp(at, 1.0 - exp(-6.0 * delta))          # the deer moves, and so does she before the wall
+	_thing_for += delta
+	return _thing_for > 0.12 and fmod(_thing_for, OVER_AGAIN) < OVER or hint == &"hold_it" and _look == Vector2.INF
+
+
+## A new word comes only once the old one is gone: words do not change before one's eyes.
+func _change(line: Control, text: String, delta: float) -> void:
+	if line.text != text:
+		if line.modulate.a > 0.02: line.modulate.a = move_toward(line.modulate.a, 0.0, delta * 5.0); return
+		line.text = text
+	line.modulate.a = move_toward(line.modulate.a, 1.0, delta * 3.4)
+
+
+func _say_below(text: String, on: bool, view: Vector2, delta: float) -> void:
+	if on:
+		_hint.widest = minf(1300.0, view.x - (1000.0 if Controls.touch else 240.0))          # clear of the buttons on the glass
+		_change(_hint, text, delta)
+	else: _hint.modulate.a = move_toward(_hint.modulate.a, 0.0, delta * 1.5)
+	_hint.position = Vector2((view.x - _hint.size.x) * 0.5, view.y - 58.0 - _hint.size.y)          # well inside the picture, whatever covers its edge
 
 
 func _seen(what: StringName) -> int:
@@ -483,6 +542,7 @@ func _speaks(delta: float) -> bool:
 ## The keys that are named right now: touch.gd lights those buttons.
 func named() -> PackedStringArray:
 	var out: PackedStringArray = []
+	if says_now > 0.3: out.append_array(PackedStringArray(says.keys()))
 	if _hint.modulate.a > 0.3: out.append_array(_hint.keys)
 	if _bubble.modulate.a > 0.3: out.append_array(_bubble.keys)
 	if _use != null and is_instance_valid(_use): out.append_array(_use.keys)

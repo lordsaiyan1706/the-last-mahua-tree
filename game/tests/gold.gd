@@ -47,7 +47,7 @@ func _words() -> void:
 	check(good and with_keys > 50, "every key in %d texts has its cap (%d name one)" % [all.size(), with_keys])
 	check(wide < 1100.0, "on a narrow screen too the longest text fits: %d px" % wide)
 	line.text = "Hold [Space] in the air"
-	check(line.keys == PackedStringArray(["Space"]) and line._lines.size() == 1 and line.size_of >= 30 and line.size_of <= 42, "bold, and not in the way")
+	check(line.keys == PackedStringArray(["Space"]) and line._lines.size() == 1 and line.size_of >= 24 and line.size_of <= 34, "small, and not in the way")
 	line.free()
 
 

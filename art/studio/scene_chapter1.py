@@ -153,7 +153,7 @@ C = node("Lights", "Node2D")
 for x in (2390, 5130, 7430, 9420, 15400, 17240, 19480):
     c = node("Crook", "Node2D", C, position=f"Vector2({x}, {ground(x) + 5:.0f})"); put("crook", c, 0, 0, .8, False, mat("depth"), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
 F = node("Flowers", "Node2D")
-for x, y in ((640, 1210), (1440, 1100), (2690, 1090), (3010, 900), (3370, 860), (3540, 700), (3720, 860), (4700, 620), (4760, 420), (5420, 440), (5650, 420), (6060, 430), (6480, 360), (6790, 330), (7050, 190), (6300, 1130), (7900, 560), (8930, 600),
+for x, y in ((640, 1210), (1440, 1100), (2790, 1000), (2800, 800), (3370, 860), (3540, 700), (3720, 860), (4700, 620), (4760, 420), (5420, 440), (5650, 420), (6060, 430), (6480, 360), (6790, 330), (7050, 190), (6300, 1130), (7900, 560), (8930, 600),
              (10310, 400), (10470, 370), (10630, 420), (12080, 700), (12580, 640), (13470, 330), (14250, 90), (14470, 60), (14700, 210),
              (15900, 830), (16480, 450), (16980, 820), (17620, 640), (18085, 590), (18590, 510), (19160, 400), (20300, 590), (5650, 940), (5650, 760), (6530, 860), (6530, 680), (7100, 900), (7100, 640)): put("flower", F, x, y, .62, name="Flower")
 Q = node("Feathers", "Node2D")
@@ -315,7 +315,7 @@ for x, y in ((-160, 1230), (-420, 1230), (-700, 1300), (-1050, 1330), (-1050, 11
 put("feather", Q, -4130, 1060, .66, name="Feather")
 for k, x, s, f in (("stag", -2620, 1.0, True), ("fawn", -2440, .95, True)): 
     v = S.book[k]; node("Folk", "Sprite2D", "Path", position=f"Vector2({x}, {ground(x) + 4:.0f})", scale=f"Vector2({-s if f else s}, {s})", texture=S.tex(k), hframes=v.get("frames", 3), centered="false", offset=f"Vector2({-v['size'][0] / v.get('frames', 3) / 2:.0f}, {-v['foot']})", material=mat("depth", wind=0.0), script=S.script("gentle"))
-x, y0, y1, w = -1050, 700, 1500, 190; a = node("Draft", "Area2D", O, position=f"Vector2({x}, {(y0 + y1) / 2:.0f})", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(w, y1 - y0)); S.rect("Threads", a, -w * .65, (y0 - y1) / 2 - 60, w * 1.3, y1 - y0 + 60, mat("warm_air", cloud='SubResource("cloud")'))
+for x, y0, y1, w in ((2790, 530, 1224, 200), (-1050, 700, 1500, 190)): a = node("Draft", "Area2D", O, position=f"Vector2({x}, {(y0 + y1) / 2:.0f})", script=S.script("updraft")); node("Shape", "CollisionShape2D", a, shape=S.box(w, y1 - y0)); S.rect("Threads", a, -w * .65, (y0 - y1) / 2 - 60, w * 1.3, y1 - y0 + 60, mat("warm_air", cloud='SubResource("cloud")'))
 put("mouth", N, -1050, ground(-1050) + 6, .70, False, mat("depth"), name="Mouth")
 a = node("StoneWest", "CharacterBody2D", script=S.script("push_stone"), position=f"Vector2(-1050, {ground(-1050) - 62:.0f})", floor_snap_length=12.0); put("stone", a, 0, 60, 1.0, True, mat("depth"), name="Picture"); node("Shape", "CollisionShape2D", a, shape=S.box(120, 116), position="Vector2(0, 2)")
 for n, x in (("LeafWall", 190),): a = node(n, "StaticBody2D", position=f"Vector2({x}, 900)"); node("Shape", "CollisionShape2D", a, shape=S.box(60, 1400))

@@ -157,3 +157,6 @@ godot --headless --path game -s res://tests/saving.gd
 | to the Mahua | pale ones, few | the leaning pair under its own roof; a hollow, a hill, the Mahua |
 
 To change the mixture: `GROWS`, `LANDMARKS`, `AFAR` and `MS` (its size) in `art/studio/scene_chapter1.py`.
+
+## The first wall (0.83)
+Players walked past the stone that wakes the scarf and were stuck later. The second step after it (x 2916) is now 456 px high, and a leap is 250: nobody gets by without the scarf. Before it a wind rises (x 2790) with two flowers in it. Who stands there without the scarf for two seconds is told that the stone behind is still asleep, and it begins to glow. From the top one can glide over the gully. The deer of the steps goes into the hollow tree instead of up the wall.

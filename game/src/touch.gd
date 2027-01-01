@@ -79,6 +79,13 @@ func _draw() -> void:
 			if asked > 0.0: draw_arc(c, b.size * 1.04 + 6.0 + 8.0 * beat, 0.0, TAU, 56, Color(1.0, 0.74, 0.32, asked * b.there * (0.95 - 0.5 * beat)), 5.0, true)
 		draw_texture_rect(_art.ring, box, false, Color(gold, a))
 		draw_texture_rect(_art[String(b.action)], box, false, Color(gold, a))
+		# what it does, in small letters over it, for as long as the page says so
+		if page.says.has(b.letter) and page.says_now > 0.01:
+			var word: String = page.says[b.letter]
+			var long := _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+			var from := Vector2(minf(c.x - long * 0.5, corner.x - long - 34.0), c.y - float(b.size) * 1.04 - 30.0)
+			for dark: Array in [[10, 0.12], [5, 0.40]]: draw_string_outline(_font, from, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, dark[0], Color(0.02, 0.015, 0.01, dark[1] * page.says_now * b.there))
+			draw_string(_font, from, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.94, 0.80, page.says_now * b.there))
 		# its letter, on a small cap like those in the hints
 		var wide := _font.get_string_size(b.letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 19.0
 		var at := c + Vector2(0.62, 0.70) * float(b.size) * (1.0 - 0.07 * down)

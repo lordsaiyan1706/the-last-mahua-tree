@@ -49,6 +49,7 @@ var _fled := false                       # the birds have gone before the Fade
 var _wood: Node                          # wildwood.gd: who lives here and speaks, what she brushes against, and the music
 var _pattern: Dictionary
 var _scarf: Dictionary
+var _at_the_wall := 0.0                  # seconds she has stood before the first wall without her scarf
 
 
 func _ready() -> void:
@@ -114,6 +115,7 @@ func _set_the_place() -> void:
 		{from = 26518.0, to = 34000.0, ease = 1100.0, beds = {&"air_pale": 0.42}, details = [{sound = &"joint", of = 4, every = Vector2(17, 34), loud = 0.30, up = -300.0, reach = 2600.0}]}]
 	place.frames = [
 		{from = -2500.0, to = -330.0, ease = 480.0, zoom = 0.72, look = Vector2(-300, -110)},      # the hollow behind the leaves: both banks, and the air between
+		{from = 2600.0, to = 2950.0, ease = 420.0, zoom = 0.80, look = Vector2(60, -150)},          # the first wall, and what rises before it
 		{from = 2950.0, to = 3850.0, ease = 700.0, zoom = 0.94, look = Vector2(60, -30)},          # the gully: both banks and the light in it
 		{from = 5700.0, to = 7050.0, ease = 500.0, zoom = 0.86},                                    # the hollow, and all its mouths
 		{from = 8420.0, to = 9200.0, ease = 700.0, zoom = 0.92, look = Vector2(90, 0)},            # the bridge
@@ -158,6 +160,7 @@ func _process(delta: float) -> void:
 ## In her first minute the forest opens and she sees it, a long way off: the tree she is going to (0.79). Then the trees close again.
 func _far_off() -> void:
 	var x: float = camera.position.x
+	_before_the_wall(get_process_delta_time())
 	_show_far($Distance/Afar, 1.0 - smoothstep(1900.0, 3100.0, x))
 
 
@@ -188,7 +191,7 @@ func _calm_down() -> void: fade.reset(); place.hush(1.0, 2.0)
 
 ## Three sleeping songs, each harder than the last. The seeds hang where her leaps really go (tests/chapter1.tscn -- --songs).
 func _songs() -> Array: return [
-	{key = "wind", at = Vector2(2620, 1234), seconds = 5.0, creature = "bird", seeds = [Vector2(2790, 1115), Vector2(2960, 890), Vector2(3120, 955), Vector2(3325, 712), Vector2(3510, 580), Vector2(3650, 500), Vector2(3840, 545), Vector2(3970, 600)]},
+	{key = "wind", at = Vector2(2620, 1234), seconds = 8.5, creature = "bird", seeds = [Vector2(2790, 1090), Vector2(2786, 850), Vector2(2800, 580), Vector2(2985, 430), Vector2(3330, 455), Vector2(3590, 500), Vector2(3800, 560), Vector2(3960, 610)]},
 	{key = "boughs", at = Vector2(6085, 564), seconds = 4.8, creature = "butterfly", seeds = [Vector2(6310, 465), Vector2(6448, 272), Vector2(6541, 228), Vector2(6700, 385), Vector2(6560, 205), Vector2(6440, 145), Vector2(6290, 228)]},
 	{key = "chasm", at = Vector2(25093, 780), seconds = 8.6, creature = "deer", seeds = [Vector2(25259, 480), Vector2(25358, 425), Vector2(25522, 622), Vector2(25761, 385), Vector2(25958, 537), Vector2(25795, 284), Vector2(25698, 325), Vector2(25958, 410), Vector2(26208, 540), Vector2(26390, 361), Vector2(26498, 265), Vector2(26638, 455)]}]
 
@@ -198,6 +201,11 @@ func _own_feeling() -> StringName:
 	return &"wonder" if focus != Vector2.INF or (traveller.position.x > 27968.0 and not finished) else &""
 func _own_hint() -> StringName:
 	if fade.running and traveller.position.x < CHASE_FROM + 700.0: return &"run"
+	# the wall that only the scarf gets over (0.83): she who walked past the stone is told of it, once she has stood here for a while
+	var p := traveller.position
+	if p.x > 2660.0 and p.x < 2915.0 and p.y > 1180.0:
+		if traveller.scarf_awake: return &"wind_up"
+		if _at_the_wall > 2.0: return &"go_back"
 	return _shy.hint if is_instance_valid(_shy) else &""
 
 
@@ -259,6 +267,13 @@ func _quiet_places() -> void:
 
 
 func _pool(x: float) -> Dictionary: return pools.filter(func(p: Dictionary) -> bool: return p.x == x)[0]
+
+
+## She stands before the first wall without her scarf. After a while the stone behind her begins to glow.
+func _before_the_wall(delta: float) -> void:
+	var here := not traveller.scarf_awake and traveller.position.x > 2660.0 and traveller.position.x < 2915.0
+	_at_the_wall = _at_the_wall + delta if here else 0.0
+	if not traveller.scarf_awake: _scarf.power = move_toward(_scarf.power, 0.55 + 0.25 * sin(Time.get_ticks_msec() * 0.003) if _at_the_wall > 1.0 else 0.0, delta * 0.7)
 
 
 ## It is over. For a while there is nothing at all: her light, and the ash coming down.
@@ -604,6 +619,9 @@ func _restore_hollow(from: Array, where: Array) -> void:
 
 
 # ------------------------------------------------------------------ touching
+
+func _doing(what: StringName) -> String: return {&"scarf": "Wake the stone", &"pattern": "Wake the stone", &"mahua": "Touch the tree", &"First": "Wake the lamp", &"Second": "Wake the lamp"}.get(what, "Touch")
+
 
 func _touchable() -> StringName:
 	var p := traveller.position

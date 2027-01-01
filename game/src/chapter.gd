@@ -423,6 +423,7 @@ func count(kind: String) -> int:
 
 var ask := &""                           # what a moment asks of her hands while it plays
 func _word(_what: StringName) -> StringName: return &"touch"
+func _doing(what: StringName) -> String: return "Wake the stone" if what in [&"root", &"light", &"bamboo", &"night"] else "Touch"          ## what her hand will do there, in two or three words
 
 
 func _hints() -> void:
@@ -430,7 +431,7 @@ func _hints() -> void:
 	page.over = Vector2.INF
 	if busy: return
 	if _touchable() != &"":
-		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable()); page.over = gold.over(_touchable())          # the wall has its own word, over her head
+		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable()); page.over = gold.over(_touchable()); page.about = _touchable(); page.does = _doing(_touchable())          # the wall has its own word, over her head
 		return
 	if _lesson > 0.0: page.hint = &"checkpoint"; return
 	var own := _own_hint()

@@ -3,12 +3,14 @@ A player's review: the hints were too faint, and one could not see what can be u
 
 ## The words
 `game/src/hint_line.gd` writes everything that names a button.
-- Bold, 32 px of 1080 (40 on a telephone), on a faint dark ground, low in the picture. (46 and 58 until 0.66: the lead found them in the way.)
-- **They leave.** A word below stands for 4.5 seconds and goes, even if she stays; 24 seconds later it comes once more.
+- **Small and plain (0.83):** 26 px of 1080, no ground behind, only a breath of dusk round the letters; each key in a thin golden ring. (Bold on a dark ground until 0.82: the lead found it intrusive.)
+- **On the glass nothing is written over the forest.** The button itself is lit, and over it stands in small letters what it does: "wake the stone", "hold in the air" (`THUMBS` in page.gd). Only what has no button is said below.
+- **Nothing jumps:** a word over a thing stays where it came, it is put down after the camera has moved (`process_priority`), and a new word comes only when the old one is gone.
+- **They leave.** A word below stands for 3.8 seconds and goes, a word over a thing for 3.4 (once more after 13). The golden edge stays.
+- A word below goes, even if she stays; 24 seconds later it comes once more.
 - **They are not repeated.** Seen twice in a journey, a word waits until she has stood there for 7 seconds. With "Help: soon" in the settings it does not wait. Need of air and "hold" are not timed.
-- **To touch:** after three things touched only the key is shown.
+- **To touch:** the word says what her hand does there (`_doing()` of the level; Chapter 1 has its own, the stones that teach say "Wake the stone", everything else "Touch").
 - Counted in the journey file under `told`. Code: `_speaks()` in page.gd.
-- Each key is a golden cap. It goes down now and then, as a finger would press it; where a button is to be held it stays down longer.
 - In the texts a key stands in square brackets: `"Hold [Space] in the air"` (`WORDS` in page.gd, `WISDOM` in chapter.gd). A text that names a key without them fails `tests/gold.gd`.
 - **To touch:** the words stand over the thing itself, never over her face. Everything else stands below.
 - **On the glass** the button that is named turns gold. All of the buttons are a little easier to see.

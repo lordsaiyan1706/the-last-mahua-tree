@@ -1,15 +1,12 @@
 # No class_name on purpose: see bloom.gd.
 extends Control
-## What to press, in bold: the keys as golden caps, the words beside them, on a soft dark ground. Everything in the game that names a button is written by this.
-## In the text a key stands in square brackets: "Hold [Space] in the air". Five spaces or more part two hints. The cap goes down now and then, as a finger would press it.
+## What to press, small and plain (0.83): the words on the picture itself, each key in a thin golden ring. Everything in the game that names a button is written by this.
+## In the text a key stands in square brackets: "Hold [Space] in the air". Five spaces or more part two hints. (Until 0.82: bold, golden caps that went down, a dark ground.)
 
 const CREAM := Color(1.0, 0.94, 0.80)
 const GOLD := Color(1.0, 0.73, 0.30)
-const LIP := Color(0.60, 0.34, 0.10)
-const INK := Color(0.10, 0.055, 0.02)
-const GROUND := Color(0.045, 0.032, 0.020, 0.36)
 
-var size_of := 40 if Controls.touch else 32                # (58 and 46 until 0.66: they stood in the way)
+var size_of := 32 if Controls.touch else 26                # (58 and 46 until 0.66, 40 and 32 until 0.82: they stood in the way)
 var widest := 1500.0                     # px: a longer text goes on two lines
 var keys: PackedStringArray = []         # what it names now; touch.gd lights those buttons
 var text := "":
@@ -20,23 +17,17 @@ var text := "":
 var _lines: Array = []                   # each [[text, is a key, x, width], ...]
 var _wide: PackedFloat32Array = []
 var _bold := FontVariation.new()
-var _ground := StyleBoxFlat.new()
 var _cap := StyleBoxFlat.new()
-var _time := 0.0
-var _hold := false
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bold.base_font = load("res://assets/fonts/Alegreya.ttf")
-	_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
-	_ground.bg_color = GROUND
-	_ground.set_corner_radius_all(18)
-	_ground.shadow_color = Color(GROUND, 0.16)
-	_ground.shadow_size = 14
-	_cap.bg_color = GOLD
-	_cap.border_color = LIP
-	_cap.set_corner_radius_all(8)
+	_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 500}
+	_cap.bg_color = Color(0.05, 0.035, 0.02, 0.34)
+	_cap.border_color = Color(GOLD, 0.85)
+	_cap.set_border_width_all(2)
+	_cap.set_corner_radius_all(7)
 
 
 ## The same words without the marks, for a page that only lists them.
@@ -45,7 +36,6 @@ static func plain(words: String) -> String: return words.replace("[", "").replac
 
 func _read() -> void:
 	keys.clear()
-	_hold = text.contains("old [")
 	var bits: Array = []
 	var rest := text
 	while rest != "":
@@ -87,35 +77,12 @@ func _read() -> void:
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	if modulate.a < 0.01: _time = 0.0; return
-	_time += delta
-	if not keys.is_empty(): queue_redraw()
-
-
-## 0 up, 1 pressed: a short press, or a long one where the button is to be held.
-func _down() -> float:
-	var t := fposmod(_time, 2.6)
-	var long_ := 1.25 if _hold else 0.16
-	return smoothstep(0.9, 0.98, t) * (1.0 - smoothstep(0.98 + long_, 1.10 + long_, t))
-
-
 func _draw() -> void:
-	if text == "": return
-	draw_style_box(_ground, Rect2(Vector2.ZERO, size))
-	var down := _down()
 	for i in _lines.size():
 		var x := (size.x - _wide[i]) * 0.5
 		var base := size_of * (1.24 + 1.50 * i)
 		for q: Array in _lines[i]:
-			var at := Vector2(x + q[2], base)
-			if not q[1]:
-				draw_string_outline(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, 5, Color(0, 0, 0, 0.62))
-				draw_string(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, CREAM)
-				continue
-			var lip := size_of * 0.13 * (1.0 - 0.8 * down)
-			var sunk := size_of * 0.10 * down
-			_cap.border_width_bottom = int(roundf(lip))
-			_cap.bg_color = GOLD.lerp(Color(1.0, 0.86, 0.55), down)
-			draw_style_box(_cap, Rect2(at.x, base - size_of * 0.98 + sunk, q[3], size_of * 1.34 - sunk))
-			draw_string(_bold, at + Vector2(size_of * 0.36, sunk - 1.0), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, INK)
+			var at := Vector2(x + q[2] + (size_of * 0.36 if q[1] else 0.0), base)
+			if q[1]: draw_style_box(_cap, Rect2(at.x - size_of * 0.36, base - size_of * 0.96, q[3], size_of * 1.28))
+			for dark: Array in [[20, 0.10], [12, 0.16], [6, 0.26], [3, 0.5]]: draw_string_outline(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, dark[0], Color(0.02, 0.015, 0.01, dark[1]))          # a breath of dusk round the letters, so that they can be read on light too
+			draw_string(_bold, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size_of, GOLD if q[1] else CREAM)

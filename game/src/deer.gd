@@ -35,6 +35,9 @@ func _process(delta: float) -> void:
 		return
 	_speed = move_toward(_speed, SPEED, 1500.0 * delta)
 	position.x += _speed * delta
+	if _way == &"steps" and position.x > 2440.0:                    # into the shade of the hollow tree, before the wall (0.83)
+		modulate = Color(0.25, 0.25, 0.25, 1.0).lerp(Color.WHITE, clampf((2560.0 - position.x) / 120.0, 0.0, 1.0)); modulate.a = clampf((2700.0 - position.x) / 130.0, 0.0, 1.0)
+		if position.x > 2700.0: return queue_free()
 	_phase += _speed * delta / STRIDE
 	frame = RUN + int(_phase * 12.0) % 12
 	var leap: Array = LIFT[_way]

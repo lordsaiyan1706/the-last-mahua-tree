@@ -133,6 +133,10 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.83, 1 Jan 2027: quiet words, and a wall that needs the scarf
+- **Prompts** are small and plain again, say what they do, and fade. On the phone the button itself is lit, with a small word over it. They no longer tremble, jump or change before one's eyes. docs/HINTS.md
+- **Chapter 1, the first wall:** only the scarf and a rising wind lead over it, so nobody walks past the stone any more. docs/CHAPTER_1.md
+
 ## 0.82, 1 Jan 2027: weight (Chapter 1 first)
 Asked for by the lead with a film of Ori: everything should have weight and answer. Taken from it is how things behave, not how they look or sound.
 - **What she stands on gives** (`src/yield.gd`): boughs and the fallen log sink, lean to her side, rock and come to rest; birds, a song, a stone go with them, and so does she. Only the pictures move: no leap has changed.
