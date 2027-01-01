@@ -116,7 +116,8 @@ func fight(reach := 620.0, seconds := 30.0) -> void:
 		if foe == null: break
 		var d := foe.heart() - (she.position + Vector2(0, -98))
 		var way := &"move_right" if d.x > 0.0 else &"move_left"
-		if she.swimming: await swim(foe.heart(), 0.15, 120.0)
+		if she.swimming and foe.kind == &"husk": Input.action_press(way); await tap(&"jump", 20); Input.action_release(way)          # fallen in beside it: out again, as anyone would
+		elif she.swimming: await swim(foe.heart(), 0.15, 120.0)
 		elif absf(d.x) > 135.0 and (foe.kind == &"husk" or absf(d.x) > 420.0): Input.action_press(way); await frames(3); Input.action_release(way)
 		else: Input.action_press(way); await frames(1); Input.action_release(way)
 		if d.length() < 190.0 or foe._state == &"leap":

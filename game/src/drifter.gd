@@ -21,6 +21,14 @@ func _ready() -> void:
 	top = position.y
 
 
+## The water it lies on, if it does.
+func _afloat() -> Water:
+	if has_meta(&"rise"): return null
+	for w: Water in get_tree().get_nodes_in_group(&"water"):
+		if position.x > w.global_position.x and position.x < w.global_position.x + w.size.x and absf(top - w.surface()) < 90.0: return w
+	return null
+
+
 func carries(who: Traveller) -> bool:
 	return who.is_on_floor() and absf(who.position.x - position.x) < float(get_meta(&"half")) + 16.0 and absf(who.position.y - position.y) < 26.0
 
@@ -56,7 +64,11 @@ func home() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	var on := traveller != null and carries(traveller)
-	if on and not _was_on: _dip.y += 90.0
+	var w := _afloat()
+	if on and not _was_on:
+		_dip.y += 90.0
+		if w != null: w.press(position.x, float(get_meta(&"half")) * 0.55, 210.0)          # her weight comes down on it, and it on the water
+	elif w != null and absf(_dip.y) > 6.0: w.press(position.x, float(get_meta(&"half")) * 0.6, _dip.y * 5.0 * delta)
 	_was_on = on
 	_dip.y += ((9.0 if on else 0.0) - _dip.x) * 60.0 * delta - _dip.y * 5.0 * delta
 	_dip.x += _dip.y * delta
@@ -76,4 +88,4 @@ func _physics_process(delta: float) -> void:
 	else: position.x += velocity.x * delta
 	if has_meta(&"dive"): _breathe(delta, on)
 	if has_meta(&"calm"): position.y = top; return          # so still that a stone can be slid onto it
-	position.y = top + _under + _dip.x + sin(_time * 1.7 + _home.x) * 3.0
+	position.y = top + _under + _dip.x + (sin(_time * 1.7 + _home.x) * 3.0 if w == null else -0.5 * w.height(position.x))          # it lies on the waves

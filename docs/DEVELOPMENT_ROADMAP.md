@@ -372,3 +372,9 @@ The lead's points after playing 0.87 on a phone.
 - **Her picture has its smaller copies again** (mipmaps), which 0.87 had been imported without: smoother edges on a small screen.
 
 New test: `tests/thumbs.gd`, which plays with real touches beside the lamp; the earlier tests had pressed the action itself and so never met the fault. `tests/passage.gd` became `tests/petal.gd`. Next: the lead plays it.
+
+## 0.89, 1 Jan 2027: her run, and water with weight
+- **The run** by the lead's sheet, with a sprint that comes by itself ([MOVING.md](characters/MOVING.md#the-run-089)).
+- **Heavier water** ([WIND_AND_WEIGHT.md](WIND_AND_WEIGHT.md#water-with-weight-089)).
+
+New tests: `tests/stride.gd`, `tests/heavy.gd`. Next: the lead plays it. Still open: the two brick levels painted anew, more story in the surroundings.

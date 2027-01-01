@@ -41,3 +41,21 @@ Push and pull keep their even speed (105 px/s), as the lead asked in 0.85.
 
 Checked by `game/tests/girl.gd`: no skin stretched beyond 2, no gap at wrist or ankle, hands on the cloth, no jump of hand or cloth between two pictures, three weathers.
 Cost here: 0.6 ms of the processor running and 0.9 ms gliding, against 0.2 and 0.3 ms before. Not measured on a phone.
+
+## The run (0.89)
+By the lead's running sheet (eight pictures: contact, down, passing, up, flight, and the same on the other foot).
+
+| | until 0.88 | now |
+|---|---|---|
+| Two steps take | 0.46 s | 0.53 s running, 0.59 s sprinting (the sheet: 0.5 to 0.67 s) |
+| Stride | 196 px | 232 px, 290 px sprinting |
+| Arms | the one with the staff hardly moved | both swing against the legs, bent at the elbow, a moment after the hips; her free hand is a fist |
+| Body | rocks up and down on one plain wave | sinks as soon as the foot has her weight, rises through the push, long in the air |
+| Leg behind her | folds at once | stays long after the push, then comes through |
+| Lean | 25 degrees | 33, sprinting 42; her head gives it back and stays level |
+| Bun, hem | follow her speed | and every sinking and rising of her body |
+| Scarf on stopping | hangs in the air | catches up with her and comes down |
+
+**Sprint:** after 1.1 s at a full run she finds a longer stride within a second: 490 px/s instead of 430. There is no button. Only on the ground: in the air she has the speed of her run again, so every leap is as long as before and no level changes. Not in water.
+
+Paces are not switched: `_duty`, `_stance`, `_run_amount` and `_sprint` in `puppet.gd` all follow her real speed, and the ground she covers turns the cycle, so a foot that stands does not slide. Checked in the real game by `game/tests/stride.gd`. The shoulders may not turn further than 13 degrees: beyond that she would be painted from another side for a moment at every step.

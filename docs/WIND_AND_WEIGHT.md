@@ -50,3 +50,15 @@ Sheets of mist and a light that reads the screen were tried in 0.84 and taken ou
 | **strong** | 0.95 to 1.35 | hard, every 4 to 8 s | everything leans, leaves fly |
 
 It changes by itself every 26 to 52 s, slowly. How often each comes is a matter of the place (`SKIES` in `place.gd`): the ridge is mostly strong, the Lamp Road mostly calm. On call: `place.air.becomes(&"strong")`. On the way to Baghdev it is always the breeze of before, and near him the air stands.
+
+## Water with weight (0.89)
+Until now the surface was three small quick ripples, and whatever fell in left a mark that was only drawn.
+
+- **A surface that moves** (`water.gd`): a row of columns, 20 px apart, 192 round the middle of the picture. Each is pulled by its neighbours and by its own weight. Pressed down here, water comes up beside it: none is lost. Waves run about 310 px a second, come back from the banks, and die away. Under it a long slow swell.
+- **What moves it** (`press`, `splash`): she falls in, swims, treads, wades and leaps out; stones; leaves, logs and turtles afloat, which also ride on it; fish, birds and the lamp; and falls, which keep the water at their foot boiling.
+- **Falling in:** a hollow, a crown to both sides, then the column as the hollow closes, and the drops that come back. Air goes down with her. The higher the fall, the deeper the sound.
+- **She in it:** she goes deeper, and the water bears her up again. She gathers way and glides on. Top speed is as before, and she is under way in a quarter of a second. Wading slows her to three quarters. Out of the water it runs off her for a while.
+- **Looks** (`water.gdshader`): a dark lid with the sky on it, that is its thickness; a shadow under it; what lies below a wave is pushed aside; foam only where the water was torn. **Falls** (`falls.gdshader`): thick slow sheets with quick threads over them.
+- **Cost here:** 0.04 ms a step, and nothing while it lies still. Not measured on a phone.
+
+Checked by `game/tests/heavy.gd`.

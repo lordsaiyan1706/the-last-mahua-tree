@@ -100,7 +100,11 @@ func open_world() -> void:
 	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
 	traveller.opened.connect(func() -> void: Sound.play(&"scarf_up", 0.32, randf_range(0.97, 1.03)))
 	traveller.landed.connect(_touchdown)
-	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
+	traveller.splashed.connect(func(speed: float) -> void:
+		var how := clampf(absf(speed) / 900.0, 0.15, 1.2)
+		Sound.play(&"splash", clampf(how * 1.1, 0.2, 0.95), lerpf(1.08, 0.74, minf(how, 1.0)) * randf_range(0.96, 1.04))          # the greater, the deeper
+		_spray(how)
+		if how > 0.6: shake(3.0 * how, 0.22))
 	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
 	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
 	place.world = self
@@ -359,6 +363,10 @@ func _kick_up(_delta: float) -> void:
 
 
 func _step(foot: int, strength: float) -> void:
+	if traveller.water != null and not traveller.swimming:                       # wading: every step moves water
+		var at := Vector2((traveller.puppet.foot_world[foot] as Vector2).x, traveller.water.surface())
+		traveller.water.press(at.x, 26.0, 90.0 + 150.0 * strength)
+		if strength > 0.4: _drops(at, 5, Vector2(0.5 * traveller.facing, -1), 30.0, 90.0, 190.0 + 130.0 * strength)
 	if place.surfaces.is_empty(): Sound.play(&"step", 0.10 + 0.26 * strength, randf_range(0.9, 1.12), 5)
 	else: place.step(strength)
 	if strength < 0.7: return
@@ -405,28 +413,116 @@ func _breath_bubbles() -> void:
 	_silt.emitting = traveller.swimming and ground - traveller.position.y < 130.0 and traveller.velocity.length() > 120.0
 
 
-## Drops thrown up where she breaks the surface.
+var _drips: CPUParticles2D
+var _wet := 0.0                         # seconds that water still runs off her
+
+## Where she breaks the surface: a crown of water to both sides, then the hollow closes and throws one column up; what it threw up falls back in. And air goes down with her.
 func _spray(strength: float) -> void:
-	if traveller.water == null: return
+	var w: Water = traveller.water
+	if w == null: return
+	var at := Vector2(traveller.position.x, w.surface())
+	for side: float in [-1.0, 1.0]: _drops(at + Vector2(side * 20.0, 4.0), int(6 + 20 * strength), Vector2(side * 0.62, -1.0), 17.0, 210.0 + 190.0 * strength, 330.0 + 420.0 * strength)
+	if strength > 0.45:
+		_air_below(at, strength)
+		await get_tree().create_timer(0.20 + 0.10 * strength, false).timeout
+		if not is_instance_valid(w) or not is_inside_tree(): return
+		_drops(Vector2(at.x, w.surface()), int(8 + 12 * strength), Vector2(0, -1), 7.0, 260.0, 380.0 + 420.0 * strength)
+		w.press(at.x, 30.0, -330.0 * strength)
+		for i in int(5 + 6 * strength):                       # and every drop that comes back is felt
+			await get_tree().create_timer(0.055, false).timeout
+			if not is_instance_valid(w) or not is_inside_tree(): return
+			w.press(at.x + randf_range(-170.0, 170.0) * strength, 18.0, randf_range(50.0, 130.0))
+
+
+func _drops(at: Vector2, many: int, way: Vector2, wide: float, slow: float, fast: float) -> void:
 	var p := CPUParticles2D.new()
 	p.texture = dot
 	p.one_shot = true
 	p.explosiveness = 0.95
-	p.amount = int(26 * strength)
-	p.lifetime = 0.8
-	p.direction = Vector2(0, -1)
-	p.spread = 48.0
-	p.gravity = Vector2(0, 1100)
-	p.initial_velocity_min = 160.0
-	p.initial_velocity_max = 520.0
-	p.scale_amount_min = 0.06
-	p.scale_amount_max = 0.2
+	p.amount = maxi(3, many)
+	p.lifetime = 2.0 * fast / 1750.0 + 0.05
+	p.direction = way
+	p.spread = wide
+	p.gravity = Vector2(0, 1750)
+	p.initial_velocity_min = slow
+	p.initial_velocity_max = fast
+	p.particle_flag_align_y = true                             # water flies in strings, not in balls
+	p.split_scale = true
+	p.scale_amount_min = 0.10
+	p.scale_amount_max = 0.34
+	p.scale_curve_x = _thin(0.42, 0.30)
+	p.scale_curve_y = _thin(1.5, 0.7)
 	p.color = Color(0.86, 1.0, 0.96, 0.85)
-	p.position = Vector2(traveller.position.x, traveller.water.surface())
+	p.position = at
 	p.z_index = 1
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.emitting = true
+
+
+static func _thin(a: float, b: float) -> Curve:
+	var c := Curve.new()
+	c.max_value = 2.0
+	c.add_point(Vector2(0, a))
+	c.add_point(Vector2(1, b))
+	return c
+
+
+func _air_below(at: Vector2, strength: float) -> void:
+	var p := CPUParticles2D.new()
+	p.texture = dot
+	p.one_shot = true
+	p.explosiveness = 0.80
+	p.amount = int(14 + 26 * strength)
+	p.lifetime = 1.3
+	p.randomness = 0.5
+	p.direction = Vector2(0, 1)
+	p.spread = 34.0
+	p.gravity = Vector2(0, -520)
+	p.damping_min = 120.0
+	p.damping_max = 220.0
+	p.initial_velocity_min = 120.0
+	p.initial_velocity_max = 260.0 + 200.0 * strength
+	p.scale_amount_min = 0.06
+	p.scale_amount_max = 0.26
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(26, 4)
+	p.color = Color(0.85, 1.0, 0.97, 0.55)
+	p.position = at + Vector2(0, 22)
+	add_child(p)
+	move_child(p, traveller.get_index() + 1)
+	p.finished.connect(p.queue_free)
+	p.emitting = true
+
+
+## Out of the water it runs off her for a while.
+func _run_off(delta: float) -> void:
+	_wet = 2.6 if traveller.swimming else maxf(0.0, _wet - delta)
+	if _drips == null:
+		if _wet <= 0.0: return
+		_drips = CPUParticles2D.new()
+		_drips.texture = dot
+		_drips.amount = 14
+		_drips.lifetime = 0.55
+		_drips.local_coords = false
+		_drips.direction = Vector2(0, 1)
+		_drips.spread = 12.0
+		_drips.gravity = Vector2(0, 1500)
+		_drips.initial_velocity_min = 5.0
+		_drips.initial_velocity_max = 40.0
+		_drips.particle_flag_align_y = true
+		_drips.split_scale = true
+		_drips.scale_amount_min = 0.08
+		_drips.scale_amount_max = 0.16
+		_drips.scale_curve_x = _thin(0.5, 0.35)
+		_drips.scale_curve_y = _thin(0.9, 1.4)
+		_drips.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		_drips.emission_rect_extents = Vector2(22, 14)
+		_drips.color = Color(0.80, 0.97, 0.95, 0.75)
+		add_child(_drips)
+		move_child(_drips, traveller.get_index() + 1)
+	_drips.position = traveller.between() + Vector2(-6.0 * traveller.facing, -62.0)
+	_drips.emitting = _wet > 0.0 and not traveller.swimming
 
 
 ## 0..1: how much sun falls at a place.
@@ -519,6 +615,7 @@ func move_camera(delta: float) -> void:
 	traveller.puppet.apart(she - traveller.position + Vector2(0.0, gives.under_her if gives != null else 0.0))
 	_thump.z += delta
 	RenderingServer.global_shader_parameter_set(&"thump", _thump)
+	_run_off(delta)
 	_kick_up(delta)
 	# what her body sounds like from moment to moment
 	Sound.bed(cloth, (0.28 if cloth == &"cloth" else 0.10 + 0.20 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)

@@ -251,7 +251,9 @@ func _feel_water(delta: float) -> void:
 	if swimming and not before:
 		splashed.emit(velocity.y)
 		water.splash(position.x, clampf(absf(velocity.y) / 700.0, 0.2, 1.4))
-		velocity *= Vector2(0.7, 0.42)
+		velocity *= Vector2(0.72, 0.60)                                          # she goes down with what she weighs; then it bears her up again (0.89)
+		_plunge = clampf(velocity.y / 620.0, 0.0, 1.0)
+		_bears = 2.4 * _plunge
 		gliding = false
 		_sprung = false
 		carry = 0.0
@@ -262,14 +264,39 @@ func _feel_water(delta: float) -> void:
 	if breath <= 0.0 and not held: out_of_air.emit()
 
 
-func _swim(delta: float, wish: float, up: float) -> void:
+const SPRINT := 1.14                     # so much faster than her run
+const SPRINT_AFTER := 1.1               # seconds at a full run
+var _stride := 0.0
+var _plunge := 0.0                      # 1 just fallen in from high up, 0 swimming
+var _bears := 0.0                       # seconds that the water still throws her up
+var _pressed := 0.0
+## What she does to the water: a bow before her, a hollow behind her, a stir where she treads or wades.
+func _stir_it(delta: float) -> void:
+	if water == null: return
 	var deep := position.y - water.surface()
+	if deep < 4.0 or deep > 250.0: return
+	var near := (1.0 - smoothstep(120.0, 250.0, deep)) if swimming else smoothstep(4.0, 60.0, deep) * 0.7
+	var fast := velocity.x - water.flow if swimming else velocity.x
+	var s := clampf(absf(fast) / 335.0, 0.0, 1.3)
+	water.press(position.x + signf(fast) * 46.0, 30.0, -520.0 * s * near * delta)
+	water.press(position.x - signf(fast) * 34.0, 38.0, 430.0 * s * near * delta)
+	_pressed -= delta * (1.0 + 1.6 * s)
+	if _pressed <= 0.0: _pressed = randf_range(0.34, 0.52); water.press(position.x + randf_range(-16.0, 16.0), 26.0, (34.0 + 52.0 * s) * near)
+
+
+func _swim(delta: float, wish: float, up: float) -> void:
+	var deep := position.y - water.surface() + 0.7 * water.height(position.x)          # she rides on the waves she makes
 	var drift := Vector2(water.flow, 0.0)
 	for c in currents: drift.x += float(c.get_meta(&"push"))
 	drift += wake
 	var goal := Vector2(wish, -up).limit_length(1.0) * swim_speed
 	if up == 0.0: goal.y = -46.0 if deep > 130.0 else 0.0                    # she rises slowly by herself
-	velocity = velocity.lerp(goal + drift, 1.0 - exp(-4.6 * delta))
+	# water has to be moved before she moves: she gathers way, and glides on when her arms rest
+	_plunge = move_toward(_plunge, 0.0, delta * 1.5)
+	_bears = maxf(0.0, _bears - delta) if up == 0.0 else 0.0
+	if _bears > 0.0 and deep > 130.0: goal.y = -210.0 * (1.0 - _plunge)           # what went down comes up again, unless she wants to stay below
+	var takes := lerpf(4.3, 2.5, _plunge) if wish != 0.0 or up != 0.0 else lerpf(2.5, 2.2, _plunge)
+	velocity = velocity.lerp(goal + drift, 1.0 - exp(-takes * delta))
 	if deep < 128.0 and velocity.y < 0.0 and velocity.y > -500.0: velocity.y = lerpf(velocity.y, (128.0 - deep) * 5.0, 1.0 - exp(-14.0 * delta))
 	if _early > 0.0:
 		_early = 0.0
@@ -287,6 +314,7 @@ func _swim(delta: float, wish: float, up: float) -> void:
 			kicked.emit()
 	if wish != 0.0: facing = signf(wish)
 	move_and_slide()
+	_stir_it(delta)
 	_show(delta, velocity - drift, false, facing, wish, &"swim")
 
 
@@ -311,7 +339,12 @@ func _move(delta: float, wish: float, up: float) -> void:
 	gliding = scarf_awake and not grounded and not held and _hop <= 0.0 and Input.is_action_pressed(&"jump") and (velocity.y > 20.0 or not drafts.is_empty() or (gliding and velocity.y > -500.0 and not _sprung))
 	if gliding and not before: opened.emit()
 
+	# who runs on finds a longer stride (0.89). Only on the ground: a leap goes as far as it always did
+	if grounded and absf(wish) > 0.95 and velocity.x * wish > run_speed * 0.90 * lightness and not Input.is_action_pressed(&"walk") and water == null: _stride = minf(SPRINT_AFTER + 0.9, _stride + delta)
+	elif grounded or wish * velocity.x <= 0.0: _stride = maxf(0.0, _stride - delta * 4.0)
 	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed * lightness)
+	if grounded: goal *= lerpf(1.0, SPRINT, smoothstep(SPRINT_AFTER, SPRINT_AFTER + 0.9, _stride))
+	if grounded and water != null and absf(wish) > 0.0: goal *= lerpf(1.0, 0.74, smoothstep(14.0, 110.0, position.y - water.surface()))          # wading: the water holds her back
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed
 	if not grounded: for w in gusts: goal += (w as Gust).force() * (1.0 if gliding else 0.45)
@@ -325,6 +358,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 	_settle = maxf(0.0, _settle - delta)
 	if _settle > 0.0: rate *= 0.45
 	velocity.x = move_toward(velocity.x, goal, rate * hold * delta)
+	if water != null: _stir_it(delta)
 
 	if velocity.y >= 0.0: _sprung = false
 	var gravity := 2.0 * jump_height / (time_to_top * time_to_top)

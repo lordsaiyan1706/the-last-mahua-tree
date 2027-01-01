@@ -63,7 +63,9 @@ func _add(kind: StringName, path: String, frames: int, size: float) -> void:
 	_small.append({s = _picture(path, frames, size), kind = kind, at = Vector2.INF, speed = Vector2.ZERO, goal = Vector2.ZERO, off = randf() * 50.0, rest = randf_range(0.0, 4.0), size = size})
 
 
-func ring(at: Vector2) -> void: if _rings.size() < 24: _rings.append(Vector3(at.x, at.y, 0.0))
+func ring(at: Vector2) -> void:
+	if _rings.size() < 24: _rings.append(Vector3(at.x, at.y, 0.0))
+	for w: Water in get_tree().get_nodes_in_group(&"water"): if absf(w.surface() - at.y) < 60.0 and at.x > w.global_position.x and at.x < w.global_position.x + w.size.x: w.press(at.x, 22.0, 85.0)
 
 
 func _process(delta: float) -> void:
