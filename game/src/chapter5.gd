@@ -387,7 +387,7 @@ func _chase() -> void:
 		shake(clampf(1.0 - (traveller.position.x - fade.x) / 900.0, 0.0, 1.0) * 5.0 + 1.0, 0.4)
 	else:
 		look_ahead = 170.0
-		if light_index == CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 26920.0: fade.start(); shake(14.0, 1.4)
+		if light_index <= CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 26920.0: light_index = CHASE_LIGHT; fade.start(); shake(14.0, 1.4)          # however she came here (0.86)
 
 
 func _woke(light: int) -> void:

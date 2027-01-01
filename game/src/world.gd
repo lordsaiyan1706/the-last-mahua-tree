@@ -26,6 +26,7 @@ var lamps: Array[Dictionary] = []       # at, power (0..1)
 var focus := Vector2.INF                # when set, the camera looks here instead
 var focus_zoom := 1.0
 var still := false
+var enters := 0.0                        # a level begins: the picture is still ahead of her and high, and comes to her (chapter.gd, enter)
 var _look_slow := 1.5                    # how quickly the camera goes to what it is shown
 var _layers: Array[Node2D] = []
 var _ahead := 0.0
@@ -98,7 +99,7 @@ func open_world() -> void:
 	traveller.puppet.reset_cloth()
 	traveller.puppet.footstep.connect(_step)
 	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
-	traveller.opened.connect(func() -> void: Sound.play(&"scarf_up", 0.62, randf_range(0.97, 1.03)))
+	traveller.opened.connect(func() -> void: Sound.play(&"scarf_up", 0.32, randf_range(0.97, 1.03)))
 	traveller.landed.connect(_touchdown)
 	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
 	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
@@ -174,7 +175,7 @@ func thump(at: Vector2, how: float) -> void:
 
 func settle_camera() -> void:
 	_height = traveller.position.y
-	camera.zoom = Vector2.ONE * player_zoom * _zoom_here() * _nearness()
+	camera.zoom = Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (1.0 - 0.20 * enters)
 	if not still: camera.position = _goal()
 	update_air()
 
@@ -521,15 +522,15 @@ func move_camera(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"thump", _thump)
 	_kick_up(delta)
 	# what her body sounds like from moment to moment
-	Sound.bed(cloth, (0.55 if cloth == &"cloth" else 0.20 + 0.42 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
+	Sound.bed(cloth, (0.28 if cloth == &"cloth" else 0.10 + 0.20 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
 	# under the open scarf the air itself begins to sound: only an open fifth, which goes with every piece (0.72)
-	if _under_scarf > 0.35 and not traveller.gliding: Sound.play(&"scarf_down", 0.42, randf_range(0.96, 1.05))
+	if _under_scarf > 0.35 and not traveller.gliding: Sound.play(&"scarf_down", 0.20, randf_range(0.96, 1.05))
 	_under_scarf = _under_scarf + delta if traveller.gliding else 0.0
-	Sound.bed(&"glide", 0.32 if _under_scarf > 0.55 and place.life > 0.35 and get("silent") != true else 0.0)
+	Sound.bed(&"glide", 0.18 if _under_scarf > 0.55 and place.life > 0.35 and get("silent") != true else 0.0)
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
-	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom * _opens if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom * _opens * (1.0 - 0.20 * enters) if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
 	if still: return
 	# the picture goes before her: a heavy thing on a spring, so it neither starts nor turns with a jerk
 	var goes := traveller.facing * look_ahead * lerpf(0.22, 1.0, smoothstep(60.0, 400.0, absf(traveller.velocity.x)))
@@ -604,7 +605,7 @@ var calm_eye := false                    # where a chapter frames everything its
 
 func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
-	var p := focus if focus != Vector2.INF else Vector2(traveller.between().x + _ahead, _height + _over.x - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore
+	var p := focus if focus != Vector2.INF else Vector2(traveller.between().x + _ahead, _height + _over.x - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore + Vector2(430.0, -190.0) * enters
 	return Vector2(clampf(p.x, west + half.x, maxf(west + half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
 
 

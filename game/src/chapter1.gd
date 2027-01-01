@@ -216,7 +216,8 @@ func _chase() -> void:
 		shake(clampf(1.0 - (traveller.position.x - fade.x) / 900.0, 0.0, 1.0) * 5.0 + 1.0, 0.4)
 	else:
 		look_ahead = 170.0
-		if light_index == CHASE_LIGHT and not busy and traveller.position.x > CHASE_FROM and traveller.position.x < 22168.0:
+		if light_index <= CHASE_LIGHT and not busy and bridge_grown and traveller.position.x > CHASE_FROM and traveller.position.x < 22168.0:
+			light_index = CHASE_LIGHT                                 # however she came here: the storm always comes (0.86)
 			fade.start()
 			shake(14.0, 1.4)
 			place.gust(1.0)
@@ -255,7 +256,7 @@ func _quiet_places() -> void:
 		await wait(7.0)
 		if not fade.running: place.hush(1.0, 7.0)
 		create_tween().tween_property(self, ^"pall", 0.30, 6.0).set_trans(Tween.TRANS_SINE)          # some of it stays, until a light holds the Fade back
-	elif not _fled and light_index == CHASE_LIGHT and x > CHASE_FROM - 330.0 and x < CHASE_FROM:
+	elif not _fled and light_index <= CHASE_LIGHT and x > CHASE_FROM - 330.0 and x < CHASE_FROM:
 		_fled = true
 		for b in $Birds.get_children(): if b.position.x > CHASE_FROM - 400.0 and b.position.x < 10400.0: b.leave()
 		var birds := Node2D.new()
@@ -289,7 +290,7 @@ func _after_the_fade() -> void:
 func _first_flight() -> void:
 	if _flew or traveller.position.x < 2950.0 or traveller.position.x > 3900.0: return
 	_flew = true
-	Sound.play(&"scarf_open", 0.55, 1.0, 0, 2)
+	Sound.play(&"scarf_open", 0.30, 1.0, 0, 2)
 	place.gust(1.0)
 	place.glance(Vector2.INF, 0.82, 4.2)
 	let_go(traveller.position + Vector2(0, -150), 0)
@@ -669,7 +670,7 @@ func _wake_scarf() -> void:
 	t.parallel().tween_method(func(v: float) -> void: _scarf.power = v, 0.0, 0.8, 0.8)
 	t.parallel().tween_property(glow, ^"scale", Vector2.ONE * 5.0, 0.8)
 	t.tween_property(glow, ^"position", traveller.position + Vector2(-6, -140), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_callback(func() -> void: Sound.play(&"scarf_open", 0.35, 1.12))
+	t.tween_callback(func() -> void: Sound.play(&"scarf_open", 0.24, 1.12))
 	t.tween_property(glow, ^"scale", Vector2.ONE * 13.0, 0.35)
 	t.tween_property(glow, ^"modulate:a", 0.0, 0.6)
 	await t.finished

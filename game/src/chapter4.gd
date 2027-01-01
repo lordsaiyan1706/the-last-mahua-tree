@@ -682,7 +682,7 @@ func _after_them() -> void:
 	traveller.puppet.interest = traveller.position + Vector2(420, -420)
 	await wait(1.8)
 	_save()
-	await page.fade(1.0, 1.4)
+	await depart()
 	Journey.go("garden")
 
 

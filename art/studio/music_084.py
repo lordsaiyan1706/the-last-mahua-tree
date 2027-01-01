@@ -18,9 +18,10 @@ def echo(x, parts=((.23, .30), (.41, .22), (.67, .15), (1.05, .09))):
 
 village, elegy, chase, rune = (even(load(n)) for n in ("village", "score_tree", "chase_b", "rune"))
 # the opening: a wall is painted, the village is at home in itself; she hums (alone, as before); its good days; at 58 s all of it stops. Then the same tune once more, as an elegy
-save("prologue", lay(126.0, (village, 0, 0, 13, .62, 1.2, 4), (village, 30, 21.5, 37.2, .95, 2.5, .7), (elegy, 0, 62.6, 62, 1.0, 1.0, 5)), -20.5)
+# not used since 0.86: the lead likes the old song better (music_086.py)
+# save("prologue", lay(126.0, (village, 0, 0, 13, .62, 1.2, 4), (village, 30, 21.5, 37.2, .95, 2.5, .7), (elegy, 0, 62.6, 62, 1.0, 1.0, 5)), -20.5)
 # the village remembered, in the painted walls and the past of Chapter 5 and the well: the same song from far away
-b = 60 / 84 * 4; save("dance", loop(echo(soft(village[int(28 * SR):int((28 + 16 * b + 3) * SR)], 2100)), 3.0), -20)
+# b = 60 / 84 * 4; save("dance", loop(echo(soft(village[int(28 * SR):int((28 + 16 * b + 3) * SR)], 2100)), 3.0), -20)
 # the chase: it grows for a minute and a half, and begins again on the beat
 bar = 60 / 139.0 * 4; n = int(((len(chase) / SR - 1.0) // bar) * bar * SR); save("chase", loop(chase[:n], bar), -17.5)
 save("rune", lay(27.0, (rune, 2, 0, 27, 1.0, .4, 9)), -20)

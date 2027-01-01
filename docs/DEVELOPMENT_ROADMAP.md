@@ -133,6 +133,13 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.86, 1 Jan 2027: from place to place behind the trees
+The lead's five points after playing 0.85.
+- **Cinematic transitions, everywhere a level begins or ends** (`src/passage.gd`, `journey.gd`): dark near trees pass before the picture, and behind them another place comes out. No more fading to black and back. While the next level is made ready the golden petal drifts there, as before. Leaving (`depart()` in `chapter.gd`): a wind goes ahead, the picture follows it, and where there is ground she walks after it. Arriving (`enter()`): the picture is ahead of her and high and comes down to her; she is free from the first moment. A scene that plays by itself still opens out of the dark.
+- **The storm that sometimes did not come:** the grey storm of Chapter 1 and 5 came only if the light flower just before it had been touched with both feet on the ground. Who ran or leapt past it never met it. Now a flower counts when she passes or leaps over it, and the storm comes in any case.
+- **The opening song is the old one again**, and the village remembered with it. Only the hand drum under the walking villagers is taken out of it (`art/studio/music_086.py`).
+- **Quieter:** scarf (opening, air, closing), second leap, pushing and pulling: all at about half.
+
 ## 0.85, 1 Jan 2027: clear air, clear water, a plain push
 The lead played 0.84.
 - **Under water she could not be seen.** My doing: the new light between the trunks read the screen before she was painted, and the water behind it then showed that older picture, without her, the fish and the plants. The light is gone; `tests/hold.gd` watches that nothing reads the screen before her where water is painted after her.
