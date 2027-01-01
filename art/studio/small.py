@@ -51,7 +51,27 @@ def night_moth():
     return s, dict(frames=3)
 
 
+def ground_flower():
+    """6 frames of 100 by 130: a flower that comes straight out of the forest floor, as the bhui champa of these woods does in the hot weather: from a shut bud to open. Pale, with violet in its lip."""
+    s = Art(600, 130); white, violet, throat, green = (232, 218, 226), (150, 84, 156), (222, 178, 92), (112, 132, 52)
+    for i, o in enumerate((0.0, .14, .36, .62, .84, 1.0)):
+        a = Art(100, 130); x, y = 50, 70 - 10 * o
+        for k, (q, h) in enumerate(((-17, 34), (15, 28), (-5, 22))): a.brush(np.array([(50 + q * .3, 128), (50 + q * .8, 128 - h * .6), (50 + q * 1.35, 128 - h)]), [3.5, 5.5, 1.2], tuple(int(c * (.72 + .14 * k)) for c in green))
+        a.brush(np.array([(50, 128), (49, 102), (x, y + 8)]), [3.6, 3.2, 3.4], (134, 96, 104))
+        n = 7
+        for k in (0, 6, 1, 5, 2, 4, 3):                                       # the outer ones first
+            u = (k - 3) / 3; ang = u * (.16 + 1.28 * o); L = 31 + 9 * o - 5 * abs(u); w = 4.2 + 3.4 * o
+            d = np.array([math.sin(ang), -math.cos(ang)]); p = np.array([-d[1], d[0]]); b = np.array([x, y + 8.0]); droop = np.array([0, 9 * o * u * u])
+            lip = k in (2, 3, 4); c = white if not lip else tuple(int(white[j] * (1 - .62) + violet[j] * .62) for j in range(3))
+            P = spline([tuple(b), tuple(b + d * L * .45 + p * w), tuple(b + d * L + droop), tuple(b + d * L * .45 - p * w)])
+            a.fill(P, tuple(int(v * (.90 - .12 * abs(u))) for v in c)); a.brush(np.array([b + d * 5, b + d * L * .6 + droop * .4, b + d * L * .92 + droop]), [1.0, 2.4, .8], tuple(min(255, int(v * 1.08)) for v in c), .8)
+            a.brush(np.array([b + d * 3, b + d * L * .5 - p * w * .5]), [1.6, .6], tuple(int(v * .62) for v in c), .55)
+        if o > .3: a.dot(x, y + 2, 2.2 + 1.6 * o, throat); a.dot(x - 1, y + .5, 1.2, (250, 226, 150))
+        s.over(a, i * 100, 0)
+    return s, dict(frames=6)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); book = {}
-    for f in (kingfisher, dragonfly, night_moth): a, info = f(); a.save(f"{OUT}/{f.__name__}.webp", quality=92); book[f.__name__] = {**info, "size": [a.w, a.h]}
+    for f in (kingfisher, dragonfly, night_moth, ground_flower): a, info = f(); a.save(f"{OUT}/{f.__name__}.webp", quality=92); book[f.__name__] = {**info, "size": [a.w, a.h]}
     json.dump(book, open(f"{OUT}/pieces.json", "w")); print(book)

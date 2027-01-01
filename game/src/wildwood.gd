@@ -148,9 +148,9 @@ func _under_foot(delta: float, x: float) -> void:
 		if i < _plants.size() and _plants[i] <= maxf(_was, x):
 			_brush = randf_range(1.5, 3.2)
 			Sound.play(StringName("brush_%d" % (randi() % 5)), 0.10 + 0.16 * clampf(absf(she.velocity.x) / 430.0, 0.0, 1.0), randf_range(0.92, 1.10), 0, 0)
-	if world.place._front < 1e8 and world.place._front > x - 500.0:
-		if not _gust_heard: _gust_heard = true; Sound.play_at(StringName("leaf_gust_%d" % (randi() % 2)), Vector2(x - 300.0, she.position.y - 420.0), 0.42 * world.place._force * world.place.life, randf_range(0.94, 1.06), 0, 1800.0)
-	elif world.place._front >= 1e8 or world.place._front < x - 1500.0: _gust_heard = false
+	if world.place.gust_near(x):
+		if not _gust_heard: _gust_heard = true; Sound.play_at(StringName("leaf_gust_%d" % (randi() % 2)), Vector2(x - 300.0 * world.place.gust_way(), she.position.y - 420.0), 0.42 * world.place.gust_force() * world.place.life, randf_range(0.94, 1.06), 0, 1800.0)
+	else: _gust_heard = false
 	_floor -= delta * (1.0 if calm() else 0.0)
 	if _floor < 0.0:
 		_floor = randf_range(9.0, 21.0) * (1.0 if x < 7200.0 else 2.2)

@@ -103,9 +103,11 @@ func _ready() -> void:
 func _set_the_place() -> void:
 	place.spare = true
 	place.wild = true
+	place.windy = true
 	scene_air = &"air_night"
 	small.moths = 4
 	small.lights = func() -> Array: return [traveller.position + Vector2(0, -110)] if glow > 0.4 and not _running() else []
+	place.winds_here = [func() -> Vector4: return Vector4(8020.0, camera.position.y, 1600.0, 0.55 + 0.2 * sin(_t_wind()))]
 	place.surfaces = [[-900, 15150, &"moss"], [15150, 21150, &"light"], [21150, 28400, &"moss"]]
 	place.zones = [
 		{from = -2000.0, to = 9700.0, ease = 900.0, beds = {&"air_night": 0.52, &"night_insects": 0.55}, details = [place.OWL, place.TWIG, place.TWIG]},
@@ -243,6 +245,7 @@ func lit(a: Vector2, b: Vector2, far := false) -> float:
 
 
 ## Where the wind takes her fireflies away: only the moon helps there.
+func _t_wind() -> float: return Time.get_ticks_msec() * 0.0009
 func _windy(x: float) -> bool: return x > 6420.0 and x < 9620.0
 
 
@@ -469,6 +472,7 @@ func _beds() -> void:
 	var on := _running()
 	Sound.night = 1.0 - _morning
 	place.wild = not silent
+	place.windy = finished or traveller.position.x < 20600.0          # no gust sets out on the way to him: his scene is as it was
 	if silent: place.rest = 0.0; place._stood = 0.0
 	Sound.bed(&"breath", 0.6 if _windy(traveller.position.x) else (0.35 * clampf(traveller.velocity.length() / 430.0, 0.3, 1.0) if on else 0.0))
 

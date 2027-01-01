@@ -4,9 +4,15 @@ shader_type canvas_item;
 global uniform vec4 haze_near_sun : source_color;
 global uniform vec4 haze_away : source_color;
 global uniform vec2 sun_on_screen;
-global uniform vec3 walker;                 // world x, y, and how fast she is moving (0..1)
-global uniform vec4 thump;                 // where she last landed: world x, y, seconds ago, how hard
-global uniform vec2 gust;                  // the wind that is passing (place.gd): where its front is, world x, and how strong
+global uniform vec4 gust_a;                // the two last gusts (air_of.gd): where the front is, which way, how strong, how many seconds it lasts
+global uniform vec4 gust_b;
+global uniform vec3 wind_now;              // the breeze: how strong, which way, how far the air has gone by
+global uniform vec4 draft;                 // a wind that stays where it is: x, y, half width, strength and way
+global uniform sampler2D stir_map : filter_linear, repeat_enable;       // what she has pushed aside (stir.gd)
+global uniform float stir_wide;
+instance uniform vec4 own = vec4(0.0);     // what this plant is made of (flora.gd): swing, rest, bend, held
+instance uniform vec4 more = vec4(0.0);    // late, tip, tremble, where in its swing
+instance uniform vec4 form = vec4(0.0);    // unlike, twist, round, hangs
 global uniform sampler2D life_map : filter_linear, repeat_disable;
 global uniform sampler2D light_map : filter_linear, repeat_disable;      // what shines here, as the camera sees it (src/light.gd)
 global uniform float light_on;
@@ -26,35 +32,89 @@ uniform float toned = 0.0;                  // 1: heed the colour the node is gi
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 varying vec2 world;
 varying vec4 tone;
-varying float blow;                        // the gust, worked out at the corners: it is wider than any piece
+varying vec4 pull;                         // how far it leans: where it is held, at its free end; how the air shakes it; its twist
+
+// A weight on a spring that is pushed from one moment on: it goes too far, comes back, and rests where the wind holds it.
+float push_on(float t, float w, float z) {
+	if (t <= 0.0) return 0.0;
+	float d = w * sqrt(1.0 - z * z);
+	return 1.0 - exp(-z * w * t) * (cos(d * t) + z / sqrt(1.0 - z * z) * sin(d * t));
+}
+
+// And let go again: it swings back through the middle. Long and light things go on for a while.
+float gusted(vec4 g, float x, float late, float w, float z) {
+	float t = (g.x - x) * g.y / 1500.0 - late;
+	return g.y * g.z * (push_on(t, w, z) - push_on(t - g.w, w, z));
+}
+
+float soft(float x) {                      // slow unevenness of the air, -1..1
+	float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f);
+	return mix(fract(sin(i * 127.1) * 43758.5453), fract(sin((i + 1.0) * 127.1) * 43758.5453), f) * 2.0 - 1.0;
+}
 
 void vertex() {
 	tone = COLOR;
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	float d_gust = (world.x - gust.x) / 1100.0;
-	blow = gust.y * exp(-d_gust * d_gust);
+	pull = vec4(0.0);
+	float w = own.x > 0.0 ? own.x : 3.0;
+	if (own.x > 0.0 || wind > 0.0) {
+		float z = own.x > 0.0 ? own.y : 0.2;
+		float x = world.x;
+		// the breeze: patches of moving air go by. A heavy thing notices only the large ones, and late
+		float heavy = 420.0 + 900.0 / w;
+		float gone = x - wind_now.z + more.x * 400.0 * wind_now.y;
+		float air = 0.55 + 0.45 * soft(gone / heavy);
+		float swing = sin(TIME * w * 0.62 + more.w + x * 0.0012) * (0.5 + 0.5 * soft(gone / (heavy * 0.7) + 31.0));
+		float lean = wind_now.x * (wind_now.y * air * 0.46 + swing * 0.42);
+		float tip = wind_now.x * (wind_now.y * air * 0.46 + sin(TIME * w * 0.62 + more.w + x * 0.0012 - more.y * w) * (0.5 + 0.5 * soft(gone / (heavy * 0.7) + 31.0)) * 0.48);
+		// the gusts
+		lean += gusted(gust_a, x, more.x, w, z) + gusted(gust_b, x, more.x, w, z);
+		tip += gusted(gust_a, x, more.x + more.y, w, z) + gusted(gust_b, x, more.x + more.y, w, z);
+		// the wind that stays in its place
+		float in_it = draft.w * exp(-pow((x - draft.x) / max(1.0, draft.z * 1.15), 4.0)) * exp(-pow((world.y - draft.y) / 900.0, 2.0));
+		lean += in_it * (0.75 + 0.25 * sin(TIME * w * 0.9 + more.w));
+		tip += in_it * (0.75 + 0.25 * sin(TIME * w * 0.9 + more.w - more.y * w));
+		float ta = (gust_a.x - x) * gust_a.y / 1500.0 - more.x * 0.6;
+		float tb = (gust_b.x - x) * gust_b.y / 1500.0 - more.x * 0.6;
+		float shake = wind_now.x * 0.34 * air + abs(in_it) * 0.9
+			+ gust_a.z * smoothstep(-0.1, 0.25, ta) * (1.0 - smoothstep(gust_a.w, gust_a.w + 1.6, ta))
+			+ gust_b.z * smoothstep(-0.1, 0.25, tb) * (1.0 - smoothstep(gust_b.w, gust_b.w + 1.6, tb));
+		pull = vec4(lean, tip, shake, form.y * sin(TIME * w * 0.47 + more.w * 1.7) * (0.25 + shake));
+	}
+}
+
+float wave(float turns) {                  // goes to and fro as a sine does, without asking for one: this runs for every pixel
+	float x = abs(fract(turns) * 2.0 - 1.0);
+	return x * x * (6.0 - 4.0 * x) - 1.0;
 }
 
 void fragment() {
 	vec2 at = UV;
-	if (wind + bend > 0.0) {                    // bark, earth and stone do not move: they need not be asked
-		float reach = abs(UV.y - anchor);
-		reach *= reach;
-		float sway = sin(TIME * 0.9 + world.x * 0.004) + 0.4 * sin(TIME * 2.3 + world.x * 0.013 + world.y * 0.01);
-		// a gust: everything leans before it, shivers in it, and swings back behind it
-		sway += blow * (1.7 + 0.5 * sin(TIME * 6.1 + world.x * 0.02 + world.y * 0.013));
+	bool lives = own.x > 0.0;
+	if (wind + bend > 0.0 || lives && own.z != 0.0) {                    // bark, earth and stone do not move: they need not be asked
+		float reach = lives ? (form.w > 0.5 ? UV.y : 1.0 - UV.y) : abs(UV.y - anchor);
+		reach = clamp((reach - own.w) / (1.0 - own.w), 0.0, 1.0);
+		float curve = form.w > 0.5 ? mix(reach, reach * reach, 0.45) : reach * (0.25 + 0.75 * reach);        // what stands bends most at the top, what hangs swings from above
+		float full = lives ? own.z : wind * 1.6;
+		// no blade is like the next: one gives more, one less, and not at the same time
+		float unlike = form.x == 0.0 ? 0.0 : form.x * (0.6 * wave(world.x * 0.0072 + more.w) + 0.4 * wave(world.x * 0.0165 + world.y * 0.0018 + more.w));
+		float lean = mix(pull.x, pull.y, reach) * (1.0 + unlike) * full;
+		// leaves tremble in groups; the group next to it is somewhere else in its trembling
+		vec2 trembles = vec2(0.0);
+		if (pull.z * more.z > 0.15) {
+			float group = world.x * 0.0067 + 0.6 * wave(world.y * 0.0027 + world.x * 0.001) + more.w;
+			trembles = vec2(wave(TIME * (0.33 + 0.057 * own.x) + group), 0.7 * wave(TIME * 0.43 + group * 1.55)) * more.z * pull.z * min(1.0, reach * 2.2);
+		}
 		float give = 0.0;
 		if (bend > 0.0) {                       // only what she can touch gives way to her
-			vec2 push = world - walker.xy;
-			float near = exp(-dot(push * vec2(0.022, 0.012), push * vec2(0.022, 0.012)));
-			give = near * (0.4 + walker.z) * sign(push.x + 0.01);
-			// a landing runs outward through the grass as a ring
-			float far = length((world - thump.xy) * vec2(1.0, 1.6));
-			float ring = exp(-pow((far - 20.0 - thump.z * 620.0) / 75.0, 2.0)) * exp(-thump.z * 3.4) * thump.w;
-			give += ring * 1.5 * sign(push.x + 0.01);
+			vec3 stirred = texture(stir_map, vec2(world.x / stir_wide, 0.5)).rgb;
+			float level_ = (world.y - stirred.b + 40.0) / 150.0;
+			give = mix(stirred.r, stirred.g, step(own.x, 4.0) * step(0.1, own.x)) * exp(-level_ * level_) * bend * (1.0 + 0.5 * unlike) * (own.z < 0.0 ? -1.0 : 1.0);
 		}
-		vec2 d = vec2((sway * wind - give * bend * 1.0) * reach, sway * wind * 0.2 * reach);
-		at = UV - d * vec2(-1.0, 1.0) * TEXTURE_PIXEL_SIZE;
+		vec2 d = vec2((lean + give) * curve, 0.0) + trembles;
+		d.y += (form.w > 0.5 ? -1.0 : 1.0) * abs(lean + give) * curve * 0.22;         // what bends gets shorter
+		at = UV - d * TEXTURE_PIXEL_SIZE;
+		if (form.y > 0.0) at.x = 0.5 + (at.x - 0.5) / max(0.6, 1.0 - abs(pull.w) * reach);          // it turns a little on its own stem
 	}
 	vec4 c = texture(TEXTURE, at);
 	if (c.a < 0.004) discard;                   // half of every picture is empty
@@ -83,6 +143,18 @@ void fragment() {
 	c.rgb *= mix(vec3(1.0), sun * 1.16, 0.55 * smoothstep(0.10, 0.42, now) * (1.0 - back));
 	vec3 shape = haze_away.rgb * 0.36 + mix(vec3(now), c.rgb, 0.30) * mix(vec3(1.0), haze_away.rgb / max(0.02, max(haze_away.r, max(haze_away.g, haze_away.b))), 0.75) * 0.165;
 	c.rgb = mix(c.rgb, shape, back * 0.94);
+	if (own.x > 2.5 && form.w < 0.5) c.rgb *= 1.0 - 0.42 * smoothstep(0.66, 1.0, UV.y) * (1.0 - back);          // what grows out of the ground is dark at its foot
+	if (form.z != 0.0) {                        // a trunk is a round and heavy thing: it turns away from the light at its sides, and is dark where it meets the ground
+		float soft_ = log2(0.055 / TEXTURE_PIXEL_SIZE.x);          // a very soft copy of its own outline: so light turns into shadow as it does on something round
+		float left = textureLod(TEXTURE, UV - vec2(0.046, 0.0), soft_).a;
+		float right = textureLod(TEXTURE, UV + vec2(0.046, 0.0), soft_).a;
+		float side = clamp((left - right) * 1.5, -1.0, 1.0) * c.a * sign(form.z) * (sun_on_screen.x > SCREEN_UV.x ? 1.0 : -1.0);      // 1 at the edge that faces the sun
+		float r_ = abs(form.z);
+		c.rgb *= 1.0 - r_ * (0.58 * max(0.0, -side) + 0.10 * (1.0 - abs(side)));
+		c.rgb += c.rgb * sun * r_ * (1.25 - 0.45 * back) * max(0.0, side) * (0.4 + 0.6 * smoothstep(1.0, 0.0, abs(sun_on_screen.x - SCREEN_UV.x)));
+		c.rgb += haze_near_sun.rgb * back * r_ * 0.13 * max(0.0, side);          // far back too: the air lies on the side it comes from
+		c.rgb *= 1.0 - r_ * 0.45 * smoothstep(0.80, 0.985, UV.y) * (1.0 - 0.5 * haze);
+	}
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 2.9) * 0.72;
 	vec3 air = mix(haze_away.rgb, haze_near_sun.rgb, glow);

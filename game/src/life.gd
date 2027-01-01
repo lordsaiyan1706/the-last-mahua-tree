@@ -106,11 +106,13 @@ func _move(one: Dictionary, eye: Vector2, half: Vector2, delta: float) -> void:
 	var s: Sprite2D = one.s
 	var her: Vector2 = world.traveller.position + Vector2(0, -90)
 	if one.at == Vector2.INF or absf(one.at.x - eye.x) > half.x + 420.0 or absf(one.at.y - eye.y) > half.y + 500.0:      # out of sight: it begins again on some side
+		if not (one.get("perch", {}) as Dictionary).is_empty(): one.perch.taken = false; one.perch = {}
 		one.at = _somewhere(one.kind, eye, half, true)
 		one.goal = _somewhere(one.kind, eye, half, false)
 		if one.at == Vector2.INF: s.hide(); return
 		s.show()
 	var t: float = _t + one.off
+	if one.kind == &"butterfly" and _sits(one, s, her, t, delta): return
 	one.rest -= delta
 	if one.rest < -6.0: one.rest = randf_range(1.0, 4.5) if one.kind != &"moth" else 0.0
 	if one.rest <= 0.0 and (one.at as Vector2).distance_to(one.goal) < 40.0 or one.kind == &"moth" and fmod(t, 5.0) < delta: one.goal = _somewhere(one.kind, eye, half, false)
@@ -128,7 +130,7 @@ func _move(one: Dictionary, eye: Vector2, half: Vector2, delta: float) -> void:
 			if away.length() < 130.0: want = away.normalized() * 300.0 + Vector2(0, -160); quick = 240.0; one.rest = 0.0
 			elif one.rest > 0.0: quick = 12.0
 	one.speed = (one.speed as Vector2).lerp(want.limit_length(quick), 1.0 - exp(-(5.0 if one.kind == &"dragonfly" else 2.2) * delta))
-	one.at += (one.speed + Vector2(sin(t * 5.3) * 26.0, sin(t * 7.9) * (34.0 if one.kind != &"dragonfly" else 7.0)) * (0.25 if one.rest > 0.0 and quick < 30.0 else 1.0) + Vector2(260.0 * world.place.breeze, 0.0)) * delta
+	one.at += (one.speed + Vector2(sin(t * 5.3) * 26.0, sin(t * 7.9) * (34.0 if one.kind != &"dragonfly" else 7.0)) * (0.25 if one.rest > 0.0 and quick < 30.0 else 1.0) + Vector2(260.0 * world.place.breeze * world.place.air.way, 0.0)) * delta
 	s.position = one.at
 	if one.kind == &"butterfly" and rain.is_valid(): s.modulate.a = move_toward(s.modulate.a, 0.0 if rain.call() > 0.3 else 1.0, delta)      # nobody flies in a storm
 	if one.kind != &"moth":                                                   # what flies does not fly under water
@@ -139,6 +141,43 @@ func _move(one: Dictionary, eye: Vector2, half: Vector2, delta: float) -> void:
 	else:
 		s.frame = [0, 1, 2, 1][int(t * (13.0 if quick > 30.0 else 3.0)) % 4]
 		s.rotation = clampf(one.speed.x * 0.004, -0.6, 0.6)
+
+
+## It has chosen a leaf: it comes down to it, folds its wings, opens them now and then, and the leaf carries it. Someone comes, or the wind: it is off.
+func _sits(one: Dictionary, s: Sprite2D, her: Vector2, t: float, delta: float) -> bool:
+	var p: Dictionary = one.get("perch", {})
+	if p.is_empty():
+		one.tired = float(one.get("tired", randf_range(2.0, 9.0))) - delta
+		if one.tired > 0.0 or world.place.breeze > 0.3: return false
+		one.tired = randf_range(3.0, 8.0)
+		p = world.habits.perch(one.at, 420.0, her + Vector2(0, 60))
+		if p.is_empty(): return false
+		p.taken = true
+		one.perch = p
+		one.sat = -1.0
+	var seat: Vector2 = world.habits.seat(p) + Vector2(0, -7)
+	var fled: bool = seat.distance_to(her + Vector2(0, 60)) < 165.0 or world.place.breeze > 0.45 or absf(seat.x - one.at.x) > 1400.0 or rain.is_valid() and rain.call() > 0.3
+	if fled or one.sat > one.get("stays", 6.0):
+		p.taken = false
+		one.perch = {}
+		one.tired = randf_range(7.0, 18.0)
+		if one.sat >= 0.0: world.place.stir.touch(p.at, 0.10 * signf(one.at.x - her.x + 0.1)); one.speed = Vector2(signf(one.at.x - her.x) * 120.0, -210.0)
+		return false
+	if one.sat < 0.0:
+		var to: Vector2 = seat - one.at
+		one.speed = (one.speed as Vector2).lerp(to.limit_length(90.0) * 1.3 + Vector2(0, -30.0 * clampf(to.length() / 120.0, 0.0, 1.0)), 1.0 - exp(-3.0 * delta))
+		one.at += (one.speed + Vector2(sin(t * 5.3) * 24.0, sin(t * 7.9) * 30.0) * clampf(to.length() / 90.0, 0.0, 1.0)) * delta
+		s.frame = [0, 1, 2, 1][int(t * 12.0) % 4]
+		s.rotation = clampf(one.speed.x * 0.004, -0.5, 0.5)
+		if to.length() < 9.0: one.sat = 0.0; one.stays = randf_range(3.5, 9.0); world.place.stir.touch(p.at, 0.07)
+	else:
+		one.sat += delta
+		one.at = (one.at as Vector2).lerp(seat, 1.0 - exp(-14.0 * delta))
+		one.speed = Vector2.ZERO
+		s.rotation = lerpf(s.rotation, 0.12, delta * 4.0)
+		s.frame = 2 if fmod(t, 3.1) > 1.1 else [2, 1, 0, 1][int(fmod(t, 3.1) * 3.4) % 4]          # shut, and twice slowly open
+	s.position = one.at
+	return true
 
 
 func _somewhere(kind: StringName, eye: Vector2, half: Vector2, outside: bool) -> Vector2:

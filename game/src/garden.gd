@@ -86,6 +86,7 @@ func _ready() -> void:
 func _set_the_place() -> void:
 	place.spare = true
 	place.wild = true
+	place.windy = true
 	scene_air = &"air_night"
 	small.moths = 5
 	small.lights = func() -> Array: return [_bowls[kept]] if kept >= 0 else ([traveller.position + Vector2(0, -110)] if glow > 0.4 else [])

@@ -69,9 +69,29 @@ thump={
 "type": "vec4",
 "value": Vector4(0, 0, 9, 0)
 }
-gust={
-"type": "vec2",
-"value": Vector2(1e+09, 0)
+gust_a={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 1)
+}
+gust_b={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 1)
+}
+wind_now={
+"type": "vec3",
+"value": Vector3(0.4, 1, 0)
+}
+draft={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+stir_map={
+"type": "sampler2D",
+"value": ""
+}
+stir_wide={
+"type": "float",
+"value": 2688.0
 }
 life_map={
 "type": "sampler2D",

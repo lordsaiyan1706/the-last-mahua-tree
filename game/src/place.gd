@@ -40,6 +40,7 @@ var life := 1.0                          # how much of the living sound is left:
 var life_wish := 1.0
 var life_speed := 0.3
 var thin := 1.0                          # how much of the air of the place is left (a chapter may take it away slowly)
+var winds_here: Array[Callable] = []     # winds that stay where they are, if the level has any without a node: -> Vector4(x, y, half width, strength and way)
 var breeze := 0.0                        # the gust that is passing over her now, 0..1
 
 var lean := Vector2.ZERO                 # what a chapter adds to the look, this frame only (zoom and look are made anew every frame)
@@ -48,8 +49,9 @@ var zoom := 1.0                          # what the frames ask of the camera now
 var look := Vector2.ZERO
 var _seen := {}
 var _glance := {}                        # a look at something, without leaving her: look, zoom, age, seconds
-var _front := 1e9                        # the gust, on its way from left to right
-var _force := 0.0
+var air := preload("res://src/air_of.gd").new()          # the wind (0.75)
+var stir := preload("res://src/stir.gd").new()          # and what she herself does to the grass
+var sheltered := 0.0                         # how much of a room this is: no wind in a cave
 var _next_gust := 6.0
 var _next_detail := 2.0
 var _used: Array[StringName] = []
@@ -134,24 +136,35 @@ func _frame(delta: float) -> void:
 
 # ------------------------------------------------------------------ wind, and what is heard
 
-## A gust begins at the left edge and passes over everything: grass, leaves in the air, and the ear.
+## A gust begins outside the picture and passes over everything, one plant after the other: grass, ferns, crowns, leaves in the air, and the ear.
 func gust(force := 1.0) -> void:
-	_force = force
-	_front = world.camera.position.x - 2600.0
+	if world.get(&"silent") == true: return                         # near him the air stands
+	air.gust(force, world.camera.position.x, randf() < 0.78 if force < 0.9 else true)
+
+
+## Has the newest gust just reached this place? For the ear: 0.33 s before it is there.
+func gust_near(x: float) -> bool: return air.since(x) > -0.33 and air.since(x) < 1.0
+func gust_force() -> float: return air.newest().force
+func gust_way() -> float: return air.newest().way
 
 
 func _wind(delta: float) -> void:
-	if not windy: return
-	_next_gust -= delta
-	if _next_gust <= 0.0 and rest < 0.1: _next_gust = randf_range(11.0, 26.0); gust(randf_range(0.45, 1.0))
-	if _front < 1e8: _front += 1500.0 * delta
-	if _front > world.camera.position.x + 4200.0: _front = 1e9
-	var d: float = (_front - world.traveller.position.x) / 1100.0
-	breeze = _force * exp(-d * d) if _front < 1e8 else 0.0
-	RenderingServer.global_shader_parameter_set(&"gust", Vector2(_front, _force))
+	var her: Vector2 = world.traveller.position
+	var hushed: bool = world.get(&"silent") == true
+	if windy:
+		_next_gust -= delta
+		if _next_gust <= 0.0 and rest < 0.1 and not hushed: _next_gust = randf_range(13.0, 27.0); gust(randf_range(0.40, 1.0))
+	air.shelter = move_toward(air.shelter, clampf(sheltered * 3.0, 0.0, 1.0), delta * 0.8)
+	var winds := []
+	for w: Node in get_tree().get_nodes_in_group(&"wind_of_its_own"): if w.is_inside_tree(): winds.append(w.draft())
+	for w: Callable in winds_here: winds.append(w.call())
+	air.frame(delta, world.camera.position, (1.0 if windy and not hushed else 0.45) * (1.0 - 0.55 * rest), winds)
+	breeze = air.at(her.x)
+	var blown: float = breeze * air.way
+	stir.frame(delta, her, world.traveller.velocity, world.traveller.is_on_floor() and not world.traveller.swimming)
 	var leaves: CPUParticles2D = world.get_node(^"FallingLeaves")
-	leaves.gravity = Vector2(420.0 * breeze, 16.0)
-	(world.get_node(^"Pollen") as CPUParticles2D).gravity = Vector2(150.0 * breeze, -3.0)
+	leaves.gravity = Vector2(420.0 * blown + 26.0 * air.level * air.way, 16.0 - 10.0 * breeze)
+	(world.get_node(^"Pollen") as CPUParticles2D).gravity = Vector2(150.0 * blown + 10.0 * air.level * air.way, -3.0)
 
 
 func _hear(delta: float) -> void:
@@ -175,6 +188,7 @@ func _hear(delta: float) -> void:
 		_used.append(b)
 		Sound.bed(b, beds[b] * life * thin * (0.45 if world.traveller.head_under else 1.0) * lerpf(1.0, 0.22, rest) * (1.0 + 0.8 * breeze))
 	Sound.room(walls.x, walls.y)
+	sheltered = walls.x
 	_next_detail -= delta
 	if world.traveller.head_under or world.traveller.mounted: return
 	if _next_detail > 0.0 or here.is_empty() or most < 0.6 or life < 0.7 or rest > 0.05: return
@@ -234,7 +248,7 @@ func _exit_tree() -> void:
 	Sound.hurry = 0.0
 	for b in _used: Sound.bed(b, 0.0)                              # what belonged to this place goes with it
 	Sound.room(0.0)
-	RenderingServer.global_shader_parameter_set(&"gust", Vector2(1e9, 0.0))
+	air.still()
 
 
 ## Quiet for so long, and then the place again. For after something that matters.

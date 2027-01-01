@@ -48,9 +48,12 @@ var _dust: CPUParticles2D
 var _add := CanvasItemMaterial.new()
 var _ray := PhysicsRayQueryParameters2D.new()
 const Place := preload("res://src/place.gd")
+const Habits := preload("res://src/habits.gd")
+const Flora := preload("res://src/flora.gd")
 const Life := preload("res://src/life.gd")
 const Light := preload("res://src/light.gd")
 var light := Light.new()                 # what shines falls on things
+var habits: Habits = Habits.new()        # flowers that open, leaves that fall, dust of mushrooms, places to sit
 var small: Life = Life.new()              # butterflies, moths, dragonflies, a kingfisher, drops of rain: what the level asks for
 var hop := {sound = &"hop", loud = 0.45, of = 0}      # what a jump and the open scarf sound like; a chapter may have its own
 var cloth: StringName = &"cloth"
@@ -91,6 +94,11 @@ func open_world() -> void:
 	add_child(small)
 	move_child(small, traveller.get_index())
 	small.people()
+	habits.world = self
+	add_child(habits)
+	move_child(habits, traveller.get_index())
+	habits.settle()
+	Flora.teach(self)
 	settle_camera()
 
 
@@ -105,6 +113,12 @@ func closer() -> float:
 func _nearness() -> float:
 	if still: return closer()
 	return sqrt(closer()) if focus != Vector2.INF else closer() * (1.15 if Controls.touch else 1.0)
+
+
+## The ground is struck: what grows there feels it (gentle.gd listens too).
+func thump(at: Vector2, how: float) -> void:
+	_thump = Vector4(at.x, at.y, 0.0, how)
+	place.stir.land(at, how)
 
 
 func settle_camera() -> void:
@@ -225,7 +239,7 @@ func _touchdown(impact: float) -> void:
 		if hard > 0.55: Sound.play(&"step", 0.5, 0.6, 5)
 	else: place.land(impact, hard)
 	_dip.y += 70.0 + 400.0 * hard
-	_thump = Vector4(traveller.position.x, traveller.position.y, 0.0, 0.35 + 0.65 * hard)
+	thump(traveller.position, 0.35 + 0.65 * hard)
 	if hard > 0.62: shake(lerpf(1.6, 4.4, (hard - 0.62) / 0.38), 0.20)
 	for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 12.0, -3.0), way, 0.35 + 0.80 * hard)
 	if hard > 0.45: for way: float in [-1.0, 1.0]: _puff(traveller.position + Vector2(way * 46.0, -2.0), way, 0.30 + 0.45 * hard)          # and it rolls on outwards

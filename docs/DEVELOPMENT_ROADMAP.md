@@ -133,6 +133,13 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.75, 1 Jan 2027: wind and weight
+The lead: "Do not settle for making plants move. Make the entire forest feel alive, grounded, interconnected and cinematic."
+- One wind for everything, with calms, direction and gusts that travel. Every plant answers as what it is: a spring, a fishing rod, a pendulum.
+- Grass remembers her. Butterflies sit on real leaves. A flower opens when one stands still. Leaves come from crowns, dust from mushrooms.
+- Trunks are round and stand in their own shadow.
+- All of it: [WIND_AND_WEIGHT.md](WIND_AND_WEIGHT.md).
+
 ## 0.74, 31 Dec 2026: the music does not stop for him
 The lead: "Hear the cinematics dont you think the voice over should not stop the music? It becomes so sloopy there."
 - All ten scenes were recorded and measured. With every line everything fell by 21 dB, to about 30 dB under his voice, and jumped up after it.
