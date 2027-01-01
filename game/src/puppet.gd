@@ -255,10 +255,6 @@ func _padded(region: Rect2, margin: int) -> Texture2D:
 
 ## How the place she stands in falls on her. colour: overall light. sun, shade: the outline toward and away from the light.
 ## way: direction to the light. Without a call she keeps her plain ivory outline.
-## The head of her staff, in the world (brush_line.gd).
-func staff_end() -> Vector2: return (_held[0] as Node2D).to_global(Vector2(17, 8)) if not _held.is_empty() and (_held[0] as Node2D).is_visible_in_tree() else Vector2.INF
-
-
 func light(colour: Color, sun: Color, shade: Color, way: Vector2) -> void:
 	modulate = Color(colour, 1.0)
 	for s in _edges:

@@ -113,10 +113,6 @@ func open_world() -> void:
 	add_child(habits)
 	move_child(habits, traveller.get_index())
 	habits.settle()
-	var line := preload("res://src/brush_line.gd").new()
-	line.world = self
-	add_child(line)
-	move_child(line, traveller.get_index())
 	Flora.teach(self)
 	_map_the_land()
 	settle_camera()

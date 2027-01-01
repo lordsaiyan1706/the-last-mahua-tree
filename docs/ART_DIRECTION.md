@@ -30,7 +30,7 @@ Measured: half of an Ori picture is darker than 0.06 to 0.16 and 2 to 10 % of it
 1. **Heavy things are dark inside and lit at the edge.** Earth, by how deep it lies under its surface (`land_map`, made from the level's own ground line); bark, on the side of the sun; logs, on top; crowns, leaf by leaf (`mass` in `src/flora.gd`, `shaders/depth.gdshader`).
 2. **The fire in the brown is hers alone.** Red is taken out of bark, earth and crowns. A pale light goes with her.
 3. **In the dark lie rows of dots**, as on her grandmother's walls: along the ground, and up the trees with their bends. Light brings them out: hers, a lamp's, and a ring that runs outward when she lands. Far off they are only a breath.
-4. **What she does in the air is painted there** for a second: a leap, a glide, a swing of the staff (`src/brush_line.gd`).
+4. **Nothing is drawn behind her.** A line of dots along her leaps and the swing of her staff was in 0.76 only; the lead had it taken out.
 5. **Each level has an air of its own** (`RECIPES` in `src/world.gd`): gold, violet, river green, wet moss, bamboo, open sky, dusk, moon, plum, dust, night blue. None is red or orange.
 6. **Not near Baghdev**, and not in the scenes on the wall: both are as they were.
 

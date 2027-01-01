@@ -133,6 +133,9 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.77, 1 Jan 2027: no dots behind her
+The lead: "Remove those painted dots, when she jumps swings". The trail along leaps, glides and staff swings is gone.
+
 ## 0.76, 1 Jan 2027: the forest is the wall
 The lead, with a film of Ori: "Still that depth and dynamism is missing."
 - Dark earth and bark, lit at the edge; she is the one red thing. Rows of dots as on the walls, brought out by light. Her leaps and the swing of her staff are painted into the air.
