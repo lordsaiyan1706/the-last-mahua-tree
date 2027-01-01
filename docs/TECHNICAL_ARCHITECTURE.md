@@ -58,8 +58,8 @@ Everything removed is still in Git at commit `b3298f1`. To look at it:
 | `art/studio/build.py` | renders and exports everything in parallel |
 | `art/studio/maiden.py`, `export_maiden.py` | paints the Traveller of 0.87 and lays her out as skins for the game |
 | `art/studio/export_puppet.py` | the cut of the earlier Traveller (until 0.86), plus the ground line and vine |
-| `game/src/piece.gd` | a painted net that bends: arms, legs, back, dress, scarf, braid, canopy |
-| `game/src/strand.gd` | a chain of points with weight: scarf, braid, belt ends |
+| `game/src/piece.gd` | a painted net that bends: arms, legs, back, dress, scarf, canopy |
+| `game/src/strand.gd` | a chain of points with weight: scarf, belt ends |
 | `art/studio/painterly.py`, `golden.py`, `scene_golden.py` | natural painting, the forest pieces, and their placement |
 | `art/studio/chapter1.py`, `stage.py`, `scene_chapter1.py` | Chapter 1's ground, props and animals; writes its scene. One line drives both painting and collision |
 | `game/src/world.gd` | shared by every forest scene: layers, air, light pools, lamps, shadows, camera |

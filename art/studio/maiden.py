@@ -1,6 +1,6 @@
 """
-The girl in her cream dress, with a long braid (0.87, the lead's three reference sheets). Face, hands, brushes and mixed colours are those she always had (heroine.py, wanderer.py,
-angles.py); new are the dress, her bare legs, the braid, the patterned scarf and what it becomes when it opens. Everything that bends is painted laid out straight: the game bends it
+The girl in her cream dress (0.87, the lead's three reference sheets). Face, hands, brushes and mixed colours are those she always had (heroine.py, wanderer.py,
+angles.py); new are the dress, her bare legs, the patterned scarf and what it becomes when it opens. Everything that bends is painted laid out straight: the game bends it
 (game/src/puppet.gd, docs/characters/MOVING.md).
     python3 art/studio/maiden.py look out.png
 """
@@ -14,7 +14,6 @@ import heroine as Q_
 CREAM = (238, 214, 172); RUST = (176, 44, 28); CORD = (150, 40, 24); SASH = (122, 66, 34); WHITE = (252, 232, 200)
 RAMP[CREAM] = [(150, 106, 72), (206, 168, 120), (236, 210, 164), (248, 230, 192), (255, 246, 222)]
 RAMP[SASH] = [(44, 22, 12), (84, 44, 22), (122, 66, 34), (160, 94, 50), (226, 156, 90)]
-V.Q_.head_tie = lambda s: None; V.tie_view = lambda s, yaw: None; V.Q_.head_bun = lambda s: None          # her hair goes back into the braid now
 
 
 def hem_pattern(l, line, k=1.0, seed=1):
@@ -111,24 +110,7 @@ def hand(a, kind):
     if a.mode != "ink": [a.brush(spline([(x + d, w + 46), (x + d * 1.1, w + 68)], False), [1.4, 2.6], UMBER, .55) for d in (-9, 1)]
 
 
-# ------------------------------------------------------------------ braid, scarf: laid out straight to the right from x = 40, middle at y = 100
-
-BRAID = 470.0
-
-
-def braid(a):
-    L, n = BRAID, 9; f = lambda u: 33 * (1 - .46 * u) * (1 if u > .04 else .9); H = [(20, 10, 7), (34, 19, 12), (56, 31, 19), (86, 48, 27), (164, 98, 50)]
-    tip = spline([(40 + L * .84, 84), (40 + L * .93, 80), (40 + L * 1.03, 90), (40 + L * 1.09, 112, 1), (40 + L * 1.0, 118), (40 + L * .90, 120), (40 + L * .84, 114)]); gouache(a, tip, H, 16, seed=3, along=8)
-    for i in range(n - 1, -1, -1):
-        for q in (1, -1):
-            u = (i + (.5 if q > 0 else 0)) / n * .84; x = 40 + L * u; w = f(u); l = L * .84 / n * 1.5
-            P = spline([(x - 2, 100 + q * w * .96), (x + l * .36, 100 + q * w * 1.03), (x + l, 100 + q * w * .15), (x + l * .94, 100 - q * w * .34), (x + l * .5, 100 - q * w * .30), (x + 4, 100 + q * w * .28)]); gouache(a, P, H, 17, seed=10 + i * 2 + (q > 0), along=-q * 34, size=.7)
-            if a.mode != "ink":
-                for k in (.30, .55, .78): a.brush(spline([(x + l * .10, 100 + q * w * k), (x + l * .5, 100 + q * w * k * .75), (x + l * .86, 100 + q * w * (k * .5 - .22))], False), [.8, 2.6, .8], (176, 104, 54) if k == .55 else (12, 7, 5), .62)
-    for u, w in ((.0, 27), (.83, 21)):
-        x = 40 + L * u; gouache(a, spline([(x - 9, 100 - w), (x + 11, 100 - w * 1.06), (x + 14, 100), (x + 11, 100 + w * 1.06), (x - 9, 100 + w), (x - 13, 100)]), SHAWL, 15, seed=40 + int(u * 9), along=88, size=.6)
-        if a.mode != "ink": [a.brush(spline([(x + d, 100 - w), (x + d + 3, 100), (x + d, 100 + w)], False), [2, 3, 2], (112, 14, 14), .6) for d in (-3, 5)]
-
+# ------------------------------------------------------------------ scarf: laid out straight to the right from x = 40, middle at y = 100
 
 def motifs(l, x0, x1, y0, y1, cols, rows, seed=0, k=1.0):
     """White on red, drawn by hand: stems with leaves, and dots round them, every one a little different. No sign of anything: only marks that belong to her cloth."""
@@ -192,4 +174,4 @@ if __name__ == "__main__":
         k = {0: 0, 45: 45, 90: 90, -45: -45}[y]
         for fn in ((lambda a: torso(a, k)), (lambda a: skirt(a, k)), (lambda a: W_.neck(a)), (lambda a: wrap(a, k)), (lambda a: W_.head(a) if k == 0 else V.head_turned(a, k))): o.over(painted(fn, 1000, 1200), i * 400 - 360, -130)
     for i, (fn, w, h) in enumerate(((arm, 240, 480), (leg, 240, 680), (lambda a: hand(a, "fist"), 240, 180), (lambda a: hand(a, "open"), 240, 180))): o.over(painted(fn, w, h), 1640 + i * 220, 20)
-    o.over(painted(lambda a: foot(a), 800, 1520), 1500, -700); o.over(painted(braid, 640, 200), 40, 1000); o.over(painted(scarf, 880, 200), 40, 1200); o.over(painted(sail, *SAIL), 1120, 880); o.save(sys.argv[2], scale=.7)
+    o.over(painted(lambda a: foot(a), 800, 1520), 1500, -700); o.over(painted(scarf, 880, 200), 40, 1200); o.over(painted(sail, *SAIL), 1120, 880); o.save(sys.argv[2], scale=.7)

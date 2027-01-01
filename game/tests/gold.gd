@@ -3,7 +3,7 @@ extends SceneTree
 ## The levels' own players prove the rest: gold.gd asserts that whatever can be touched has its edge.
 
 const LEVELS := ["chapter1", "lamps", "chapter2", "stairs", "chapter3", "ridge", "chapter4", "garden", "chapter5", "well", "chapter6"]
-const KEYS := ["Space", "Shift", "A", "D", "W", "S", "E", "J", "K", "B", "X", "Y", "RB", "RT", "Stick", "Up", "Down", "left mouse", "right mouse"]
+const KEYS := ["Space", "Shift", "A", "D", "W", "S", "E", "J", "K", "L", "B", "X", "Y", "RB", "RT", "Stick", "Up", "Down", "left mouse", "right mouse"]
 var failed := 0
 
 

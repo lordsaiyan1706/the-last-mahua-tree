@@ -28,7 +28,8 @@ Asked for by the lead with three reference sheets, 1 Jan 2027.
 | Arms, legs | each one picture, bent round elbow and knee (`_limb`). The flesh comes together inside the bend, the knee stands out |
 | Back | bends and twists; shoulders turn against hips |
 | Dress | its hem hangs on springs and lies over her knees |
-| Scarf, braid, belt ends | chains with weight (`strand.gd`). The braid is the heavier one: it moves later and less |
+| Scarf, belt ends | chains with weight (`strand.gd`) |
+| Bun | on a spring: it nods after her (0.88; 0.87 had a braid, the lead wanted the bun back) |
 | Elbow | bends one way only. In any change of pose it never takes the long way round |
 | Run, jump, stop, strike, push | drawn anew: deeper lean, longer stride; a strike winds up, swings, arrives, swings out and comes back |
 

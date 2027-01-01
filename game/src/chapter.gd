@@ -134,8 +134,7 @@ func begin(title: String, small: String) -> void:
 	if director == null:
 		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty()
 		if _title_up: page.title(title, small); arrive()
-		if Journey.passes: enter()
-		else: page.fade(0.0, 2.4)
+		page.fade(0.0, 2.4)
 	Graphics.dress(self)
 	Engine.time_scale = TEMPO if director == null else 1.0
 
@@ -620,42 +619,10 @@ func _the_end(big: String, small: String, next: String) -> void:
 	await wait(4.5)
 	page.clear_title()
 	if not _saves: return _moment_over()                  # tests and films stay here
-	await depart()
+	await page.fade(1.0, 1.6)
 	if Journey.demo: Journey.thanks = {flowers = [count("Flowers"), $Flowers.get_child_count()], feathers = [count("Feathers"), $Feathers.get_child_count()], songs = [_songs_done.size(), songs.size()]}
 	if next == "" or Journey.demo: Journey.title()
 	else: Journey.go(next)
-
-
-## She comes into a level: the picture is ahead of her and high, and comes down to her while the dark bars draw back. She is free from the first moment.
-func enter() -> void:
-	page.dark.color.a = 0.0
-	page.bars(true, 0.01)
-	enters = 1.0
-	settle_camera()
-	var t := create_tween()
-	t.tween_interval(0.55)
-	t.tween_property(self, ^"enters", 0.0, 3.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.parallel().tween_callback(page.bars.bind(false, 2.2)).set_delay(1.0)
-	await wait(0.5)
-	if place.life > 0.2 and get(&"silent") != true: place.gust(0.7)
-
-
-## She leaves a level: a wind goes ahead, the picture follows it, and where there is ground she walks after it. What covers the picture then is the forest itself (passage.gd).
-func depart() -> void:
-	busy = true
-	traveller.held = true
-	page.may_pause = false
-	page.bars(true, 1.2)
-	if place.life > 0.2 and get(&"silent") != true: place.gust(1.0)
-	_look_slow = 0.9
-	focus = traveller.position + Vector2(560, -230)
-	focus_zoom = minf(focus_zoom, _zoom_here()) * 0.92
-	var x := traveller.position.x
-	var firm := traveller.is_on_floor() and not traveller.swimming
-	for k in 9: if absf(on_land(x + 60.0 * (k + 1)) - on_land(x + 60.0 * k)) > 34.0: firm = false
-	if absf(on_land(x) - traveller.position.y) > 40.0: firm = false
-	if firm: traveller.facing = 1.0; traveller.lead = 0.5
-	await wait(1.3)
 
 
 # ------------------------------------------------------------------ falling, saving

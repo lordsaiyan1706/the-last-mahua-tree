@@ -26,7 +26,6 @@ var lamps: Array[Dictionary] = []       # at, power (0..1)
 var focus := Vector2.INF                # when set, the camera looks here instead
 var focus_zoom := 1.0
 var still := false
-var enters := 0.0                        # a level begins: the picture is still ahead of her and high, and comes to her (chapter.gd, enter)
 var _look_slow := 1.5                    # how quickly the camera goes to what it is shown
 var _layers: Array[Node2D] = []
 var _ahead := 0.0
@@ -175,7 +174,7 @@ func thump(at: Vector2, how: float) -> void:
 
 func settle_camera() -> void:
 	_height = traveller.position.y
-	camera.zoom = Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (1.0 - 0.20 * enters)
+	camera.zoom = Vector2.ONE * player_zoom * _zoom_here() * _nearness()
 	if not still: camera.position = _goal()
 	update_air()
 
@@ -530,7 +529,7 @@ func move_camera(delta: float) -> void:
 	if traveller.climbing:
 		_climbed += absf(traveller.velocity.y) * delta
 		if _climbed > 34.0: _climbed = 0.0; Sound.play(&"rustle", 0.5, randf_range(0.9, 1.1), 3)
-	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom * _opens * (1.0 - 0.20 * enters) if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * player_zoom * _zoom_here() * _nearness() * (_fore_zoom * _opens if focus == Vector2.INF else 1.0), 1.0 - exp(-(1.1 if slow else 1.6) * delta))
 	if still: return
 	# the picture goes before her: a heavy thing on a spring, so it neither starts nor turns with a jerk
 	var goes := traveller.facing * look_ahead * lerpf(0.22, 1.0, smoothstep(60.0, 400.0, absf(traveller.velocity.x)))
@@ -605,7 +604,7 @@ var calm_eye := false                    # where a chapter frames everything its
 
 func _goal() -> Vector2:
 	var half := get_viewport_rect().size * 0.5 / camera.zoom
-	var p := focus if focus != Vector2.INF else Vector2(traveller.between().x + _ahead, _height + _over.x - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore + Vector2(430.0, -190.0) * enters
+	var p := focus if focus != Vector2.INF else Vector2(traveller.between().x + _ahead, _height + _over.x - 190.0 / camera.zoom.x - 60.0 - float(mood(traveller.position.x).lift)) + place.look + _fore
 	return Vector2(clampf(p.x, west + half.x, maxf(west + half.x, width - half.x)), clampf(p.y, half.y + ceiling, maxf(half.y + ceiling, floor_line - half.y)))
 
 

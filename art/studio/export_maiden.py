@@ -2,7 +2,7 @@
 Cuts the girl into what the game moves:   python3 art/studio/export_maiden.py        -> game/assets/characters/traveller/maiden.{webp,json}
 
 One picture and a list of its parts, in the pixels of the drawing (the same the joints use). Each part: outline (an ivory edge, all of them drawn first, so that it goes round the whole
-figure) and fill. What bends (arm, leg, braid, scarf, sail) is laid out straight; its joints and ends are in "lines". The old cut (export_puppet.py) is the red dress until 0.86.
+figure) and fill. What bends (arm, leg, scarf, sail) is laid out straight; its joints and ends are in "lines". The old cut (export_puppet.py) is the red dress until 0.86.
 """
 import json, multiprocessing, os, sys
 import numpy as np
@@ -48,9 +48,9 @@ def one(job):
     """A part: [(layer, picture, place, px of the drawing for one of the picture)]."""
     n, y, f = job; w, h, k = M.W, M.H, 3
     fn = {"head": lambda a, p: T.head(a, p) if y == 0 else V.head_turned(a, y, f or "neutral"), "torso": lambda a, p: M.torso(a, y), "skirt": lambda a, p: M.skirt(a, y), "wrap": lambda a, p: M.wrap(a, y), "neck": lambda a, p: T.neck(a), "foot": lambda a, p: M.foot(a, y), "staff": lambda a, p: T.staff(a),
-          "fist": lambda a, p: M.hand(a, "fist"), "palm": lambda a, p: M.hand(a, "open"), "arm": lambda a, p: M.arm(a), "leg": lambda a, p: M.leg(a), "braid": lambda a, p: M.braid(a), "scarf": lambda a, p: M.scarf(a), "sail": lambda a, p: M.sail(a)}[n]
+          "fist": lambda a, p: M.hand(a, "fist"), "palm": lambda a, p: M.hand(a, "open"), "arm": lambda a, p: M.arm(a), "leg": lambda a, p: M.leg(a), "bun": lambda a, p: T.bun(a) if y == 0 else V.bun_turned(a, y), "scarf": lambda a, p: M.scarf(a), "sail": lambda a, p: M.sail(a)}[n]
     if n in ("fist", "palm", "arm", "leg"): w, h = 240, 720
-    if n in ("braid", "scarf"): w, h, k = 900, 200, 2
+    if n == "scarf": w, h, k = 900, 200, 2
     if n == "sail": w, h, k = *M.SAIL, 2
     a = rendered(fn, {"face": f} if f else {}, ("ink", "fill"), w, h); out = []
     if n != "sail" and (f in (None, "neutral")): out.append(("outline", *cut(outline_of(a), k), k))
@@ -58,8 +58,8 @@ def one(job):
 
 
 def main():
-    F = list(T.EXPRESSIONS); jobs = [("staff", 0, None), ("arm", 0, None), ("leg", 0, None), ("fist", 0, None), ("palm", 0, None), ("neck", 0, None), ("braid", 0, None), ("scarf", 0, None), ("sail", 0, None)]
-    jobs += [("head", y, f) for y in (0, *V.HEADS) for f in (F if y >= 0 else ["neutral"])] + [(n, y, None) for y in (0, *V.BODIES) for n in ("torso", "skirt", "wrap")] + [("foot", y, None) for y in (0, 45, 90, -45, -90)]
+    F = list(T.EXPRESSIONS); jobs = [("staff", 0, None), ("arm", 0, None), ("leg", 0, None), ("fist", 0, None), ("palm", 0, None), ("neck", 0, None), ("scarf", 0, None), ("sail", 0, None)]
+    jobs += [("head", y, f) for y in (0, *V.HEADS) for f in (F if y >= 0 else ["neutral"])] + [(n, y, None) for y in (0, *V.BODIES) for n in ("torso", "skirt", "wrap")] + [("bun", y, None) for y in (0, *V.HEADS)] + [("foot", y, None) for y in (0, 45, 90, -45, -90)]
     with multiprocessing.get_context("fork").Pool(4) as pool: done = pool.map(one, jobs, 1)
     pics, parts = [], []
     for (n, y, f), layers in zip(jobs, done):
@@ -72,7 +72,7 @@ def main():
     atlas = Image.new("RGBA", (W, -(-(y + row + 6) // 4) * 4))
     for im, p in zip(pics, parts): atlas.paste(im, tuple(p["rect"][:2]))
     atlas.save(f"{OUT}/maiden.webp", lossless=True)
-    json.dump(dict(atlas=list(atlas.size), parts=parts, joints={k: [v[0], *map(float, v[1])] for k, v in T.JOINTS.items()}, lines=dict(arm=M.ARM, leg=M.LEG, braid=M.BRAID, scarf=M.SCARF_L, sail=M.SAIL)), open(f"{OUT}/maiden.json", "w"), indent=1)
+    json.dump(dict(atlas=list(atlas.size), parts=parts, joints={k: [v[0], *map(float, v[1])] for k, v in T.JOINTS.items()}, lines=dict(arm=M.ARM, leg=M.LEG, scarf=M.SCARF_L, sail=M.SAIL)), open(f"{OUT}/maiden.json", "w"), indent=1)
     print(atlas.size, len(parts), "parts", os.path.getsize(f"{OUT}/maiden.webp") // 1024, "KB")
 
 

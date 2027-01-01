@@ -44,16 +44,17 @@ func _enter_tree() -> void:
 		e.axis_value = STICK[action][1]
 		e.device = -1
 		InputMap.action_add_event(action, e)
-	# taking hold of a stone: the right trigger; the key and the button that touch things do it too (0.84)
+	# taking hold of a stone: the right trigger, L, or its own button on the glass (0.88). The key and the button that touch things do it too, but only where there is nothing else to touch: beside the lamp of the Lamp Road there always is
 	InputMap.add_action(&"grip", 0.25)
 	var rt := InputEventJoypadMotion.new()
 	rt.axis = JOY_AXIS_TRIGGER_RIGHT
 	rt.axis_value = 1.0
 	rt.device = -1
 	InputMap.action_add_event(&"grip", rt)
-	var e_ := InputEventKey.new()
-	e_.physical_keycode = KEY_E
-	InputMap.action_add_event(&"grip", e_)
+	for key: Key in [KEY_L, KEY_E]:
+		var e_ := InputEventKey.new()
+		e_.physical_keycode = key
+		InputMap.action_add_event(&"grip", e_)
 	var x_ := InputEventJoypadButton.new()
 	x_.button_index = JOY_BUTTON_X
 	x_.device = -1
@@ -68,7 +69,7 @@ func _enter_tree() -> void:
 
 ## Another window came in front while a key was held: nobody tells the game that it was let go, and she would walk for ever (0.84).
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED: for a: StringName in KEYS: Input.action_release(a)
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED: for a: StringName in KEYS.keys() + [&"grip"]: Input.action_release(a)
 
 
 func _input(event: InputEvent) -> void:

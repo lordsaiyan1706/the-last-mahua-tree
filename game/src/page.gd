@@ -10,7 +10,7 @@ const Line := preload("res://src/hint_line.gd")
 const CREAM := Color(0.98, 0.90, 0.74)
 const WORDS := {   # keyboard, gamepad
 	&"move": ["[A] [D]   to walk          [Space]   to jump", "[Stick]   to walk          [A]   to jump"], &"jump": ["Hold [Space] longer to jump higher", "Hold [A] longer to jump higher"],
-	&"climb": ["Hold [W] to climb", "Hold [Up] to climb"], &"push": ["Hold [E], then [A] [D]   to push or pull", "Hold [RT] and lean the [Stick]   to push or pull"],
+	&"climb": ["Hold [W] to climb", "Hold [Up] to climb"], &"push": ["Hold [L], then [A] [D]   to push or pull", "Hold [RT] and lean the [Stick]   to push or pull"],
 	&"glide": ["Hold [Space] in the air to open your scarf", "Hold [A] in the air to open your scarf"], &"run": ["Run!", "Run!"],
 	&"swim": ["[A]  [D]  [W]  [S]   to swim          [Space]   to kick, or leap out", "[Stick]   to swim          [A]   to kick, or leap out"], &"air": ["You need air", "You need air"], &"ride": ["Jump the branches!", "Jump the branches!"], &"log": ["Jump to the next log!", "Jump to the next log!"],
 	&"strike": ["[J]   or [left mouse]   to strike", "[B]   to strike"], &"behind": ["Its bark is in front: rush through it with [K], then strike", "Its bark is in front: rush through it with [RB], then strike"], &"heart": ["Its heart is open!", "Its heart is open!"],
@@ -39,7 +39,7 @@ const WORDS := {   # keyboard, gamepad
 ## With thumbs nothing is written over the forest: the button itself is lit, and beside it stands what it does (touch.gd). First what is still said below, without a button; then the buttons.
 const THUMBS := {
 	&"move": ["Lean your left thumb to walk", {"A": "jump"}], &"jump": ["", {"A": "hold: higher"}], &"climb": ["Lean up to climb", {}], &"glide": ["", {"A": "hold in the air"}],
-	&"push": ["Lean to push or pull", {"X": "hold"}], &"swim": ["Lean your left thumb to swim", {"A": "kick"}], &"strike": ["", {"B": "strike"}], &"behind": ["Its bark is in front", {"RB": "rush through", "B": "then strike"}],
+	&"push": ["Lean to push or pull", {"RT": "hold"}], &"swim": ["Lean your left thumb to swim", {"A": "kick"}], &"strike": ["", {"B": "strike"}], &"behind": ["Its bark is in front", {"RB": "rush through", "B": "then strike"}],
 	&"bend": ["Lean up at the bamboo, and let it bow", {"A": "then let go"}], &"swing": ["Lean to swing", {"A": "let go"}], &"double": ["", {"A": "again in the air"}], &"mount": ["", {"X": "climb on"}],
 	&"gallop": ["", {"A": "leap", "B": "strike", "RB": "rush"}], &"stream": ["", {"X": "turn the water"}], &"send": ["", {"Y": "send your light"}], &"remember": ["", {"Y": "remember"}],
 	&"leave_light": ["The flower will keep your light", {"Y": "leave it"}], &"call_light": ["", {"Y": "call it back"}], &"send_up": ["Lean up, to send it high", {"Y": "send"}], &"shut_lid": ["These thorns love the light", {"X": "shut the lid"}],

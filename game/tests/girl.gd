@@ -102,10 +102,16 @@ func _go() -> void:
 		p.wind = w[1]; p.breeze = w[1]
 		run(p, Vector2.ZERO, 2.5)
 		var scarf: PackedVector2Array = p._scarf_chain.pts
-		var hair: PackedVector2Array = p._braid_chain.pts
-		puts[w[0]] = Vector2(scarf[-1].x - scarf[0].x, hair[-1].x - hair[0].x)
-	check(puts.strong.x - puts.calm.x > 90.0 and puts.breeze.x > puts.calm.x + 10.0, "a wind from behind takes her scarf along, more and more: %d, %d, %d px" % [puts.calm.x, puts.breeze.x, puts.strong.x])
-	check(absf(puts.strong.y - puts.calm.y) > 6.0 and absf(puts.strong.y - puts.calm.y) < 0.7 * absf(puts.strong.x - puts.calm.x), "her hair too, but it is heavier: %d, %d px" % [puts.calm.y, puts.strong.y])
+		puts[w[0]] = scarf[-1].x - scarf[0].x
+	check(puts.strong - puts.calm > 90.0 and puts.breeze > puts.calm + 10.0, "a wind from behind takes her scarf along, more and more: %d, %d, %d px" % [puts.calm, puts.breeze, puts.strong])
+	# ---- her bun nods, and comes to rest
+	p.free(); p = girl()
+	run(p, Vector2(430, 0), 0.6)
+	var nods := [0.0]
+	p.land(800.0)
+	run(p, Vector2.ZERO, 0.4, true, &"", 1.0, func() -> void: nods[0] = maxf(nods[0], absf(p._bun.x)))
+	run(p, Vector2.ZERO, 3.0)
+	check(nods[0] > 0.02 and nods[0] < 0.6 and absf(p._bun.x) < 0.06 and p.has_node(^"bun_fill"), "her bun nods after a stop and comes to rest: %.2f, %.2f" % [nods[0], absf(p._bun.x)])
 	p.free()
 	var air: RefCounted = load("res://src/air_of.gd").new()
 	var mean := {}

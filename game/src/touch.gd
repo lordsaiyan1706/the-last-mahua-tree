@@ -16,6 +16,7 @@ var _shown := 0.0
 var _font: Font
 var _art := {}
 var _cap := StyleBoxFlat.new()
+static var _held_for := 0.0              # seconds she has held stones by now: then the button needs no word any more
 var _tone := Color.WHITE                 # the light of the place, a little of it
 
 
@@ -23,12 +24,12 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = load("res://assets/fonts/Alegreya.ttf")
-	for n: String in ["ground", "ring", "jump", "strike", "dash", "bloom", "interact", "thumb", "pause"]: _art[n] = load("res://assets/ui/touch/%s.webp" % n)
+	for n: String in ["ground", "ring", "jump", "strike", "dash", "bloom", "interact", "grip", "thumb", "pause"]: _art[n] = load("res://assets/ui/touch/%s.webp" % n)
 	_cap.set_corner_radius_all(9)
 	_cap.border_width_bottom = 4
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# name, letter, place from the lower right corner, radius
-	for b: Array in [[&"jump", "A", Vector2(-190, -170), 92.0], [&"strike", "B", Vector2(-390, -130), 68.0], [&"dash", "RB", Vector2(-350, -310), 62.0], [&"bloom", "Y", Vector2(-170, -385), 66.0], [&"interact", "X", Vector2(-560, -210), 66.0]]:
+	for b: Array in [[&"jump", "A", Vector2(-190, -170), 92.0], [&"strike", "B", Vector2(-390, -130), 68.0], [&"dash", "RB", Vector2(-350, -310), 62.0], [&"bloom", "Y", Vector2(-170, -385), 66.0], [&"interact", "X", Vector2(-560, -210), 66.0], [&"grip", "RT", Vector2(-548, -432), 70.0]]:
 		_buttons.append({action = b[0], letter = b[1], place = b[2], size = b[3], there = 0.0, down = false})
 
 
@@ -40,7 +41,8 @@ func _of_use(action: StringName) -> bool:
 		&"strike": return she.wisdom.has(&"root") and not she.peaceful
 		&"dash": return she.wisdom.has(&"river")
 		&"bloom": return she.wisdom.has(&"memory") or she.wisdom.has(&"night") and get_tree().current_scene.get(&"glow") != null
-		&"interact": return she.gripped != null or she.grippable() != null or page.hint in [&"touch", &"mount", &"stream", &"hold_it"] or get_tree().current_scene.get(&"holding") == true or get_tree().current_scene.get(&"near_wall") == true
+		&"grip": return she.gripped != null or she.grippable() != null          # a button of its own: what stands before her may be both, something to touch and something to push (0.88)
+		&"interact": return page.hint in [&"touch", &"mount", &"stream", &"hold_it"] or get_tree().current_scene.get(&"holding") == true or get_tree().current_scene.get(&"near_wall") == true
 	return true
 
 
@@ -48,6 +50,7 @@ func _process(delta: float) -> void:
 	var named: PackedStringArray = page.named()
 	for b in _buttons:
 		b.there = move_toward(b.there, 1.0 if _of_use(b.action) else 0.0, delta * 3.0)
+		if b.action == &"grip" and b.down and b.there > 0.5: _held_for += delta
 		b.press = move_toward(b.get("press", 0.0), 1.0 if b.down else 0.0, delta * (16.0 if b.down else 7.0))
 		b.used = 0.0 if b.down or b.there < 0.5 else b.get("used", 0.0) + delta
 		b.awake = move_toward(b.get("awake", 1.0), 1.0 if b.used < 5.0 else 0.0, delta * (5.0 if b.used < 5.0 else 0.7))
@@ -80,12 +83,14 @@ func _draw() -> void:
 		draw_texture_rect(_art.ring, box, false, Color(gold, a))
 		draw_texture_rect(_art[String(b.action)], box, false, Color(gold, a))
 		# what it does, in small letters over it, for as long as the page says so
-		if page.says.has(b.letter) and page.says_now > 0.01:
-			var word: String = page.says[b.letter]
+		var words: float = page.says_now if page.says.has(b.letter) else 0.0
+		if b.action == &"grip" and words <= 0.01 and _held_for < 2.5: words = b.there          # until she has held something for a while, it says so itself
+		if words > 0.01:
+			var word: String = page.says.get(b.letter, "hold")
 			var long := _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 			var from := Vector2(minf(c.x - long * 0.5, corner.x - long - 34.0), c.y - float(b.size) * 1.04 - 30.0)
-			for dark: Array in [[10, 0.12], [5, 0.40]]: draw_string_outline(_font, from, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, dark[0], Color(0.02, 0.015, 0.01, dark[1] * page.says_now * b.there))
-			draw_string(_font, from, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.94, 0.80, page.says_now * b.there))
+			for dark: Array in [[10, 0.12], [5, 0.40]]: draw_string_outline(_font, from, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, dark[0], Color(0.02, 0.015, 0.01, dark[1] * words * b.there))
+			draw_string(_font, from, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.94, 0.80, words * b.there))
 		# its letter, on a small cap like those in the hints
 		var wide := _font.get_string_size(b.letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 19.0
 		var at := c + Vector2(0.62, 0.70) * float(b.size) * (1.0 - 0.07 * down)
@@ -161,10 +166,8 @@ func _let_all_go() -> void:
 
 func _press(action: StringName) -> void:
 	_send(action, true)
-	if action == &"interact": _send(&"grip", true)          # the same button takes hold of a stone
 func _release(action: StringName) -> void:
 	_send(action, false)
-	if action == &"interact": _send(&"grip", false)
 
 
 ## As a real event, so that menus and scenes that listen for keys hear it too.

@@ -166,7 +166,10 @@ func _leave(then: Callable) -> void:
 	_menu.process_mode = Node.PROCESS_MODE_DISABLED
 	Sound.silence()
 	Sound.homecoming(false)
-	then.call()                                                     # the forest itself passes before the picture (passage.gd)
+	var t := create_tween()
+	t.tween_property(_dark, ^"color:a", 1.0, 0.8)
+	await t.finished
+	then.call()
 
 
 func _input(event: InputEvent) -> void:

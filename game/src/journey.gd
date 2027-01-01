@@ -89,9 +89,7 @@ func title() -> void: _change("res://scenes/title.tscn")
 
 
 var _loading := ""
-var _cover: CanvasLayer                  # passage.gd
-var _left: Node                          # the scene one comes from, while it is being covered
-var passes := false                      # a level is being entered through the passage: chapter.gd, enter()
+var _cover: CanvasLayer
 var _dots: Label
 var _bud: Sprite2D
 var _full: Array = [0.0]
@@ -99,13 +97,11 @@ var _full: Array = [0.0]
 
 ## Loads while the golden petal grows on the screen. If a chapter cannot be opened, it says so and says what to do.
 func _change(scene: String) -> void:
-	var still := get_tree().paused
 	get_tree().paused = false
 	if _loading != "": return
 	# the level one leaves went on living behind the curtain, and began its water and its music again right after they were sent away: it stops now (0.84)
-	_left = get_tree().current_scene
-	if _left != null and (still or not _left.can_process()): _left.process_mode = Node.PROCESS_MODE_DISABLED
-	elif _left != null and _left.get(&"traveller") != null: _left.set(&"busy", true); _left.get(&"traveller").set(&"held", true)          # it goes on until it is covered, but nothing can happen in it any more
+	var old := get_tree().current_scene
+	if old != null: old.process_mode = Node.PROCESS_MODE_DISABLED
 	Sound.silence()
 	Sound.shut = true
 	_loading = scene
@@ -135,9 +131,6 @@ func _process(delta: float) -> void:
 		return
 	var how := ResourceLoader.load_threaded_get_status(_loading, _full)
 	if _bud != null: _bud.scale = Vector2.ONE * (0.35 + 0.65 * float(_full[0])); _bud.rotation = 0.06 * sin(Time.get_ticks_msec() * 0.002)
-	if _cover != null and not _cover.call(&"covered"): return
-	if is_instance_valid(_left): _left.process_mode = Node.PROCESS_MODE_DISABLED          # out of sight: what was left stops
-	_left = null
 	if how == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
 	var scene := _loading
 	_loading = ""
@@ -149,17 +142,14 @@ func _process(delta: float) -> void:
 	place.free()
 	_tried = false
 	Sound.shut = false
-	passes = true
 	get_tree().change_scene_to_packed(ready)
 	var old := _cover
 	_cover = null
 	await get_tree().process_frame
 	await get_tree().process_frame
-	passes = false
-	var new := get_tree().current_scene
-	var page: Variant = new.get(&"page") if new != null else null
-	var night: Variant = page.get(&"dark") if page is Object else (new.get(&"_dark") if new != null else null)
-	old.call(&"go_on", night is ColorRect and (night as ColorRect).color.a > 0.8)          # a scene that opens out of the dark: then the dark only gives way
+	var t := create_tween()
+	t.tween_property(old.get_child(0), ^"modulate:a", 0.0, 0.5)
+	t.tween_callback(old.queue_free)
 
 
 var _fresh := false                      # things were just prepared: read them anew, not from memory
@@ -183,7 +173,6 @@ func _prepare() -> void:
 	_note.offset_bottom = -150.0
 	_note.add_theme_font_size_override(&"font_size", 32)
 	_note.add_theme_color_override(&"font_color", Color(0.94, 0.86, 0.68))
-	_cover.call(&"at_once")
 	_cover.get_child(0).add_child(_note)
 
 
@@ -213,10 +202,26 @@ func _prepared(path: String) -> bool:
 
 func _curtain() -> void:
 	if _cover != null: _cover.queue_free()
-	_cover = (load("res://src/passage.gd") as GDScript).new()
+	_cover = CanvasLayer.new()
+	_cover.layer = 90
 	add_child(_cover)
-	_bud = _cover.get(&"bud")
-	if get_tree().current_scene == null or _worker >= 0 or _fresh: _cover.call(&"at_once")
+	var all := Control.new()
+	all.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cover.add_child(all)
+	var dark := ColorRect.new()
+	dark.color = Color(0.012, 0.018, 0.016)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	all.add_child(dark)
+	_bud = null
+	var art := load("res://assets/environment/golden/petal_gold.webp") as Texture2D
+	if art != null:
+		var middle := Control.new()                        # stays in the middle, whatever happens to the window meanwhile
+		middle.set_anchors_preset(Control.PRESET_CENTER)
+		all.add_child(middle)
+		_bud = Sprite2D.new()
+		_bud.texture = art
+		_bud.scale = Vector2.ONE * 0.35
+		middle.add_child(_bud)
 
 
 func _sorry(what: String) -> void:
@@ -232,7 +237,6 @@ func _sorry(what: String) -> void:
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
 	l.add_theme_font_size_override(&"font_size", 34)
 	l.add_theme_color_override(&"font_color", Color(0.94, 0.86, 0.68))
-	_cover.call(&"at_once")
 	_cover.get_child(0).add_child(l)
 	failed = true
 

@@ -21,7 +21,7 @@ A player's review: the hints were too faint, and one could not see what can be u
 | What | How |
 |---|---|
 | to touch: stones, lamps, wheels, screens, flowers, the deer | quiet from afar, clear in reach, gone once it is done |
-| to push, to swing on, to bend: stones, vines, bamboos | the same, while she is near; gone while she holds it. A stone: "Hold [RT] and lean the stick to push or pull", on the glass "hold" over the hand (0.84) |
+| to push, to swing on, to bend: stones, vines, bamboos | the same, while she is near; gone while she holds it. A stone: "Hold [RT] and lean the stick to push or pull", on the glass "hold" over a button of its own, the stone with two arrows (0.88) |
 | places without a picture of their own: the old wall, the water's end | a little gold on the ground |
 
 **A checkpoint is turquoise (0.62), never gold.** The flower on the bent root was the same gold as the lamps, the flowers she gathers and the sun. Now no other light in the forest has its colour, asleep or awake. The first one of **Chapter 1** says "Checkpoint! If you fall, you come back to this flower", for 5 seconds; no other does, and no other chapter. Each one plays `checkpoint`: a deep stroke on a hollow trunk and one breath of a far flute, 1.3 seconds (0.64). In the pause menu: "Return to the last checkpoint". Colours: `SAFE_FLOWER` in chapter.gd, `crook()` in art/studio/chapter1.py. Sound: art/studio/checkpoint_sound.py.

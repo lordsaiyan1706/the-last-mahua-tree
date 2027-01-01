@@ -363,3 +363,12 @@ By the lead's three reference sheets and brief; the lead chose the cream dress a
 - The creak of the basket at a landing is gone with the basket.
 
 New test: `tests/girl.gd`. Next: the lead plays it. Open from the brief of 31 Dec: heavier water, the two brick levels painted anew, more story in the surroundings.
+
+## 0.88, 1 Jan 2027: a button to hold with, the petal, the bun
+The lead's points after playing 0.87 on a phone.
+- **Push and pull have a button of their own on the glass** (RT, a stone with two arrows). Until now X did both, touch and hold, and what can be touched came first: beside the lamp of the Lamp Road X always moved its lid, and it could not be rolled at all. On the keyboard E had the same fault: now L holds. RT on a gamepad was right already.
+- **The golden petal is back between levels**, as before 0.86. The trees that passed before the picture, the bars and the camera ride are out: the lead did not want them (`passage.gd` is gone). The storm that always comes, from the same version, stayed.
+- **Her bun is back**, with the red tie, on its spring; the braid is gone.
+- **Her picture has its smaller copies again** (mipmaps), which 0.87 had been imported without: smoother edges on a small screen.
+
+New test: `tests/thumbs.gd`, which plays with real touches beside the lamp; the earlier tests had pressed the action itself and so never met the fault. `tests/passage.gd` became `tests/petal.gd`. Next: the lead plays it.

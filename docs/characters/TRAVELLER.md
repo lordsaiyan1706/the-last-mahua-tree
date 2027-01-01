@@ -124,6 +124,6 @@ Movement is built in `game/src/puppet.gd`; how it works is in [TECHNICAL_ARCHITE
 Re-export after changing the drawings: `python3 art/studio/export_maiden.py`.
 
 ## 12. The cream dress (0.87)
-By the lead's three reference sheets, 1 Jan 2027: **cream dress with rust stitching, a red belt, a long braid, bare feet with a string of beads.** Her face, her red scarf and her staff stayed. The bun, the basket and the red dress are gone from the game; where this page speaks of them it tells how she was until 0.86.
+By the lead's three reference sheets, 1 Jan 2027: **cream dress with rust stitching, a red belt, bare feet with a string of beads.** Her face, her red scarf and her staff stayed. Her bun and its red tie stayed as well: 0.87 gave her the long braid of the sheets, and the lead wanted the bun back (0.88). The basket and the red dress are gone from the game; where this page speaks of them it tells how she was until 0.86.
 The app icon still shows the earlier girl: it is the lead's own picture. Painter: `maiden.py`, which takes the faces from `wanderer.py`. How the new body works: [MOVING.md](MOVING.md#her-body-087).
 The sprigs on the scarf come from the lead's sheets. They are ornament without a stated meaning **[REVIEW]**.

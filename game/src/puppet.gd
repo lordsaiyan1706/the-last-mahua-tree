@@ -3,7 +3,7 @@ extends Node2D
 ## The Traveller's body: draws her and moves her.
 ##
 ## She is not put together from stiff pieces any more (0.87). Each arm and each leg is one painted skin that bends at its joint, her back curves, her dress hangs from her waist and goes over
-## her knees, and the braid, the scarf and the ends of her belt are chains with a weight of their own (piece.gd, strand.gd). Under the open scarf the same cloth fills above her (_open_sail).
+## her knees, and the scarf and the ends of her belt are chains with a weight of their own (piece.gd, strand.gd). Under the open scarf the same cloth fills above her (_open_sail).
 ##
 ## Give it velocity, ground contact and an action every frame through [method advance].
 ## It never moves the character itself, so gameplay and animation can be tuned separately.
@@ -151,13 +151,12 @@ const LINKS := 12
 var _whip := 0.0                              # what a landing sends through it
 var _flutter := 0.0
 var _scarf_chain := Strand.new()
-var _braid_chain := Strand.new()
 var _belt: Array[Strand] = [Strand.new(), Strand.new()]
 var _belt_skins: Array[Piece] = []
 var _sash := Rect2()
 var _scarf: PackedVector2Array:
 	get: return _scarf_chain.pts
-var _ribbons := {}                            # scarf, braid: [[skin, half its height], ...]
+var _ribbons := {}                            # scarf: [[skin, half its height], ...]
 var _sail_skins: Array[Piece] = []             # the far side of the open cloth, seen from below; its near side
 var _unfurl := 0.0                            # 0: it trails. 1: it stands open above her
 var _fists: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]          # where her hands are: right, left. In the drawing
@@ -191,12 +190,6 @@ func _build(data: Dictionary) -> void:
 	_scarf_chain.weight = 520.0
 	_scarf_chain.drag = Vector2(3.4, 7.6)
 	_scarf_chain.body = 0.030
-	_braid_chain.n = 9
-	_braid_chain.link = float(_lines.braid) * UNIT / 8.0
-	_braid_chain.weight = 1500.0                                   # hair is heavier than cloth, holds its line, and the air takes it less
-	_braid_chain.drag = Vector2(2.6, 3.2)
-	_braid_chain.body = 0.10
-	_braid_chain.lead = 0.30
 	for b in _belt:
 		b.n = 5
 		b.link = 7.6
@@ -237,8 +230,8 @@ func _add(p: Dictionary, stowed := false) -> void:
 	var view: int = int(p.view)
 	var part := String(p.name)
 	if part == "scarf" and p.layer == "fill": _sash = Rect2(rect.position + rect.size * Vector2(0.72, 0.30), rect.size * Vector2(0.28, 0.40))          # the ends of her belt are of the same cloth
-	if part in ["scarf", "braid"]:
-		var skin := _skin("%s_%s" % [part, p.layer], 18 if part == "scarf" else 12, 2 if part == "scarf" else 1, rect, at, k)
+	if part == "scarf":
+		var skin := _skin("%s_%s" % [part, p.layer], 18, 2, rect, at, k)
 		skin.material = _rim_of(p.layer, skin)
 		_ribbons.get_or_add(part, []).append(skin)
 		return
@@ -271,7 +264,7 @@ func _add(p: Dictionary, stowed := false) -> void:
 			s.material = _round
 		else: s.material = _rim_of(p.layer, s)
 		_sprites.append({node = s, name = StringName(n), layer = p.layer, at = at + shift, scale = k, face = p.has("face"), stowed = stowed, view = 0, shade = -1.0,
-			of = 0 if part == "head" else (2 if part in ["skirt", "leg", "foot"] else 1),          # turns with her head, chest or hips
+			of = 0 if part in ["head", "bun"] else (2 if part in ["skirt", "leg", "foot"] else 1),          # turns with her head, chest or hips
 			limb = 0.0 if p.layer != "fill" or not (n.ends_with("_near") or n.ends_with("_far")) else (1.0 if n.ends_with("_far") else -1.0)})
 		# cream cloth takes more light than red did: it is held back, or a lamp would burn it out
 		if p.layer == "fill" and part in ["torso", "skirt"]: s.self_modulate = CLOTH
@@ -730,7 +723,7 @@ func _show_sides() -> void:
 	var h := _painted(_yaw[0].x)
 	var c := _painted(_yaw[1].x + _pose[TURN_C] * _side_c)
 	var p := _painted(_yaw[2].x + _pose[TURN_P] * _side_p)
-	var want := {&"head": _nearest(h, HEADS, _seen[&"head"]), &"torso": _nearest(c, BODIES, _seen[&"torso"]), &"wrap": _nearest(c, BODIES, _seen[&"wrap"]),
+	var want := {&"head": _nearest(h, HEADS, _seen[&"head"]), &"bun": _nearest(h, HEADS, _seen[&"bun"]), &"torso": _nearest(c, BODIES, _seen[&"torso"]), &"wrap": _nearest(c, BODIES, _seen[&"wrap"]),
 		&"skirt": _nearest(p, BODIES, _seen[&"skirt"]), &"foot_near": _nearest(_painted(_foot_yaw[0]), FEET, _seen[&"foot_near"]), &"foot_far": _nearest(_painted(_foot_yaw[1]), FEET, _seen[&"foot_far"])}
 	_bent[&"head"] = deg_to_rad(h - want[&"head"])
 	_bent[&"torso"] = deg_to_rad(c - want[&"torso"])
@@ -773,16 +766,16 @@ func _picture(s: Dictionary, view: int) -> Array:
 	return _views["%s/%s/%d/%s" % [s.name, s.layer, view, face]]
 
 
-const PARTS := {arm_r = [&"hand_near", &"arm_near"], arm_l = [&"hand_far", &"arm_far"], leg_r = [&"foot_near", &"leg_near"], leg_l = [&"foot_far", &"leg_far"], body = [&"torso"], skirt = [&"skirt"], neck = [&"neck"], wrap = [&"wrap"], head = [&"head"]}
+const PARTS := {arm_r = [&"hand_near", &"arm_near"], arm_l = [&"hand_far", &"arm_far"], leg_r = [&"foot_near", &"leg_near"], leg_l = [&"foot_far", &"leg_far"], body = [&"torso"], skirt = [&"skirt"], neck = [&"neck"], wrap = [&"wrap"], bun = [&"bun"], head = [&"head"]}
 const ORDERS := {
-	right = ["sail_far", "arm_l", "leg_l", "stow", "scarf", "leg_r", "body", "skirt", "belt", "neck", "braid", "wrap", "head", "sail", "staff", "arm_r"],
-	right_us = ["sail_far", "stow", "braid", "scarf", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "head", "sail", "staff", "arm_r"],
-	us = ["sail_far", "stow", "braid", "scarf", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "head", "sail", "arm_l", "staff", "arm_r"],
-	left_us = ["sail_far", "staff", "arm_r", "stow", "braid", "scarf", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "sail", "arm_l"],
-	left = ["sail_far", "staff", "arm_r", "leg_r", "stow", "scarf", "leg_l", "body", "skirt", "belt", "neck", "braid", "wrap", "head", "sail", "arm_l"],
-	right_away = ["sail_far", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "head", "stow", "scarf", "braid", "sail", "staff", "arm_r"],
-	away = ["sail_far", "staff", "arm_r", "arm_l", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "stow", "scarf", "braid", "sail"],
-	left_away = ["sail_far", "staff", "arm_r", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "stow", "scarf", "braid", "sail", "arm_l"]}
+	right = ["sail_far", "arm_l", "leg_l", "stow", "scarf", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "staff", "arm_r"],
+	right_us = ["sail_far", "stow", "scarf", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "staff", "arm_r"],
+	us = ["sail_far", "stow", "scarf", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l", "staff", "arm_r"],
+	left_us = ["sail_far", "staff", "arm_r", "stow", "scarf", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l"],
+	left = ["sail_far", "staff", "arm_r", "leg_r", "stow", "scarf", "leg_l", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l"],
+	right_away = ["sail_far", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "scarf", "sail", "staff", "arm_r"],
+	away = ["sail_far", "staff", "arm_r", "arm_l", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "scarf", "sail"],
+	left_away = ["sail_far", "staff", "arm_r", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "scarf", "sail", "arm_l"]}
 
 
 ## What lies over what, from this side.
@@ -807,7 +800,7 @@ func _arrange() -> void:
 	for k: String in _ribbons: row.append(_ribbons[k][0])
 	for g: String in ORDERS[o]:
 		match g:
-			"scarf", "braid": row.append(_ribbons[g][1])
+			"scarf": row.append(_ribbons[g][1])
 			"belt": row.append_array(_belt_skins)
 			"sail_far":
 				row.append(_sail_skins[0])
@@ -1442,6 +1435,10 @@ func _apply(delta: float) -> void:
 	var skull := throat + Vector2(10.0 * cc, _joints[&"head"].y - _joints[&"neck"].y).rotated(neck_turn) + Vector2(0.0, sink * 0.4 + nod * 74.0 * (1.0 - absf(ch)))
 	var tilt := neck_turn + nod * ch
 	at[&"head"] = _put(Vector2(AXIS + 4.0, _joints[&"head"].y), skull, tilt, _side_h)
+	# her bun on its spring: it nods after her as she runs, lands and turns. Where it sits is where it was tied
+	var tied: Vector2 = _joints[&"bun"] if _seen[&"bun"] == 0 else Vector2(AXIS - 150.0 * absf(ch), 392.0)
+	var on := 0.0 if _seen[&"bun"] == 0 else -196.0 * (absf(ch) - cos(deg_to_rad(float(_seen[&"bun"]))))
+	at[&"bun"] = (at[&"head"] as Transform2D) * Transform2D(0.0, Vector2(on, 0.0)) * _about(tied, _bun.x * (0.35 + 0.65 * absf(ch)))
 	# stowed: slung across her back, its head up over the far shoulder
 	var slung := lerpf(-0.30, -0.42 - 0.62 * float(_weights[&"glide"]), absf(cc))
 	var stow: Transform2D = trunk * flip_c * Transform2D(slung, Vector2(AXIS - 112.0 * absf(cc), 720.0) - GRIP.rotated(slung))
@@ -1461,8 +1458,7 @@ func _apply(delta: float) -> void:
 	var hang: Transform2D = trunk * flip_c
 	var nape := origin * hang * Vector2(AXIS - 48.0 * absf(cc), NAPE.y)
 	var ct := cos(deg_to_rad(_trail.x))                             # it leaves her neck where it still hangs, not where she has turned to
-	var knot := origin * (at[&"head"] as Transform2D) * Vector2(AXIS - 158.0 * absf(ch), 380.0 + 40.0 * (1.0 - absf(ch)))
-	_cloth(delta, global_transform * nape, Vector2(-ct, 0.12 + 1.0 - absf(ct)).normalized(), global_transform * knot, Vector2(-ch * 0.9, 0.42 + 0.6 * (1.0 - absf(ch))).normalized(), global_transform * (origin * seat * Vector2(AXIS - 62.0 * cp, 812.0)))
+	_cloth(delta, global_transform * nape, Vector2(-ct, 0.12 + 1.0 - absf(ct)).normalized(), global_transform * (origin * seat * Vector2(AXIS - 62.0 * cp, 812.0)))
 	_open_sail(delta, cc)
 
 
@@ -1628,13 +1624,12 @@ func reset_cloth() -> void:
 	_face_now()
 	var nape := global_position + Vector2(-12.0 * _facing, -142.0)
 	_scarf_chain.reset(nape, Vector2(-0.93 * _facing, 0.36))
-	_braid_chain.reset(nape + Vector2(-16.0 * _facing, -32.0), Vector2(-0.45 * _facing, 0.89))
 	for b in _belt: b.reset(global_position + Vector2(-10.0 * _facing, -112.0), Vector2.DOWN)
 	_unfurl = 0.0
 
 
-## The scarf, the braid and the ends of her belt: the same air, and each takes it in its own way.
-func _cloth(delta: float, nape: Vector2, away: Vector2, knot: Vector2, falls: Vector2, hip: Vector2) -> void:
+## The scarf and the ends of her belt: the same air, and each takes it in its own way.
+func _cloth(delta: float, nape: Vector2, away: Vector2, hip: Vector2) -> void:
 	if _scarf_chain.pts.size() != LINKS or _scarf_chain.pts[0].distance_to(nape) > 220.0: reset_cloth()        # teleported
 	var rush := minf(_last_velocity.length(), 560.0) * (1.0 - 0.45 * float(_weights[&"air"]))
 	var a_ := deg_to_rad(_trail.x)
@@ -1649,34 +1644,21 @@ func _cloth(delta: float, nape: Vector2, away: Vector2, knot: Vector2, falls: Ve
 	_whip = move_toward(_whip, 0.0, delta * 7.0)
 	var jolt := Vector2(0.0, 5200.0 * _whip)                          # her landing runs down it like a wave
 	_scarf_chain.weight = lerpf(1180.0, 620.0, smoothstep(90.0, 380.0, rush)) + 3400.0 * (1.0 - calm_)          # cloth falls as soon as nothing carries it
-	# in water nothing of her has weight: scarf and hair float over her back and follow her
+	# in water nothing of her has weight: her scarf floats over her back and follows her
 	var wet: float = _weights[&"swim"]
 	if wet > 0.0:
 		var flat := wet * clampf(absf(rotation) * 0.9, 0.0, 1.0)        # lying, her back is up
 		_scarf_chain.weight = lerpf(_scarf_chain.weight, -420.0, wet)
 		away = away.lerp(Vector2(-_side_c * 0.80, -0.60), flat).normalized()
-		falls = falls.lerp(Vector2(-_side_h * 0.80, -0.60), flat).normalized()
-	_braid_chain.weight = lerpf(1500.0, -380.0, wet)
 	_scarf_chain.step(delta, nape, away, func(u: float) -> Vector2:
 		return Vector2(-behind * (74.0 + 0.20 * rush + 46.0 * sin(_time * 1.3 - u * 3.0)) * gust, -52.0 * u * gust - 0.10 * rush * u + (46.0 + rush * 0.72 + 70.0 * breeze) * sin(_flutter - u * 5.2) + 0.30 * rush * sin(_flutter * 1.9 - u * 8.0) * u) * (0.1 + 1.5 * u * u) * calm_ + Vector2(lerpf(150.0, 560.0, carried) * _blown.x * (0.35 + u) * (0.82 + 0.18 * sin(_time * 3.1 - u * 2.0)), 420.0 * carried * (1.0 - 0.45 * u)) + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u), jolt)
-	_braid_chain.step(delta, knot, falls, func(u: float) -> Vector2:
-		return Vector2((210.0 * _blown.x + 26.0 * gust * -behind) * (0.25 + u) + 24.0 * sin(_flutter * 0.55 - u * 2.6) * u, (rush * 0.10 + 24.0 * absf(_blown.x)) * sin(_flutter * 0.7 - u * 3.0) * u), jolt * 1.3)
 	for i in 2:
 		_belt[i].step(delta, hip + Vector2(3.0 * i * _facing, 1.0), Vector2(-0.35 * _facing, 0.94), func(u: float) -> Vector2:
 			return Vector2(300.0 * _blown.x * (0.4 + u) - 20.0 * behind, (rush * 0.16 + 30.0 * absf(_blown.x)) * sin(_flutter * 1.3 - u * 4.0 + i * 1.9) * u), jolt * 0.8)
-	# her braid lies on her back: it does not go through her
-	if absf(cos(a_)) > 0.55 and absf(rotation) < 0.8:
-		for i in range(1, _braid_chain.n):
-			var p := _braid_chain.pts[i]
-			var into := (p.x - global_position.x) * _side_c + 15.0
-			if into > 0.0 and p.y > knot.y + 8.0: _braid_chain.shove(i, -into * 0.6 * _side_c)
 	var back := global_transform.affine_inverse()
 	_scarf_line = _scarf_chain.curve(16)
 	for i in _scarf_line.size(): _scarf_line[i] = back * _scarf_line[i]
-	var hair := _braid_chain.curve(10)
-	for i in hair.size(): hair[i] = back * hair[i]
 	_ribbon(_ribbons.scarf, _scarf_line, float(_lines.scarf), -_side_c, 0.34)
-	_ribbon(_ribbons.braid, hair, float(_lines.braid), -_side_h, 0.0)
 	for i in 2:
 		var line := _belt[i].curve(8)
 		var skin := _belt_skins[i]

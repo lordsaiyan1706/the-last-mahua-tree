@@ -490,7 +490,7 @@ func _toward_the_water() -> void:
 	let_go(traveller.position + Vector2(170, -330), 3)
 	await wait(2.0)
 	_save()
-	await depart()
+	await page.fade(1.0, 1.4)
 	Journey.go("stairs")
 
 

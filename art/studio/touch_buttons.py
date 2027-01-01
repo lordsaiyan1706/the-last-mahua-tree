@@ -1,5 +1,5 @@
 """The buttons on the glass (0.60): a dark ground with a brushed ring of gold, and a small painted picture of what her hands will do.
-Pictures of doing only: a leap, a staff, a rush, a light, a hand. They mean nothing else.    python3 art/studio/touch_buttons.py"""
+Pictures of doing only: a leap, a staff, a rush, a light, a hand, a stone to hold. They mean nothing else.    python3 art/studio/touch_buttons.py"""
 import os, math
 import numpy as np, skia
 from PIL import Image
@@ -69,6 +69,14 @@ def hand():
     a.fill(palm, GOLD); a.brush(spline([(130, 180), (150, 172), (170, 178)], False), [2, 6, 2], PALE, .7); a.brush(spline([(128, 198), (150, 206), (170, 196)], False), [2, 5, 2], DEEP, .6); save(a, "interact")
 
 
+def hold():
+    a = Art(N, N)                                                                          # a stone, and the two ways it goes
+    P = spline([(106, 190), (100, 146), (116, 108), (150, 98), (180, 112), (190, 150), (184, 190), (146, 196)]); a.fill(P, GOLD); a.brush(spline([(116, 128), (134, 110), (160, 110)], False), [2, 9, 2], PALE, .8); a.brush(spline([(122, 182), (152, 186), (178, 176)], False), [2, 8, 2], DEEP, .7); a.brush(spline([(134, 146), (150, 138), (164, 148)], False), [1, 4, 1], DEEP, .5)
+    for q in (-1, 1): stroke(a, spline([(C + q * 72, 120), (C + q * 96, 148), (C + q * 72, 176)], False), [5, 12, 5])
+    for x in (84, 114, 144, 174, 204): a.dot(x, 218, 4.0, PALE, .9)
+    save(a, "grip")
+
+
 def thumb():
     a = Art(N, N)                                                                          # the lead's diamond, as in the menus
     D = lambda k: np.array([(C, C - k), (C + k, C), (C, C + k), (C - k, C)]); a.fill(D(84), DARK, .55)
@@ -83,4 +91,4 @@ def pause():
 
 
 if __name__ == "__main__":
-    ground(); ring("ring", 7, [(-2.2, 1.0), (1.12, 3.95)]); leap(); staff(); rush(); light(); hand(); thumb(); pause()
+    ground(); ring("ring", 7, [(-2.2, 1.0), (1.12, 3.95)]); leap(); staff(); rush(); light(); hand(); hold(); thumb(); pause()
