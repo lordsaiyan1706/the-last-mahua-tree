@@ -20,7 +20,7 @@ Asked for by the lead, 1 Jan 2027: a forest that lives by itself, in which plant
 | `src/habits.gd` | **small lives**: a flower opens when it is calm, sooner if she stands still beside it; mushrooms let dust go when the ground shakes or a gust comes; a gust takes a few leaves from real crowns, they rock down and lie there until the next one |
 | `src/life.gd` | butterflies come down on real leaves, fold their wings, are carried by the leaf, and are off when she or the wind comes |
 
-**Order in a gust:** grass at once, ferns 0.12 s later, bushes 0.22 s, bamboo 0.28 s, crowns 0.4 to 0.5 s. Trunks never.
+**Order in a gust:** grass at once, ferns 0.12 s later, bushes 0.22 s, bamboo 0.28 s, crowns 0.4 to 0.5 s. Trunks never, except in a level that is `weighty` (0.82, Chapter 1): there they sway with their crowns.
 
 **Trunks:** lit on the side of the sun, turning into shadow on the other, dark at the foot. The roundness comes from a very soft copy of the trunk's own outline (its mipmaps), so the brushwork stays. Plants are dark where they leave the ground.
 

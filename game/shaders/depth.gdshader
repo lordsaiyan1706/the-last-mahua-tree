@@ -138,7 +138,11 @@ void fragment() {
 			trembles = vec2(wave(TIME * (0.33 + 0.057 * own.x) + group), 0.7 * wave(TIME * 0.43 + group * 1.55)) * more.z * pull.z * min(1.0, reach * 2.2);
 		}
 		float give = 0.0;
-		if (bend > 0.0) {                       // only what she can touch gives way to her
+		if (form.w > 1.5) {                     // what hangs: she brushes it aside, and it swings after her
+			vec3 stirred = texture(stir_map, vec2(world.x / stir_wide, 0.5)).rgb;
+			float level_ = (world.y - stirred.b + 110.0) / 170.0;
+			give = stirred.g * exp(-level_ * level_) * abs(own.z) * 1.5 * sign(own.z);
+		} else if (bend > 0.0) {                       // only what she can touch gives way to her
 			vec3 stirred = texture(stir_map, vec2(world.x / stir_wide, 0.5)).rgb;
 			float level_ = (world.y - stirred.b + 40.0) / 150.0;
 			give = mix(stirred.r, stirred.g, step(own.x, 4.0) * step(0.1, own.x)) * exp(-level_ * level_) * bend * (1.0 + 0.5 * unlike) * (own.z < 0.0 ? -1.0 : 1.0);
@@ -180,7 +184,7 @@ void fragment() {
 		else if (mass > 2.5) lit_edge = 0.80 * smoothstep(0.58, 0.08, UV.y);
 		else {
 			float soft_ = log2(0.085 / TEXTURE_PIXEL_SIZE.x);          // a very soft copy of its own outline: so light turns into shadow as it does on something round
-			turn_ = clamp((textureLod(TEXTURE, UV - vec2(0.075, 0.0), soft_).a - textureLod(TEXTURE, UV + vec2(0.075, 0.0), soft_).a) * 1.25, -1.0, 1.0) * sign(form.z + 0.001);
+			turn_ = clamp((textureLod(TEXTURE, at - vec2(0.075, 0.0), soft_).a - textureLod(TEXTURE, at + vec2(0.075, 0.0), soft_).a) * 1.25, -1.0, 1.0) * sign(form.z + 0.001);
 			lit_edge = pow(facing(turn_, SCREEN_UV.x), 1.4) * 1.25;
 		}
 		c.rgb *= mix(1.0, mix(mix(0.24, 1.12, clamp(lit_edge, 0.0, 1.0)), 1.0, back), wall_on);

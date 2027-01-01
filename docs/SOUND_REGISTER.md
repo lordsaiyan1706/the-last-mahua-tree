@@ -323,7 +323,9 @@ Written by `python3 art/studio/sound_audit.py`; do not edit by hand. Measured, n
 | rustle_0 | 0.24 | -17.4 | -1.7 | 5 | short | our own code (`art/studio/sound.py`) |  |
 | rustle_1 | 0.24 | -17.9 | -1.7 | 5 | short | our own code (`art/studio/sound.py`) |  |
 | rustle_2 | 0.24 | -16.3 | -0.9 | 5 | short | our own code (`art/studio/sound.py`) |  |
-| scarf_air | 9.90 | -22.2 | -7.2 | 193 | loop | ElevenLabs Sound Effects v3, paid plan: `A long light cotton scarf filling with air and fluttering softly while gliding, smooth steady airflow with gentle cloth ripples, close, warm, even from beginning to end, no flapping bangs, no whistling, no voices` |  |
+| scarf_air | 12.00 | -19.4 | -7.8 | - | loop | made in code, `art/studio/scarf_sound.py` (0.82) |  |
+| scarf_down | 0.62 | -25.8 | -9.3 | - | short | made in code, `art/studio/scarf_sound.py` (0.82) |  |
+| scarf_up | 1.50 | -19.4 | -4.0 | - | short | made in code, `art/studio/scarf_sound.py` (0.82) |  |
 | scarf_open | 1.70 | -12.9 | 2.6 | 35 | short | ElevenLabs Sound Effects v3, paid plan: `A long cotton scarf snaps open and fills with wind, one soft deep flap, then the cloth hums and flutters briefly, close, outdoors` | peak at the limit |
 | scops_0 | 0.60 | -17.7 | -3.7 | 9 | short | real recording, India: Indian scops-owl (CREDITS.md) |  |
 | scops_1 | 0.57 | -18.0 | -4.1 | 8 | short | real recording, India: Indian scops-owl (CREDITS.md) |  |

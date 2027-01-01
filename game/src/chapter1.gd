@@ -53,6 +53,7 @@ var _scarf: Dictionary
 
 func _ready() -> void:
 	key = "chapter1"
+	weighty = true
 	version = 2
 	middle = 11500.0
 	width = 30368.0

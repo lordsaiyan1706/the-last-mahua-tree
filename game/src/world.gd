@@ -65,6 +65,9 @@ const RECIPES := {
 	&"chapter6": [Color("7f9cc8"), Color("14203a"), 0.25, 0.80, 0.66]}
 const Habits := preload("res://src/habits.gd")
 const Flora := preload("res://src/flora.gd")
+const Yield := preload("res://src/yield.gd")
+var weighty := false                     # this level has the weight of 0.82: trees sway, boughs give, what hangs feels her pass (begun with Chapter 1)
+var gives: Yield
 const Life := preload("res://src/life.gd")
 const Light := preload("res://src/light.gd")
 var light := Light.new()                 # what shines falls on things
@@ -89,11 +92,12 @@ func open_world() -> void:
 		if child.has_meta(&"depth"): _layers.append(child)
 	for p in pools: _light_pool(p)
 	_make_shadows()
-	traveller.puppet.ground_height = ground_height
+	if weighty: gives = Yield.new(self)
+	traveller.puppet.ground_height = footing
 	traveller.puppet.reset_cloth()
 	traveller.puppet.footstep.connect(_step)
 	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
-	traveller.opened.connect(func() -> void: Sound.play(&"openair", 0.7))
+	traveller.opened.connect(func() -> void: Sound.play(&"scarf_up", 0.62, randf_range(0.97, 1.03)))
 	traveller.landed.connect(_touchdown)
 	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
 	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
@@ -113,7 +117,7 @@ func open_world() -> void:
 	add_child(habits)
 	move_child(habits, traveller.get_index())
 	habits.settle()
-	Flora.teach(self)
+	Flora.teach(self, weighty)
 	_map_the_land()
 	settle_camera()
 
@@ -172,6 +176,10 @@ func settle_camera() -> void:
 
 
 ## Height of whatever is under a point near her feet, by asking the physics world.
+## The same, for what is drawn: a bough that gives under her takes her feet and her shadow with it. The physics do not know of it.
+func footing(x: float) -> float: return ground_height(x) + (gives.at(x) if gives != null else 0.0)
+
+
 func ground_height(x: float) -> float:
 	var y := traveller.position.y
 	_ray.from = Vector2(x, y - 46.0)
@@ -290,6 +298,7 @@ func _touchdown(impact: float) -> void:
 		_dust.color = place.dust()
 		_dust.position = traveller.position
 		_dust.restart()
+	if gives != null: gives.land(impact); return
 	# what she lands on gives and springs back
 	for n in get_node(^"Path").get_children():
 		if not (n is Sprite2D) or not (n.name.begins_with("Bough") or n.name.begins_with("FallenLog") or n.name.begins_with("Bridge")): continue
@@ -448,7 +457,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 	_halo.position = traveller.between() + Vector2(0, -110)
 	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.17).lerp(Color((here.near as Color).lerp(Color("f4e6c6"), 0.45), 0.20), maxf(_own_air, 0.0))
 	# contact: one soft shadow for the body, a darker one under each foot
-	var ground := ground_height(x)
+	var ground := footing(x)
 	var up := clampf((ground - traveller.position.y) / 300.0, 0.0, 1.0)
 	var rise := ground_height(x + 20.0) - ground_height(x - 20.0)
 	var slope := atan2(rise, 40.0) if absf(rise) < 60.0 else 0.0
@@ -459,7 +468,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 	_shadow.scale = Vector2(74, 15) / 32.0 * (1.0 + up * 0.5)
 	for i in 2:
 		var f := traveller.puppet.foot_world[i]
-		var g := ground_height(f.x)
+		var g := footing(f.x)
 		_feet[i].position = Vector2(f.x - 2.0, g + 4.0)
 		_feet[i].rotation = slope
 		_feet[i].modulate.a = (0.0 if traveller.swimming else 0.75) * exp(-maxf(0.0, g - f.y) / 9.0)
@@ -502,13 +511,15 @@ func move_camera(delta: float) -> void:
 		_dip.x += _dip.y * step
 	camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.071), sin(Time.get_ticks_msec() * 0.093 + 1.0)) * _shake + Vector2(0.0, _dip.x)
 	var she := traveller.between()
-	traveller.puppet.apart(she - traveller.position)
+	if gives != null: gives.frame(delta)
+	traveller.puppet.apart(she - traveller.position + Vector2(0.0, gives.under_her if gives != null else 0.0))
 	_thump.z += delta
 	RenderingServer.global_shader_parameter_set(&"thump", _thump)
 	_kick_up(delta)
 	# what her body sounds like from moment to moment
-	Sound.bed(cloth, (0.55 if cloth == &"cloth" else 0.30 + 0.50 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
+	Sound.bed(cloth, (0.55 if cloth == &"cloth" else 0.20 + 0.42 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
 	# under the open scarf the air itself begins to sound: only an open fifth, which goes with every piece (0.72)
+	if _under_scarf > 0.35 and not traveller.gliding: Sound.play(&"scarf_down", 0.42, randf_range(0.96, 1.05))
 	_under_scarf = _under_scarf + delta if traveller.gliding else 0.0
 	Sound.bed(&"glide", 0.32 if _under_scarf > 0.55 and place.life > 0.35 and get("silent") != true else 0.0)
 	if traveller.climbing:
@@ -549,6 +560,7 @@ const COMING := {&"gap": [Vector2(74, 62), 0.955], &"wall": [Vector2(40, -58), 0
 ## Before she reaches a gap, a wall or something that means her harm, the picture leans a little that way and opens a little. It says nothing; one only sees in time.
 func _look_forward(delta: float) -> void:
 	traveller.puppet.breeze = clampf(place.breeze, 0.0, 1.0)
+	traveller.puppet.wind = (place.breeze + 0.22 * place.air.level * (1.0 - 0.9 * place.air.shelter)) * place.air.way if get(&"silent") != true else 0.0
 	var way := traveller.facing
 	var goes := absf(traveller.velocity.x) > 130.0 and signf(traveller.velocity.x) == way
 	var sees := focus == Vector2.INF and not traveller.held and not traveller.mounted and not traveller.swimming and not traveller.climbing and not calm_eye

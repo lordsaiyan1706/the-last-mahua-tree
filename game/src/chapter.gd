@@ -152,6 +152,15 @@ func _glimpse(from: float, to: float, bank := NAN) -> void:
 		if m is Sprite2D and (m.name.begins_with("bush") or m.name.begins_with("Bush")):
 			var x := ((m as Sprite2D).position.x - middle * depth) / (1.0 - depth)
 			if x > from - 900.0 and x < to + 900.0: (m as Sprite2D).hide()
+		elif m is Sprite2D and m.name.begins_with("trunk"):          # and one sees that it is a trunk that hides it: it stays darker than the mist
+			var x := ((m as Sprite2D).position.x - middle * depth) / (1.0 - depth)
+			var wood := (m as Sprite2D).material as ShaderMaterial
+			if x < from - 900.0 or x > to + 900.0 or wood == null: continue
+			wood = wood.duplicate() as ShaderMaterial
+			wood.set_shader_parameter(&"sink", 1.0)
+			(m as Sprite2D).position.y += 190.0          # its foot melts away below the feet of the Watcher
+			wood.set_shader_parameter(&"haze", minf(0.42, float(wood.get_shader_parameter(&"haze"))))
+			(m as Sprite2D).material = wood
 		elif m is ColorRect and m.name.begins_with("Mist"):
 			var a := ((m as ColorRect).offset_left - middle * depth) / (1.0 - depth)
 			var b := ((m as ColorRect).offset_right - middle * depth) / (1.0 - depth)

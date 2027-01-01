@@ -121,6 +121,19 @@ func between() -> Vector2:
 	return position + back * (1.0 - Engine.get_physics_interpolation_fraction())
 
 
+var _pose_of: Array = []                # how she moved in the last step of the physics, for the pictures between two of them
+
+## Her body moves once in every picture, not once in every step of the physics (60 a second): on a faster screen she would be the only thing that moves in steps (0.82).
+func _show(delta: float, v: Vector2, grounded: bool, way: float, wish: float, action := &"") -> void:
+	if get_process_delta_time() < 1.0 / 66.0 and action in [&"", &"glide", &"push", &"rest", &"swim"]: _pose_of = [v, grounded, way, wish, action]; return
+	_pose_of = []
+	puppet.advance(delta, v, grounded, way, wish, action)
+
+
+func _process(delta: float) -> void:
+	if not _pose_of.is_empty() and is_physics_processing(): puppet.advance(delta, _pose_of[0], _pose_of[1], _pose_of[2], _pose_of[3], _pose_of[4])
+
+
 func _physics_process(delta: float) -> void:
 	_was = position
 	var wish := lead if held else Input.get_axis(&"move_left", &"move_right")
@@ -202,7 +215,7 @@ func _rush(delta: float) -> void:
 	velocity = _dash_way * (1120.0 if not swimming else 900.0) + Vector2(carry, 0.0)
 	move_and_slide()
 	if _dash <= 0.0: velocity = _dash_way * run_speed * Vector2(1.0, 0.7) + Vector2(carry, 0.0)
-	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, facing, &"swim" if swimming else (&"ride" if mounted else &""))
+	_show(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, facing, &"swim" if swimming else (&"ride" if mounted else &""))
 
 
 ## Returns whether it touched her.
@@ -273,7 +286,7 @@ func _swim(delta: float, wish: float, up: float) -> void:
 			kicked.emit()
 	if wish != 0.0: facing = signf(wish)
 	move_and_slide()
-	puppet.advance(delta, velocity - drift, false, facing, wish, &"swim")
+	_show(delta, velocity - drift, false, facing, wish, &"swim")
 
 
 func _move(delta: float, wish: float, up: float) -> void:
@@ -375,7 +388,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 	# standing still, up turns her to the forest behind and down to us. It changes nothing but where she looks
 	_looks = _looks + delta if is_on_floor() and wish == 0.0 and absf(up) > 0.5 and not held and not resting else 0.0
 	puppet.glance = (-90.0 if up > 0.0 else 90.0) if _looks > 0.22 else NAN
-	puppet.advance(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
+	_show(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
 
 
 const HEAD_ROOM := 30.0                 # so far a corner over her head may be in the way and she still slips by it
@@ -441,7 +454,7 @@ func _swing(delta: float, wish: float) -> void:
 		rope.meet(position + MIDDLE + (arms - MIDDLE).rotated(_tilt.x) - _toward)
 		if hard > 160.0: Sound.play(&"land", clampf(hard / 1500.0, 0.1, 0.5), 1.2); _tilt.y += clampf(velocity.x * 0.003, -2.0, 2.0)
 	rope.show_it()
-	puppet.advance(delta, velocity, false, facing, wish, &"swing")
+	_show(delta, velocity, false, facing, wish, &"swing")
 	if _early > 0.0:
 		_early = 0.0
 		velocity = rope.speed() + Vector2(0, -LIFT)
@@ -484,7 +497,7 @@ func _bow(delta: float, wish: float) -> void:
 	var hit := _hang(delta, tip, bend.at(up - 0.028), clampf(-went.x * 0.00055, -0.5, 0.5) * up, load_, first, smoothstep(0.55, 1.0, up))
 	if hit != null and up > 0.9: bend.stop()
 	velocity = Vector2.ZERO
-	puppet.advance(delta, Vector2(0, -300.0) if up < 0.96 else went.limit_length(700.0), false, facing, 0.0, &"climb" if up < 0.96 else &"swing")
+	_show(delta, Vector2(0, -300.0) if up < 0.96 else went.limit_length(700.0), false, facing, 0.0, &"climb" if up < 0.96 else &"swing")
 	if _early > 0.0 and _bend_time > PULL_UP * 0.7 and _springing < 0.0:
 		_early = 0.0
 		_thrown = clampf(-bend.lean() * facing / (Bend.BOWED * 0.96), 0.0, 1.0)
@@ -596,7 +609,7 @@ func _ride(delta: float) -> void:
 	if is_on_floor() and not grounded and falling > 60.0:
 		_great = false
 		landed.emit(falling)
-	puppet.advance(delta, velocity, is_on_floor(), 1.0, 1.0, &"ride")
+	_show(delta, velocity, is_on_floor(), 1.0, 1.0, &"ride")
 
 
 func great_leap() -> void:
@@ -671,7 +684,7 @@ func _climb(delta: float, up: float, wish: float) -> void:
 	velocity.x = (beside - global_position.x) * 14.0
 	move_and_slide()
 	if is_on_floor() and up < 0.0: return _let_go(0.0, 0.0)
-	puppet.advance(delta, Vector2(0.0, velocity.y), false, facing, 0.0, &"climb")
+	_show(delta, Vector2(0.0, velocity.y), false, facing, 0.0, &"climb")
 
 
 func _let_go(hop: float, wish: float) -> void:

@@ -156,7 +156,7 @@ func _sits(one: Dictionary, s: Sprite2D, her: Vector2, t: float, delta: float) -
 		one.perch = p
 		one.sat = -1.0
 	var seat: Vector2 = world.habits.seat(p) + Vector2(0, -7)
-	var fled: bool = seat.distance_to(her + Vector2(0, 60)) < 165.0 or world.place.breeze > 0.45 or absf(seat.x - one.at.x) > 1400.0 or rain.is_valid() and rain.call() > 0.3
+	var fled: bool = seat.distance_to(her + Vector2(0, 60)) < 165.0 or one.sat < 0.0 and (one.at as Vector2).distance_to(her) < 120.0 or world.place.breeze > 0.45 or absf(seat.x - one.at.x) > 1400.0 or rain.is_valid() and rain.call() > 0.3
 	if fled or one.sat > one.get("stays", 6.0):
 		p.taken = false
 		one.perch = {}

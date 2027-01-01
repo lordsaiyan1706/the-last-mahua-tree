@@ -117,6 +117,12 @@ var _since_landing := 9.0
 var _brace := 0.0                             # 0..1: she sees the ground come, and gets her feet ready for it
 const FALL := 4390.0                          # how fast she gains speed, falling: px/s2 (traveller.gd)
 var breeze := 0.0                             # the wind of the place she is in, 0..1 (world.gd)
+var wind := 0.0                               # the same with its direction, and the light breeze between the gusts: -1 from the right .. 1 from the left
+var _blown := Vector2.ZERO                    # what the wind does to her body, on a spring
+var _loose := PackedVector2Array()            # head, neck, back and the free arm: each comes a little after the pose, and goes a little past it (0.82)
+var _is_loose := 0.0
+var _sail := Vector2.ZERO                     # the open scarf fills: a little too far, and back
+var _hangs := Vector2.ZERO                    # and she hangs under it like a weight on a thread: radians
 ## Something worth looking at, in the world. Her head follows it when it is before her. Vector2.INF: nothing.
 var interest := Vector2.INF
 var _gaze := 0.0
@@ -353,6 +359,8 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		_pose[SPINE] += 0.20 * out
 		_pose[HEAD] += 0.13 * out
 
+	_follow_through(delta, action)
+
 	# a strike lies over whatever her legs are doing
 	_strike_time += delta
 	var blow := smoothstep(0.0, 0.04, _strike_time) * (1.0 - smoothstep(0.24, 0.40, _strike_time))
@@ -375,13 +383,15 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	var legs_to := clampf(forward / 760.0, -0.85, 1.0) if action == &"swing" else 0.0
 	_legs = _spring(_legs, legs_to, 34.0, 4.4, delta)
 	# springs: heavy things settle, light things whip
-	_knees = _spring(_knees, 0.0, 230.0, 20.0, delta)                    # down, and up a little too far, and still
-	_lean = _spring(_lean, clampf(_accel * facing * 0.00013, -0.22, 0.24) if action != &"swing" else 0.0, 120.0 if action != &"swing" else 900.0, 18.0 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
-	var gust := 0.03 * sin(_time * 1.3)
-	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 190.0, 9.0, delta)
-	_basket = _spring(_basket, clampf(_accel * facing * 0.00005 + velocity.y * 0.00010, -0.11, 0.13), 150.0, 11.0, delta)
-	_sway = _spring(_sway, clampf(-forward * 0.085 - _accel * facing * 0.010, -52.0, 34.0) + sin(phase * TAU * 2.0) * 7.0 * _weights[&"move"], 130.0, 12.0, delta)
-	_lift = _spring(_lift, clampf(forward * 0.11 + maxf(0.0, velocity.y) * 0.085 - maxf(0.0, -velocity.y) * 0.03, -16.0, 74.0), 110.0, 13.0, delta)
+	_knees = _spring(_knees, 0.0, 205.0, 16.0, delta)                    # down, and up a little too far, and still
+	_lean = _spring(_lean, clampf(_accel * facing * 0.00016, -0.25, 0.27) if action != &"swing" else 0.0, 120.0 if action != &"swing" else 900.0, 12.5 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
+	_blown = _spring(_blown, clampf(wind, -1.2, 1.2), 26.0, 4.6, delta)
+	var push := _blown.x * facing                                         # above 0: the wind is at her back
+	var gust := 0.03 * sin(_time * 1.3) - 0.17 * push + 0.05 * absf(_blown.x) * sin(_time * 7.3)
+	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 165.0, 6.6, delta)
+	_basket = _spring(_basket, clampf(_accel * facing * 0.00006 + velocity.y * 0.00012, -0.13, 0.15) - 0.030 * push, 120.0, 7.0, delta)
+	_sway = _spring(_sway, clampf(-forward * 0.085 - _accel * facing * 0.010, -52.0, 34.0) + sin(phase * TAU * 2.0) * 7.0 * _weights[&"move"] + 30.0 * push + 7.0 * absf(_blown.x) * sin(_time * 5.1), 105.0, 8.4, delta)
+	_lift = _spring(_lift, clampf(forward * 0.11 + maxf(0.0, velocity.y) * 0.085 - maxf(0.0, -velocity.y) * 0.03, -16.0, 74.0) + 12.0 * absf(_blown.x), 95.0, 9.0, delta)
 
 	# in water her whole body turns the way she swims, about its middle
 	var turn := 0.0
@@ -390,6 +400,10 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		turn = clampf(turn, -2.5, 2.5) + 0.10 * facing
 	elif action == &"" and not grounded:                                    # in the air she lies into her way: forward as she rises, upright over the top, a little back as she comes down
 		turn = facing * clampf(forward / 430.0, 0.0, 1.35) * lerpf(-0.055, 0.15, smoothstep(330.0, -520.0, velocity.y))
+	elif action == &"glide":                                                # under the scarf: her feet come after her, and swing through when she turns or stops
+		turn = facing * 0.075 * clampf(forward / 470.0, -1.0, 1.2) + _hangs.x
+	_hangs = _spring(_hangs, clampf(-_accel * 0.00022 + 0.10 * _blown.x, -0.26, 0.26) + 0.030 * sin(_time * 1.55) if action == &"glide" else 0.0, 15.0, 2.0, delta)
+	_sail = _spring(_sail, 1.0 if action == &"glide" else 0.0, 150.0, 8.5, delta)
 	_flying = maxf(0.0, _flying - delta)
 	if action == &"swing": _roll = _hung.lie                               # exactly: her hands are where it says
 	elif _flying > 0.0:                                                     # let go: she turns on a little, and rights herself
@@ -519,6 +533,22 @@ func _reach_out(q: PackedFloat32Array, much: float) -> void:
 	var a := _arm_angles(Vector2(GRIP.x + 100.0, GRIP.y + 6.0 + q[DROP]), true, q[SPINE])
 	q[ARM_N] = lerpf(q[ARM_N], a.x, much)
 	q[FORE_N] = lerpf(q[FORE_N], a.y, much)
+
+
+## Nothing of her arrives all at once: her back first, then her neck and her head, and her free arm last of all. Each overshoots a little and comes back.
+## Where a hand has to be somewhere (a vine, a stone, a root, the deer) the pose is exact.
+const LOOSE := [[SPINE, 36.0, 0.72], [NECK, 30.0, 0.66], [HEAD, 25.0, 0.60], [ARM_F, 24.0, 0.52], [FORE_F, 20.0, 0.48]]
+func _follow_through(delta: float, action: StringName) -> void:
+	_is_loose = move_toward(_is_loose, 1.0 if action == &"" or action == &"glide" else 0.0, delta * (4.0 if action == &"" else 14.0))
+	var fresh := _loose.is_empty()
+	if fresh: _loose.resize(LOOSE.size())
+	for i in LOOSE.size():
+		var k: Array = LOOSE[i]
+		var goal := _pose[k[0]]
+		if fresh or _is_loose <= 0.0: _loose[i] = Vector2(goal, 0.0); continue
+		_loose[i] = _spring(_loose[i], goal, k[1] * k[1], 2.0 * k[2] * k[1], delta)
+		_loose[i].x = clampf(_loose[i].x, goal - 0.7, goal + 0.7)
+		_pose[k[0]] = lerpf(goal, _loose[i].x, _is_loose)
 
 
 func _spring(s: Vector2, target: float, stiffness: float, damping: float, delta: float) -> Vector2:
@@ -1220,7 +1250,7 @@ func _apply(delta: float) -> void:
 	var drop := q[DROP] + clampf(_knees.x, -40.0, 170.0) + maxf(0.0, maxf(gn, gf)) * 0.7
 	# the pose, as it is from the side
 	var hips := Transform2D(0.0, Vector2(q[SHIFT], drop))
-	var bow := q[SPINE] + _lean.x
+	var bow := q[SPINE] + _lean.x - 0.050 * _blown.x * _facing * (1.0 - float(_weights[&"swing"]) - float(_weights[&"climb"]))          # she leans against the wind
 	var m := {}
 	var chest: float = 1.0 + (0.010 + 0.010 * _feel[&"tired"]) * sin(_time * (1.9 + 2.5 * _feel[&"tired"])) * (1.0 - _weights[&"move"] * 0.6)
 	var swell := Transform2D(0.0, Vector2(1.0, chest), 0.0, Vector2(0.0, _joints[&"spine"].y * (1.0 - chest)))
@@ -1385,6 +1415,8 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 	var thrown := sin(a_) * deg_to_rad(_trail.y) * 95.0               # carried round her by its own weight: it sweeps through before it streams the other way
 	var calm_ := lerpf(0.30, 1.0, smoothstep(0.0, 0.7, absf(cos(a_))))
 	var behind := cos(a_) + 0.45 * sin(a_) * sin(_time * 0.8)         # from the front it hangs at her back and drifts to one side and the other
+	var carried := clampf(absf(_blown.x) * 1.15, 0.0, 1.0) * (1.0 - smoothstep(60.0, 330.0, rush))          # standing in the wind it goes where the wind goes, not where her back is
+	behind *= 1.0 - carried
 	_flutter += delta * (2.3 + rush * 0.022 + 5.0 * breeze)          # faster air, quicker ripples
 	# the air is never even: it lets go, and takes hold again
 	var gust := (0.62 + 0.38 * sin(_time * 0.83) * sin(_time * 0.37 + 1.1) + 0.24 * sin(_time * 2.3)) * (1.0 + 1.6 * breeze)
@@ -1396,7 +1428,7 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 	var weight := 520.0 + 3400.0 * (1.0 - calm_)
 	for i in LINKS:
 		var u := float(i) / (LINKS - 1)
-		airs.append(Vector2(-behind * (128.0 + 60.0 * sin(_time * 1.7 - u * 3.0)) * gust, -84.0 * u * gust + (74.0 + rush * 0.86 + 70.0 * breeze) * sin(_flutter - u * 5.6) + 0.35 * rush * sin(_flutter * 1.9 - u * 9.0) * u) * (0.1 + 1.5 * u * u) * calm_ + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u))
+		airs.append(Vector2(-behind * (128.0 + 60.0 * sin(_time * 1.7 - u * 3.0)) * gust, -84.0 * u * gust + (74.0 + rush * 0.86 + 70.0 * breeze) * sin(_flutter - u * 5.6) + 0.35 * rush * sin(_flutter * 1.9 - u * 9.0) * u) * (0.1 + 1.5 * u * u) * calm_ + Vector2(lerpf(150.0, 560.0, carried) * _blown.x * (0.35 + u) * (0.82 + 0.18 * sin(_time * 3.1 - u * 2.0)), 420.0 * carried * (1.0 - 0.45 * u)) + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u))
 		drags.append(lerpf(2.3, 4.6, u))                               # heavy at her neck, light at the ends: they come later, and go further
 	for k in steps:
 		var a := from.lerp(anchor, float(k + 1) / steps)
@@ -1438,7 +1470,8 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 		for i in points.size():
 			var u := float(i) / (points.size() - 1)
 			var t := PI * u
-			var arch := from_hand.lerp(to_hand, u) + Vector2(-cos(t) * 150.0 * sin(t) - cos(t) * 90.0, -sin(t) * (430.0 + 14.0 * sin(_time * 9.0 + u * 5.0)))
+			var arch := from_hand.lerp(to_hand, u) + Vector2(-cos(t) * 150.0 * sin(t) - cos(t) * 90.0, -sin(t) * (430.0 * lerpf(0.55, 1.0, clampf(_sail.x, 0.0, 1.5)) * (1.0 + 0.05 * sin(_time * 2.3)) + 14.0 * sin(_time * 9.0 + u * 5.0)) - 22.0 * sin(2.0 * t) * sin(_time * 3.1))
+			arch.x += sin(t) * (46.0 * _blown.x * _facing - 150.0 * _hangs.x * _facing)
 			arch.x *= cos(deg_to_rad(_yaw[1].x))
 			points[i] = points[i].lerp(arch, smoothstep(0.0, 1.0, open))
 	for i in 7:

@@ -133,6 +133,16 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.82, 1 Jan 2027: weight (Chapter 1 first)
+Asked for by the lead with a film of Ori: everything should have weight and answer. Taken from it is how things behave, not how they look or sound.
+- **What she stands on gives** (`src/yield.gd`): boughs and the fallen log sink, lean to her side, rock and come to rest; birds, a song, a stone go with them, and so does she. Only the pictures move: no leap has changed.
+- **Trunks sway**, slowly, with their crowns. All plants go further in a gust; what hangs is brushed aside by her (`WEIGHTY`, `TRUNK` in `flora.gd`). Only where `weighty` is set: Chapter 1 for now.
+- **She (every level):** her back, neck, head and free arm come after the pose and go a little past it (`LOOSE` in `puppet.gd`); wind has a direction for her scarf, skirt, hair, basket and back; the open scarf fills with a small bounce and she hangs under it like a pendulum.
+- **She moves in every picture.** Her body was worked out 60 times a second; on a phone that shows 80 to 120 pictures she stood still in up to every other one.
+- **The sound of the scarf is new** (`art/studio/scarf_sound.py`, made in code, no recording): `scarf_up`, `scarf_air`, `scarf_down`. The old loop was nearly all hiss (centre 7,350 Hz); the new one is warm air with a breath of D and A (centre about 520 Hz).
+- Tried and taken back: a slower build-up of her speed. It cost her run-up, and the automatic player missed the chasm.
+- The Watcher far off: trunks that pass before it are seen as trunks.
+
 ## 0.81, 1 Jan 2027: no line through wide trees
 - The lit side of a trunk switched from right to left in one step where the sun stands on the screen, which cut wide trees in two with an upright line. It now passes over gradually (`facing` in `depth.gdshader`).
 

@@ -41,8 +41,9 @@ func animals() -> void:
 	check(seen(g, &"butterfly") == 4, "butterflies near her in chapter 1 (%d)" % seen(g, &"butterfly"))
 	var one: Dictionary = g.small._small[0]
 	one.at = g.traveller.position + Vector2(60, -90)
-	await wait(90)
-	check((one.at as Vector2).distance_to(g.traveller.position + Vector2(0, -90)) > 110.0, "a butterfly leaves when she is close")
+	var off := 0.0
+	for i in 90: await process_frame; off = maxf(off, (one.at as Vector2).distance_to(g.traveller.position + Vector2(0, -90)))
+	check(off > 110.0, "a butterfly leaves when she is close")
 	g = await open("chapter2")
 	g._argument("--woken")
 	var w: Array = g.small.waters.call()

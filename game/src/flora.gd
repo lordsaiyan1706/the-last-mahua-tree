@@ -52,13 +52,20 @@ static func _kind(of: Dictionary, n: String) -> Variant:
 
 
 ## Everything under this node that wears the paint of the forest.
-static func teach(node: Node) -> int:
+## How much further each goes where a level has the weight of 0.82 (world.gd: weighty). A vine she climbs must stay in her hands.
+const WEIGHTY := {"tuft": 1.45, "ground": 1.6, "field": 1.4, "reed": 1.3, "fern": 1.9, "leafy": 2.2, "bush": 2.0, "sapling": 1.5, "seedling": 1.6, "mushrooms": 1.8, "canopy": 2.5, "crown": 2.1, "mahua_": 2.8, "bough": 1.9, "twigs": 1.8,
+	"hang": 1.6, "strands": 1.7, "roots": 1.7, "platform": 1.7, "fallen_log": 1.5}
+const TRUNK := Vector4(1.35, 0.25, 46.0, 0.02)          # a trunk sways from its roots, slowly, and with its crown (canopy: the same lateness)
+const OLD_TRUNK := 1.9                                   # wider than this by its scale it is a giant: it gives less
+
+
+static func teach(node: Node, weighty := false) -> int:
 	var count := 0
-	for s: Node in node.find_children("*", "Sprite2D", true, false): count += int(_teach(s as Sprite2D))
+	for s: Node in node.find_children("*", "Sprite2D", true, false): count += int(_teach(s as Sprite2D, weighty))
 	return count
 
 
-static func _teach(s: Sprite2D) -> bool:
+static func _teach(s: Sprite2D, weighty := false) -> bool:
 	var m := s.material as ShaderMaterial
 	if m == null or m.shader == null or s.texture == null or not m.shader.resource_path.ends_with("depth.gdshader"): return false
 	var n := s.texture.resource_path.get_file()
@@ -73,24 +80,26 @@ static func _teach(s: Sprite2D) -> bool:
 	if heavy > 0.0: s.set_instance_shader_parameter(&"mass", heavy)
 	var h: Variant = _kind(HANGS, n)
 	var round_: Variant = _kind(ROUND, n)
+	var more_: float = (_kind(WEIGHTY, n) if _kind(WEIGHTY, n) != null else 1.0) if weighty else 1.0
 	if h != null and not upside:
 		var long := maxf(60.0, s.texture.get_height() * absf(s.scale.y) * (1.0 - h[5]))
 		var swing := clampf(sqrt(1500.0 / (long * 0.8)), 1.1, 4.5)
-		s.set_instance_shader_parameter(&"own", Vector4(swing, h[1], h[0] * long / big * flip, h[5]))
+		s.set_instance_shader_parameter(&"own", Vector4(swing, h[1], h[0] * long / big * flip * more_, h[5]))
 		s.set_instance_shader_parameter(&"more", Vector4(0.10, h[2], h[3] / big, off))
-		s.set_instance_shader_parameter(&"form", Vector4(0.30, h[4], 0.0, 1.0))
+		s.set_instance_shader_parameter(&"form", Vector4(0.30, h[4], 0.0, 2.0 if weighty and far == 0.0 and not n.begins_with("vine") else 1.0))
 		return true
 	var k: Variant = _kind(KINDS, n)
 	if k != null:
 		var hangs := float(m.get_shader_parameter(&"anchor") if m.get_shader_parameter(&"anchor") != null else 1.0) < 0.5
-		s.set_instance_shader_parameter(&"own", Vector4(k[0], k[1], k[2] / big * flip, k[3]))
+		s.set_instance_shader_parameter(&"own", Vector4(k[0], k[1], k[2] / big * flip * more_, k[3]))
 		s.set_instance_shader_parameter(&"more", Vector4(k[4] + far, k[5], 0.0 if plain else k[6] / big, off))
 		s.set_instance_shader_parameter(&"form", Vector4(0.0 if far > 0.0 or plain else k[7], 0.0, 0.0, 1.0 if hangs else 0.0))
 		return true
 	if round_ != null and round_ > 0.0:
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS          # its softened copies are what makes it round
-		s.set_instance_shader_parameter(&"own", Vector4(0.0, 1.0, 0.0, 0.0))
-		s.set_instance_shader_parameter(&"more", Vector4(0.0, 0.0, 0.0, off))
+		var sways := weighty and not plain and n.begins_with("trunk")
+		s.set_instance_shader_parameter(&"own", Vector4(TRUNK.x, TRUNK.y, TRUNK.z * clampf(OLD_TRUNK / maxf(big, 0.4), 0.7, 1.3) / big * flip, TRUNK.w) if sways else Vector4(0.0, 1.0, 0.0, 0.0))
+		s.set_instance_shader_parameter(&"more", Vector4(0.44 + far, 0.22, 0.0, off) if sways else Vector4(0.0, 0.0, 0.0, off))
 		s.set_instance_shader_parameter(&"form", Vector4(0.0, 0.0, round_ * flip, 0.0))
 		return true
 	return false
