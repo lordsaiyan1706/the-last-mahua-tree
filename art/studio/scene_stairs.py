@@ -72,7 +72,7 @@ for x, y in ((1600, 470), (9020, 140), (11700, -220)): put("feather", Y, x, y, .
 O = node("Foes", "Node2D")
 for x, reach in ((6620, 70), (9960, 90)): node("Foe", "Node2D", O, position=f"Vector2({x}, {ground(x) + 4:.0f})", script=S.script("foe"), metadata__kind='"husk"', metadata__reach=float(reach))
 node("Hints", "Node2D")
-S.folk([(150, 700), (3560, 3900), (5560, 6900), (12700, 13900)], ["tortoise", "stag", "pots", "langur"], ["kingfisher"], (0, 2, 1), 11, every=1500, avoid=(480, 720, 3740, 5860, 6260, 13560))
+S.folk([(150, 700), (3560, 3900), (5560, 6900), (12700, 13900)], ["tortoise", "stag", "langur"], ["kingfisher"], (0, 2, 1), 11, every=1500, avoid=(480, 720, 3740, 5860, 6260, 13560))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(200, {ground(200):.0f})")
 Q = node("Waters", "Node2D")
 for i, (a, b, f) in enumerate(POOLS): node(f"Pool{i + 1}", "Node2D", Q, position=f"Vector2({a}, {f + 8})", script=S.script("water"), size=f"Vector2({b - a}, 20)", life=.95, mirror=.5, murk=.0008)

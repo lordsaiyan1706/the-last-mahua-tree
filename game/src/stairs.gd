@@ -285,13 +285,13 @@ func _process(delta: float) -> void:
 	if _pool.is_empty(): _pool = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1300.0); _fall = Sound.thing(&"air_falls", Vector2.ZERO, 0.0, 1700.0)
 	var nearest := at
 	if everywhere: for i in POOLS.size(): if absf(_middle(i) - traveller.position.x) < absf(_middle(nearest) - traveller.position.x): nearest = i
-	place.along(_pool, POOLS[nearest][0], POOLS[nearest][1], _level[nearest], 0.0 if traveller.head_under else 0.80)
+	place.along(_pool, POOLS[nearest][0], POOLS[nearest][1], _level[nearest], 0.0 if traveller.head_under else 0.36)          # 0.80 until 0.83: it drowned everything
 	var pours := 0
 	for i in POOLS.size(): if _pour[i] > _pour[pours]: pours = i
 	if everywhere: pours = nearest
 	_fall.at = Vector2(float(POOLS[pours][0]) + 70.0, float(POOLS[pours][3]))
-	_fall.loud = _pour[pours] * (0.40 if everywhere else 0.75)
-	Sound.bed(&"under", 0.75 if traveller.head_under else 0.0)
+	_fall.loud = _pour[pours] * (0.20 if everywhere else 0.36)
+	Sound.bed(&"under", 0.50 if traveller.head_under else 0.0)
 	if not busy and not get_tree().paused: _waited += delta
 	finish_frame(delta)
 
@@ -331,7 +331,7 @@ func _call(i: int) -> void:
 	at = i
 	_waited = 0.0
 	Sound.play(&"rolling", 0.45, 0.9)
-	Sound.play(&"flood", 0.32, 1.1)
+	Sound.play(&"flood", 0.18, 1.1)
 	shake(3.0, 1.2)
 	if _shown: return _save()
 	# the first time she sees both ends of it
@@ -353,7 +353,7 @@ func _let_it_go() -> void:
 	await wait(2.6)                                                # she waits, and so does the water
 	place.hush(1.0, 4.0)
 	everywhere = true
-	Sound.play(&"flood", 0.85, 0.8, 0, 2)
+	Sound.play(&"flood", 0.50, 0.8, 0, 2)
 	Sound.play(&"returns", 0.75)
 	shake(10.0, 5.0)
 	bloom.flow = 1.0

@@ -53,15 +53,15 @@ static func _kind(of: Dictionary, n: String) -> Variant:
 
 ## Everything under this node that wears the paint of the forest.
 ## How much further each goes where a level has the weight of 0.82 (world.gd: weighty). A vine she climbs must stay in her hands.
-const WEIGHTY := {"tuft": 1.45, "ground": 1.6, "field": 1.4, "reed": 1.3, "fern": 1.9, "leafy": 2.2, "bush": 2.0, "sapling": 1.5, "seedling": 1.6, "mushrooms": 1.8, "canopy": 2.5, "crown": 2.1, "mahua_": 2.8, "bough": 1.9, "twigs": 1.8,
+const WEIGHTY := {"tuft": 1.75, "ground": 1.8, "field": 1.6, "reed": 1.45, "fern": 2.2, "leafy": 2.6, "bush": 2.5, "sapling": 1.8, "seedling": 1.8, "clump": 1.5, "canes": 1.4, "tree": 2.0, "bent": 1.8, "dry": 1.5, "lens": 1.3, "mushrooms": 1.8, "canopy": 3.0, "crown": 2.6, "mahua_": 2.8, "bough": 1.9, "twigs": 1.8,
 	"hang": 1.6, "strands": 1.7, "roots": 1.7, "platform": 1.7, "fallen_log": 1.5}
-const TRUNK := Vector4(1.35, 0.25, 46.0, 0.02)          # a trunk sways from its roots, slowly, and with its crown (canopy: the same lateness)
+const TRUNK := Vector4(1.35, 0.25, 58.0, 0.02)          # a trunk sways from its roots, slowly, and with its crown (canopy: the same lateness)
 const OLD_TRUNK := 1.9                                   # wider than this by its scale it is a giant: it gives less
 
 
 static func teach(node: Node, weighty := false) -> int:
 	var count := 0
-	for s: Node in node.find_children("*", "Sprite2D", true, false): count += int(_teach(s as Sprite2D, weighty))
+	for s: Node in node.find_children("*", "Sprite2D", true, false): count += int(_teach(s as Sprite2D, weighty and not (node.has_method(&"untouched") and node.call(&"untouched", s.global_position.x))))
 	return count
 
 

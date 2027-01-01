@@ -53,6 +53,7 @@ func _go() -> void:
 	var older: bool = five.light_index == 9 and five.broken and five.door_open and absf(five.traveller.position.x - 22590.0) < 60.0 and absf(five.get_node(^"Cube").position.x - 21640.0) < 30.0
 	j.write("chapter5", {version = 1, light = 5, wisdom = ["memory"], tended = true, door = false, cube = 15650.0})
 	j.go("chapter5")
+	while j._loading != "": await process_frame          # the level left behind stands still now, so pictures go by faster than loading
 	for i in 90: await process_frame
 	five = current_scene
 	older = older and five.light_index == 5 and not five.broken and absf(five.get_node(^"Cube").position.x - 20770.0) < 30.0
@@ -60,6 +61,7 @@ func _go() -> void:
 	five.light_index = 10
 	five.call(&"_save")
 	j.go("chapter5")
+	while j._loading != "": await process_frame          # the level left behind stands still now, so pictures go by faster than loading
 	for i in 90: await process_frame
 	five = current_scene
 	older = older and five.shown and not five.finished and five._kept > 0.99 and (five.get_node(^"Corner/Well").material as ShaderMaterial).get_shader_parameter(&"grown") > 0.99

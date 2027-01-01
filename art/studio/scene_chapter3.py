@@ -93,7 +93,7 @@ for x0, x1, y0, y1, push, beat in ((6020, 7580, -60, 900, 250.0, 5.2),):
     a = node("Gust", "Area2D", U, position=f"Vector2({(x0 + x1) / 2}, {(y0 + y1) / 2})", script=S.script("gust"), metadata__push=push, metadata__beat=beat); node("Shape", "CollisionShape2D", a, shape=S.box(x1 - x0, y1 - y0)); S.rect("Threads", a, (x0 - x1) / 2, (y0 - y1) / 2, x1 - x0, y1 - y0, mat("stream", speed=520.0, cloud=CLOUD))
 H = node("Hints", "Node2D")
 for x, t, r in ((1500, "bend", 130), (2520, "swing", 130), (5900, "glide", 130), (1330, "double", 80)): node("Hint", "Marker2D", H, position=f"Vector2({x}, {ground(x):.0f})", metadata__text=f'&"{t}"', metadata__reach=float(r))
-S.folk([(150, 1700), (1800, 2560), (4300, 9300), (20600, 26000)], ["porcupine", "peacock", "slab_1", "fawn", "langur", "stag"], ["parrot", "owl"], (2, 1, 0), 21)
+S.folk([(150, 1700), (1800, 2560), (4300, 9300), (20600, 26000)], ["porcupine", "peacock", "fawn", "langur", "slab_1", "stag"], ["parrot", "owl"], (2, 1, 0), 21)
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(260, {ground(260):.0f})")
 
 near = mat("depth", wind=3.0, anchor=0.0, tint="Color(0.09, 0.15, 0.085, 1)", opacity=.72)

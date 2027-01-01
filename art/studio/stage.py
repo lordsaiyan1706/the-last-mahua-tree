@@ -31,6 +31,7 @@ class Stage:
         if key not in self.seen: self.seen[key] = 1; to.append(text)
 
     def tex(self, name, folder=None):
+        if self.bare and name in ("trunk_a", "trunk_b", "trunk_c"): name += "_plain"
         self.once("t_" + name, f'[ext_resource type="Texture2D" path="res://assets/environment/{folder or self.where[name]}/{name}.webp" id="{name}"]', self.ext); return f'ExtResource("{name}")'
 
     def script(self, name): self.once("g_" + name, f'[ext_resource type="Script" path="res://src/{name}.gd" id="g_{name}"]', self.ext); return f'ExtResource("g_{name}")'
@@ -65,15 +66,19 @@ class Stage:
         """Nothing to stand on here: what grows in such a place comes from far below the picture, its roots are not to be seen (0.80)."""
         y = [self.ground(x + q) for q in (-170, 0, 170)]; return any(v is None or v >= 1290 for v in y)
 
+    bare = False                                          # every trunk of this level without drawings
+    untouched = staticmethod(lambda x: False)            # where a level stays as it was (the stretch of Baghdev)
+
     def composed(self, piece, plane, x, material):
         """What becomes of a piece in its plane: (piece or None, material)."""
         chance = (int(abs(x)) * 2654435761 + sum(map(ord, piece)) * 97) % 4294967296 / 4294967296
         for a, much in self.ROOM.get(plane, ()):
             if piece.startswith(a) and chance > much: return None, None
         if piece.startswith("trunk_") and piece[6] in "defghi" and "_" not in piece[7:]: piece += "_plain"                # the newer six carry no figures (trees.py)
-        if plane == "Path" and piece in ("trunk_a", "trunk_b", "trunk_c") and chance > .34: piece += "_plain"
+        kept = self.untouched(x)
+        if piece in ("trunk_a", "trunk_b", "trunk_c") and not (kept and (plane != "Path" or chance <= .34)): piece += "_plain"                # no drawn deer, birds and fish on the bark any more (0.84): they hung there as ghosts and meant nothing
         if plane != "Near" and not (plane == "Path" and piece.startswith("clump_")): return piece, material
-        if piece.startswith("trunk_"): piece = piece[:7] + ("" if chance < .16 and piece[6] in "abc" else "_plain")
+        if piece.startswith("trunk_"): piece = piece[:7] + ("" if kept and chance < .16 and piece[6] in "abc" else "_plain")
         q = next((q for a, q in self.QUIET if piece.startswith(a)), 0)
         if piece[-2] == "_": q = .20 if piece.startswith("trunk_") else q
         if plane == "Path": q = .62
@@ -130,7 +135,8 @@ class Stage:
         # where something dangerous stands: nothing big is put before or behind it (0.69)
         foes = [tuple(map(float, re.search(r"^position = Vector2\((-?[\d.]+), (-?[\d.]+)\)", n, re.M).groups())) + ('"stalk"' in n,) for n in self.nodes if 'parent="Foes"' in n and '"moth"' not in n and '"pike"' not in n]
         first = len(self.nodes); G = self.node("Folk", "Node2D"); d = self.mat("depth"); k = g.randrange(len(big)); heights = lambda x, r: [self.ground(x + q * r) for q in (-1, -.5, 0, .5, 1)]; flat = lambda x, r: 999 if None in heights(x, r) else max(heights(x, r)) - min(heights(x, r))
-        def free(x, r): return all(abs(a - x) > r or abs(b - self.ground(x)) > 330 for a, b in taken)
+        def free(x, r): return self.ground(x) != 1300 and self.ground(x - r) is not None and all(          # 1300: the bottom of a chasm, where nobody can stand
+            abs(a - x) > r or abs(b - self.ground(x)) > 330 for a, b in taken)
         def stand(p, x, y, s, flip, **m):
             v = self.book[p]; w = v["size"][0] / 3; self.node(p.capitalize(), "Sprite2D", G, position=f"Vector2({x:.0f}, {y:.0f})", scale=f"Vector2({-s if flip else s:.3f}, {s:.3f})", texture=self.tex(p), hframes=3, frame=g.randrange(2), centered="false", offset=f"Vector2({-w / 2:.0f}, {-v['foot']})", material=d, script=self.script("gentle"), **m)
         for a, b in ranges:

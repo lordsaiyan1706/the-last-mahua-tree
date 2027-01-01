@@ -121,6 +121,9 @@ var wind := 0.0                               # the same with its direction, and
 var _blown := Vector2.ZERO                    # what the wind does to her body, on a spring
 var _loose := PackedVector2Array()            # head, neck, back and the free arm: each comes a little after the pose, and goes a little past it (0.82)
 var _is_loose := 0.0
+var heave := {}                               # she has hold of a stone: how far her hands are on it, and where in the action she is (traveller.gd)
+var _heaved := {}                             # the last of it, while her hands come away
+var empty := 0.0                              # seconds left of looking at an empty hand
 var _sail := Vector2.ZERO                     # the open scarf fills: a little too far, and back
 var _hangs := Vector2.ZERO                    # and she hangs under it like a weight on a thread: radians
 ## Something worth looking at, in the world. Her head follows it when it is before her. Vector2.INF: nothing.
@@ -317,6 +320,10 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	if action == &"interact": _interact_time += delta
 	elif _weights[&"interact"] < 0.02: _interact_time = 0.0
 
+	if not heave.is_empty(): _heaved = heave
+	elif not _heaved.is_empty():
+		_heaved.on = move_toward(float(_heaved.on), 0.0, delta * 5.0)
+		if _weights[&"push"] < 0.02: _heaved = {}
 	_pose.fill(0.0)
 	for k: StringName in _weights:
 		var w: float = _weights[k] / total
@@ -329,7 +336,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"skid": q = _skid()
 			&"climb": q = _climb()
 			&"swing": q = _swing()
-			&"push": q = _push(speed)
+			&"push": q = _push(speed) if _heaved.is_empty() else _haul()
 			&"glide": q = _glide(velocity)
 			&"swim": q = _swim(velocity)
 			&"ride": q = _ride(velocity)
@@ -359,6 +366,15 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 		_pose[SPINE] += 0.20 * out
 		_pose[HEAD] += 0.13 * out
 
+	if empty > 0.0:                                                     # nothing there: her hand comes up open, she looks into it, and lets it fall
+		empty -= delta
+		var t := 0.85 - empty
+		var e := smoothstep(0.0, 0.20, t) * (1.0 - smoothstep(0.55, 0.85, t)) * (1.0 - float(_weights[&"air"]))
+		_pose[ARM_F] = lerpf(_pose[ARM_F], -0.42, e)
+		_pose[FORE_F] = lerpf(_pose[FORE_F], -1.30 - 0.16 * sin(t * 9.0), e)
+		_pose[HEAD] += 0.17 * e
+		_pose[NECK] += 0.05 * e
+		_pose[SPINE] += 0.03 * e
 	_follow_through(delta, action)
 
 	# a strike lies over whatever her legs are doing
@@ -384,7 +400,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_legs = _spring(_legs, legs_to, 34.0, 4.4, delta)
 	# springs: heavy things settle, light things whip
 	_knees = _spring(_knees, 0.0, 205.0, 16.0, delta)                    # down, and up a little too far, and still
-	_lean = _spring(_lean, clampf(_accel * facing * 0.00016, -0.25, 0.27) if action != &"swing" else 0.0, 120.0 if action != &"swing" else 900.0, 12.5 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
+	_lean = _spring(_lean, clampf(_accel * facing * 0.00016, -0.25, 0.27) if action != &"swing" and heave.is_empty() else 0.0, 120.0 if action != &"swing" else 900.0, 12.5 if action != &"swing" else 60.0, delta)          # hanging, the swing itself tilts her
 	_blown = _spring(_blown, clampf(wind, -1.2, 1.2), 26.0, 4.6, delta)
 	var push := _blown.x * facing                                         # above 0: the wind is at her back
 	var gust := 0.03 * sin(_time * 1.3) - 0.17 * push + 0.05 * absf(_blown.x) * sin(_time * 7.3)
@@ -995,6 +1011,48 @@ func _push(speed: float) -> PackedFloat32Array:
 	return q
 
 
+## Hold of a stone (0.84, after the lead's sheet). Push: she draws back and sets her feet, her weight goes forward and low through straight arms, and comes up again over her feet.
+## Pull: she takes its edge, sits back into it with her heels in the ground and her head thrown back, and takes a step to be over her feet again. Her hands never leave it.
+func _haul() -> PackedFloat32Array:
+	var h := _heaved
+	var q := _idle()
+	var on: float = h.on
+	var b: float = h.brace
+	var d: float = h.drive
+	var pull: float = 1.0 if h.way < 0.0 else 0.0
+	var shiver := (4.0 * sin(_time * 41.0) if h.stuck else 1.4 * sin(_time * 33.0)) * d
+	var spine := lerpf(0.46 - 0.22 * b + 0.40 * d, 0.12 + 0.24 * b - 0.50 * d, pull)
+	var sit := lerpf(74.0 + 34.0 * b + 78.0 * d, 62.0 + 40.0 * b + 122.0 * d, pull)
+	var back := lerpf(-104.0 - 40.0 * b + 22.0 * d, -30.0 + 30.0 * b - 62.0 * d, pull)
+	q[DROP] = lerpf(q[DROP], sit, on)
+	q[SHIFT] = lerpf(q[SHIFT], back + shiver, on)
+	q[SPINE] = lerpf(q[SPINE], spine, on)
+	q[NECK] = lerpf(-0.05 * on, -0.16 * d, pull)
+	q[HEAD] = lerpf(q[HEAD], lerpf(-0.26 + 0.30 * d, 0.02 - 0.20 * d, pull), on)
+	# her feet: one step for each action, and what stands stays where it stands
+	var way := 74.0 / UNIT
+	var p := fposmod(float(h.gone) * UNIT * 6.0 / 74.0, 1.0)
+	var near := _foot(fposmod(p + 0.10, 1.0), 0.74, 0.74 * way, 30.0, -0.10, 0.5 * (1.0 - pull))
+	var far := _foot(fposmod(p + 0.60, 1.0), 0.74, 0.74 * way, 30.0, -0.10, 0.5 * (1.0 - pull))
+	var middle := lerpf(-176.0, 56.0, pull)
+	var wide := lerpf(66.0, 52.0, pull)                    # never side by side: one leg holds, the other drives
+	q[FOOT_NX] = lerpf(q[FOOT_NX], near.x + middle - wide, on)
+	q[FOOT_NY] = lerpf(q[FOOT_NY], near.y, on)
+	q[FOOT_NA] = lerpf(0.0, near.z - 0.22 * pull * d, on)
+	q[FOOT_FX] = lerpf(q[FOOT_FX], far.x + middle + wide, on)
+	q[FOOT_FY] = lerpf(q[FOOT_FY], far.y, on)
+	q[FOOT_FA] = lerpf(0.0, far.z - 0.22 * pull * d, on)
+	var at := Vector2(FOOT.x + (h.hand as Vector2).x / UNIT - q[SHIFT] + 10.0 * pull, FOOT.y - (h.hand as Vector2).y / UNIT - q[DROP])
+	var n := _arm_angles(at + Vector2(0.0, 26.0), true, q[SPINE])
+	var f := _arm_angles(at + Vector2(4.0, -34.0), false, q[SPINE])
+	q[ARM_N] = lerpf(q[ARM_N], n.x, on)
+	q[FORE_N] = lerpf(q[FORE_N], n.y, on)
+	q[ARM_F] = lerpf(q[ARM_F], f.x, on)
+	q[FORE_F] = lerpf(q[FORE_F], f.y, on)
+	q[CARRY] = 1.0
+	return q
+
+
 const CORNER_FRONT := Vector2(176.0, 356.0)   # where her fists hold the open scarf: x from the body line, y in the drawing
 const CORNER_BACK := Vector2(-150.0, 340.0)
 
@@ -1488,7 +1546,7 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:
 	var want := &"neutral"
 	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
-	elif action == &"push": want = &"effort"
+	elif action == &"push": want = &"effort" if heave.is_empty() or float(heave.drive) > 0.15 or float(heave.brace) > 0.6 else &"determined"
 	elif action == &"swing": want = &"joyful" if speed > 520.0 else (&"effort" if float(_hung.load) > 1.9 else &"curious")
 	elif action == &"interact": want = &"sad" if feeling == &"tired" else (&"worried" if feeling == &"afraid" else &"curious")
 	elif not grounded: want = &"worried" if velocity.y > 620.0 or feeling == &"afraid" else (&"joyful" if velocity.y < -500.0 or feeling == &"joyful" else &"curious")

@@ -1192,9 +1192,7 @@
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
   "plan": "Starter (paid)",
-  "files": [
-   "checkpoint"
-  ],
+  "files": [],
   "recordings": {
    "checkpoint_wood.mp3": "l7ADuVHJambE7CnWBpPa"
   }
@@ -1203,9 +1201,7 @@
   "model": "eleven_text_to_sound_v3",
   "date": "2026-12-31",
   "plan": "Starter (paid)",
-  "files": [
-   "checkpoint"
-  ],
+  "files": [],
   "recordings": {
    "checkpoint_flute.mp3": "J8E3iJC1SFZw9MdpqRbQ"
   }
@@ -1849,5 +1845,97 @@
   "recordings": {
    "el_tree_remembers.mp3": "6VDobQTAkYAsWX6S7QBy"
   }
+ },
+ "Warm, tender cinematic folk music inspired by Central Indian village life, D minor pentatonic opening into warm D major, 84 BPM. The same falling melody as the reference (A, F, D) is sung by a breathy bamboo flute and answered by a small bowed folk fiddle, over soft hand drums played with the fingers, a plucked wooden folk lute, and wide warm string chords underneath. Like an evening when everyone is home: gentle, swaying, joyful and a little wistful, growing slowly from one flute to the full ensemble, then settling. Close natural recording, never loud. No guitar, no sitar, no bells, no synthesizer, no voices.": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "prologue",
+   "dance"
+  ],
+  "recordings": {
+   "village.mp3": "lIOOqj6c0Rp75ckRpaui"
+  }
+ },
+ "Intense cinematic orchestral chase music with Central Indian folk drums, D minor, 138 BPM, driving from the first second. Deep mandar and frame drums in a relentless galloping six-eight pulse, low cellos and basses in short urgent ostinato, rising violins, swelling dark horns, and a strained low bamboo flute that cries the same falling notes A, F, D as the reference above it. The rhythm builds in layers: first drums and cellos, then violas, then brass and full strings, with one short breathless drop near the middle before it returns stronger. Tense, earthy, desperate, epic. No guitar, no synthesizer, no electronic drums, no voices, no final ending.": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "chase"
+  ],
+  "recordings": {
+   "chase_b.mp3": "95g8oHrjmksSO4PZikuw"
+  }
+ },
+ "Short mysterious discovery music, as if an ancient lost rune begins to glow. D minor, almost no tempo. A very low bowed string note and a deep soft drum wake first, then hushed string harmonics shimmer upward, a deep bamboo flute plays the same three falling notes A, F, D slowly with long stone-hall echo, and warm low strings open into one wide luminous chord that fades for a long time. Awe, secrecy, reward. No bells, no chimes, no guitar, no synthesizer, no voices.": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "rune"
+  ],
+  "recordings": {
+   "rune.mp3": "qP2lRBctnOkSQt4ARnYL"
+  }
+ },
+ "One soft low bamboo flute phrase of three slow falling notes, played very far away across a quiet valley at dawn, breathy, gentle natural echo, warm, fading, no other instruments": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "checkpoint"
+  ],
+  "recordings": {
+   "w84_check.mp3": "ZO8h14oX7pLnA5ctqO7M"
+  }
+ },
+ "Indian grey langur monkeys startled and fleeing through treetops: two short coughing alarm barks, then branches whip and leaves crash as they leap away into the distance, three separate takes with silence between, forest, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "langur_flee_0",
+   "langur_flee_1",
+   "langur_flee_2"
+  ],
+  "recordings": {}
+ },
+ "Distant wildlife of a central Indian forest, far away with natural echo: a barking deer calls twice, silence, a sambar deer honks once, silence, a troop of langurs whoops deep hooting calls, silence between every call, no insects, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "farbark_0",
+   "farbark_1",
+   "farhonk_0",
+   "farhonk_1",
+   "farwhoop_0",
+   "farwhoop_1"
+  ],
+  "recordings": {}
+ },
+ "Distant night animals of an Indian forest, far away over hills with echo: a pack of golden jackals howls and yips for a few seconds, long silence, one Indian grey hornbill cackles, silence, one low deep growling groan of a sloth bear, no insects, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "farhowl_0",
+   "farhowl_1"
+  ],
+  "recordings": {}
+ },
+ "A heavy mossy stone block dragged over earth in four separate short heaves, each about one and a half seconds: low grinding scrape, grit and small pebbles crumbling, a dull settle at the end, silence between each, close, outdoors": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-01",
+  "plan": "Creator (paid)",
+  "files": [
+   "heave_0",
+   "heave_1",
+   "heave_2",
+   "heave_3"
+  ],
+  "recordings": {}
  }
 }

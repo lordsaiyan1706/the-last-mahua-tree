@@ -133,6 +133,20 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.84, 1 Jan 2027: hold of a stone, air with a body, and a forest that runs from her
+The lead's list of 17 points and the brief "Master cinematic overhaul".
+- **Push and pull:** hold RT (E; X button on the phone) and lean. One whole action for each: she braces, her hands plant, she drives, the stone goes, it settles. Pulling she leans back and drags. Dust, chips, a heave you hear and feel. Walking against a stone still pushes it. `_hold_on` in `traveller.gd`, `_haul` in `puppet.gd`, `_heave` in `world.gd`
+- **Landing:** if only her toes meet an edge she draws herself onto it (`_toes`). Gaps that are meant to be too wide stay so (`sheer`).
+- **Always walking:** half a stick or a small lean of the thumb is now enough to run; keys are let go when the window loses them.
+- **Reaching for nothing:** she looks at her empty hand, and what can be used near her shows its golden edge for a moment (`gold.point`).
+- **Sound:** a level that is left falls silent at once (`Sound.shut`; the water of the Water Stairs went on in the menu because the old level kept running behind the curtain). Water Stairs at half its loudness. New music for the village and the memories (they share it), for the chase, and for what is found in the secret places. The checkpoint is softer, with a flute far away, and says "Game saved". Animals call from deep in the forest (`WILD` in `living.gd`).
+- **The Night Garden** ends with "When you cannot see the way, lights will guide you", and lights go ahead of her: the Lamp Road comes next.
+- **Air in every level** (`src/veil.gd`): mist lies in three layers between the rows of trees, goes with the wind, parts where she runs (`veil.gdshader`); light falls between the trunks as this forest lets it through (`through_trees.gdshader`); gusts carry leaves through the picture.
+- **Weight in every level** (`weighty`), and further than before. Not where Baghdev is (`untouched` in `chapter4.gd`): his stretch is node for node as it was.
+- **Animals** (`src/gentle.gd`): who comes quietly may stand near them, who runs sends them away. Langurs leap into the leaves, deer go in among the trees, birds and owls fly, a porcupine scuttles off, a peacock rattles its fan, a tortoise draws itself in. They are back when she has been gone for a while. Fewer painted slabs and pots, and no drawn deer, birds and fish on the trunks.
+- **Leaves no longer end in a straight cut** (`art/studio/soft_edges.py`).
+- Not measured on a phone: the mist and the light cost something. If it stutters: Settings, graphics, Low leaves them out.
+
 ## 0.83, 1 Jan 2027: quiet words, and a wall that needs the scarf
 - **Prompts** are small and plain again, say what they do, and fade. On the phone the button itself is lit, with a small word over it. They no longer tremble, jump or change before one's eyes. docs/HINTS.md
 - **Chapter 1, the first wall:** only the scarf and a rising wind lead over it, so nobody walks past the stone any more. docs/CHAPTER_1.md

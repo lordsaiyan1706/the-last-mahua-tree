@@ -28,6 +28,7 @@ def backdrop(x):
     return sum(ys) / len(ys) if ys else 1000
 
 
+Stage.bare = True
 S = Stage(["golden", "chapter1", "old_house", "front"], ground, 21); R, mat, put, node = S.R, S.mat, S.put, S.node
 fallers = []
 flip = lambda: R.random() < .5
@@ -191,7 +192,7 @@ for x, y in ((11930, 830), (12420, 770)):
 for x, k, s, way in ((9720, "a", .74, 1), (9960, "c", .66, -1), (11030, "b", .78, 1), (11480, "a", .70, 1), (13070, "c", .62, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
     put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, crest=.35, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); fallers.append(S.nodes.pop())
-S.folk([(500, 9400), (9500, 12000), (17300, 20900)], ["langur", "slab_0", "tortoise", "peacock", "stag", "slab_1", "fawn"], ["parrot", "finch"], (1, 2, 2, 0), 7, avoid=(2620, 17925, 5650, 5850, 6060, 6530, 6850, 7100))
+S.folk([(500, 9400), (9500, 12000), (17300, 20900)], ["langur", "slab_0", "peacock", "stag", "fawn"], ["parrot", "finch"], (1, 2, 2, 0), 7, avoid=(2620, 17925, 5650, 5850, 6060, 6530, 6850, 7100))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(300, {ground(300):.0f})")
 
 # ------------------------------------------------------------------ in front of her

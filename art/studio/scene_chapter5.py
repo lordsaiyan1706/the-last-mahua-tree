@@ -22,6 +22,7 @@ def land_(x, gap=None):
 
 
 way = lambda c: next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WAY, WAY[1:]) if a <= c <= e), 320)
+Stage.bare = True
 S = Stage(["golden", "chapter1", "chapter5"], ground, 23); S.where.update({k: "chapter5" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
 S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "scarf_asleep", "scarf_awake", "platform_0", "platform_1", "platform_2", "vine_0", "vine_1")}); S.book.update({k: v for k, v in ONE.items() if k in S.where and S.where[k] == "chapter1"})
 for k in ("mural_worn", "mural_tree", "mural_deer", "mural_birds", "mural_people"): S.where[k] = "village"
@@ -97,7 +98,7 @@ for x, reach in ((4500, 100), (7750, 90), (16850, 80)): node("Foe", "Node2D", Y,
 S.nodes[:] = [n.replace("groups_ = foe\n", "") for n in S.nodes]
 node("Hints", "Node2D")
 node("Waters", "Node2D"); node("Tank", "Node2D", "Waters", position="Vector2(5058, 730)", script=S.script("water"), size="Vector2(946, 480)", life=.9, mirror=.4, murk=.0009)
-S.folk([(150, 2200), (2700, 9000), (10500, 23000)], ["pots", "peacock", "slab_0", "langur", "slab_2", "tortoise", "pots", "stag", "slab_1"], ["parrot", "kingfisher", "finch"], (1, 0, 2), 35, avoid=(1420, 1750, 2080, 18000, 18330, 18660, 20310, 20640, 20970))
+S.folk([(150, 2200), (2700, 9000), (10500, 23000)], ["pots", "peacock", "langur", "slab_2", "tortoise", "stag"], ["parrot", "kingfisher", "finch"], (1, 0, 2), 35, avoid=(1420, 1750, 2080, 18000, 18330, 18660, 20310, 20640, 20970))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(240, {ground(240):.0f})")
 # what she can stand behind
 K = node("Cover", "Node2D")

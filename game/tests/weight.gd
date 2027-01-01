@@ -73,7 +73,17 @@ func _go() -> void:
 	for n: String in ["scarf_up", "scarf_air", "scarf_down"]: check(ResourceLoader.exists("res://assets/sound/%s.ogg" % n), n + " is there")
 	# where nothing of this may be
 	g = await open("chapter4")
-	check(not g.weighty and g.gives == null, "the other levels are as they were")
+	var calm := 0
+	var moves := 0
+	for s: Node in g.get_node(^"Path").get_children():
+		if not s is Sprite2D or s.texture == null or not s.texture.resource_path.get_file().begins_with("trunk"): continue
+		var o: Variant = s.get_instance_shader_parameter(&"own")
+		if o is Vector4 and absf(o.z) > 5.0:
+			if g.untouched(s.global_position.x): calm = -999
+			else: moves += 1
+		elif g.untouched(s.global_position.x): calm += 1
+	check(g.weighty and moves > 5, "the other levels have it too (0.84): %d trunks in Chapter 4" % moves)
+	check(calm >= 4, "but not where Baghdev is: %d stand still" % calm)
 	g.silent = true
 	for i in 30: await process_frame
 	check(g.traveller.puppet.wind == 0.0, "near Baghdev no wind touches her")

@@ -99,7 +99,7 @@ const HEARD := {
 	&"lotus": [&"opens", 0.9, 0.5], &"memory": [&"far_answer", 0.55, 0.3], &"sing": [&"forest_wakes", 0.5, 0.3],
 	&"hit": [&"hit", 0.85], &"knock": [&"parried", 0.7, 0.5], &"bloom": [&"bloom", 0.85], &"free": [&"released", 0.8],
 	&"splash": [&"splash", 0.75, 0.2], &"surface": [&"surface", 0.6], &"stroke": [&"stroke", 0.7], &"rush": [&"rush", 0.6], &"boing": [&"spring", 0.8],
-	&"stone_drag": [&"stone_drags", 0.7], &"gate_sink": [&"stone_drags", 0.75, 0.3], &"land": [&"stone_falls", 0.9, 0.35, 0.7], &"land_stone": [&"stone_falls", 0.9, 0.5, 0.75],
+	&"stone_drag": [&"stone_drags", 0.7], &"heave": [&"stone_drags", 0.85, 0.3], &"gate_sink": [&"stone_drags", 0.75, 0.3], &"land": [&"stone_falls", 0.9, 0.35, 0.7], &"land_stone": [&"stone_falls", 0.9, 0.5, 0.75],
 	&"crack": [&"breaks", 0.75, 0.3], &"roots_grow": [&"roots", 0.55, 0.25], &"fall": [&"tree_falls", 0.8], &"flood": [&"flood", 0.85, 0.3],
 	&"near_thunder": [&"near_thunder", 0.55], &"far_thunder": [&"far_thunder", 0.55, 0.3], &"gust": [&"gust", 0.6, 0.35],
 	&"remember_in": [&"goes_back", 0.8], &"remember_out": [&"comes_back", 0.8],

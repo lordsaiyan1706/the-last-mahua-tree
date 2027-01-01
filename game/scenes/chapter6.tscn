@@ -42,7 +42,6 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter6/inner_1.webp" id="inner_1"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter6/inner_0.webp" id="inner_0"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/root_arch.webp" id="root_arch"]
-[ext_resource type="Texture2D" path="res://assets/environment/golden/trunk_c.webp" id="trunk_c"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/trunk_b_plain.webp" id="trunk_b_plain"]
 [ext_resource type="Shader" path="res://shaders/mahua_light.gdshader" id="s_mahua_light"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/mahua_crown.webp" id="mahua_crown"]
@@ -96,14 +95,12 @@
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/flower.webp" id="flower"]
 [ext_resource type="Texture2D" path="res://assets/environment/chapter1/feather.webp" id="feather"]
 [ext_resource type="Script" path="res://src/water.gd" id="g_water"]
-[ext_resource type="Texture2D" path="res://assets/environment/gond/slab_0.webp" id="slab_0"]
-[ext_resource type="Texture2D" path="res://assets/environment/gond/finch.webp" id="finch"]
-[ext_resource type="Script" path="res://src/gentle.gd" id="g_gentle"]
-[ext_resource type="Texture2D" path="res://assets/environment/gond/fawn.webp" id="fawn"]
-[ext_resource type="Texture2D" path="res://assets/environment/gond/leafy_2.webp" id="leafy_2"]
-[ext_resource type="Texture2D" path="res://assets/environment/gond/pots.webp" id="pots"]
 [ext_resource type="Texture2D" path="res://assets/environment/gond/langur.webp" id="langur"]
+[ext_resource type="Script" path="res://src/gentle.gd" id="g_gentle"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/slab_0.webp" id="slab_0"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/owl.webp" id="owl"]
 [ext_resource type="Texture2D" path="res://assets/environment/gond/leafy_1.webp" id="leafy_1"]
+[ext_resource type="Texture2D" path="res://assets/environment/gond/fawn.webp" id="fawn"]
 [ext_resource type="PackedScene" path="res://scenes/traveller.tscn" id="p_traveller"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/petal.webp" id="petal"]
 [ext_resource type="Texture2D" path="res://assets/environment/golden/leaf.webp" id="leaf"]
@@ -1789,10 +1786,10 @@ centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m81")
 
-[node name="trunk_c" type="Sprite2D" parent="Path"]
+[node name="trunk_c_plain" type="Sprite2D" parent="Path"]
 position = Vector2(900, 938)
 scale = Vector2(-0.900, 0.900)
-texture = ExtResource("trunk_c")
+texture = ExtResource("trunk_c_plain")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m81")
@@ -1805,10 +1802,10 @@ centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m81")
 
-[node name="trunk_c2" type="Sprite2D" parent="Path"]
+[node name="trunk_c_plain2" type="Sprite2D" parent="Path"]
 position = Vector2(2500, 924)
 scale = Vector2(-1.150, 1.150)
-texture = ExtResource("trunk_c")
+texture = ExtResource("trunk_c_plain")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m81")
@@ -3231,28 +3228,47 @@ offset = Vector2(-75, 0)
 
 [node name="Folk" type="Node2D" parent="."]
 
+[node name="Langur" type="Sprite2D" parent="Folk"]
+position = Vector2(630, 916)
+scale = Vector2(-0.660, 0.660)
+texture = ExtResource("langur")
+hframes = 3
+frame = 1
+centered = false
+offset = Vector2(-100, -232)
+material = SubResource("m87")
+script = ExtResource("g_gentle")
+
 [node name="slab_0" type="Sprite2D" parent="Folk"]
-position = Vector2(720, 921)
+position = Vector2(1953, 906)
 scale = Vector2(0.740, 0.740)
 texture = ExtResource("slab_0")
 centered = false
 offset = Vector2(-280, -372)
 material = SubResource("m87")
 
-[node name="Finch" type="Sprite2D" parent="Folk"]
-position = Vector2(615, 718)
+[node name="Owl" type="Sprite2D" parent="Folk"]
+position = Vector2(2073, 703)
 scale = Vector2(-0.620, 0.620)
-texture = ExtResource("finch")
+texture = ExtResource("owl")
 hframes = 3
 frame = 0
 centered = false
-offset = Vector2(-75, -142)
+offset = Vector2(-60, -128)
 material = SubResource("m87")
 script = ExtResource("g_gentle")
 
+[node name="leafy_1" type="Sprite2D" parent="Folk"]
+position = Vector2(2162, 903)
+scale = Vector2(-0.424, 0.424)
+texture = ExtResource("leafy_1")
+centered = false
+offset = Vector2(-170, -282)
+material = SubResource("m92")
+
 [node name="Fawn" type="Sprite2D" parent="Folk"]
-position = Vector2(2448, 902)
-scale = Vector2(0.780, 0.780)
+position = Vector2(8420, 1488)
+scale = Vector2(-0.780, 0.780)
 texture = ExtResource("fawn")
 hframes = 3
 frame = 0
@@ -3261,48 +3277,16 @@ offset = Vector2(-115, -182)
 material = SubResource("m87")
 script = ExtResource("g_gentle")
 
-[node name="leafy_2" type="Sprite2D" parent="Folk"]
-position = Vector2(1311, 915)
-scale = Vector2(0.388, 0.388)
-texture = ExtResource("leafy_2")
-centered = false
-offset = Vector2(-170, -282)
-material = SubResource("m92")
-
-[node name="leafy_22" type="Sprite2D" parent="Folk"]
-position = Vector2(3040, 910)
-scale = Vector2(0.518, 0.518)
-texture = ExtResource("leafy_2")
-centered = false
-offset = Vector2(-170, -282)
-material = SubResource("m92")
-
-[node name="pots" type="Sprite2D" parent="Folk"]
-position = Vector2(8420, 1488)
-scale = Vector2(-0.620, 0.620)
-texture = ExtResource("pots")
-centered = false
-offset = Vector2(-210, -194)
-material = SubResource("m87")
-
-[node name="Langur" type="Sprite2D" parent="Folk"]
+[node name="Langur2" type="Sprite2D" parent="Folk"]
 position = Vector2(10235, 912)
-scale = Vector2(0.660, 0.660)
+scale = Vector2(-0.660, 0.660)
 texture = ExtResource("langur")
 hframes = 3
-frame = 0
+frame = 1
 centered = false
 offset = Vector2(-100, -232)
 material = SubResource("m87")
 script = ExtResource("g_gentle")
-
-[node name="leafy_1" type="Sprite2D" parent="Folk"]
-position = Vector2(11876, 907)
-scale = Vector2(-0.442, 0.442)
-texture = ExtResource("leafy_1")
-centered = false
-offset = Vector2(-170, -282)
-material = SubResource("m92")
 
 [node name="Foes" type="Node2D" parent="."]
 

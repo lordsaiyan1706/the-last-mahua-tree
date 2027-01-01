@@ -51,6 +51,8 @@ const FIRST_SEEN := 24090.0
 const LAST_SEEN := 27330.0               # behind the last trees
 var baghdev: Baghdev
 var silent := false                      # the forest holds its breath
+## The stretch where Baghdev is stays as it was: no sway, no new mist.
+func untouched(x: float) -> bool: return x > 21000.0 and x < 28600.0
 var met := false                         # he has turned and walked; she may follow
 var _still_for := 0.0
 var _seen_for := 0.0

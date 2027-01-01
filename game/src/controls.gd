@@ -44,12 +44,31 @@ func _enter_tree() -> void:
 		e.axis_value = STICK[action][1]
 		e.device = -1
 		InputMap.action_add_event(action, e)
+	# taking hold of a stone: the right trigger; the key and the button that touch things do it too (0.84)
+	InputMap.add_action(&"grip", 0.25)
+	var rt := InputEventJoypadMotion.new()
+	rt.axis = JOY_AXIS_TRIGGER_RIGHT
+	rt.axis_value = 1.0
+	rt.device = -1
+	InputMap.action_add_event(&"grip", rt)
+	var e_ := InputEventKey.new()
+	e_.physical_keycode = KEY_E
+	InputMap.action_add_event(&"grip", e_)
+	var x_ := InputEventJoypadButton.new()
+	x_.button_index = JOY_BUTTON_X
+	x_.device = -1
+	InputMap.action_add_event(&"grip", x_)
 	# Godot's own menus know the stick and the cross of a gamepad, but no button to choose with or to go back
 	for of: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
 		var e := InputEventJoypadButton.new()
 		e.button_index = of[1]
 		e.device = -1
 		InputMap.action_add_event(of[0], e)
+
+
+## Another window came in front while a key was held: nobody tells the game that it was let go, and she would walk for ever (0.84).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED: for a: StringName in KEYS: Input.action_release(a)
 
 
 func _input(event: InputEvent) -> void:

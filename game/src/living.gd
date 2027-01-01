@@ -23,7 +23,13 @@ const WHO := {
 	&"parakeet": {of = 2, up = 620.0, loud = 0.22, far = 0.70, often = 0.8, pair = 0.30},
 	&"owlet": {of = 2, up = 380.0, loud = 0.44, far = 0.60, often = 1.7, pair = 0.35}, &"spotted_owlet": {of = 2, up = 300.0, loud = 0.20, far = 0.75, often = 0.6, pair = 0.0},
 	&"scops": {of = 3, up = 360.0, loud = 0.46, far = 0.65, often = 1.7, pair = 0.40}, &"nightjar": {of = 1, up = 30.0, loud = 0.36, far = 0.45, often = 1.9, pair = 0.25},
-	&"jungle_nightjar": {of = 2, up = 60.0, loud = 0.40, far = 0.80, often = 1.2, pair = 0.0}}
+	&"jungle_nightjar": {of = 2, up = 60.0, loud = 0.40, far = 0.80, often = 1.2, pair = 0.0},
+	# deep in the forest, never seen (0.84): a deer that barks at something, a large deer, langurs calling from tree to tree, a pack on the hills. Generated, unlike the birds
+	&"farbark": {of = 2, up = 60.0, loud = 0.42, far = 1.0, often = 1.0, pair = 0.25}, &"farhonk": {of = 2, up = 60.0, loud = 0.40, far = 1.0, often = 0.8, pair = 0.0},
+	&"farwhoop": {of = 2, up = 420.0, loud = 0.42, far = 1.0, often = 1.0, pair = 0.20}, &"farhowl": {of = 2, up = 200.0, loud = 0.40, far = 1.0, often = 0.9, pair = 0.0}}
+
+const WILD := {&"day": [&"farbark", &"farhonk", &"farwhoop"], &"night": [&"farhowl", &"farbark", &"farhonk"]}
+const DARK_PLACES: Array[String] = ["lamps", "chapter4", "garden"]
 
 const NIGHT: Array[StringName] = [&"owlet", &"scops", &"nightjar", &"jungle_nightjar"]
 const DAWN: Array[StringName] = [&"magpie_robin", &"bulbul", &"dove", &"iora", &"oriole", &"koel"]
@@ -63,7 +69,7 @@ const PLACES := {
 		pause = [[0.0, 12.0, 24.0]], music = [[4000.0, 9400.0, &"score_heart", 0.54, &"inside"]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"settle", 4, 0.34, 3800.0, 12500.0], [&"floor", 4, 0.20, -500.0, 3400.0]], thin = [[9300.0, 10100.0, 0.5]]}}
 const PERCH := 620.0
 const SECOND := {&"score_river": &"score_river_b", &"score_bamboo": &"score_bamboo_b", &"score_night": &"score_night_b", &"score_ruin": &"score_ruin_b"}      # the same place on other instruments: they take turns, so that a long chapter does not repeat itself
-const PHRASES: Array[StringName] = [&"found", &"wonder", &"leave"]          # these end by themselves
+const PHRASES: Array[StringName] = [&"found", &"wonder", &"leave", &"rune"]          # these end by themselves
 const OTHER_MUSIC: Array[StringName] = [&"theme", &"dance", &"ride", &"chase", &"battle", &"gallop", &"canes_sing"]          # what already is music, or as loud as it
 
 var world: Node2D
@@ -71,6 +77,7 @@ var place := {}
 var heard: Array[StringName] = []        # who has spoken, for the tests
 var played: Array[StringName] = []       # and which music
 var _next := 4.0
+var _deep := 2                           # so many voices until one from deep in the forest
 var _last: StringName = &""
 var _take := {}
 var _plants: Array[float] = []
@@ -144,8 +151,12 @@ func _calls(delta: float, x: float, s: StringName) -> void:
 	_next -= delta
 	if _next > 0.0: return
 	var pause := along(place.pause, x)
-	_next = randf_range(pause.x, pause.y)
+	_next = randf_range(pause.x, pause.y) * 0.85
 	var who := _who(x, s)
+	_deep -= 1
+	if _deep <= 0 and s in [&"", &"night", &"dawn"]:                 # every third or fourth voice comes from far behind all the others
+		_deep = randi_range(3, 5)
+		who = (WILD[&"night" if s == &"night" or world.key in DARK_PLACES else &"day"] as Array).pick_random()
 	if who != &"": _say(who, x)
 
 

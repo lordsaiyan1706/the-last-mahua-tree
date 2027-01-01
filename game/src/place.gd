@@ -153,7 +153,7 @@ func _wind(delta: float) -> void:
 	var hushed: bool = world.get(&"silent") == true
 	if windy:
 		_next_gust -= delta
-		if _next_gust <= 0.0 and rest < 0.1 and not hushed: _next_gust = randf_range(13.0, 27.0); gust(randf_range(0.40, 1.0))
+		if _next_gust <= 0.0 and rest < 0.1 and not hushed: _next_gust = randf_range(7.0, 15.0); gust(randf_range(0.45, 1.0))
 	air.shelter = move_toward(air.shelter, clampf(sheltered * 3.0, 0.0, 1.0), delta * 0.8)
 	var winds := []
 	for w: Node in get_tree().get_nodes_in_group(&"wind_of_its_own"): if w.is_inside_tree(): winds.append(w.draft())

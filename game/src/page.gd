@@ -10,7 +10,7 @@ const Line := preload("res://src/hint_line.gd")
 const CREAM := Color(0.98, 0.90, 0.74)
 const WORDS := {   # keyboard, gamepad
 	&"move": ["[A] [D]   to walk          [Space]   to jump", "[Stick]   to walk          [A]   to jump"], &"jump": ["Hold [Space] longer to jump higher", "Hold [A] longer to jump higher"],
-	&"climb": ["Hold [W] to climb", "Hold [Up] to climb"], &"push": ["Walk against the stone to push it", "Walk against the stone to push it"],
+	&"climb": ["Hold [W] to climb", "Hold [Up] to climb"], &"push": ["Hold [E], then [A] [D]   to push or pull", "Hold [RT] and lean the [Stick]   to push or pull"],
 	&"glide": ["Hold [Space] in the air to open your scarf", "Hold [A] in the air to open your scarf"], &"run": ["Run!", "Run!"],
 	&"swim": ["[A]  [D]  [W]  [S]   to swim          [Space]   to kick, or leap out", "[Stick]   to swim          [A]   to kick, or leap out"], &"air": ["You need air", "You need air"], &"ride": ["Jump the branches!", "Jump the branches!"], &"log": ["Jump to the next log!", "Jump to the next log!"],
 	&"strike": ["[J]   or [left mouse]   to strike", "[B]   to strike"], &"behind": ["Its bark is in front: rush through it with [K], then strike", "Its bark is in front: rush through it with [RB], then strike"], &"heart": ["Its heart is open!", "Its heart is open!"],
@@ -39,7 +39,7 @@ const WORDS := {   # keyboard, gamepad
 ## With thumbs nothing is written over the forest: the button itself is lit, and beside it stands what it does (touch.gd). First what is still said below, without a button; then the buttons.
 const THUMBS := {
 	&"move": ["Lean your left thumb to walk", {"A": "jump"}], &"jump": ["", {"A": "hold: higher"}], &"climb": ["Lean up to climb", {}], &"glide": ["", {"A": "hold in the air"}],
-	&"swim": ["Lean your left thumb to swim", {"A": "kick"}], &"strike": ["", {"B": "strike"}], &"behind": ["Its bark is in front", {"RB": "rush through", "B": "then strike"}],
+	&"push": ["Lean to push or pull", {"X": "hold"}], &"swim": ["Lean your left thumb to swim", {"A": "kick"}], &"strike": ["", {"B": "strike"}], &"behind": ["Its bark is in front", {"RB": "rush through", "B": "then strike"}],
 	&"bend": ["Lean up at the bamboo, and let it bow", {"A": "then let go"}], &"swing": ["Lean to swing", {"A": "let go"}], &"double": ["", {"A": "again in the air"}], &"mount": ["", {"X": "climb on"}],
 	&"gallop": ["", {"A": "leap", "B": "strike", "RB": "rush"}], &"stream": ["", {"X": "turn the water"}], &"send": ["", {"Y": "send your light"}], &"remember": ["", {"Y": "remember"}],
 	&"leave_light": ["The flower will keep your light", {"Y": "leave it"}], &"call_light": ["", {"Y": "call it back"}], &"send_up": ["Lean up, to send it high", {"Y": "send"}], &"shut_lid": ["These thorns love the light", {"X": "shut the lid"}],
@@ -559,6 +559,37 @@ func _process(delta: float) -> void:
 	_write(delta)
 	_count_left -= delta
 	_count.modulate.a = move_toward(_count.modulate.a, 1.0 if _count_left > 0.0 else 0.0, delta * 2.5)
+
+
+## A checkpoint: three words and a petal, in the corner, and gone again. Never in the way, never a sound of its own.
+var _kept: HBoxContainer
+func saved() -> void:
+	if _kept == null:
+		_kept = HBoxContainer.new()
+		_kept.add_theme_constant_override(&"separation", 12)
+		_kept.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var petal := TextureRect.new()
+		petal.texture = load("res://assets/environment/golden/petal_gold.webp")
+		petal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		petal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		petal.custom_minimum_size = Vector2(34, 34)
+		petal.pivot_offset = Vector2(17, 17)
+		petal.name = "Petal"
+		_kept.add_child(petal)
+		_kept.add_child(_label("Game saved", 28))
+		_kept.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		_kept.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_kept.offset_right = -150.0 if Controls.touch else -64.0
+		_kept.offset_top = 38.0
+		add_child(_kept)
+	_kept.modulate.a = 0.0
+	var leaf := _kept.get_node(^"Petal") as Control
+	leaf.rotation = -0.9
+	var t := _kept.create_tween()
+	t.tween_property(_kept, ^"modulate:a", 0.92, 0.7).set_delay(0.5)
+	t.parallel().tween_property(leaf, ^"rotation", 0.15, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_delay(0.5)
+	t.tween_interval(1.5)
+	t.tween_property(_kept, ^"modulate:a", 0.0, 1.1)
 
 
 func gathered(flowers: int, of_flowers: int, feathers: int, of_feathers: int) -> void:

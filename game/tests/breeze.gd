@@ -69,7 +69,7 @@ func _go() -> void:
 	check(kinds.size() >= 8, "and they differ: %d ways to swing" % kinds.size())
 	var one: Sprite2D = g.get_node(^"Path").get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture != null and n.texture.resource_path.get_file().begins_with("trunk"))[0]
 	var sways: Vector4 = one.get_instance_shader_parameter(&"own")
-	check(absf(sways.z) * absf(one.scale.x) < 70.0 and sways.x < 1.6, "a trunk sways slowly and little (0.82)")
+	check(absf(sways.z) * absf(one.scale.x) < 90.0 and sways.x < 1.6, "a trunk sways slowly and little (0.84)")
 	# small lives
 	var h: Node = g.habits
 	g.traveller.place(Vector2(318.0, g.on_land(318.0) - 4.0))

@@ -14,6 +14,7 @@ var _hands: Array[Node2D] = []           # stones, vines, bamboos
 var _edge := ShaderMaterial.new()
 var _pool := GradientTexture2D.new()
 var _time := 0.0
+var _shows := 0.0                        # seconds in which everything near that can be used says so: she has just reached for nothing
 
 
 func _ready() -> void:
@@ -26,6 +27,9 @@ func _ready() -> void:
 	_pool.fill_from = Vector2(0.5, 0.5)
 	_pool.fill_to = Vector2(1.0, 0.5)
 	_find(world)
+
+
+func point() -> void: _shows = 1.6
 
 
 func _find(under: Node) -> void:
@@ -44,6 +48,7 @@ func over(what: StringName) -> Vector2:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_shows = maxf(0.0, _shows - delta)
 	var she: Traveller = world.traveller
 	var goal := {}
 	if not world.busy and not she.held:
@@ -62,7 +67,9 @@ func _process(delta: float) -> void:
 			if she.pushing or she.rope == n or she.bend == n: continue
 			var k := StringName("hand:" + str(n.get_instance_id()))
 			goal[k] = lerpf(HAND, FAR * 0.7, smoothstep(150.0, 620.0, absf(n.global_position.x - she.position.x)))
+			if she.gripped == n: goal.erase(k); continue
 			if not marks.has(k): _mark(k, _picture(n))
+	if _shows > 0.0: for k: StringName in goal: goal[k] = lerpf(goal[k], 1.0, smoothstep(0.0, 0.8, _shows))
 	for k: StringName in marks.keys():
 		var m: Dictionary = marks[k]
 		if m.art != null and not is_instance_valid(m.art): m.node.queue_free(); marks.erase(k); continue

@@ -68,7 +68,7 @@ func look() -> void:
 	awake = true
 	_busy = true
 	Sound.play(&"hand_stone", 0.7, 1.0, 4)
-	Sound.score(&"found", 0.50, 0.3)
+	Sound.score(&"rune", 0.66, 0.3)
 	world._save()
 	for i in COLOURS.size():
 		Sound.play_at(&"answers", _heaps[i], 0.34, [0.75, 1.0, 0.75, 1.0, 1.0][i], 3)
@@ -80,7 +80,8 @@ func look() -> void:
 	await world.wait(0.9)
 	_busy = false
 	if card_up: world.page.card(FACT[0], FACT[1])
-	Sound.score(&"score_cave", 0.50, 5.0)                              # the old wall has something to say, for as long as she stays or longer
+	while Sound.scoring() == &"rune": await world.wait(0.5)             # what was lost is found: that is heard to its end (0.84)
+	if holds(world.traveller.position): Sound.score(&"score_cave", 0.50, 5.0)                              # the old wall has something to say, for as long as she stays or longer
 
 
 ## Dust of the colour, out of its heap and up the wall.

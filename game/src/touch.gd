@@ -40,7 +40,7 @@ func _of_use(action: StringName) -> bool:
 		&"strike": return she.wisdom.has(&"root") and not she.peaceful
 		&"dash": return she.wisdom.has(&"river")
 		&"bloom": return she.wisdom.has(&"memory") or she.wisdom.has(&"night") and get_tree().current_scene.get(&"glow") != null
-		&"interact": return page.hint in [&"touch", &"mount", &"stream", &"hold_it"] or get_tree().current_scene.get(&"holding") == true or get_tree().current_scene.get(&"near_wall") == true
+		&"interact": return she.gripped != null or she.grippable() != null or page.hint in [&"touch", &"mount", &"stream", &"hold_it"] or get_tree().current_scene.get(&"holding") == true or get_tree().current_scene.get(&"near_wall") == true
 	return true
 
 
@@ -139,7 +139,7 @@ func _lean() -> void:
 	var v := (_at - _from) / LEAN
 	for q: Array in [[&"move_left", -v.x], [&"move_right", v.x], [&"move_up", -v.y], [&"move_down", v.y]]:
 		var how := clampf(q[1], 0.0, 1.0)
-		if how > (DEAD if q[0] in [&"move_left", &"move_right"] else 0.55): Input.action_press(q[0], 1.0 if how > 0.5 or q[0] in [&"move_up", &"move_down"] else how * 0.9)
+		if how > (DEAD if q[0] in [&"move_left", &"move_right"] else 0.55): Input.action_press(q[0], 1.0 if how > 0.36 or q[0] in [&"move_up", &"move_down"] else how * 1.3)          # a thumb that leans at all wants to run (0.84)
 		else: Input.action_release(q[0])
 
 
@@ -159,8 +159,12 @@ func _let_all_go() -> void:
 	if _stick >= 0: _lift(_stick)
 
 
-func _press(action: StringName) -> void: _send(action, true)
-func _release(action: StringName) -> void: _send(action, false)
+func _press(action: StringName) -> void:
+	_send(action, true)
+	if action == &"interact": _send(&"grip", true)          # the same button takes hold of a stone
+func _release(action: StringName) -> void:
+	_send(action, false)
+	if action == &"interact": _send(&"grip", false)
 
 
 ## As a real event, so that menus and scenes that listen for keys hear it too.

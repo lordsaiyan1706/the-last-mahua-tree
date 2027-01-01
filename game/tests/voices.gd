@@ -73,8 +73,9 @@ func _go() -> void:
 			await stay(x, 150.0, a[3])
 			for k: StringName in l.heard:
 				said[k] = true
+				if String(k).begins_with("far"): continue          # from deep in the forest: anywhere (0.84)
 				if not p.live.any(func(b: Array) -> bool: return b[3] == a[3] and x >= b[0] and x <= b[1] and k in b[2]): wrong.append(k)
-			for i in range(1, l.heard.size()): if l.heard[i] == l.heard[i - 1] and a[2].size() > 1: wrong.append("twice " + l.heard[i])
+			for i in range(1, l.heard.size()): if l.heard[i] == l.heard[i - 1] and a[2].size() > 1 and not String(l.heard[i]).begins_with("far"): wrong.append("twice " + l.heard[i])
 			if l.heard.size() < 3 or l.heard.size() > 45: wrong.append("%d calls at %d" % [l.heard.size(), x])
 		check(wrong.is_empty(), "%s: who speaks belongs there, %d kinds heard %s" % [level, said.size(), wrong])
 		l.heard.clear()

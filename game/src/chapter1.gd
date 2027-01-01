@@ -54,7 +54,6 @@ var _at_the_wall := 0.0                  # seconds she has stood before the firs
 
 func _ready() -> void:
 	key = "chapter1"
-	weighty = true
 	version = 2
 	middle = 11500.0
 	width = 30368.0
@@ -146,6 +145,7 @@ func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
 	ceiling = -900.0 if traveller.position.x < 26400.0 else -2200.0          # the Mahua is higher than anything before it
 	_far_off()
+	traveller.sheer = Vector2.ZERO if bridge_grown else Vector2(8500, 9420)          # without the bridge the chasm is too wide
 	every_frame(delta)
 	_chase()
 	_hollow(delta)
@@ -403,7 +403,7 @@ func _look_at_the_wall() -> void:
 	var stuff := ($Path/OldMural as Sprite2D).material as ShaderMaterial
 	stuff.set_shader_parameter(&"hand", traveller.position + Vector2(traveller.facing * 34.0, -120.0))
 	Sound.play(&"grow", 0.30, 0.8)
-	Sound.score(&"found", 0.50, 0.3)
+	Sound.score(&"rune", 0.66, 0.3)
 	var t := create_tween()
 	t.tween_method(_wall_awake, 0.0, 1500.0, 3.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	bloom.wave(MURAL.x, 1800.0, 900.0)

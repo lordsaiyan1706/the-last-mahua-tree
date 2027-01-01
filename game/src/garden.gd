@@ -421,7 +421,16 @@ func _wake() -> void:
 	_creature("butterfly")
 	focus = Vector2(15700, 60)                                                # back over the way she came: all of it is there now
 	focus_zoom = 0.44
-	await wait(5.0)
+	await wait(1.6)
+	page.say("When you cannot see the way, lights will guide you.", 4.2)          # what comes next is a road that only light shows her (0.84)
+	Sound.make_way(0.7)
+	await wait(0.45)
+	Sound.speak(&"voice_g_0")
+	for i in 9:                                                                 # and one after the other they go ahead of her
+		_light_ahead(i)
+		await wait(0.34)
+	create_tween().tween_property(self, ^"focus", Vector2(16500, -40), 3.0).set_trans(Tween.TRANS_SINE)
+	await wait(3.2)
 	_look_slow = 1.5
 	_leave()
 
@@ -465,3 +474,20 @@ func _own_hint() -> StringName:
 
 
 func _nearness() -> float: return minf(super(), sqrt(closer())) if traveller.position.x > 7400.0 and traveller.position.x < 14600.0 else super()
+
+
+## A small warm light that rises beside her and goes on ahead, over the gap and out of the picture.
+func _light_ahead(i: int) -> void:
+	var l := Sprite2D.new()
+	l.texture = dot
+	l.material = CanvasItemMaterial.new()
+	(l.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	l.modulate = Color(2.2, 1.35, 0.55, 0.0)
+	l.scale = Vector2.ONE * (0.55 + 0.12 * (i % 3))
+	add_child(l)
+	var from := traveller.position + Vector2(-40.0 + 26.0 * (i % 4), -70.0)
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		l.position = from + Vector2(2500.0 * k * k + 160.0 * k, -230.0 * sin(k * 2.2) + 26.0 * sin(k * 9.0 + i * 1.7))
+		l.modulate.a = smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.86, 1.0, k)) * (0.85 + 0.15 * sin(k * 40.0 + i)), 0.0, 1.0, 5.6)
+	t.tween_callback(l.queue_free)

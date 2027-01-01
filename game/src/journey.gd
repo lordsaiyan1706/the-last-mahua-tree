@@ -98,8 +98,12 @@ var _full: Array = [0.0]
 ## Loads while the golden petal grows on the screen. If a chapter cannot be opened, it says so and says what to do.
 func _change(scene: String) -> void:
 	get_tree().paused = false
-	Sound.silence()
 	if _loading != "": return
+	# the level one leaves went on living behind the curtain, and began its water and its music again right after they were sent away: it stops now (0.84)
+	var old := get_tree().current_scene
+	if old != null: old.process_mode = Node.PROCESS_MODE_DISABLED
+	Sound.silence()
+	Sound.shut = true
 	_loading = scene
 	_curtain()
 	var needs: Array = Array(ResourceLoader.get_dependencies(scene)).map(func(d: String) -> String: return d.get_slice("::", 2) if d.contains("::") else d)
@@ -137,6 +141,7 @@ func _process(delta: float) -> void:
 	if mind == null or not mind.can_instantiate(): place.free(); return _sorry(scene.get_file())      # its script is broken: a black screen, otherwise
 	place.free()
 	_tried = false
+	Sound.shut = false
 	get_tree().change_scene_to_packed(ready)
 	var old := _cover
 	_cover = null
@@ -220,6 +225,7 @@ func _curtain() -> void:
 
 
 func _sorry(what: String) -> void:
+	Sound.shut = false
 	_loading = ""
 	_tried = false
 	push_error("Could not open %s" % what)

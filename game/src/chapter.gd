@@ -94,6 +94,9 @@ func begin(title: String, small: String) -> void:
 	traveller.bloomed.connect(_bloomed)
 	traveller.dashed.connect(func() -> void: Sound.play(&"rush", 0.6, randf_range(0.95, 1.08)); _trail())
 	traveller.leapt.connect(func() -> void: Sound.play(&"openair", 0.6, 1.3); let_go(traveller.position + Vector2(0, -20), 0))
+	traveller.empty_handed.connect(func() -> void:
+		if not traveller.peaceful: Sound.play(&"sleeve", 0.34, randf_range(1.05, 1.18), 4)
+		gold.point())
 	traveller.flung.connect(func() -> void: shake(6.0, 0.3))
 	traveller.hurt_by.connect(func(_from: Vector2) -> void: Sound.play(&"hurt", 0.7); shake(9.0, 0.35); page.wince())
 	traveller.no_petals.connect(_fallen.bind(true))
@@ -237,7 +240,8 @@ func every_frame(delta: float) -> void:
 		if not busy and i > light_index and traveller.is_on_floor() and absf(traveller.position.x - c.node.position.x) < 80.0 and absf(traveller.position.y - c.node.position.y) < 80.0:
 			light_index = i
 			traveller.petals = Traveller.PETALS
-			Sound.play(&"checkpoint", 0.8, 1.0, 0, 2)
+			Sound.play(&"checkpoint", 0.50, 1.0, 0, 2)
+			page.saved()
 			if _lesson <= 0.0 and key == "chapter1" and not _told and not Journey.read("told").get("checkpoint", false): _lesson = 5.0          # only where the journey begins
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)

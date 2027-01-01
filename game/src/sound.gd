@@ -32,6 +32,7 @@ var _far_in := 14.0
 var _last_ting := 3
 var level := 0
 var hurry := 0.0                         # a place that falls silent falls silent now, however slowly places melt into one another
+var shut := false                        # between two levels: whatever still asks for a sound belongs to the one that is over (journey.gd)
 var spare := false                       # the place wants few sounds (place.gd): no tings in answer
 var music_on := true                     # the player may want no music at all: then none is played, not even in the scenes
 var under_water := false                 # everything sounds far away with her head under
@@ -202,6 +203,7 @@ func _take(sound: StringName, of: int) -> StringName:
 
 ## of: how many numbered versions exist (step_0, step_1, ...); one is picked. weight: 0 a detail, 1 as usual, 2 must be heard.
 func play(sound: StringName, volume := 1.0, pitch := 1.0, of := 0, weight := 1) -> void:
+	if shut: return
 	if sound in MUSIC:
 		if not music_on: return
 		if _song_fade != null: _song_fade.kill()
@@ -260,6 +262,7 @@ func _put(p: Dictionary, h: Vector3) -> void:
 
 ## A short sound from where it happens. reach: how far beyond the picture it carries, px.
 func play_at(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, of := 0, reach := 1300.0) -> void:
+	if shut: return
 	var h := _heard(at, reach)
 	if h.x * volume < 0.01: return
 	for s in _spots:
@@ -280,6 +283,7 @@ func still_now(seconds := 1.2) -> void:
 
 ## An animal, somewhere. far: 0 close by .. 1 deep in the wood: softer, darker, and so more of it is echo. False: too many are speaking.
 func cry(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, far := 0.0) -> bool:
+	if shut: return false
 	var h := _heard(at, 2600.0)
 	if h.x * volume < 0.004: return false
 	for s in _throats:
@@ -294,7 +298,7 @@ func cry(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, far := 0.0
 
 ## The music of a chapter: this piece, once, from its beginning. What was playing melts away under it. Only one at a time, whoever asks.
 func score(piece: StringName, loud := 0.6, rise := 3.0) -> bool:
-	if not music_on or not ResourceLoader.exists(FOLDER + piece + ".ogg"): return false
+	if shut or not music_on or not ResourceLoader.exists(FOLDER + piece + ".ogg"): return false
 	score_away(maxf(2.0, rise))
 	for s in _score:
 		if s.player.playing: continue
@@ -388,13 +392,13 @@ func _give_way() -> void:
 
 
 func speak(line: StringName) -> void:
-	if not ResourceLoader.exists(FOLDER + line + ".ogg"): return          # not recorded yet: the words are on the screen
+	if shut or not ResourceLoader.exists(FOLDER + line + ".ogg"): return          # not recorded yet: the words are on the screen
 	_teller.stream = _stream(line)
 	_teller.volume_db = SOFTLY.get(line, 0.0)
 	_teller.play()
 
 
-func bed(sound: StringName, volume: float) -> void: _want[sound] = volume
+func bed(sound: StringName, volume: float) -> void: _want[sound] = volume if not shut else 0.0
 
 
 func silence() -> void:
@@ -407,7 +411,8 @@ func silence() -> void:
 	_with = 0.0
 	for b in BEDS: _want[b] = 0.0
 	forget_things()
-	score_away(2.5)
+	score_away(1.6)
+	if not coming_home(): music_away(1.6)
 	score_part = 1.0
 	room(0.0)
 
@@ -462,7 +467,7 @@ func _process(delta: float) -> void:
 		var p: AudioStreamPlayer = _beds[b]
 		var now: float = _loud[b] if p.playing else 0.0
 		var quick := 5.0 if b in QUICK else (1.5 if b in TIMES else 0.42)
-		if _want[b] < 0.02: quick = maxf(quick, hurry)      # places melt into one another
+		if _want[b] < 0.02: quick = maxf(quick, 3.0 if shut else hurry)      # places melt into one another
 		var goal := _wish(b) if music_on or b not in OF_MUSIC else 0.0
 		if goal > 0.0021 and not p.playing: now = 0.0021          # or its first step is too small to count, and on a fast screen it would never begin
 		now = move_toward(now, goal, delta * quick * maxf(0.3, absf(goal - now)))

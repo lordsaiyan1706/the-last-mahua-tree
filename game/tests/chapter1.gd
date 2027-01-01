@@ -202,7 +202,7 @@ func west() -> void:
 	await frames(90)
 	await check(she.position.x > 600.0 and game.west > -900.0, "and back out again")
 	await frames(120)
-	await check(s._loud[&"wood_air"] > 0.4 and game._thrush.loud < 0.1, "into the morning she knows")
+	await check(s._loud[&"wood_air"] > 0.4 and game._thrush.loud < 0.1, "into the morning she knows (%.2f, %.2f)" % [s._loud[&"wood_air"], game._thrush.loud])
 
 
 ## She runs at it. It is gone, she cannot follow, and the leaves are shut. Then it comes again.

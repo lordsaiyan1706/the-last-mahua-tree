@@ -15,6 +15,7 @@ def ground(x, gap=None):
 
 way = lambda c: next((b + (d - b) * (c - a) / (e - a) for (a, b), (e, d) in zip(WAY, WAY[1:]) if a <= c <= e), 640)
 sky = lambda c: 15500 < c < 20900
+Stage.untouched = staticmethod(lambda x: 21000 < x < 28600)          # Baghdev: his forest stays as it was painted
 S = Stage(["golden", "chapter1", "chapter2", "front", "chapter4"], ground, 17); S.where.update({k: "chapter4" for k in BOOK if k != "land"}); R, mat, put, node = S.R, S.mat, S.put, S.node; flip = lambda: R.random() < .5; CLOUD = 'SubResource("cloud")'
 S.where.update({k: "chapter1" for k in ("flower", "feather", "crook", "crook_light", "scarf_asleep", "scarf_awake", "gate", "platform_0", "platform_1", "platform_2")}); S.book.update({k: v for k, v in ONE.items() if k in S.where and S.where[k] == "chapter1"})
 S.where["sprouts"] = "bloom"
@@ -77,7 +78,7 @@ for x, y in ((4300, 60), (11240, -330), (19950, -20)): put("feather", Q, x, y, .
 Z = node("Foes", "Node2D")
 for x, y, kind, reach in ((860, None, "husk", 90), (2960, None, "husk", 60), (4980, 200, "moth", 90), (10480, None, "husk", 80), (12620, None, "husk", 90)): node("Foe", "Node2D", Z, position=f"Vector2({x}, {ground(x) + 4 if y is None else y:.0f})", script=S.script("foe"), metadata__kind=f'"{kind}"', metadata__reach=float(reach), metadata__guard="false")
 node("Hints", "Node2D")
-S.folk([(150, 1650), (2700, 3200), (9100, 13000), (14200, 14900), (21400, 22800)], ["slab_1", "porcupine", "slab_2", "langur"], ["owl"], (0, 0, 1), 28, avoid=(10330, 10560, 10790, 11130, 11360, 11590, 11970, 12200, 12430, 12690, 12920, 13150))                    # none past 22800: that is Baghdev's
+S.folk([(150, 1650), (2700, 3200), (9100, 13000), (14200, 14900), (21400, 22800)], ["slab_1", "porcupine", "langur"], ["owl"], (0, 0, 1), 28, avoid=(10330, 10560, 10790, 11130, 11360, 11590, 11970, 12200, 12430, 12690, 12920, 13150))                    # none past 22800: that is Baghdev's
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(240, {ground(240):.0f})")
 
 L, at = S.layer("Front", -.32, MID); up = lambda c: way(c) - (way(c) - 1310) * -.32 * .55; c = 100

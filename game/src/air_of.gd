@@ -46,7 +46,7 @@ func frame(delta: float, eye: Vector2, calm: float, winds: Array) -> void:
 	_for -= delta
 	if _for <= 0.0:                                                # now and then it drops altogether: then one sees that it was there
 		_for = randf_range(7.0, 16.0)
-		_wish = randf_range(0.04, 0.14) if randf() < 0.30 else randf_range(0.28, 0.85)
+		_wish = randf_range(0.04, 0.14) if randf() < 0.30 else randf_range(0.38, 0.95)
 		if randf() < 0.18: _turn = -_turn
 	level = lerpf(level, _wish * calm, 1.0 - exp(-0.35 * delta))
 	way = move_toward(way, _turn, delta * 0.22)
