@@ -61,7 +61,7 @@ def walk(c):
 bare = lambda c: c > 7600
 # 0.79: every stretch has its own trees, and one thing that is only there. x as the camera sees it
 GROWS = ((3000, "abdha"), (7600, "dcadcab"), (15400, "gbihb"), (18000, "cef"), (19000, "gbh"), (99999, "hhgb"))
-LANDMARKS = ((2560, "f", 1.50, 60), (6330, "e", 1.75, 40), (12330, "i", 1.55, 0), (19780, "g", 1.50, 60))        # where, which, how large, how deep its foot
+LANDMARKS = ((2560, "f", 1.50, 60), (6330, "e", 1.75, 40), (12330, "i", 1.55, 0), (19780, "g", 1.50, 150))        # where, which, how large, how deep its foot
 AFAR = ((1000, 1.10, 1.45, 60),)                               # the Mahua far off, where the forest opens like a window: where the camera is then, how large, how much light is left in it, how far right of the middle
 MS = 1.7                                                                            # how large the Mahua is
 
@@ -82,7 +82,7 @@ for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84
     for c in spread(-300, W + 400, step * (.62 if name == "Distance" else 1), step * .26):
         if abs(c - MAHUA_X) < 1500 and name == "Near" or abs(c - MAHUA_X) < (900 if name == "Far" else 420): R.choice("abc"); R.uniform(*size); flip(); continue
         if in_sight(c, d, 400 if name != "Distance" else 300) or name == "Near" and any(abs(c - q) < 620 for q, *_ in LANDMARKS): R.choice("abc"); R.uniform(*size); flip(); continue
-        put(f"trunk_{tree(R.choice('abc'), c, bool(kind))}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", crest=1.0 if kind else .35, **D, **({} if kind else dict(figures=.45))))
+        put(f"trunk_{tree(R.choice('abc'), c, bool(kind))}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot + (760 if name == "Near" and S.bottomless(c) else 0), R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1) * (1.55 if name == "Near" and S.bottomless(c) else 1), flip(), mat("depth", crest=1.0 if kind else .35, **D, **({} if kind else dict(figures=.45))))
         if 4700 < c < 7300: put(f"trunk_{tree(R.choice('abc'), c + 99, bool(kind))}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
     if name == "Distance":                                                          # what she walks towards: there from the first minute, and each time there is less of it
         for q, s, light, o in AFAR: put("mahua_afar", L, at(q + o / (1 - d)), up(q) - 210, s, False, mat("depth", True, haze=.44, tint=f"Color({light:.2f}, {light * .94:.2f}, {light * .82:.2f}, 1)", sink=.6), name="Afar")
@@ -113,6 +113,8 @@ for x, s, f, y in ((16120, .86, False, 60), (16800, .80, True, 70)): put("root_a
 for x, y, s in ((15560, -330, .95), (16350, -300, 1.05), (17080, -330, 1.0), (17760, -420, .95)): put("canopy_a", P, x, y, s, flip(), mat("depth", haze=.06, wind=5.0, tint="Color(0.62, 0.66, 0.6, 1)"), name="VaultCrown")
 M = node("Mahua", "Node2D", P, position=f"Vector2({MAHUA_X - 858 * MS:.0f}, {ground(MAHUA_X) + 26 - GOLD['mahua_wood']['foot'] * MS:.0f})", scale=f"Vector2({MS}, {MS})")
 for n, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0)), ("Wood", "mahua_wood", mat("mahua_light", True)), ("DryLeaves", "mahua_leaves_dry", mat("depth", True, wind=5.0)), ("Leaves", "mahua_leaves", mat("depth", True, wind=6.0)), ("Flowers", "mahua_flowers", mat("depth", True, wind=9.0))): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", material=m)
+for n, v in BOOK.items():
+    if n.startswith("bank_"): node("Bank", "Sprite2D", P, position=f"Vector2({v['at'][0] - PUT}, {v['at'][1]})", texture=S.tex(n), centered="false", material=mat("depth", haze=.12, quiet=.34))          # the bank behind the way, before the roots of the Mahua
 put("gate", P, 17800, ground(17800) + 14, 1.0, False, mat("depth"), name="Gate")
 put("gate", P, 7300, ground(7300) + 14, .94, True, mat("depth"), name="HollowGate")                # roots across the way to the grove; the last breath of the hollow opens them
 import math
@@ -186,7 +188,7 @@ for x, y in ((11930, 830), (12420, 770)):
     w = BOOK["platform_1"]["walk"][2]; a = node("Bough", "StaticBody2D", J, position=f"Vector2({x + w / 2:.0f}, {y})", script=S.script("crumble"), metadata__half=w / 2.0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["crumble"]]\n', 1); put("platform_1", a, -10, -60, 1.0, False, mat("depth", tint="Color(0.78, 0.74, 0.70, 1)"), name="Picture")
     h = w / 2; S.solid("Shape", a, [(-h, 6), (-h + 40, 0), (0, -9), (h - 60, 4), (h - 20, 14), (h - 20, 30), (-h, 26)], True)
-for x, k, s, way in ((9720, "a", .74, 1), (10060, "c", .66, -1), (10960, "b", .78, 1), (11480, "a", .70, 1), (13070, "c", .62, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
+for x, k, s, way in ((9720, "a", .74, 1), (9960, "c", .66, -1), (11030, "b", .78, 1), (11480, "a", .70, 1), (13070, "c", .62, -1), (13700, "b", .98, 1), (15060, "a", .95, -1)):
     put("trunk_" + k, "Path", x, ground(x) + 40, s, flip(), mat("depth", haze=.12, crest=.35, tint="Color(0.80, 0.76, 0.72, 1)"), name="Dying", metadata__way=float(way), z_index=0)
     S.nodes[-1] = S.nodes[-1].replace("]\n", ' groups=["topple"]]\n', 1); fallers.append(S.nodes.pop())
 S.folk([(500, 9400), (9500, 12000), (17300, 20900)], ["langur", "slab_0", "tortoise", "peacock", "stag", "slab_1", "fawn"], ["parrot", "finch"], (1, 2, 2, 0), 7, avoid=(2620, 17925, 5650, 5850, 6060, 6530, 6850, 7100))

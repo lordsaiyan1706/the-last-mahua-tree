@@ -268,8 +268,8 @@ func _physics_process(delta: float) -> void:
 	if distant: goal = lerpf(to + 300.0, from - 300.0, fposmod(_time / 60.0, 1.0))        # it crosses once a minute, the other way
 	position = Vector2.ZERO
 	if distant:                                                    # a point between her and the hills: it moves with them as the camera goes
-		scale = Vector2.ONE * 0.52
-		position = Vector2(world.camera.position.x * 0.48, ((world.on_land(clampf(she.position.x, from, to)) if is_nan(bank) else bank) - 40.0) * 0.48)
+		scale = Vector2.ONE * 0.36
+		position = Vector2(world.camera.position.x * 0.64, ((world.on_land(clampf(she.position.x, from, to)) if is_nan(bank) else bank) - 190.0) * 0.64)
 	var fixed := not (is_nan(post) and is_nan(lure))
 	var held := not is_nan(lure) and dark > 0.5                               # what draws it burns only now: until she comes back it stays where it is, and stares
 	if not held: _heed = 0.0 if is_nan(lure) else _heed + delta
@@ -469,7 +469,7 @@ func _show(ground: float, delta: float) -> void:
 		m.set_shader_parameter(&"still", 1.0 if lost > 0.0 else 0.0)
 		if distant:                                                  # before its own chapter it is a shape between the trees and nothing else: no eye, no light (0.78)
 			m.set_shader_parameter(&"shape", 1.0)
-			m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.10) * 0.40)
+			m.set_shader_parameter(&"mist", (here.away as Color).lerp(here.near, 0.16) * 0.56)
 	if distant: for n: CanvasItem in [_ball, _pupil, _lid, _shine, _pool, _beam, _veil, _shade, _shadow, _gloom, _dust]: n.hide()
 	else: _light(ground, here)
 

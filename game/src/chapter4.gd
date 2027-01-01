@@ -480,6 +480,7 @@ func _beds() -> void:
 ## She lets her light go, and the woods keep it. Then every sound stops, and he is there.
 func _the_quiet() -> void:
 	silent = true
+	Sound.still_now()
 	_moment(Vector2(22900, 330), 0.72)
 	_look_slow = 0.6
 	await wait(0.8)

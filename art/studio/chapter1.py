@@ -268,6 +268,51 @@ def bough_platform(n):
     return a, dict(walk=[80, 58, w], size=[w + 160, 300])
 
 
+def bough_kind(n, kind):
+    """The same limb to stand on, another tree (0.80). Its upper line is that of bough_platform, so the ground under her feet is the same.
+    b  broken: only where a bough gives way under her      c  two thin ones grown round each other      d  an old root, thick and hooked, with ferns on it"""
+    w = [460, 330, 620][n]; L = Layer(w + 160, 300); m = w * .5 + 80
+    if kind == "b":
+        P, Q = [(30, 132), (120, 92), (m, 86), (w + 20, 94), (w + 76, 100)], [26, 62, 72, 64, 58]; L.tube(P, Q, [(40, 32, 27), (92, 76, 60), (140, 116, 88), (200, 172, 128)], 180 + n, 11, .20, plates=.7)
+        for k, (y, x, q) in enumerate(((76, 128, 20), (92, 146, 24), (108, 118, 20), (120, 104, 14))): L.tube([(w + 62, y), (w + 90, y + 1), (w + x, y + (k - 1) * 5)], [q, q * .6, 2], [(70, 48, 30), (138, 100, 62), (196, 154, 100), (236, 204, 150)], 184 + k, 3, 0, plates=.5, wobble=.3)
+        L.tube([(w * .36 + 60, 104), (w * .33 + 60, 150), (w * .36 + 56, 184)], [24, 14, 3], BARK, 188 + n, 5, .1, plates=.6); a = L.brushed(length=22, width=6)
+        for x, y, q in ((w - 34, 106, 1.0), (w - 12, 98, .8), (w - 2, 110, .9), (168, 112, .8)):                          # a few brackets of fungus: the wood is dead
+            a.fill(spline([(x - 15 * q, y), (x, y - 5 * q), (x + 15 * q, y), (x + 9 * q, y + 7 * q), (x - 9 * q, y + 7 * q)]), (112, 78, 50)); a.brush(np.array([(x - 13 * q, y), (x, y - 4 * q), (x + 13 * q, y)]), [1, 2.6, 1], (190, 150, 102), .8)
+        for k in range(3): blades(a, 150 + (w - 130) * k / 2.6, 62, 15, 4, k + n + 40, LEAF_RUST)
+        return a, dict(walk=[80, 58, w], size=[w + 160, 300])
+    if kind == "c":
+        X = np.linspace(20, w + 144, 9); top = lambda x: 74 + 54 * max(0, (90 - x) / 90) ** 1.4 + 40 * max(0, (x - w - 60) / 90) ** 1.4
+        A = [(x, top(x) + (5 if i % 2 else 0)) for i, x in enumerate(X)]; B = [(x, top(x) + (34 if i % 2 else 20)) for i, x in enumerate(X)]; W_ = lambda q: [12] + [q] * 7 + [8]
+        L.tube(B, W_(40), BARK_GREY, 190 + n, 7, .4, plates=.6, wobble=.5); L.tube(A, W_(46), BARK_RED, 193 + n, 8, .8, plates=.7, wobble=.4)
+        for i in range(1, 7, 2): L.tube([B[i], ((B[i][0] + A[i + 1][0]) / 2, 84), A[i + 1]], [34, 36, 30], BARK_GREY, 196 + i, 6, .5, plates=.6, wobble=.3)
+        a = L.brushed(length=22, width=6); strands(a, 110, w * .42, 122, 140, n + 7); strands(a, w * .52 + 60, w + 30, 120, 96, n + 9)
+        foliage(a, [(m, 120, 60, 24), (w + 84, 98, 46, 24)], 20, LEAF_GOLD, n + 3, .9, heart=.5); [blades(a, 130 + (w - 90) * k / 4.5, 62, 20, 6, k + n + 9) for k in range(4)]
+        return a, dict(walk=[80, 58, w], size=[w + 160, 300])
+    P, Q = [(34, 214), (22, 150), (72, 100), (150, 90), (m, 88), (w + 20, 92), (w + 104, 112), (w + 128, 168)], [10, 40, 74, 82, 80, 78, 54, 10]
+    L.tube(P, Q, BARK, 200 + n, 14, 1.0, plates=1.1); L.tube([(m - 60, 112), (m - 20, 150), (m + 50, 170), (m + 120, 150)], [30, 30, 20, 4], BARK, 204 + n, 6, .6, plates=.7); a = G_.small_bark(L.brushed(length=28, width=7), P[2:7], Q[2:7], (.40, .68), n + 5, 9)
+    strands(a, 96, 190, 124, 70, n + 12); strands(a, w - 10, w + 90, 120, 110, n + 14)
+    foliage(a, [(w * .62 + 60, 126, 34, 18)], 18, LEAF_GREEN, n + 8, .8, heart=.4)
+    for x in (122, 148, w + 6, w + 30): blades(a, x, 66, 46, 7, x + n)
+    for k in range(5): blades(a, 150 + (w - 130) * k / 4.5, 60, 26, 8, k + n + 20)
+    return a, dict(walk=[80, 58, w], size=[w + 160, 300])
+
+
+def bank(i):
+    """What lies behind the way: a grassy bank on which the great trees stand, so that no root ends in the air (0.80). Painted as the ground is, only without figures."""
+    x0, x1, y0, h = BANK[0][0] + i * 1024, BANK[0][0] + (i + 1) * 1024, 560, 560; M = 60; E = Earth(x0 - M, y0, 1024 + 2 * M, h); S_ = spline(BANK, False, 30)
+    poly = np.r_[S_, [[S_[-1, 0], BOTTOM], [S_[0, 0], BOTTOM]]]; E._soil(poly, resample(S_, 5), 23); a = E.brushed(); r = np.random.default_rng(i)
+    for x, y in resample(S_, 11):
+        if not x0 - M - 20 < x < x0 + 1024 + M + 20: continue
+        g = np.random.default_rng(int(x)); X_, Y_ = x - x0 + M, y - y0
+        hi = .45 + 1.1 * float(noise(x / 95, 7.7, 1)) ** 1.5
+        for _ in range(7): q = g.uniform(.6, 1.5) * hi; xx = X_ + g.normal(0, 12); a.brush(np.array([[xx, Y_ - 12 * q], [xx + g.normal(0, 4), Y_ + 6 * q], [xx + g.normal(0, 8), Y_ + g.uniform(12, 40) * q]]), [3, g.uniform(5, 9), 1], ramp(np.array(np.clip(.42 + g.normal(0, .14), 0, 1)), *(LEAF_GOLD if g.random() < .5 else LEAF_GREEN)))
+        if g.random() < .30: blades(a, X_, Y_ + 2, g.uniform(22, 44), 6, int(x))
+    b = Art(1024, h); b.px[:] = a.px[:, M:M + 1024]; return b, dict(at=[x0, y0], size=[1024, h])
+
+
+BANK = [(26700, 652), (27050, 662), (27400, 672), (27900, 668), (28400, 656), (28900, 650), (29500, 662), (30100, 700), (30796, 744)]
+
+
 def vine(n):
     h = [560, 640][n]
     L = Layer(180, h); rng = np.random.default_rng(n)
@@ -427,7 +472,7 @@ def birds():
     return a, dict(frames=["perch", "up", "mid", "down"])
 
 
-JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "mouth": (mouth,), "spring": (spring,), "scarf": (scarf_stone,), "pattern": (pattern_stone,),
+JOBS = {**{f"ground_{i:02d}": (ground, i, a, b) for i, a, b in tiles()}, "platform_0": (bough_platform, 0), "platform_1": (bough_platform, 1), "platform_2": (bough_platform, 2), **{f"platform_{n}{k}": (bough_kind, n, k) for n in range(3) for k in "bcd"}, **{f"bank_{i}": (bank, i) for i in range(4)}, "vine_0": (vine, 0), "vine_1": (vine, 1), "stone": (stone,), "mouth": (mouth,), "spring": (spring,), "scarf": (scarf_stone,), "pattern": (pattern_stone,),
         "bridge": (bridge,), "gate": (gate,), "crook": (crook,), "flower": (flower,), "feather": (feather,), "deer": (deer,), "birds": (birds,)}
 
 
@@ -446,5 +491,5 @@ if __name__ == "__main__":
     with Pool(4) as p:
         for r in p.imap_unordered(run, [j for j in JOBS if want in j], chunksize=1): book.update(r)
     west = [l for l in book.get("land", []) if l[0][0] < -3000]          # the hidden part, painted by chapter1_west.py
-    book["land"] = west + [np.round(resample(top_line(k), 20), 1).tolist() if k == 9 else np.round(top_line(k)[::3].tolist() + [top_line(k)[-1].tolist()], 1).tolist() for k in range(len(LAND))]
+    book["land"] = [np.round(resample(top_line(k), 20), 1).tolist() if k == 9 else np.round(top_line(k)[::3].tolist() + [top_line(k)[-1].tolist()], 1).tolist() for k in range(len(LAND))] + west
     json.dump(book, open(f"{OUT}/pieces.json", "w")); print(len(book), "entries")

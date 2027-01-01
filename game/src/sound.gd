@@ -269,6 +269,15 @@ func play_at(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, of := 
 		return _begin(s.player, _take(sound, of), volume * h.x, pitch)
 
 
+## Where all falls silent, what began before does not go on into it: a gust in the leaves, a last call (0.80).
+func still_now(seconds := 1.2) -> void:
+	for s: Dictionary in _spots + _throats:
+		if not s.player.playing: continue
+		var t := create_tween()
+		t.tween_property(s.player, ^"volume_db", -60.0, seconds)
+		t.tween_callback(s.player.stop)
+
+
 ## An animal, somewhere. far: 0 close by .. 1 deep in the wood: softer, darker, and so more of it is echo. False: too many are speaking.
 func cry(sound: StringName, at: Vector2, volume := 1.0, pitch := 1.0, far := 0.0) -> bool:
 	var h := _heard(at, 2600.0)

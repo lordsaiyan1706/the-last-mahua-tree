@@ -61,6 +61,10 @@ class Stage:
     # and how far the near trees step back into shapes: painted ones stay to be seen, one in six
     QUIET = (("trunk_", .58), ("bush_", .84), ("fern_", .84), ("sapling", .84), ("canopy_", .74), ("hang_", .70), ("clump_", .90), ("crown_", .88))
 
+    def bottomless(self, x):
+        """Nothing to stand on here: what grows in such a place comes from far below the picture, its roots are not to be seen (0.80)."""
+        y = [self.ground(x + q) for q in (-170, 0, 170)]; return any(v is None or v >= 1290 for v in y)
+
     def composed(self, piece, plane, x, material):
         """What becomes of a piece in its plane: (piece or None, material)."""
         chance = (int(abs(x)) * 2654435761 + sum(map(ord, piece)) * 97) % 4294967296 / 4294967296
@@ -76,10 +80,22 @@ class Stage:
         k = next((k for k, v in self.mats.items() if material == f'SubResource("{v}")'), None)
         return piece, self.mat("depth", **{**dict(k[1]), "quiet": q}) if k and k[0] == "depth" and q else material
 
+    LIMBS = json.load(open(f"{ROOT}/game/assets/environment/chapter1/pieces.json"))
+
+    def limb(self, piece, parent, x):
+        """Boughs to stand on come from different trees (0.80): all have the same upper line. Those that give way are always the broken ones, and no other is."""
+        import re as re_; here = next((n for n in reversed(self.nodes) if re_.search(rf'^\[node name="{re_.escape(parent.split("/")[-1])}"', n)), "")
+        if "crumble" in here or "metadata/half" in here: k = "b"
+        else: k = ("", "c", "d")[(int(abs(x)) * 2654435761 >> 9) % 3]
+        name = piece + k
+        if name not in self.LIMBS: return piece
+        self.book[name] = self.LIMBS[name]; self.where[name] = "chapter1"; return name
+
     def put(self, piece, parent, x, y=None, s=1.0, flip=False, material=None, turn=0.0, name=None, **more):
         """Stands a piece with its foot on y (default: the ground), or hangs it by its top edge if it has no foot."""
         if name is None or name == "Weed": piece, material = self.composed(piece, parent.split("/")[0], x, material)
         if piece is None: return None
+        if piece in ("platform_0", "platform_1", "platform_2"): piece = self.limb(piece, parent, x)
         v = self.book[piece]; k_, m_ = v.get("k", 1), v.get("margin", 0); o_ = self.book[v.get("of", piece)]
         (w, h), foot = o_["size"], o_.get("foot")
         if y is None: y = self.ground(x) + 6
@@ -167,7 +183,7 @@ class Stage:
                 if near and clear(q): continue
                 if kind and R.random() < (.70 if kind == "_far" else .52) * (1 - bare(q) * .5):         # whole trees stand further back, bare stems between them
                     k = "c" if kind == "_mid" and R.random() < .14 + bare(q) * .3 else R.choice("aab"); put(f"tree_{k}{kind}", L, at(q), up(q) + foot, R.uniform(.62, .84) if kind == "_far" else R.uniform(.82, 1.06), flip(), mat("depth", wind=1.5 if kind == "_far" else 2.5, **D))
-                else: put(f"trunk_{R.choice('abc')}{kind if kind else plain()}", L, at(q), up(q) + foot, R.uniform(*size), flip(), mat("depth", **D, crest=1.0 if kind else .35))
+                else: deep = near and self.bottomless(q); put(f"trunk_{R.choice('abc')}{kind if kind else plain()}", L, at(q), up(q) + foot + (760 if deep else 0), R.uniform(*size) * (1.55 if deep else 1), flip(), mat("depth", **D, crest=1.0 if kind else .35))
             c = -300
             while c < W + 400:
                 q = c + R.uniform(-220, 220); c += 940

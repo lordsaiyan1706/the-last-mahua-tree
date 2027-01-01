@@ -2868,8 +2868,8 @@ material = SubResource("m21")
 metadata/depth = 0.26
 
 [node name="trunk_b_plain" type="Sprite2D" parent="Near"]
-position = Vector2(2880, 846)
-scale = Vector2(-0.965, 0.965)
+position = Vector2(2880, 1606)
+scale = Vector2(-1.496, 1.496)
 texture = ExtResource("trunk_b_plain")
 centered = false
 offset = Vector2(-380, -1724)
@@ -2892,16 +2892,16 @@ offset = Vector2(-380, -1724)
 material = SubResource("m23")
 
 [node name="trunk_b" type="Sprite2D" parent="Near"]
-position = Vector2(4961, 842)
-scale = Vector2(1.011, 1.011)
+position = Vector2(4961, 1602)
+scale = Vector2(1.567, 1.567)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m24")
 
 [node name="trunk_a_plain3" type="Sprite2D" parent="Near"]
-position = Vector2(5668, 841)
-scale = Vector2(1.003, 1.003)
+position = Vector2(5668, 1601)
+scale = Vector2(1.555, 1.555)
 texture = ExtResource("trunk_a_plain")
 centered = false
 offset = Vector2(-380, -1724)
@@ -2996,32 +2996,32 @@ offset = Vector2(-380, -1724)
 material = SubResource("m23")
 
 [node name="trunk_b3" type="Sprite2D" parent="Near"]
-position = Vector2(20799, 451)
-scale = Vector2(-1.031, 1.031)
+position = Vector2(20799, 1211)
+scale = Vector2(-1.599, 1.599)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m24")
 
 [node name="trunk_c_plain4" type="Sprite2D" parent="Near"]
-position = Vector2(21448, 453)
-scale = Vector2(0.965, 0.965)
+position = Vector2(21448, 1213)
+scale = Vector2(1.496, 1.496)
 texture = ExtResource("trunk_c_plain")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m23")
 
 [node name="trunk_b4" type="Sprite2D" parent="Near"]
-position = Vector2(21849, 454)
-scale = Vector2(-0.922, 0.922)
+position = Vector2(21849, 1214)
+scale = Vector2(-1.430, 1.430)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m24")
 
 [node name="trunk_b_plain6" type="Sprite2D" parent="Near"]
-position = Vector2(22606, 456)
-scale = Vector2(-1.054, 1.054)
+position = Vector2(22606, 1216)
+scale = Vector2(-1.634, 1.634)
 texture = ExtResource("trunk_b_plain")
 centered = false
 offset = Vector2(-380, -1724)
@@ -3532,32 +3532,32 @@ offset = Vector2(-380, -1724)
 material = SubResource("m23")
 
 [node name="trunk_b3_b" type="Sprite2D" parent="Near"]
-position = Vector2(16381, 451)
-scale = Vector2(-1.031, 1.031)
+position = Vector2(16381, 1211)
+scale = Vector2(-1.599, 1.599)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m24")
 
 [node name="trunk_c_plain4_b" type="Sprite2D" parent="Near"]
-position = Vector2(17030, 453)
-scale = Vector2(0.965, 0.965)
+position = Vector2(17030, 1213)
+scale = Vector2(1.496, 1.496)
 texture = ExtResource("trunk_c_plain")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m23")
 
 [node name="trunk_b4_b" type="Sprite2D" parent="Near"]
-position = Vector2(17431, 454)
-scale = Vector2(-0.922, 0.922)
+position = Vector2(17431, 1214)
+scale = Vector2(-1.430, 1.430)
 texture = ExtResource("trunk_b")
 centered = false
 offset = Vector2(-380, -1724)
 material = SubResource("m24")
 
 [node name="trunk_b_plain6_b" type="Sprite2D" parent="Near"]
-position = Vector2(18188, 456)
-scale = Vector2(-1.054, 1.054)
+position = Vector2(18188, 1216)
+scale = Vector2(-1.634, 1.634)
 texture = ExtResource("trunk_b_plain")
 centered = false
 offset = Vector2(-380, -1724)

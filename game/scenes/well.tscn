@@ -1509,8 +1509,8 @@ material = SubResource("m12")
 metadata/depth = 0.26
 
 [node name="trunk_b_plain" type="Sprite2D" parent="Near"]
-position = Vector2(1640, 676)
-scale = Vector2(-1.005, 1.005)
+position = Vector2(1640, 1436)
+scale = Vector2(-1.558, 1.558)
 texture = ExtResource("trunk_b_plain")
 centered = false
 offset = Vector2(-380, -1724)

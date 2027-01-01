@@ -145,7 +145,20 @@ func _glimpse(from: float, to: float, bank := NAN) -> void:
 	w.set(&"distant", true)
 	w.set(&"bank", bank)
 	add_child(w)
-	move_child(w, $Near.get_index())
+	move_child(w, $Far.get_index())          # deep in the forest: two rows of trees stand before it (0.80)
+	# only trunks may pass before it: the pale bushes and the thick mist among them would take its body and leave its ears
+	var depth: float = $Far.get_meta(&"depth")
+	for m: Node in $Far.get_children():
+		if m is Sprite2D and (m.name.begins_with("bush") or m.name.begins_with("Bush")):
+			var x := ((m as Sprite2D).position.x - middle * depth) / (1.0 - depth)
+			if x > from - 900.0 and x < to + 900.0: (m as Sprite2D).hide()
+		elif m is ColorRect and m.name.begins_with("Mist"):
+			var a := ((m as ColorRect).offset_left - middle * depth) / (1.0 - depth)
+			var b := ((m as ColorRect).offset_right - middle * depth) / (1.0 - depth)
+			if b < from or a > to: continue
+			var own := ((m as ColorRect).material as ShaderMaterial).duplicate() as ShaderMaterial
+			own.set_shader_parameter(&"strength", float(own.get_shader_parameter(&"strength")) * 0.5)
+			(m as ColorRect).material = own
 
 
 ## In which state this place is, for the ear: living.gd.

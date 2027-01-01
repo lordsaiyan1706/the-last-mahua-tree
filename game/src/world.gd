@@ -136,6 +136,8 @@ func _map_the_land() -> void:
 	var lines: Array = get(&"land") if get(&"land") != null else []
 	RenderingServer.global_shader_parameter_set(&"wall_on", 0.0 if lines.is_empty() else 1.0)
 	if lines.is_empty(): return
+	lines = lines.duplicate()
+	lines.sort_custom(func(a: Array, b: Array) -> bool: return a[0][0] < b[0][0])
 	var from := INF
 	var to := -INF
 	for l: Array in lines: from = minf(from, l[0][0]); to = maxf(to, l[-1][0])
@@ -145,7 +147,7 @@ func _map_the_land() -> void:
 	var which := 0
 	for i in n:
 		var x := lerpf(from, to, (i + 0.5) / n)
-		while which < lines.size() - 1 and x > lines[which][-1][0] and absf(x - lines[which][-1][0]) > absf(lines[which + 1][0][0] - x): which += 1
+		while which < lines.size() - 1 and x > lines[which][-1][0] and absf(x - lines[which][-1][0]) >= absf(lines[which + 1][0][0] - x): which += 1
 		var l: Array = lines[which]
 		var at := clampf(x, l[0][0], l[-1][0])
 		for k in l.size() - 1:
