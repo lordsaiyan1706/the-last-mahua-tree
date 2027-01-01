@@ -66,9 +66,10 @@ class Stage:
         chance = (int(abs(x)) * 2654435761 + sum(map(ord, piece)) * 97) % 4294967296 / 4294967296
         for a, much in self.ROOM.get(plane, ()):
             if piece.startswith(a) and chance > much: return None, None
+        if piece.startswith("trunk_") and piece[6] in "defghi" and "_" not in piece[7:]: piece += "_plain"                # the newer six carry no figures (trees.py)
         if plane == "Path" and piece in ("trunk_a", "trunk_b", "trunk_c") and chance > .34: piece += "_plain"
         if plane != "Near" and not (plane == "Path" and piece.startswith("clump_")): return piece, material
-        if piece.startswith("trunk_"): piece = piece[:7] + ("" if chance < .16 else "_plain")
+        if piece.startswith("trunk_"): piece = piece[:7] + ("" if chance < .16 and piece[6] in "abc" else "_plain")
         q = next((q for a, q in self.QUIET if piece.startswith(a)), 0)
         if piece[-2] == "_": q = .20 if piece.startswith("trunk_") else q
         if plane == "Path": q = .62

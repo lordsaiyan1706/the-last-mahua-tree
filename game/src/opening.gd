@@ -11,8 +11,8 @@ const DULL := {near = Color("bdb8ac"), away = Color("666b70"), shade = Color(0.7
 const TREE_AT := 47.4
 const EMPTY_AT := 66.2
 const FLIGHT_AT := 92.2
-const TREE := Vector2(28868, 724)
-const PATH := [Vector2(28728, 40), Vector2(28068, 330), Vector2(27168, 400), Vector2(26168, 380), Vector2(25068, 470), Vector2(23668, 700), Vector2(22568, 560), Vector2(21618, 360), Vector2(19600, 60), Vector2(17600, -200), Vector2(15600, -220), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
+const TREE := Vector2(28868, 640)
+const PATH := [Vector2(28630, -523), Vector2(28000, 60), Vector2(27168, 320), Vector2(26168, 380), Vector2(25068, 470), Vector2(23668, 700), Vector2(22568, 560), Vector2(21618, 360), Vector2(19600, 60), Vector2(17600, -200), Vector2(15600, -220), Vector2(13700, 30), Vector2(12900, 480), Vector2(11500, 540), Vector2(10400, 420), Vector2(9300, 420),
 	Vector2(8300, 520), Vector2(7200, 380), Vector2(6200, 260), Vector2(5200, 320), Vector2(4400, 660), Vector2(3500, 780), Vector2(2400, 940), Vector2(1500, 1000), Vector2(780, 1060)]
 const FLIGHT := 15.6                     # seconds
 var _way := Curve2D.new()
@@ -152,9 +152,9 @@ func _script() -> void:
 	if _over: return
 
 	# ---- the great tree
-	_place(false, Vector2(28728, 20), 1.5)
-	_tween(self, ^"_look", Vector2(28728, 330), 10.0)
-	_tween(self, ^"_zoom", 0.60, 10.0)
+	_place(false, Vector2(28630, -557), 0.95)
+	_tween(self, ^"_look", Vector2(28680, -250), 10.0)
+	_tween(self, ^"_zoom", 0.36, 10.0)
 	world.get_node(^"Petal").set(&"one_shot", false)
 	world.get_node(^"Petal").set(&"emitting", true)
 	await _until(49.8)

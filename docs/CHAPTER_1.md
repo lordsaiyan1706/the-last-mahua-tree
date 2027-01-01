@@ -146,3 +146,14 @@ godot --headless --fixed-fps 60 --path game res://tests/chapter1.tscn
 godot --headless --path game -s res://tests/saving.gd
 ```
 `-- --hollow` plays only the breathing hollow. The test plays about three and a half minutes of game time, close to the shortest route. A person will take longer; how long is unmeasured.
+
+## Its trees and landmarks (0.79)
+| Stretch | Trees | What is only there |
+|---|---|---|
+| home wood, to x 3000 | sal, square-barked giants, pale ones | the Mahua far off (x 1000); the hollow giant (x 2560) behind the scarf's stone |
+| high boughs, to 7600 | banyans, giants, old forked ones | the great banyan (6330) |
+| grove and chase | leaning, dead and pale ones | the broken tree in the chasm |
+| roots and vault | banyans, old forked ones | |
+| to the Mahua | pale ones, few | the leaning pair under its own roof; a hollow, a hill, the Mahua |
+
+To change the mixture: `GROWS`, `LANDMARKS`, `AFAR` and `MS` (its size) in `art/studio/scene_chapter1.py`.

@@ -59,17 +59,41 @@ def walk(c):
     return backdrop(c)
 
 bare = lambda c: c > 7600
+# 0.79: every stretch has its own trees, and one thing that is only there. x as the camera sees it
+GROWS = ((3000, "abdha"), (7600, "dcadcab"), (15400, "gbihb"), (18000, "cef"), (19000, "gbh"), (99999, "hhgb"))
+LANDMARKS = ((2560, "f", 1.50, 60), (6330, "e", 1.75, 40), (12330, "i", 1.55, 0), (19780, "g", 1.50, 60))        # where, which, how large, how deep its foot
+AFAR = ((1000, 1.10, 1.45, 60),)                               # the Mahua far off, where the forest opens like a window: where the camera is then, how large, how much light is left in it, how far right of the middle
+MS = 1.7                                                                            # how large the Mahua is
+
+
+def tree(was, c, far=False):
+    """Which tree stands here instead. Nothing else in the chapter moves for it."""
+    k = next(s for to, s in GROWS if c < to); k = k[(int(abs(c)) * 2654435761 >> 7) % len(k)]
+    return {"i": "b", "f": "c", "e": "d"}.get(k, k) if far else k
+
+
+def in_sight(c, d, wide=400):
+    """Would it stand before the far Mahua?"""
+    return any(abs(c - (q + o / (1 - d))) < wide / (1 - d) for q, _, _, o in AFAR)
+
+
 for name, d, step, kind, haze, size, foot in (("Distance", .80, 900, "_far", .84, (.36, .52), -20), ("Far", .56, 820, "_mid", .60, (.62, .76), 40), ("Near", .26, 900, "", .15, (.92, 1.06), 60)):
     L, at, up = layer(name, d); D = dict(haze=haze, sink=1.0)
     for c in spread(-300, W + 400, step * (.62 if name == "Distance" else 1), step * .26):
-        if abs(c - MAHUA_X) < 900 and name == "Near": continue
-        if abs(c - MAHUA_X) < 420: continue
-        put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", crest=1.0 if kind else .35, **D, **({} if kind else dict(figures=.45))))
-        if 4700 < c < 7300: put(f"trunk_{R.choice('abc')}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
+        if abs(c - MAHUA_X) < 1500 and name == "Near" or abs(c - MAHUA_X) < (900 if name == "Far" else 420): R.choice("abc"); R.uniform(*size); flip(); continue
+        if in_sight(c, d, 400 if name != "Distance" else 300) or name == "Near" and any(abs(c - q) < 620 for q, *_ in LANDMARKS): R.choice("abc"); R.uniform(*size); flip(); continue
+        put(f"trunk_{tree(R.choice('abc'), c, bool(kind))}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c), up(c) + foot, R.uniform(*size) * (1.4 if kind and abs(c - MAHUA_X) < 2300 else 1), flip(), mat("depth", crest=1.0 if kind else .35, **D, **({} if kind else dict(figures=.45))))
+        if 4700 < c < 7300: put(f"trunk_{tree(R.choice('abc'), c + 99, bool(kind))}{kind or ('' if c // step % 3 == 1 else '_plain')}", L, at(c + step * .4), up(c) - 420, R.uniform(*size), flip(), mat("depth", **D))      # the high boughs: trunks continue upward
+    if name == "Distance":                                                          # what she walks towards: there from the first minute, and each time there is less of it
+        for q, s, light, o in AFAR: put("mahua_afar", L, at(q + o / (1 - d)), up(q) - 210, s, False, mat("depth", True, haze=.44, tint=f"Color({light:.2f}, {light * .94:.2f}, {light * .82:.2f}, 1)", sink=.6), name="Afar")
+    if name == "Near":
+        for q, k, s, foot_ in LANDMARKS: put(f"trunk_{k}_plain", L, at(q), (ground(q) if q != 6330 else 1262) * (q != 12330) + (1180 if q == 12330 else 0) - (backdrop(q) - 230 - 1080) * d * .55 + foot_, s, k == "g", mat("depth", haze=.10, quiet=.30, crest=.10 if k == "i" else .35), name="Landmark")
+        for dx, dy, s in ((-560, -2560, 1.05), (330, -2620, .95), (-120, -2760, .90)): put("canopy_a", L, at(19780) + dx, ground(19780) - (backdrop(19780) - 1310) * d * .55 + dy, s, dx > 0, mat("depth", haze=.14, wind=4.0, quiet=.30), name="LandmarkCrown")          # its own roof: one sees this tree whole
     leaves = {"_far": "ab", "_mid": "abc", "": "abc"}[kind]
     for c in spread(-300, W + 400, 1000 if name != "Near" else 860, 220):
         if name == "Near" and (abs(c - MAHUA_X) < 1500 or (bare(c) and not vault(c) and R.random() < .45)): continue
-        put(f"canopy_{'c' if bare(c) and 'c' in leaves and R.random() < (1.0 if c > 19500 or 9240 < c < 15000 else .7) else R.choice(leaves)}{kind}", L, at(c), up(c) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.85, 1.08), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 5.0}[kind]))
+        if in_sight(c, d, 560) and name != "Distance": R.random(); R.choice(leaves); R.uniform(-70, 70); R.uniform(.85, 1.08); flip(); continue
+        put(f"canopy_{'c' if bare(c) and 'c' in leaves and R.random() < (1.0 if c > 19500 or 9240 < c < 15000 else .7) else (R.choice(leaves) if bare(c) else R.choice(leaves).replace('c', 'a'))}{kind}", L, at(c), up(c) - {"_far": 1130, "_mid": 1290, "": 1430}[kind] + R.uniform(-70, 70), R.uniform(.85, 1.08), flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 5.0}[kind]))
     bush = {"_far": ["bush_0"], "_mid": ["bush_0", "bush_1", "fern_0"], "": ["bush_0", "bush_1", "fern_0", "fern_1", "sapling"]}[kind]
     for c in spread(-300, W + 400, 520 if name != "Near" else 330, 110):
         if name == "Near" and (abs(c - MAHUA_X) < 620 or ground(c, None) is None): continue
@@ -87,7 +111,7 @@ for k, line in enumerate(LAND):                                                 
     node("Deep", "Polygon2D", P, color="Color(0.118, 0.067, 0.047, 1)", polygon="PackedVector2Array(" + ", ".join(f"{a:.0f}, {b:.0f}" for a, b in pts) + ")")
 for x, s, f, y in ((16120, .86, False, 60), (16800, .80, True, 70)): put("root_arch", P, x, ground(x) + y, s, f, mat("depth", haze=.05), name="RootArch")
 for x, y, s in ((15560, -330, .95), (16350, -300, 1.05), (17080, -330, 1.0), (17760, -420, .95)): put("canopy_a", P, x, y, s, flip(), mat("depth", haze=.06, wind=5.0, tint="Color(0.62, 0.66, 0.6, 1)"), name="VaultCrown")
-M = node("Mahua", "Node2D", P, position=f"Vector2({MAHUA_X - 858:.0f}, {ground(MAHUA_X) + 18 - GOLD['mahua_wood']['foot']:.0f})")
+M = node("Mahua", "Node2D", P, position=f"Vector2({MAHUA_X - 858 * MS:.0f}, {ground(MAHUA_X) + 26 - GOLD['mahua_wood']['foot'] * MS:.0f})", scale=f"Vector2({MS}, {MS})")
 for n, t, m in (("Crown", "mahua_crown", mat("depth", True, haze=.08, wind=5.0)), ("Wood", "mahua_wood", mat("mahua_light", True)), ("DryLeaves", "mahua_leaves_dry", mat("depth", True, wind=5.0)), ("Leaves", "mahua_leaves", mat("depth", True, wind=6.0)), ("Flowers", "mahua_flowers", mat("depth", True, wind=9.0))): node(n, "Sprite2D", M, texture=S.tex(t), centered="false", material=m)
 put("gate", P, 17800, ground(17800) + 14, 1.0, False, mat("depth"), name="Gate")
 put("gate", P, 7300, ground(7300) + 14, .94, True, mat("depth"), name="HollowGate")                # roots across the way to the grove; the last breath of the hollow opens them
@@ -186,9 +210,9 @@ for c in spread(200, W, 1250, 260):
 # ------------------------------------------------------------------ light and air
 S.dust("Pollen", 0, 0, 1300, 700, 90, 10.0, -3, 20, .04, .16, "1.6, 1.15, 0.5, 0.75"); S.dust("FallingLeaves", 0, -300, 1300, 260, 14, 11.0, 16, 34, .26, .46, "1, 0.86, 0.6, 1", S.tex("leaf"), 90, False, 14)
 S.dust("Embers", 16500, 780, 1200, 420, 70, 8.0, -7, 14, .05, .20, "1.9, 0.95, 0.32, 0.9", sway=10)
-S.dust("DryFall", MAHUA_X, 160, 620, 120, 12, 9.0, 15, 26, .30, .50, "0.86, 0.46, 0.30, 1", S.tex("leaf"), 80, False, 12)         # the bare tree still lets go of a leaf now and then
-S.dust("Remembered", MAHUA_X, 40, 640, 170, 90, 5.5, 34, 22, .42, .78, "1.9, 1.5, 0.8, 1", S.tex("petal"), 90, True, 18, emitting="false", one_shot="true", explosiveness=0.25)     # flowers that are only a memory: gone before they reach the ground
-S.dust("Petal", MAHUA_X - 160, 60, 60, 10, 3, 9.0, 13, 12, .3, .4, "1.15, 1.05, 0.82, 1", S.tex("petal"), 100, False, 8, emitting="false", one_shot="true")
+S.dust("DryFall", MAHUA_X, -320, 1050, 200, 14, 15.0, 15, 26, .30, .50, "0.86, 0.46, 0.30, 1", S.tex("leaf"), 80, False, 12)         # the bare tree still lets go of a leaf now and then
+S.dust("Remembered", MAHUA_X, -520, 1090, 290, 120, 8.0, 40, 26, .60, 1.10, "1.9, 1.5, 0.8, 1", S.tex("petal"), 90, True, 18, emitting="false", one_shot="true", explosiveness=0.25)     # flowers that are only a memory: gone before they reach the ground
+S.dust("Petal", MAHUA_X - 160, -480, 60, 10, 3, 9.0, 13, 12, .3, .4, "1.15, 1.05, 0.82, 1", S.tex("petal"), 100, False, 8, emitting="false", one_shot="true")
 S.sub.append('[sub_resource type="Environment" id="env"]\nbackground_mode = 3\nglow_enabled = true\nglow_levels/3 = 0.7\nglow_levels/5 = 0.8\nglow_intensity = 0.7\nglow_bloom = 0.06\nglow_hdr_threshold = 0.82\nadjustment_enabled = true\nadjustment_contrast = 1.06\nadjustment_saturation = 1.08\n')
 node("Environment", "WorldEnvironment", environment='SubResource("env")'); node("Camera", "Camera2D", position="Vector2(900, 1100)", zoom="Vector2(1.25, 1.25)")
 node("Lens", "CanvasLayer", layer=5); S.full("Vignette", "Lens", mat("vignette"))
@@ -219,8 +243,8 @@ for name, d, step, kind, haze, size, tall in (("Distance", .80, 860, "_far", .84
     at, up = (lambda c: c * (1 - d) + MID * d), 1000 + 310 * d * .55; D = dict(haze=haze, sink=1.0)
     tops = []
     for c in spread(A0, A1, step, step * .24):
-        k, f = R.choice("abc"), flip(); s = R.uniform(*size)
-        for j in range(3 if kind else 2): put(f"trunk_{k if j == 0 else R.choice('abc')}{kind or '_plain'}", name, at(c + 40 * j), up + 60 - tall * j, s, f, mat("depth", **D, **({} if kind else dict(figures=.45))))          # they go on upward, past the top of the picture
+        k, f = tree(R.choice("abc"), c - PUT + 6000, bool(kind)), flip(); s = R.uniform(*size)
+        for j in range(3 if kind else 2): put(f"trunk_{k if j == 0 else tree(R.choice('abc'), c + 777 * j - PUT + 6000, bool(kind)).replace('i', 'b')}{kind or '_plain'}", name, at(c + 40 * j), up + 60 - tall * j, s, f, mat("depth", **D, **({} if kind else dict(figures=.45))))          # they go on upward, past the top of the picture
         tops += [(at(c + 40 * j), up + 60 - tall * j - 1750 * s * (1 if not kind else .5 if kind == "_mid" else .5)) for j in range(3 if kind else 2)]
     leaf = lambda x, y, s: put(R.choice(["canopy_c", "canopy_c", "canopy_b"] if kind != "_far" else ["canopy_a", "canopy_b"]) + kind, name, x, y, s, flip(), mat("depth", haze=haze - .07, wind={"_far": 2.0, "_mid": 3.0, "": 4.0}[kind]))
     for x, y in tops: leaf(x + R.uniform(-60, 60), y - 230 + R.uniform(-40, 40), R.uniform(.85, 1.1))                   # a crown over every end of a trunk

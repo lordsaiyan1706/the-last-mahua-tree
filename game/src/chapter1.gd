@@ -63,7 +63,7 @@ func _ready() -> void:
 		var m: Dictionary = (w[1] as Dictionary).duplicate()
 		m.x = float(w[0])
 		moods.append(m)
-	for at: Array in [[28168.0, 0.50, 120.0], [29468.0, 0.50, 120.0]]:
+	for at: Array in [[28168.0, 0.50, 330.0], [29468.0, 0.50, 330.0]]:
 		var m := PALE.duplicate()
 		m.x = at[0]
 		m.zoom = at[1]
@@ -123,7 +123,7 @@ func _set_the_place() -> void:
 	place.arrivals = [
 		{at = 7380.0, zoom = 0.88, seconds = 5.0},                                                  # out of the high boughs: the colour thins
 		{at = 23148.0, zoom = 0.84, seconds = 5.5},                                                 # under the old roots
-		{at = 27068.0, zoom = 0.80, seconds = 6.5, look = Vector2(28728, 420)}]                     # the tree, for the first time
+		{at = 27068.0, zoom = 0.62, seconds = 7.5, look = Vector2(28640, 60)}]                     # the tree, for the first time
 
 
 func _cinematic() -> Node: return Opening.new()
@@ -141,6 +141,8 @@ func _argument(arg: String) -> void:
 
 func _process(delta: float) -> void:
 	if director != null: return director.frame(delta)
+	ceiling = -900.0 if traveller.position.x < 26400.0 else -2200.0          # the Mahua is higher than anything before it
+	_far_off()
 	every_frame(delta)
 	_chase()
 	_hollow(delta)
@@ -150,6 +152,17 @@ func _process(delta: float) -> void:
 	_beds()
 	_wood.frame(delta)
 	finish_frame(delta)
+
+
+## In her first minute the forest opens and she sees it, a long way off: the tree she is going to (0.79). Then the trees close again.
+func _far_off() -> void:
+	var x: float = camera.position.x
+	_show_far($Distance/Afar, 1.0 - smoothstep(1900.0, 3100.0, x))
+
+
+func _show_far(s: Sprite2D, much: float) -> void:
+	s.visible = much > 0.01
+	if s.visible: (s.material as ShaderMaterial).set_shader_parameter(&"opacity", much)
 
 
 func mood(x: float) -> Dictionary:
@@ -736,7 +749,7 @@ func _the_mahua() -> void:
 	finished = true
 	place.hush(0.0, 1.6)
 	_wood.remembers()
-	_moment(Vector2(28728, 330), 0.46)
+	_moment(Vector2(28850, -300), 0.37)
 	await wait(1.2)
 	# the colour, the light and the one held tone come and go together (tree_remembers in art/studio/sound.py)
 	Sound.play(&"tree_remembers", 0.55, 1.0, 0, 2)
@@ -774,8 +787,8 @@ func _petal_falls() -> void:
 		petal.modulate.a = smoothstep(0.0, 0.08, v)
 		glow.position = petal.position
 		glow.modulate.a = 0.5 * petal.modulate.a
-		focus = Vector2(28728, 330).lerp(to + Vector2(60, -110), smoothstep(0.05, 0.9, v))
-		focus_zoom = lerpf(0.46, 0.98, smoothstep(0.05, 0.9, v)), 0.0, 1.0, 5.6)
+		focus = Vector2(28850, -300).lerp(to + Vector2(60, -110), smoothstep(0.05, 0.9, v))
+		focus_zoom = lerpf(0.37, 0.98, smoothstep(0.05, 0.9, v)), 0.0, 1.0, 5.6)
 	await t.finished
 	await wait(1.8)
 

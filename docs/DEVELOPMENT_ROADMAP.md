@@ -133,6 +133,14 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.79, 1 Jan 2027: Chapter 1, a place for every stretch
+After an audit of 0.73 the lead chose: Chapter 1 first.
+- **Six new trees** (`art/studio/trees.py`): a giant with square bark, a banyan with its roots let down, a hollow one that can be seen through, two leaning from one foot, a pale smooth one, a dead broken one. Each stretch has its own mixture (`GROWS` in `scene_chapter1.py`).
+- **Four landmarks:** the hollow giant behind the stone where the scarf wakes, the banyan over the breathing hollow, the broken tree in the chasm of the chase, the leaning pair before the Mahua.
+- **The Mahua** is 1.7 times as large and stands on a hill behind a hollow. In her first minute she sees it far off, bare, as the opening leaves it.
+- The first ground rises and falls a little. Nothing of the way, the leaps or the puzzles was changed.
+- Not yet done of the audit's list for Chapter 1: more shapes of boughs to stand on, a shorter opening, the chase's front.
+
 ## 0.78, 1 Jan 2027: one face, and a shape without a light
 - Her face at rest is always the painting from the side, in play and in the scenes ([TURNING.md](characters/TURNING.md), "One face").
 - The Watcher, seen far off in Chapters 1 and 2, is only a dark shape: no eye, no glow, no beam, no pattern. Its light belongs to its own chapter.
