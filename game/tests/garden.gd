@@ -49,9 +49,18 @@ func run(to: float, jumps: Array = [], seconds := 14.0) -> void:
 			Input.action_press(&"jump")
 			await frames(27)
 			Input.action_release(&"jump")
+		_hands(way, left.is_empty())
 		await frames(1)
 	Input.action_release(act)
+	Input.action_release(&"grip")
 	await frames(12)
+
+## As a player would: the trigger is held while a stone is in her way.
+func _hands(way: float, may := true) -> void:
+	for s: Node2D in get_tree().get_nodes_in_group(&"stone"):
+		var d: float = (s.position.x - she.position.x) * way
+		if may and d > 0.0 and d < float(s.call(&"body").x) + 110.0 and absf(float(s.call(&"foot")) - she.position.y - 12.0) < 62.0: Input.action_press(&"grip"); return
+	Input.action_release(&"grip")
 
 
 func fight(reach := 620.0, seconds := 20.0) -> void:
@@ -89,7 +98,7 @@ func tap(key: StringName, wait_for: int) -> void:
 	await frames(wait_for)
 
 
-func still() -> void: for a: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
+func still() -> void: for a: StringName in [&"grip", &"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
 
 
 func _steer(x: float) -> void:
@@ -265,7 +274,7 @@ func _push(cart: StringName, to: float, seconds := 24.0) -> void:
 		await run(c.position.x + 130.0, [], 3.0)
 		await _leap_to(c.position.x - 150.0)
 	var end := time + seconds
-	while c.position.x < to - 6.0 and time < end: Input.action_press(&"move_right"); await frames(1)
+	while c.position.x < to - 6.0 and time < end: Input.action_press(&"move_right"); _hands(1.0); await frames(1)
 	still()
 	await frames(50)
 
@@ -322,7 +331,7 @@ func _shadow() -> void:
 	var s := game.get_node(^"Stone") as Node2D
 	if she.position.x > s.position.x - 80.0: await _leap_to(s.position.x - 150.0)
 	var end := time + 14.0
-	while s.position.x < 11560.0 and time < end: Input.action_press(&"move_right"); await frames(1)
+	while s.position.x < 11560.0 and time < end: Input.action_press(&"move_right"); _hands(1.0); await frames(1)
 	still()
 	await frames(70)
 	await check(game._shine < 0.1 and bough(12080.0).seen > 0.8 and bough(12330.0).seen > 0.8, "the stone's shadow: the stairs are there")

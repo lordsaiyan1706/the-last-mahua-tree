@@ -67,7 +67,7 @@ const Habits := preload("res://src/habits.gd")
 const Flora := preload("res://src/flora.gd")
 const Yield := preload("res://src/yield.gd")
 var weighty := true                      # trees sway, boughs give, what hangs feels her pass (Chapter 1 since 0.82, everywhere since 0.84)
-var veil: Node = (preload("res://src/veil.gd") as GDScript).new()          # mist with a body, and light between the trunks
+var carried: Node = (preload("res://src/carried.gd") as GDScript).new()          # leaves in a gust
 var gives: Yield
 const Life := preload("res://src/life.gd")
 const Light := preload("res://src/light.gd")
@@ -100,8 +100,6 @@ func open_world() -> void:
 	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
 	traveller.opened.connect(func() -> void: Sound.play(&"scarf_up", 0.62, randf_range(0.97, 1.03)))
 	traveller.landed.connect(_touchdown)
-	traveller.heaved.connect(_heave)
-	traveller.settled.connect(func(s: PushStone) -> void: _grit(Vector2(s.position.x, s.foot()), 0.0, 0.35))
 	traveller.splashed.connect(func(speed: float) -> void: Sound.play(&"splash", clampf(absf(speed) / 800.0, 0.2, 0.9), randf_range(0.9, 1.1)); _spray(1.0))
 	traveller.surfaced.connect(func() -> void: Sound.play(&"surface", 0.6))
 	traveller.kicked.connect(func() -> void: Sound.play(&"stroke", 0.6))
@@ -121,8 +119,8 @@ func open_world() -> void:
 	move_child(habits, traveller.get_index())
 	habits.settle()
 	if not still:
-		veil.set(&"world", self)
-		add_child(veil)
+		carried.set(&"world", self)
+		add_child(carried)
 	Flora.teach(self, weighty)
 	_map_the_land()
 	settle_camera()
@@ -318,53 +316,6 @@ func _touchdown(impact: float) -> void:
 
 
 ## A low cloud of earth to one side.
-## Her weight goes into a stone: earth flies from under her heels, dust and chips from its edge, and all of it has a sound.
-func _heave(s: PushStone, way: float, gives: bool) -> void:
-	var foot := Vector2(s.position.x, s.foot())
-	var side := signf(traveller.position.x - s.position.x)
-	_puff(traveller.position + Vector2(-way * 26.0, -3.0), -way, 0.62 if gives else 0.34)
-	if not gives: Sound.play_at(&"joint", foot, 0.42, randf_range(0.66, 0.78), 4); shake(0.8, 0.12); return
-	var rolls := s.pace > 1.0
-	Sound.play_at(&"heave", foot, 0.46 if rolls else 0.85, randf_range(0.94, 1.06) * (1.25 if rolls else 1.0), 4)
-	shake(1.5 if not rolls else 0.6, 0.22)
-	_dip.y += 46.0
-	for k in 3:
-		_grit(foot + Vector2(s.body().x * (0.9 if way > 0.0 else -0.9), -2.0), way, 0.75 if not rolls else 0.3)
-		_puff(foot + Vector2(s.body().x * side * 0.9, -4.0), -way, 0.5)
-		await get_tree().create_timer(0.14, false).timeout
-		if not is_instance_valid(s): return
-
-
-## Small stones and crumbs of earth.
-var _grits: Array[CPUParticles2D] = []
-func _grit(at: Vector2, way: float, strength: float) -> void:
-	var p: CPUParticles2D = null
-	for q in _grits: if not q.emitting: p = q
-	if p == null:
-		p = CPUParticles2D.new()
-		p.texture = dot
-		p.one_shot = true
-		p.explosiveness = 0.9
-		p.emitting = false
-		p.amount = 12
-		p.lifetime = 0.75
-		p.spread = 42.0
-		p.gravity = Vector2(0, 1500)
-		p.scale_amount_min = 0.04
-		p.scale_amount_max = 0.13
-		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		p.emission_rect_extents = Vector2(16, 3)
-		add_child(p)
-		move_child(p, traveller.get_index() + 1)
-		_grits.append(p)
-	p.position = at
-	p.direction = Vector2(way * 0.8, -1.0)
-	p.initial_velocity_min = 110.0 * strength
-	p.initial_velocity_max = 430.0 * strength
-	p.color = Color(0.42, 0.30, 0.17).lerp(mood(at.x).near, 0.22)
-	p.restart()
-
-
 func _puff(at: Vector2, way: float, strength: float) -> void:
 	var p: CPUParticles2D = null
 	for q in _puffs: if not q.emitting: p = q

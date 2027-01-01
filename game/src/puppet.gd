@@ -121,7 +121,8 @@ var wind := 0.0                               # the same with its direction, and
 var _blown := Vector2.ZERO                    # what the wind does to her body, on a spring
 var _loose := PackedVector2Array()            # head, neck, back and the free arm: each comes a little after the pose, and goes a little past it (0.82)
 var _is_loose := 0.0
-var heave := {}                               # she has hold of a stone: how far her hands are on it, and where in the action she is (traveller.gd)
+var heave := {}                               # she has hold of a stone: how far her hands are on it, which way she goes with it, how far she has gone (traveller.gd)
+var _hauls := 0.0
 var _heaved := {}                             # the last of it, while her hands come away
 var empty := 0.0                              # seconds left of looking at an empty hand
 var _sail := Vector2.ZERO                     # the open scarf fills: a little too far, and back
@@ -320,6 +321,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	if action == &"interact": _interact_time += delta
 	elif _weights[&"interact"] < 0.02: _interact_time = 0.0
 
+	_hauls = move_toward(_hauls, float(heave.way) if not heave.is_empty() else 0.0, delta * 5.0)
 	if not heave.is_empty(): _heaved = heave
 	elif not _heaved.is_empty():
 		_heaved.on = move_toward(float(_heaved.on), 0.0, delta * 5.0)
@@ -336,7 +338,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 			&"skid": q = _skid()
 			&"climb": q = _climb()
 			&"swing": q = _swing()
-			&"push": q = _push(speed) if _heaved.is_empty() else _haul()
+			&"push": q = _haul() if not _heaved.is_empty() else _idle()
 			&"glide": q = _glide(velocity)
 			&"swim": q = _swim(velocity)
 			&"ride": q = _ride(velocity)
@@ -992,57 +994,31 @@ func _hold(p: float) -> Vector2:
 
 
 ## Leaning into something heavy: short driving steps, both palms flat ahead, head down.
-func _push(speed: float) -> PackedFloat32Array:
-	var q := _gait(speed)
-	q[DROP] += 30.0
-	q[SHIFT] = -64.0
-	q[SPINE] = 0.42 + 0.03 * sin(phase * TAU * 2.0)
-	q[NECK] = -0.06
-	q[HEAD] = -0.16
-	q[FOOT_NX] -= 78.0
-	q[FOOT_FX] -= 78.0
-	var a := _arm_angles(Vector2(FOOT.x + 168.0, 720.0), true, q[SPINE])
-	var b := _arm_angles(Vector2(FOOT.x + 176.0, 660.0), false, q[SPINE])
-	q[ARM_N] = a.x
-	q[FORE_N] = a.y
-	q[ARM_F] = b.x
-	q[FORE_F] = b.y
-	q[CARRY] = 1.0
-	return q
-
-
-## Hold of a stone (0.84, after the lead's sheet). Push: she draws back and sets her feet, her weight goes forward and low through straight arms, and comes up again over her feet.
-## Pull: she takes its edge, sits back into it with her heels in the ground and her head thrown back, and takes a step to be over her feet again. Her hands never leave it.
+## Hands on a stone. She walks with it, forwards or backwards, with an even step: leaning a little into it when she pushes, a little away from it when she pulls.
 func _haul() -> PackedFloat32Array:
 	var h := _heaved
 	var q := _idle()
 	var on: float = h.on
-	var b: float = h.brace
-	var d: float = h.drive
-	var pull: float = 1.0 if h.way < 0.0 else 0.0
-	var shiver := (4.0 * sin(_time * 41.0) if h.stuck else 1.4 * sin(_time * 33.0)) * d
-	var spine := lerpf(0.46 - 0.22 * b + 0.40 * d, 0.12 + 0.24 * b - 0.50 * d, pull)
-	var sit := lerpf(74.0 + 34.0 * b + 78.0 * d, 62.0 + 40.0 * b + 122.0 * d, pull)
-	var back := lerpf(-104.0 - 40.0 * b + 22.0 * d, -30.0 + 30.0 * b - 62.0 * d, pull)
-	q[DROP] = lerpf(q[DROP], sit, on)
-	q[SHIFT] = lerpf(q[SHIFT], back + shiver, on)
-	q[SPINE] = lerpf(q[SPINE], spine, on)
-	q[NECK] = lerpf(-0.05 * on, -0.16 * d, pull)
-	q[HEAD] = lerpf(q[HEAD], lerpf(-0.26 + 0.30 * d, 0.02 - 0.20 * d, pull), on)
-	# her feet: one step for each action, and what stands stays where it stands
-	var way := 74.0 / UNIT
-	var p := fposmod(float(h.gone) * UNIT * 6.0 / 74.0, 1.0)
-	var near := _foot(fposmod(p + 0.10, 1.0), 0.74, 0.74 * way, 30.0, -0.10, 0.5 * (1.0 - pull))
-	var far := _foot(fposmod(p + 0.60, 1.0), 0.74, 0.74 * way, 30.0, -0.10, 0.5 * (1.0 - pull))
-	var middle := lerpf(-176.0, 56.0, pull)
-	var wide := lerpf(66.0, 52.0, pull)                    # never side by side: one leg holds, the other drives
-	q[FOOT_NX] = lerpf(q[FOOT_NX], near.x + middle - wide, on)
-	q[FOOT_NY] = lerpf(q[FOOT_NY], near.y, on)
-	q[FOOT_NA] = lerpf(0.0, near.z - 0.22 * pull * d, on)
-	q[FOOT_FX] = lerpf(q[FOOT_FX], far.x + middle + wide, on)
-	q[FOOT_FY] = lerpf(q[FOOT_FY], far.y, on)
-	q[FOOT_FA] = lerpf(0.0, far.z - 0.22 * pull * d, on)
-	var at := Vector2(FOOT.x + (h.hand as Vector2).x / UNIT - q[SHIFT] + 10.0 * pull, FOOT.y - (h.hand as Vector2).y / UNIT - q[DROP])
+	var lean := _hauls                                     # -1 pulls, 1 pushes, 0 only holds
+	q[DROP] = lerpf(q[DROP], 30.0, on)
+	q[SHIFT] = lerpf(q[SHIFT], -24.0 - 30.0 * lean, on)
+	q[SPINE] = lerpf(q[SPINE], 0.20 + 0.18 * lean, on)
+	q[NECK] = lerpf(q[NECK], -0.05, on)
+	q[HEAD] = lerpf(q[HEAD], -0.10 - 0.06 * lean, on)
+	# her legs go by the way she has gone, so no foot ever slides
+	var way := 84.0 / UNIT
+	var p := fposmod(float(h.gone) / 84.0 * 0.62, 1.0)
+	var walks := absf(lean)
+	var near := _foot(fposmod(p + 0.10, 1.0), 0.62, way, 34.0, -0.10, 0.30)
+	var far := _foot(fposmod(p + 0.60, 1.0), 0.62, way, 34.0, -0.10, 0.30)
+	var middle := -34.0 - 44.0 * lean
+	q[FOOT_NX] = lerpf(q[FOOT_NX], lerpf(-70.0, near.x + middle, walks), on)
+	q[FOOT_NY] = lerpf(q[FOOT_NY], near.y * walks, on)
+	q[FOOT_NA] = lerpf(q[FOOT_NA], near.z * walks, on)
+	q[FOOT_FX] = lerpf(q[FOOT_FX], lerpf(56.0, far.x + middle, walks), on)
+	q[FOOT_FY] = lerpf(q[FOOT_FY], far.y * walks, on)
+	q[FOOT_FA] = lerpf(q[FOOT_FA], far.z * walks, on)
+	var at := Vector2(FOOT.x + (h.hand as Vector2).x / UNIT - q[SHIFT], FOOT.y - (h.hand as Vector2).y / UNIT - q[DROP])
 	var n := _arm_angles(at + Vector2(0.0, 26.0), true, q[SPINE])
 	var f := _arm_angles(at + Vector2(4.0, -34.0), false, q[SPINE])
 	q[ARM_N] = lerpf(q[ARM_N], n.x, on)
@@ -1546,7 +1522,7 @@ func _simulate_scarf(delta: float, anchor: Vector2, lead: Vector2) -> void:
 func _expression(delta: float, velocity: Vector2, grounded: bool, action: StringName, speed: float) -> void:
 	var want := &"neutral"
 	if action == &"climb" or (action == &"swim" and speed > 60.0): want = &"determined"
-	elif action == &"push": want = &"effort" if heave.is_empty() or float(heave.drive) > 0.15 or float(heave.brace) > 0.6 else &"determined"
+	elif action == &"push": want = &"determined"
 	elif action == &"swing": want = &"joyful" if speed > 520.0 else (&"effort" if float(_hung.load) > 1.9 else &"curious")
 	elif action == &"interact": want = &"sad" if feeling == &"tired" else (&"worried" if feeling == &"afraid" else &"curious")
 	elif not grounded: want = &"worried" if velocity.y > 620.0 or feeling == &"afraid" else (&"joyful" if velocity.y < -500.0 or feeling == &"joyful" else &"curious")

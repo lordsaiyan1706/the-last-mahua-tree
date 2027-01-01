@@ -65,9 +65,18 @@ func run(to: float, jumps: Array = [], seconds := 14.0) -> void:
 			Input.action_press(&"jump")
 			await frames(27)
 			Input.action_release(&"jump")
+		_hands(way, left.is_empty())
 		await frames(1)
 	Input.action_release(act)
+	Input.action_release(&"grip")
 	await frames(12)
+
+## As a player would: the trigger is held while a stone is in her way.
+func _hands(way: float, may := true) -> void:
+	for s: Node2D in get_tree().get_nodes_in_group(&"stone"):
+		var d: float = (s.position.x - she.position.x) * way
+		if may and d > 0.0 and d < float(s.call(&"body").x) + 110.0 and absf(float(s.call(&"foot")) - she.position.y - 12.0) < 62.0: Input.action_press(&"grip"); return
+	Input.action_release(&"grip")
 
 
 ## Jumps at from and keeps the scarf open until to.
@@ -310,12 +319,14 @@ func hollow_any(first: String, low_way: float, high_way: float) -> void:
 			var still := 0
 			var was := s.position.x
 			while not s.stuck and time < end and still < 50:
+				_hands(way)
 				await frames(1)
 				still = still + 1 if absf(s.position.x - was) < 0.2 and s.is_on_floor() else 0
 				was = s.position.x
 				if s == high and s.position.y > 560.0 and she.position.y < 700.0: Input.action_release(&"move_right"); Input.action_release(&"move_left")
 			Input.action_release(&"move_right")
 			Input.action_release(&"move_left")
+			Input.action_release(&"grip")
 			await frames(50)
 			if not s.stuck: way = 1.0 if s.position.x > 6530.0 else -1.0
 		await check(s.stuck, "%s boulder, pushed to the %s, lies in a mouth %s" % [it, "right" if (low_way if it == "low" else high_way) > 0.0 else "left", game.plugged])
@@ -352,8 +363,9 @@ func _push_high(stone: PushStone) -> void:
 	await run(6930, [stone.position.x - 135.0])
 	Input.action_press(&"move_left")
 	var end := time + 9.0
-	while stone.position.y < 480.0 and time < end: await frames(1)
+	while stone.position.y < 480.0 and time < end: _hands(-1.0); await frames(1)
 	Input.action_release(&"move_left")
+	Input.action_release(&"grip")
 	await frames(110)
 
 

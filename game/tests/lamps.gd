@@ -50,9 +50,18 @@ func run(to: float, jumps: Array = [], seconds := 14.0) -> void:
 			Input.action_press(&"jump")
 			await frames(27)
 			Input.action_release(&"jump")
+		_hands(way, left.is_empty())
 		await frames(1)
 	Input.action_release(act)
+	Input.action_release(&"grip")
 	await frames(12)
+
+## As a player would: the trigger is held while a stone is in her way.
+func _hands(way: float, may := true) -> void:
+	for s: Node2D in get_tree().get_nodes_in_group(&"stone"):
+		var d: float = (s.position.x - she.position.x) * way
+		if may and d > 0.0 and d < float(s.call(&"body").x) + 110.0 and absf(float(s.call(&"foot")) - she.position.y - 12.0) < 62.0: Input.action_press(&"grip"); return
+	Input.action_release(&"grip")
 
 
 func fight(reach := 620.0, seconds := 20.0) -> void:
@@ -90,7 +99,7 @@ func tap(key: StringName, wait_for: int) -> void:
 	await frames(wait_for)
 
 
-func still() -> void: for a: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
+func still() -> void: for a: StringName in [&"grip", &"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
 
 
 func _steer(x: float) -> void:
@@ -152,6 +161,7 @@ func roll(to: float, seconds := 20.0) -> void:
 	var end := time + seconds
 	while time < end and lamp.position.x < to and not game.busy and not game.afloat:
 		Input.action_press(&"move_right")
+		_hands(1.0)
 		await frames(1)
 	still()
 	await frames(6)
@@ -198,18 +208,18 @@ func _clumsy() -> void:
 		await begin.call()
 		Input.action_press(&"move_right")
 		if n == "LiftC":
-			await until(func() -> bool: return l.up >= 1.0, 8.0)
+			await until(func() -> bool: _hands(1.0); return l.up >= 1.0, 8.0)
 			still()
 			await frames(300)
 			await lid(false)
 			Input.action_press(&"move_right")
-		await until(func() -> bool: return lamp.position.x > wall + 70.0 and lamp.position.y < upper + 6.0, 12.0)
+		await until(func() -> bool: _hands(1.0); return lamp.position.x > wall + 70.0 and lamp.position.y < upper + 6.0, 12.0)
 		still()
 		await check(lamp.position.x > wall + 60.0 and she.position.y < upper + 20.0, n + ": only pushing, all the way")
 		# she pushes it against the wall and lets go at once
 		await begin.call()
 		Input.action_press(&"move_right")
-		await until(func() -> bool: return lamp.position.x > wall - 66.0, 6.0)
+		await until(func() -> bool: _hands(1.0); return lamp.position.x > wall - 66.0, 6.0)
 		still()
 		await frames(420)
 		await check(l.up >= 1.0 and lamp.position.y < upper + 6.0, n + ": against the wall, and let go: it still goes up, and stays")
@@ -231,7 +241,7 @@ func _clumsy() -> void:
 		# the lamp lies on the lifted root, at the wall; she has gone down and comes up the vine
 		await begin.call()
 		Input.action_press(&"move_right")
-		await until(func() -> bool: return lamp.position.x > wall - 66.0 and l.up >= 1.0, 9.0)
+		await until(func() -> bool: _hands(1.0); return lamp.position.x > wall - 66.0 and l.up >= 1.0, 9.0)
 		Input.action_release(&"move_right")
 		Input.action_press(&"move_left")
 		await until(func() -> bool: return she.position.y > lower - 20.0 and she.is_on_floor(), 6.0)
@@ -253,7 +263,7 @@ func _clumsy() -> void:
 		await check(l.up <= 0.0, n + ": in the dark it lies still")
 		await lid(true)
 		await hop(lamp.position.x)
-		await until(func() -> bool: return l.up >= 1.0, 8.0)
+		await until(func() -> bool: _hands(1.0); return l.up >= 1.0, 8.0)
 		await frames(30)
 		await check(she.position.y < upper + 20.0 and lamp.position.y < upper + 6.0, n + ": lid opened at the wall, she on the lamp: both go up")
 		await roll_from_anywhere(wall + 200.0)

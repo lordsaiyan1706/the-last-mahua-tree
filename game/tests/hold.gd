@@ -22,32 +22,52 @@ func _go() -> void:
 	var g := await open("chapter1")
 	var she: Node2D = g.traveller
 	var s: Node2D = g.get_node(^"StoneLow")
-	var told := []
-	she.heaved.connect(func(_s: Node, way: float, gives: bool) -> void: told.append([way, gives]))
-	# push and pull, from both sides
+	# without the trigger a stone stays where it is
+	she.place(Vector2(s.position.x - 130.0, s.foot() - 4.0)); await frames(20)
+	var x := s.position.x
+	Input.action_press(&"move_right"); await frames(60); let_go()
+	check(absf(s.position.x - x) < 0.5 and not she.pushing, "walking against it moves nothing")
+	# push and pull, from both sides: they go together, at one pace, as long as she holds and leans
 	for side: float in [-1.0, 1.0]:
 		she.place(Vector2(s.position.x + side * 130.0, s.foot() - 4.0)); she.facing = -side
 		await frames(30)
 		for what: float in [1.0, -1.0]:                                   # away from her, and towards her
-			told.clear()
-			var at := s.position.x
 			var way := -side * what
 			Input.action_press(&"grip"); await frames(20)
 			check(she.gripped == s, "she has hold of it")
-			Input.action_press(&"move_right" if way > 0.0 else &"move_left"); await frames(8)
-			Input.action_release(&"move_right"); Input.action_release(&"move_left"); await frames(90)
-			check(told.size() == 1 and absf((s.position.x - at) * way - 78.0) < 16.0, "%s: one whole action, %d px" % ["push" if what > 0.0 else "pull", (s.position.x - at) * way])
-			check(absf(absf(s.position.x - she.position.x) - s.body().x - 46.0) < 5.0 and she.facing == -side, "at arm's length, and facing it")
-			let_go(); await frames(12)
-			check(she.gripped == null, "and lets go")
-	var x := she.position.x
+			Input.action_press(&"move_right" if way > 0.0 else &"move_left"); await frames(4)
+			var least := 1e9
+			var most := 0.0
+			var apart := 0.0
+			for i in 6:
+				var at := s.position.x
+				await frames(10)
+				var pace: float = (s.position.x - at) * way * 6.0
+				least = minf(least, pace); most = maxf(most, pace); apart = maxf(apart, absf(absf(s.position.x - she.position.x) - s.body().x - 46.0))
+			check(least > 88.0 and most < 111.0 and most - least < 4.0, "%s: one pace all the way, %d to %d px/s" % ["push" if what > 0.0 else "pull", least, most])
+			check(apart < 7.0 and she.facing == -side, "at arm's length, and facing it (%.1f px)" % apart)
+			let_go(); await frames(3)
+			x = s.position.x; await frames(12)
+			check(she.gripped == null and absf(s.position.x - x) < 0.5, "she lets go, and it stands at once")
+	x = she.position.x
 	Input.action_press(&"move_right"); await frames(40); let_go()
 	check(absf(she.position.x - x) > 60.0, "then she is free")
+	# who holds the trigger already takes hold on getting there
+	she.place(Vector2(s.position.x - 220.0, s.foot() - 4.0)); await frames(20); x = s.position.x
+	Input.action_press(&"grip"); Input.action_press(&"move_right"); await frames(70); let_go(); await frames(6)
+	check(s.position.x - x > 20.0, "held before she is there: it goes as she comes (%d px)" % (s.position.x - x))
+	# between two stones she takes the one she looks at
+	var other: Node2D = g.get_node(^"StoneHigh")
+	var home := other.position
+	other.position = s.position + Vector2(-230.0, 0.0); she.place(Vector2(s.position.x - 125.0, s.foot() - 4.0)); she.facing = 1.0; await frames(20)
+	Input.action_press(&"grip"); await frames(6)
+	check(she.gripped == s, "between two stones she takes the one before her")
+	let_go(); other.position = home; await frames(10)
 	s.stuck = true
 	she.place(Vector2(s.position.x - 130.0, s.foot() - 4.0)); she.facing = 1.0; await frames(20)
-	told.clear(); x = s.position.x
+	x = s.position.x
 	Input.action_press(&"grip"); await frames(20); Input.action_press(&"move_right"); await frames(60); let_go(); await frames(20)
-	check(not told.is_empty() and not told[0][1] and absf(s.position.x - x) < 1.0, "what is grown fast stays, however she strains")
+	check(absf(s.position.x - x) < 1.0, "what is grown fast stays")
 	s.stuck = false
 	# a thumb that leans only a little, a stick that never comes to its end
 	she.place(Vector2(1500, g.on_land(1500) - 4.0)); await frames(20)
@@ -89,6 +109,19 @@ func _go() -> void:
 	check(g.page._kept.modulate.a > 0.7, "\"Game saved\" can be read")
 	await frames(240)
 	check(g.page._kept.modulate.a < 0.05, "and is gone")
+	# the water shows what is painted before it. What reads the screen earlier than that would freeze the picture without her (0.84)
+	for l: String in ["chapter2", "stairs", "chapter5", "well", "chapter6", "chapter1"]:
+		g = await open(l)
+		var early := []
+		var late := 0                                                    # water that is painted after her and shows her
+		for c: Node in g.find_children("*", "CanvasItem", true, false):
+			var m := (c as CanvasItem).material as ShaderMaterial
+			if m == null or m.shader == null or not m.shader.code.contains("hint_screen_texture"): continue
+			var top := c
+			while top.get_parent() != g and top.get_parent() != null and not top is CanvasLayer: top = top.get_parent()
+			if not top is CanvasLayer and top.get_index() < g.traveller.get_index() and (c as CanvasItem).z_index <= 0: early.append(c.name)
+			elif m.shader.resource_path.ends_with("water.gdshader"): late += 1
+		check(early.is_empty() or late == 0, "%s: nothing reads the picture before she is in it %s" % [l, early])
 	# leaving a level: nothing of it goes on sounding
 	g = await open("stairs")
 	she = g.traveller

@@ -49,9 +49,18 @@ func run(to: float, jumps: Array = [], seconds := 14.0) -> void:
 			Input.action_press(&"jump")
 			await frames(27)
 			Input.action_release(&"jump")
+		_hands(way, left.is_empty())
 		await frames(1)
 	Input.action_release(act)
+	Input.action_release(&"grip")
 	await frames(12)
+
+## As a player would: the trigger is held while a stone is in her way.
+func _hands(way: float, may := true) -> void:
+	for s: Node2D in get_tree().get_nodes_in_group(&"stone"):
+		var d: float = (s.position.x - she.position.x) * way
+		if may and d > 0.0 and d < float(s.call(&"body").x) + 110.0 and absf(float(s.call(&"foot")) - she.position.y - 12.0) < 62.0: Input.action_press(&"grip"); return
+	Input.action_release(&"grip")
 
 
 func fight(reach := 620.0, seconds := 20.0) -> void:
@@ -89,7 +98,7 @@ func tap(key: StringName, wait_for: int) -> void:
 	await frames(wait_for)
 
 
-func still() -> void: for a: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
+func still() -> void: for a: StringName in [&"grip", &"move_left", &"move_right", &"move_up", &"move_down", &"jump"]: Input.action_release(a)
 
 
 func _steer(x: float) -> void:

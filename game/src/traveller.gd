@@ -43,8 +43,6 @@ signal hurt_by(from: Vector2)
 signal no_petals
 signal leapt                            # a second jump, in the air
 signal flung
-signal heaved(stone: PushStone, way: float, gives: bool)      # her weight goes into it: now it moves, or does not
-signal settled(stone: PushStone)         # and comes to rest
 signal empty_handed                      # she reached for nothing
 
 var facing := 1.0
@@ -98,11 +96,8 @@ var _late := 0.0
 var _early := 0.0
 var _regrab := 0.0
 var _hop := 0.0                         # carrying her over the top of a vine
-var _pushed := 0.0
 var _looks := 0.0                       # how long up or down has been held while she stands
 var _push_pace := 1.0
-var _leaned := 0.0                      # how long she has been pushing
-var _stone: PushStone                   # what her hands are on
 var _sprung := false                    # thrown up by a mushroom: letting go of jump must not cut it short
 
 @onready var puppet: TravellerPuppet = $Puppet
@@ -146,8 +141,7 @@ func _physics_process(delta: float) -> void:
 	var up := 0.0 if held else Input.get_axis(&"move_down", &"move_up")
 	_early = early_jump if Input.is_action_just_pressed(&"jump") and not held else maxf(0.0, _early - delta)
 	_hop = maxf(0.0, _hop - delta)
-	_pushed = maxf(0.0, _pushed - delta)
-	pushing = _pushed > 0.0
+	pushing = false
 	if _hop > 0.0: wish = facing
 	_regrab = maxf(0.0, _regrab - delta)
 	var before := interacting
@@ -318,7 +312,6 @@ func _move(delta: float, wish: float, up: float) -> void:
 	if gliding and not before: opened.emit()
 
 	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed * lightness)
-	if pushing: goal = wish * PUSH_SPEED * _push_pace
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed
 	if not grounded: for w in gusts: goal += (w as Gust).force() * (1.0 if gliding else 0.45)
@@ -377,27 +370,11 @@ func _move(delta: float, wish: float, up: float) -> void:
 		puppet.land(falling)
 		if falling > 900.0: _settle = 0.16
 		landed.emit(falling)
-	if is_on_floor() and wish != 0.0:
-		var touched := false
-		for i in get_slide_collision_count():
-			var hit := get_slide_collision(i)
-			var other := hit.get_collider()
-			if other is PushStone and hit.get_normal().x * wish < -0.7:
-				_push_pace = (other as PushStone).pace
-				(other as PushStone).push(signf(wish) * PUSH_SPEED * _push_pace)
-				_pushed = 0.12
-				velocity.x = signf(wish) * PUSH_SPEED * _push_pace
-				_stone = other
-				touched = true
-		# it rolled a hair ahead of her hands: they are still on it. Without this it stood still in every other step
-		# (only once she has leaned on it for a moment: a bump does not move what has been put in its place)
-		_leaned = _leaned + delta if _pushed > 0.0 else 0.0
-		if not touched and _leaned > 0.45 and _pushed > 0.0 and _stone != null and is_instance_valid(_stone) and (_stone.position.x - position.x) * wish > 0.0: _stone.push(signf(wish) * PUSH_SPEED * _push_pace)
 	if climbable != null and _regrab <= 0.0 and up > 0.4 and interacting <= 0.0: _grab()
 	# standing still, up turns her to the forest behind and down to us. It changes nothing but where she looks
 	_looks = _looks + delta if is_on_floor() and wish == 0.0 and absf(up) > 0.5 and not held and not resting else 0.0
 	puppet.glance = (-90.0 if up > 0.0 else 90.0) if _looks > 0.22 else NAN
-	_show(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"push" if pushing else (&"glide" if gliding else &"")))
+	_show(delta, velocity - Vector2(carry, 0.0), is_on_floor(), facing, wish, &"rest" if resting else &"interact" if interacting > 0.0 else (&"glide" if gliding else &""))
 
 
 const HEAD_ROOM := 30.0                 # so far a corner over her head may be in the way and she still slips by it
@@ -458,18 +435,13 @@ var eased := Vector2.ZERO               # what she was helped by: it is made goo
 
 # ------------------------------------------------------------------ hold of a stone
 
-const HOLD := 46.0                      # px between her and what she holds: her arms nearly straight
-const TAKE := 0.22                      # seconds till her hands are on it
-const BRACE := 0.24                     # she sets her feet,
-const DRIVE := 0.50                     # puts her weight into it,
-const SETTLE := 0.24                    # and it comes to rest: one whole action, every time
-const HAUL := 74.0                      # px it goes in one
+const HOLD := 46.0                      # px between her and what she holds
+const TAKE := 0.16                      # seconds till her hands are on it
+const PUSH_SPEED := 105.0               # one pace for pushing and pulling, from the first step to the last (0.85)
 var gripped: PushStone                  # what she has hold of
 var _grip_for := 0.0
-var _heave := -1.0                      # seconds into the action; below 0: none
-var _heave_way := 0.0
-var _heave_told := false
-var _gone := 0.0                        # px in this action
+var _grip_waits := false                # the key was meant for something else: not before it is let go
+var _gone := 0.0                        # px she has walked with it: her legs go by that
 
 
 func _something_to_touch() -> bool:
@@ -481,76 +453,56 @@ func _something_to_touch() -> bool:
 func grippable() -> PushStone:
 	if not is_on_floor() or held or swimming or climbing or mounted or rope != null or bend != null: return null
 	var best: PushStone = null
-	var near := 92.0
+	var least := INF
 	for s: PushStone in get_tree().get_nodes_in_group(&"stone"):
 		if not s.is_visible_in_tree(): continue
 		var d := s.global_position.x - global_position.x
 		var gap := absf(d) - s.body().x
-		if gap < 8.0 or gap > near or absf(s.foot() - global_position.y) > 44.0 or d * facing < 0.0 and gap > 60.0: continue
-		near = gap
-		best = s
+		if gap < 8.0 or gap > 92.0 or s.foot() - global_position.y > 76.0 or s.foot() - global_position.y < -44.0 or d * facing < 0.0 and gap > 60.0: continue
+		var worth := gap + (200.0 if d * facing < 0.0 else 0.0) + (400.0 if s.stuck else 0.0)          # what she looks at comes first, and what can move at all
+		if worth < least: least = worth; best = s
 	return best
 
 
 func let_go_of_it() -> void:
 	gripped = null
-	_heave = -1.0
 	puppet.heave = {}
 
 
-## While she has hold of a stone her legs belong to it. True: she has.
+## Only with the trigger held does a stone move (0.85; until then walking against it was enough). As long as it is held and she leans, they go together, at one pace.
 func _hold_on(delta: float, wish: float) -> bool:
+	if not Input.is_action_pressed(&"grip"): _grip_waits = false
+	elif gripped == null and Input.is_action_just_pressed(&"interact") and _something_to_touch(): _grip_waits = true          # the same key: what can be touched comes first. The trigger always means the stone
 	if gripped == null:
-		if not Input.is_action_just_pressed(&"grip") or interacting > 0.0 or _dash > 0.0: return false
-		if Input.is_action_just_pressed(&"interact") and _something_to_touch(): return false          # the same key: what can be touched comes first. The trigger always means the stone
+		if not Input.is_action_pressed(&"grip") or _grip_waits or interacting > 0.0 or _dash > 0.0 or _early > 0.0: return false
 		gripped = grippable()
 		if gripped == null: return false
 		_grip_for = 0.0
-		_heave = -1.0
 		_gone = 0.0
 	var s := gripped
-	if not is_instance_valid(s) or not is_on_floor() and _grip_for > 0.1 or _early > 0.0 or absf(s.foot() - global_position.y) > 60.0 or absf(absf(s.global_position.x - global_position.x) - s.body().x - HOLD) > 64.0 or (not Input.is_action_pressed(&"grip") and _heave < 0.0):
+	if not is_instance_valid(s) or not Input.is_action_pressed(&"grip") or not is_on_floor() and _grip_for > 0.1 or _early > 0.0 or s.foot() - global_position.y > 92.0 or s.foot() - global_position.y < -60.0 or absf(absf(s.global_position.x - global_position.x) - s.body().x - HOLD) > 64.0:
 		let_go_of_it()
 		return false
 	_grip_for += delta
 	var side := signf(s.global_position.x - global_position.x)
 	facing = side
-	var on := smoothstep(0.0, TAKE, _grip_for)
-	if _heave < 0.0 and on >= 1.0 and absf(wish) > 0.5 and Input.is_action_pressed(&"grip"):
-		_heave = 0.0
-		_heave_way = signf(wish)
-		_heave_told = false
-		_gone = 0.0
-	var drive := 0.0
-	var brace := 0.0
-	var ends := 0.0
-	pushing = false
-	if _heave >= 0.0:
-		_heave += delta
-		brace = smoothstep(0.0, BRACE * 0.8, _heave) * (1.0 - smoothstep(BRACE, BRACE + 0.14, _heave))
-		drive = clampf((_heave - BRACE) / DRIVE, 0.0, 1.0)
-		ends = clampf((_heave - BRACE - DRIVE) / SETTLE, 0.0, 1.0)
-		var gives := s.gives(_heave_way) and _room_for_it(_heave_way * side < 0.0)
-		if _heave > BRACE * 0.5 and drive < 0.7: s.lean(_heave_way * (1.0 if gives else 1.5 + 0.5 * sin(_heave * 46.0)))
-		if drive > 0.0 and not _heave_told: _heave_told = true; heaved.emit(s, _heave_way, gives)
-		if drive > 0.0 and drive < 1.0 and gives:                            # it breaks loose with a jerk and runs out
-			var v := HAUL * s.pace * PI * 0.5 / DRIVE * sin(PI * pow(drive, 0.72)) * 1.04
-			s.push(_heave_way * v)
-			pushing = s.sliding
-			_push_pace = s.pace
-		if _heave > BRACE + DRIVE + SETTLE: _heave = -1.0; settled.emit(s)
+	var way := signf(wish) if absf(wish) > 0.3 and _grip_for > TAKE else 0.0
+	var speed := 0.0
+	if way != 0.0 and _room_for_it(way * side < 0.0):
+		_push_pace = s.pace
+		s.push(way * PUSH_SPEED * s.pace)
+		pushing = s.sliding
+		if pushing: speed = way * PUSH_SPEED * s.pace
 	# she stays at arm's length, wherever it goes
 	var was := global_position.x
-	var sits := 19.0 * sin(PI * drive) if _heave_way * side < 0.0 and drive > 0.0 and drive < 1.0 else 0.0          # leaning back she comes nearer with her feet, or her arms would be too short
-	var to := s.global_position.x - side * (s.body().x + HOLD - sits)
-	velocity.x = clampf((to - global_position.x) * (10.0 if _heave < 0.0 else 26.0) + (s.velocity.x if s.sliding else 0.0), -420.0, 420.0)
+	var to := s.global_position.x - side * (s.body().x + HOLD)
+	velocity.x = speed + clampf((to - global_position.x) * 9.0, -240.0, 240.0)
 	velocity.y = minf(velocity.y + 4390.0 * delta, max_fall)
 	move_and_slide()
 	_gone += (global_position.x - was) * side
-	var effort := sin(PI * clampf(drive, 0.0, 1.0)) if drive > 0.0 else 0.0
-	puppet.heave = {on = on, brace = brace, drive = pow(effort, 0.7), ends = ends, way = _heave_way * side if _heave >= 0.0 else 0.0, gone = _gone,
-		hand = Vector2(absf(s.global_position.x - global_position.x) - s.body().x, clampf(global_position.y - s.foot() + s.body().y * 0.86, 56.0, 118.0)), stuck = _heave >= 0.0 and drive > 0.25 and absf(_gone) < 3.0}
-	_show(delta, Vector2(velocity.x if _heave >= 0.0 else 0.0, 0.0), true, facing, 0.0, &"push")
+	puppet.heave = {on = smoothstep(0.0, TAKE, _grip_for), way = way * side, gone = _gone,
+		hand = Vector2(absf(s.global_position.x - global_position.x) - s.body().x, clampf(global_position.y - s.foot() + s.body().y * 0.86, 56.0, 118.0))}
+	_show(delta, Vector2(speed, 0.0), true, facing, 0.0, &"push")
 	return true
 
 
@@ -561,9 +513,6 @@ func _room_for_it(back: bool) -> bool:
 	if test_move(global_transform.translated(Vector2(0.0, -12.0)), Vector2(way * 16.0, 0.0)): return false
 	var q := PhysicsRayQueryParameters2D.create(global_position + Vector2(way * 30.0, -20.0), global_position + Vector2(way * 30.0, 46.0), collision_mask, [get_rid()])
 	return not get_world_2d().direct_space_state.intersect_ray(q).is_empty()
-
-
-const PUSH_SPEED := 105.0
 
 
 const MIDDLE := Vector2(0, -98)         # about this point her body turns (puppet.gd)

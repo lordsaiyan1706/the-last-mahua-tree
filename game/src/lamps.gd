@@ -240,7 +240,6 @@ func _process(delta: float) -> void:
 	Sound.night = 1.0
 	if _brook.is_empty(): _brook = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1500.0)
 	place.along(_brook, BANKS.x, BANKS.y, SURFACE, 0.85)
-	Sound.bed(&"rolling", 0.45 if lamp.sliding and not afloat else 0.0)
 	if not busy and not get_tree().paused: _waited += delta
 	finish_frame(delta)
 	_draw_night()

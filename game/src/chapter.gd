@@ -265,6 +265,7 @@ func every_frame(delta: float) -> void:
 
 func finish_frame(delta: float) -> void:
 	move_camera(delta)
+	Sound.bed(&"rolling", (0.60 if traveller._push_pace <= 1.0 else 0.45) if traveller.pushing else 0.0)          # one even sound as long as it moves
 	_follow_air()
 	update_air()
 

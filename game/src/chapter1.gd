@@ -308,7 +308,6 @@ func _beds() -> void:
 	for i in _drafts.size(): _drafts[i].at.y = clampf(traveller.position.y, $WarmAir.get_child(i).position.y - 500.0, $WarmAir.get_child(i).position.y + 500.0)
 	Sound.bed(&"breath", 0.0 if traveller.drafts.is_empty() else 0.6)
 	Sound.bed(&"chase", 0.55 if fade.running else 0.0)
-	Sound.bed(&"rolling", 0.8 if ($Stone as PushStone).sliding else 0.0)
 
 
 # ------------------------------------------------------------------ the hidden place, left of where everything begins

@@ -37,5 +37,5 @@ All weights are in one table, `KINDS` and `HANGS` in `src/flora.gd`. For a gust 
 ## What it costs
 In software rendering (the only kind possible here) a picture takes about 0 to 15 % longer than in 0.74, depending on the place; the processor's part is unchanged. On the lowest quality ("Mist and rays of light: none") trembling, unlike blades and round trunks are left out. Not measured on a phone.
 
-## Mist and light between the trunks (0.84)
-`src/veil.gd`, one for each level, finds the rows of trees by itself. How much there is of it: `MUCH`, how strong the light: `SHAFTS`. Three sheets of mist stand before the row "Far", before "Near" and in front of her; only the last parts when she runs. `below`: how far it reaches into the ground (the front one hardly at all, or the earth would be pale). `wall_on` is 0 near Baghdev: there is none of it. Graphics "Low" leaves it out.
+## No mist (0.85)
+Sheets of mist and a light that reads the screen were tried in 0.84 and taken out: the lead did not want them, and nothing may read the screen before she is painted, or the water shows a picture without her.

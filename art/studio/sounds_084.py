@@ -16,4 +16,4 @@ put("farbark_0", far(part("day_2", .2, 2.9)), -27); put("farbark_1", far(part("d
 put("farhonk_0", far(part("day_0", 3.45, 4.2)), -27); put("farhonk_1", far(part("day_0", 9.2, 9.9)), -27)
 put("farwhoop_0", far(part("day_1", 4.1, 8.6)), -27); put("farwhoop_1", far(part("day_3", 12.25, 14.2)), -27)
 put("farhowl_0", far(part("night_0", 4.4, 8.1)), -28); put("farhowl_1", far(part("night_2", 1.25, 5.6)), -28)
-put("heave_0", part("heave_0", .2, 1.8), -21); put("heave_1", part("heave_1", .25, 1.95), -21); put("heave_2", part("heave_1", 11.0, 12.7), -21); put("heave_3", part("heave_3", 13.4, 14.95), -21)
+# the heaves of 0.84 are not used any more (0.85)

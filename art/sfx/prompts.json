@@ -1930,12 +1930,7 @@
   "model": "eleven_text_to_sound_v3",
   "date": "2027-01-01",
   "plan": "Creator (paid)",
-  "files": [
-   "heave_0",
-   "heave_1",
-   "heave_2",
-   "heave_3"
-  ],
+  "files": [],
   "recordings": {}
  }
 }

@@ -39,7 +39,7 @@ const CHAPTER := {
 	&"chase": [[4.0, ["move_right"], 10125.0], [3.0, ["move_right", "jump"], 10800.0], [4.0, ["move_right"], 11735.0], [2.0, ["move_right", "jump"], 11960.0], [2.0, ["move_right"], 12215.0], [2.0, ["move_right", "jump"], 12450.0], [2.0, ["move_right"], 12700.0], [2.0, ["move_right", "jump"], 12910.0], [2.0, ["move_right"], 13085.0], [1.0, ["move_right", "jump"], 13170.0], [3.0, ["move_right"], 13970.0], [4.0, ["move_right", "jump"], 14960.0], [2.0, ["move_right"], 15390.0], [3.0, []]],
 	&"grove": [[0.5, []], [1.6, ["move_right"]], [9.0, ["move_right", "walk"]], [3.0, []]],
 	&"flight": [[0.6, []], [0.35, ["move_right"]], [2.6, ["move_right", "jump"]], [2.0, []]],
-	&"stone": [[0.3, []], [3.4, ["move_right"]], [0.3, []]],
+	&"stone": [[0.3, []], [3.4, ["move_right", "grip"]], [0.3, []]],
 	&"mahua": [[0.2, []], [1.0, ["move_right", "walk"]], [0.4, []], [0.1, ["interact"]], [21.0, []]],
 }
 var plan: Array = SCRIPT
