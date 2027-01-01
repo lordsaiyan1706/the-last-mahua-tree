@@ -133,6 +133,9 @@ A painting of it among the villagers, a lamp that dies, an eye that opens in the
 ## 0.47, 30 Dec 2026: the sound of all chapters
 What Chapter 1 got in 0.43 the ten other levels have now: [SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md). Five more pieces of music, 24 more kinds of real animals, touch and air for each place. Next: the lead listens.
 
+## 0.81, 1 Jan 2027: no line through wide trees
+- The lit side of a trunk switched from right to left in one step where the sun stands on the screen, which cut wide trees in two with an upright line. It now passes over gradually (`facing` in `depth.gdshader`).
+
 ## 0.80, 1 Jan 2027: boughs of different trees, roots on the ground, the Watcher deep in the wood
 - **Boughs to stand on** come from four trees (`bough_kind` in `chapter1.py`, chosen by `limb` in `stage.py`): the old limb, two thin ones grown round each other, an old hooked root, and a dead broken one. All share one upper line, so no leap changed. In the chase the broken one means: this gives way.
 - **No root in the air.** A grassy bank (`bank`) lies behind the way at the Mahua, and the great trees stand on it. Near trees over a gap come from below the picture (`bottomless`). Two trees of the chase moved in from the edge.

@@ -53,6 +53,12 @@ float gusted(vec4 g, float x, float late, float w, float z) {
 	return g.y * g.z * (push_on(t, w, z) - push_on(t - g.w, w, z));
 }
 
+// How far bark that is turned this way (1 right .. -1 left) looks to the sun. Passing the sun it changes sides slowly: what stands before it has a little of both (0.81; a switch here cut wide trunks in two)
+float facing(float turned, float at) {
+	float way = clamp((sun_on_screen.x - at) / 0.26, -1.0, 1.0); way *= 1.5 - 0.5 * way * way;
+	return max(0.0, turned * way) + 0.45 * abs(turned) * (1.0 - abs(way));
+}
+
 float soft(float x) {                      // slow unevenness of the air, -1..1
 	float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f);
 	return mix(fract(sin(i * 127.1) * 43758.5453), fract(sin((i + 1.0) * 127.1) * 43758.5453), f) * 2.0 - 1.0;
@@ -175,7 +181,7 @@ void fragment() {
 		else {
 			float soft_ = log2(0.085 / TEXTURE_PIXEL_SIZE.x);          // a very soft copy of its own outline: so light turns into shadow as it does on something round
 			turn_ = clamp((textureLod(TEXTURE, UV - vec2(0.075, 0.0), soft_).a - textureLod(TEXTURE, UV + vec2(0.075, 0.0), soft_).a) * 1.25, -1.0, 1.0) * sign(form.z + 0.001);
-			lit_edge = pow(max(0.0, turn_ * (sun_on_screen.x > SCREEN_UV.x ? 1.0 : -1.0)), 1.4) * 1.25;
+			lit_edge = pow(facing(turn_, SCREEN_UV.x), 1.4) * 1.25;
 		}
 		c.rgb *= mix(1.0, mix(mix(0.24, 1.12, clamp(lit_edge, 0.0, 1.0)), 1.0, back), wall_on);
 	}
@@ -191,7 +197,7 @@ void fragment() {
 	c.rgb = mix(c.rgb, shape, back * 0.94);
 	if (own.x > 2.5 && form.w < 0.5) c.rgb *= 1.0 - 0.42 * smoothstep(0.66, 1.0, UV.y) * (1.0 - back);          // what grows out of the ground is dark at its foot
 	if (mass > 1.5 && mass < 2.5) {
-		float side = turn_ * (sun_on_screen.x > SCREEN_UV.x ? 1.0 : -1.0);
+		float side = facing(turn_, SCREEN_UV.x);
 		c.rgb += haze_near_sun.rgb * back * 0.13 * max(0.0, side) * c.a;          // far back too: the air lies on the side it comes from
 		c.rgb *= 1.0 - 0.40 * smoothstep(0.80, 0.985, UV.y) * (1.0 - 0.5 * haze);
 	}
