@@ -69,6 +69,8 @@ static func _teach(s: Sprite2D) -> bool:
 	if n.begins_with("mahua_"): off = 1.0
 	var far := 0.16 if n.contains("_far") or n.contains("_mid") else 0.0                     # the forest behind is larger than it looks
 	var plain: bool = Graphics.now.air == 0                                                     # the lowest quality: it bends, and that is all
+	var heavy: float = 1.0 if n.begins_with("ground_") and not n.begins_with("ground_flower") else (2.0 if n.begins_with("trunk") else (3.0 if n.begins_with("platform") or n.begins_with("fallen_log") or n.begins_with("limb") else (4.0 if ["root_arch", "stump", "bent", "tree", "bough", "perch", "hollow", "inner", "snag", "knot", "wellroot", "mouth", "pipe"].any(func(k: String) -> bool: return n.begins_with(k)) else (5.0 if n.begins_with("canopy") or n.begins_with("crown") or n.begins_with("bush") else 0.0))))
+	if heavy > 0.0: s.set_instance_shader_parameter(&"mass", heavy)
 	var h: Variant = _kind(HANGS, n)
 	var round_: Variant = _kind(ROUND, n)
 	if h != null and not upside:
@@ -85,7 +87,7 @@ static func _teach(s: Sprite2D) -> bool:
 		s.set_instance_shader_parameter(&"more", Vector4(k[4] + far, k[5], 0.0 if plain else k[6] / big, off))
 		s.set_instance_shader_parameter(&"form", Vector4(0.0 if far > 0.0 or plain else k[7], 0.0, 0.0, 1.0 if hangs else 0.0))
 		return true
-	if round_ != null and round_ > 0.0 and not plain:
+	if round_ != null and round_ > 0.0:
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS          # its softened copies are what makes it round
 		s.set_instance_shader_parameter(&"own", Vector4(0.0, 1.0, 0.0, 0.0))
 		s.set_instance_shader_parameter(&"more", Vector4(0.0, 0.0, 0.0, off))

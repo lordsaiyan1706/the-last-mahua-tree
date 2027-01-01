@@ -17,6 +17,12 @@ global uniform sampler2D life_map : filter_linear, repeat_disable;
 global uniform sampler2D light_map : filter_linear, repeat_disable;      // what shines here, as the camera sees it (src/light.gd)
 global uniform float light_on;
 global uniform vec4 dusk : source_color;    // the colour that shadows have in this place, and how deep they are
+global uniform sampler2D land_map : filter_linear, repeat_disable;       // how high the ground is at every x (world.gd)
+global uniform vec2 land_span;             // where that begins, how wide it is
+global uniform float wall_on;              // how far the forest is her grandmother's wall here (0 near Baghdev)
+global uniform vec3 walker;                // world x, y, and how fast she is moving (0..1)
+global uniform vec4 thump;                 // where she last landed: world x, y, seconds ago, how hard
+instance uniform float mass = 0.0;         // 1 earth, 2 bark, 3 a log or a bough: what is dark inside and lit only at its edge (flora.gd)
 global uniform vec3 life_span;             // where the map begins, how wide it is, how far it counts (see bloom.gd)
 uniform float haze : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -88,6 +94,26 @@ float wave(float turns) {                  // goes to and fro as a sine does, wi
 	return x * x * (6.0 - 4.0 * x) - 1.0;
 }
 
+float hash1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+// One row of the wall: dots, or short strokes, put down one after the other by a hand. off: px from the row. along: px along it
+float row_of(float off, float along, float n, float px) {
+	float kind = mod(n, 4.0);
+	float gap = kind == 1.0 ? 15.0 : (kind == 3.0 ? 30.0 : 21.0);
+	float i = floor(along / gap);
+	float h = hash1(vec2(i, n * 7.0 + 3.0));
+	vec2 p = vec2((fract(along / gap) - 0.5) * gap + (h - 0.5) * 3.0, off + (hash1(vec2(i, n + 41.0)) - 0.5) * 2.6);
+	float size = (kind == 1.0 ? 2.5 : (kind == 3.0 ? 5.6 : 3.9)) * (0.82 + 0.36 * h);
+	if (kind == 2.0) p.x = max(abs(p.x) - 5.0, 0.0);                  // a stroke
+	float d = length(p) - size * (kind == 2.0 ? 0.62 : 1.0);
+	return 1.0 - smoothstep(-px, px, d);
+}
+
+vec3 wall_colour(float n) {                // cream, ochre, red earth, leaf: what the walls are painted with. Never turquoise: that is the resting places'
+	float k = mod(n, 5.0);
+	return k == 1.0 ? vec3(0.86, 0.44, 0.10) : (k == 3.0 ? vec3(0.66, 0.15, 0.07) : (k == 4.0 ? vec3(0.34, 0.46, 0.12) : vec3(0.92, 0.80, 0.58)));
+}
+
 void fragment() {
 	vec2 at = UV;
 	bool lives = own.x > 0.0;
@@ -132,28 +158,69 @@ void fragment() {
 	float value = dot(c.rgb, vec3(0.3, 0.55, 0.15));
 	c.rgb *= mix(vec3(1.0), dusk.rgb, dusk.a * exp(-value * 11.0));
 	c.rgb *= 1.0 + 0.45 * dusk.a * smoothstep(0.05, 0.42, value);
+	float back = max(quiet, smoothstep(0.16, 0.42, haze));
+	float under = 0.0;                          // px below the surface
+	float turn_ = 0.0;                          // 1 where bark faces the sun, -1 where it turns away
+	if (mass > 0.5) {
+		// 0.76: dark is the ground, light is the event. The body of earth and bark lies in the dark; only what faces the light has it. And the fire in the brown is hers alone
+		float hot = max(0.0, c.r - 1.22 * c.g);
+		c.r -= hot * (mass > 4.5 ? 0.45 : 0.66) * wall_on;
+		float lit_edge = 1.0;
+		if (mass < 1.5) {
+			under = world.y - texture(land_map, vec2((world.x - land_span.x) / land_span.y, 0.5)).r;
+			lit_edge = exp(-max(under - 2.0, 0.0) / 30.0) + 0.16 * exp(-max(under, 0.0) / 170.0);
+		} else if (mass > 4.5) lit_edge = 0.10 + 0.9 * smoothstep(0.16, 0.50, dot(c.rgb, vec3(0.3, 0.55, 0.15)));       // crowns: the leaves that have the sun, and the dark between them
+		else if (mass > 3.5) lit_edge = smoothstep(0.10, 0.36, dot(c.rgb, vec3(0.3, 0.55, 0.15))) * 0.8;       // old roots, stumps: what is light in the painting stays so
+		else if (mass > 2.5) lit_edge = 0.80 * smoothstep(0.58, 0.08, UV.y);
+		else {
+			float soft_ = log2(0.085 / TEXTURE_PIXEL_SIZE.x);          // a very soft copy of its own outline: so light turns into shadow as it does on something round
+			turn_ = clamp((textureLod(TEXTURE, UV - vec2(0.075, 0.0), soft_).a - textureLod(TEXTURE, UV + vec2(0.075, 0.0), soft_).a) * 1.25, -1.0, 1.0) * sign(form.z + 0.001);
+			lit_edge = pow(max(0.0, turn_ * (sun_on_screen.x > SCREEN_UV.x ? 1.0 : -1.0)), 1.4) * 1.25;
+		}
+		c.rgb *= mix(1.0, mix(mix(0.24, 1.12, clamp(lit_edge, 0.0, 1.0)), 1.0, back), wall_on);
+	}
 	// what shines near it: lamps, the sun on the ground, the eye of the Watcher
 	vec3 lit = texture(light_map, SCREEN_UV).rgb * light_on;
 	c.rgb += c.rgb * lit * 2.4 * (1.0 - haze);
 	// 0.70: what she walks on takes the light, what stands behind is a shape. Light has the colour of the sun of this place
 	vec3 sun = haze_near_sun.rgb / max(0.05, max(haze_near_sun.r, max(haze_near_sun.g, haze_near_sun.b)));
 	float now = dot(c.rgb, vec3(0.3, 0.55, 0.15));
-	float back = max(quiet, smoothstep(0.16, 0.42, haze));
 	c.rgb *= mix(mix(0.62, 1.10, smoothstep(0.02, 0.26, now)), 1.0, back);
 	c.rgb *= mix(vec3(1.0), sun * 1.16, 0.55 * smoothstep(0.10, 0.42, now) * (1.0 - back));
 	vec3 shape = haze_away.rgb * 0.36 + mix(vec3(now), c.rgb, 0.30) * mix(vec3(1.0), haze_away.rgb / max(0.02, max(haze_away.r, max(haze_away.g, haze_away.b))), 0.75) * 0.165;
 	c.rgb = mix(c.rgb, shape, back * 0.94);
 	if (own.x > 2.5 && form.w < 0.5) c.rgb *= 1.0 - 0.42 * smoothstep(0.66, 1.0, UV.y) * (1.0 - back);          // what grows out of the ground is dark at its foot
-	if (form.z != 0.0) {                        // a trunk is a round and heavy thing: it turns away from the light at its sides, and is dark where it meets the ground
-		float soft_ = log2(0.055 / TEXTURE_PIXEL_SIZE.x);          // a very soft copy of its own outline: so light turns into shadow as it does on something round
-		float left = textureLod(TEXTURE, UV - vec2(0.046, 0.0), soft_).a;
-		float right = textureLod(TEXTURE, UV + vec2(0.046, 0.0), soft_).a;
-		float side = clamp((left - right) * 1.5, -1.0, 1.0) * c.a * sign(form.z) * (sun_on_screen.x > SCREEN_UV.x ? 1.0 : -1.0);      // 1 at the edge that faces the sun
-		float r_ = abs(form.z);
-		c.rgb *= 1.0 - r_ * (0.58 * max(0.0, -side) + 0.10 * (1.0 - abs(side)));
-		c.rgb += c.rgb * sun * r_ * (1.25 - 0.45 * back) * max(0.0, side) * (0.4 + 0.6 * smoothstep(1.0, 0.0, abs(sun_on_screen.x - SCREEN_UV.x)));
-		c.rgb += haze_near_sun.rgb * back * r_ * 0.13 * max(0.0, side);          // far back too: the air lies on the side it comes from
-		c.rgb *= 1.0 - r_ * 0.45 * smoothstep(0.80, 0.985, UV.y) * (1.0 - 0.5 * haze);
+	if (mass > 1.5 && mass < 2.5) {
+		float side = turn_ * (sun_on_screen.x > SCREEN_UV.x ? 1.0 : -1.0);
+		c.rgb += haze_near_sun.rgb * back * 0.13 * max(0.0, side) * c.a;          // far back too: the air lies on the side it comes from
+		c.rgb *= 1.0 - 0.40 * smoothstep(0.80, 0.985, UV.y) * (1.0 - 0.5 * haze);
+	}
+	// The wall. In the dark of the earth and of the trees lie the rows of dots that her grandmother painted: light brings them out, hers, a lamp's, and the ring of a landing
+	if (mass > 0.5 && mass < 2.5 && wall_on > 0.0) {
+		float away_ = length((world - walker.xy + vec2(0.0, 70.0)) * vec2(1.0, 1.15));
+		float ragged = 34.0 * sin(world.x * 0.019 + world.y * 0.027) + 22.0 * sin(world.y * 0.061 - world.x * 0.043);
+		float shown = 1.0 - smoothstep(150.0, 400.0 + 130.0 * walker.z, away_ + ragged);
+		float ring = length(world - thump.xy) - 60.0 - thump.z * 760.0;
+		shown = max(shown, exp(-ring * ring / 9000.0) * exp(-thump.z * 2.1) * thump.w * 1.5);
+		shown = max(shown * (1.0 - back), min(1.0, dot(lit, vec3(0.5)) * 1.5) * (1.0 - back));
+		shown = max(shown, mix(0.05, 0.16, back)) * wall_on;
+		float px = max(fwidth(world.x), 0.6);
+		float off; float along; float n; float wide = 1.0;
+		if (mass < 1.5) {                       // rows that follow the ground
+			float deep = under + 7.0 * sin(world.x * 0.0061) + 3.0 * sin(world.x * 0.021) - 42.0;
+			n = floor(deep / 33.0); off = (fract(deep / 33.0) - 0.5) * 33.0; along = world.x;
+			wide = step(0.0, deep) * (1.0 - smoothstep(7.0, 12.0, n)) * step(0.5, mod(n + 1.0, 5.0));          // four rows, then a breath
+			n += 1.0;
+		} else {                                // rows that run up the tree and bend with it
+			float s_ = turn_ * 3.5;
+			float per = max(length(vec2(dFdx(s_), dFdy(s_))), 0.0004);
+			n = floor(s_ + 0.5); off = (s_ - n) / per * px; along = world.y;
+			wide = step(abs(turn_), 0.95) * smoothstep(0.9, 0.97, c.a) * smoothstep(0.016, 0.026, per / px);          // where the trunk is flat to the eye there is no row
+			n += 4.0;
+		}
+		float ink_ = row_of(off, along, n, px) * wide;
+		vec3 paint = mix(wall_colour(n), haze_near_sun.rgb * 0.8, back);
+		c.rgb = mix(c.rgb, paint * mix(0.92, 0.5, back) * (0.55 + 0.45 * shown) + paint * lit * 0.5, ink_ * shown);
 	}
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float glow = exp(-length((SCREEN_UV - sun_on_screen) * vec2(aspect, 1.0)) * 2.9) * 0.72;

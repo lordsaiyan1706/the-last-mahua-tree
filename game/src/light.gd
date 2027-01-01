@@ -8,6 +8,7 @@ extends Node
 
 const SIZE := Vector2i(320, 180)
 const FLAME := Color(1.0, 0.50, 0.17)
+const HERS := Color(1.0, 0.93, 0.76)
 const SUN := Color(1.0, 0.80, 0.42)
 # the colour of its shadows (as it is multiplied into them), how deep they are, how dark the earth below her becomes
 const PLACES := {
@@ -74,6 +75,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"light_on", 0.0)
+	RenderingServer.global_shader_parameter_set(&"wall_on", 0.0)
 	RenderingServer.global_shader_parameter_set(&"dusk", Color(1, 1, 1, 0))
 
 
@@ -117,6 +119,11 @@ func frame(delta: float, here: Dictionary) -> void:
 		var t: float = _time * 5.0 + i * 1.9                                    # a flame is never still, and never nervous
 		shine(l.at, 620.0, (l.shine if l.has("shine") else FLAME) * (float(l.power) * (0.95 + 0.05 * sin(t) + 0.03 * sin(t * 2.3))))
 	if world.has_method(&"lights"): for l: Array in world.lights(): shine(l[0], l[1], l[2])
+	# she herself: a pale light, so that what is next to her is seen, and she before all of it (0.76)
+	var calm: bool = world.get(&"silent") == true or world.get(&"director") != null
+	if not calm: shine(world.traveller.between() + Vector2(0, -95), 330.0, HERS * (0.34 + 0.10 * clampf(world.traveller.velocity.length() / 430.0, 0.0, 1.0)))
+	_wall = move_toward(_wall, 0.0 if world.get(&"silent") == true or world._land == null else 1.0, delta * 0.35) if _wall >= 0.0 else float(world._land != null)          # his scene is as it was
+	RenderingServer.global_shader_parameter_set(&"wall_on", smoothstep(0.0, 1.0, _wall))
 	_watcher()
 	for i in range(_used, _spots.size()): _spots[i].hide()
 	# shadows have the colour of the air that is away from the sun, over that of the place
@@ -138,6 +145,7 @@ func frame(delta: float, here: Dictionary) -> void:
 
 
 var _deep := 1.0
+var _wall := -1.0
 
 
 # ------------------------------------------------------------------ the eye

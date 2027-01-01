@@ -89,6 +89,18 @@ stir_map={
 "type": "sampler2D",
 "value": ""
 }
+land_map={
+"type": "sampler2D",
+"value": ""
+}
+land_span={
+"type": "vec2",
+"value": Vector2(0, 1)
+}
+wall_on={
+"type": "float",
+"value": 0.0
+}
 stir_wide={
 "type": "float",
 "value": 2688.0

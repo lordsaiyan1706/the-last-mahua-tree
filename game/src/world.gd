@@ -38,6 +38,8 @@ var _height := 0.0
 var _shake := 0.0
 var _shake_fade := 1.0
 var _dip := Vector2.ZERO                 # spring: the picture sinks with a heavy landing
+var _land: ImageTexture
+var _own_air := -1.0
 var _thump := Vector4(0, 0, 9, 0)
 var _puffs: Array[CPUParticles2D] = []
 var _was_wish := 0.0
@@ -48,6 +50,19 @@ var _dust: CPUParticles2D
 var _add := CanvasItemMaterial.new()
 var _ray := PhysicsRayQueryParameters2D.new()
 const Place := preload("res://src/place.gd")
+## The air of each level: towards the sun, away from it, how far it goes that way, and how bright both are. No red, no orange: that is hers.
+const RECIPES := {
+	&"chapter1": [Color("e0b866"), Color("1d3b34"), 0.35, 0.66, 0.50],       # gold, and green behind it
+	&"lamps": [Color("7a5cae"), Color("1c1433"), 0.45, 0.80, 0.62],         # violet: waiting for a flame
+	&"chapter2": [Color("8fd0b4"), Color("0d3038"), 0.62, 0.58, 0.55],       # river: cool and clear
+	&"stairs": [Color("cfdc8e"), Color("1b3d28"), 0.60, 0.60, 0.52],         # wet moss after rain
+	&"chapter3": [Color("b6e070"), Color("0b3322"), 0.55, 0.44, 0.46],       # light through bamboo
+	&"ridge": [Color("f2c47a"), Color("43507e"), 0.25, 0.86, 0.80],          # the open sky
+	&"chapter4": [Color("9a6fb0"), Color("221838"), 0.35, 0.76, 0.66],       # dusk going to night
+	&"garden": [Color("5f86d8"), Color("0d1a3e"), 0.45, 0.76, 0.64],         # moon
+	&"chapter5": [Color("c87f9c"), Color("3a1a40"), 0.66, 0.50, 0.52],       # old stone, plum and ash
+	&"well": [Color("dcc99a"), Color("34331f"), 0.60, 0.56, 0.52],           # the year without rain: dust
+	&"chapter6": [Color("7f9cc8"), Color("14203a"), 0.25, 0.80, 0.66]}
 const Habits := preload("res://src/habits.gd")
 const Flora := preload("res://src/flora.gd")
 const Life := preload("res://src/life.gd")
@@ -98,7 +113,12 @@ func open_world() -> void:
 	add_child(habits)
 	move_child(habits, traveller.get_index())
 	habits.settle()
+	var line := preload("res://src/brush_line.gd").new()
+	line.world = self
+	add_child(line)
+	move_child(line, traveller.get_index())
 	Flora.teach(self)
+	_map_the_land()
 	settle_camera()
 
 
@@ -113,6 +133,31 @@ func closer() -> float:
 func _nearness() -> float:
 	if still: return closer()
 	return sqrt(closer()) if focus != Vector2.INF else closer() * (1.15 if Controls.touch else 1.0)
+
+
+## How high the ground is along the whole way, as one line of a picture: the earth knows from it how deep it lies (shaders/depth.gdshader).
+func _map_the_land() -> void:
+	var lines: Array = get(&"land") if get(&"land") != null else []
+	RenderingServer.global_shader_parameter_set(&"wall_on", 0.0 if lines.is_empty() else 1.0)
+	if lines.is_empty(): return
+	var from := INF
+	var to := -INF
+	for l: Array in lines: from = minf(from, l[0][0]); to = maxf(to, l[-1][0])
+	var n := 4096
+	var image := Image.create(n, 1, false, Image.FORMAT_RF)
+	var last := float(lines[0][0][1])
+	var which := 0
+	for i in n:
+		var x := lerpf(from, to, (i + 0.5) / n)
+		while which < lines.size() - 1 and x > lines[which][-1][0] and absf(x - lines[which][-1][0]) > absf(lines[which + 1][0][0] - x): which += 1
+		var l: Array = lines[which]
+		var at := clampf(x, l[0][0], l[-1][0])
+		for k in l.size() - 1:
+			if l[k + 1][0] >= at: last = remap(at, l[k][0], l[k + 1][0], l[k][1], l[k + 1][1]) if l[k + 1][0] > l[k][0] else float(l[k + 1][1]); break
+		image.set_pixel(i, 0, Color(last, 0, 0))
+	_land = ImageTexture.create_from_image(image)
+	RenderingServer.global_shader_parameter_set(&"land_map", _land)
+	RenderingServer.global_shader_parameter_set(&"land_span", Vector2(from, to - from))
 
 
 ## The ground is struck: what grows there feels it (gentle.gd listens too).
@@ -400,10 +445,10 @@ func _light_the_traveller(here: Dictionary) -> void:
 	c += light.on_her
 	var pale := Color("f2e2bd").lerp(here.near, 0.30)         # a pale edge all round, as of old: it lifts her off the dark
 	pale.a = 0.26
-	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / 1.12      # near a lamp she warms, and never burns out
+	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / lerpf(1.12, 1.24, maxf(_own_air, 0.0))      # near a lamp she warms, and never burns out
 	traveller.puppet.light(Color(c.r / most, c.g / most, c.b / most), edge, pale, way)
 	_halo.position = traveller.between() + Vector2(0, -110)
-	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.17)
+	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.17).lerp(Color((here.near as Color).lerp(Color("f4e6c6"), 0.45), 0.20), maxf(_own_air, 0.0))
 	# contact: one soft shadow for the body, a darker one under each foot
 	var ground := ground_height(x)
 	var up := clampf((ground - traveller.position.y) / 300.0, 0.0, 1.0)
@@ -427,8 +472,13 @@ func _tone(m: Dictionary) -> Dictionary: return m
 
 func update_air() -> void:
 	var here := _tone(mood(camera.position.x))
-	RenderingServer.global_shader_parameter_set(&"haze_near_sun", (here.near as Color).srgb_to_linear())
-	RenderingServer.global_shader_parameter_set(&"haze_away", (here.away as Color).srgb_to_linear())
+	# each place has an air of its own, and all of it is darker than it was: mist glows where the sun is, and nowhere else (0.76)
+	_own_air = move_toward(_own_air, 1.0 if get(&"silent") != true and get(&"director") == null and (get(&"air") == null or (get(&"air") as Dictionary).is_empty()) and not still else 0.0, get_process_delta_time() * 0.5) if _own_air >= 0.0 else 1.0
+	var recipe: Array = RECIPES.get(StringName(str(get(&"key"))), [here.near, here.away, 0.0, 1.0, 1.0])
+	var near_: Color = (here.near as Color).lerp(recipe[0], recipe[2] * _own_air).srgb_to_linear() * lerpf(1.0, recipe[3], _own_air)
+	var away_: Color = (here.away as Color).lerp(recipe[1], recipe[2] * _own_air).srgb_to_linear() * lerpf(1.0, recipe[4], _own_air)
+	RenderingServer.global_shader_parameter_set(&"haze_near_sun", near_)
+	RenderingServer.global_shader_parameter_set(&"haze_away", away_)
 	RenderingServer.global_shader_parameter_set(&"sun_on_screen", here.sun)
 	RenderingServer.global_shader_parameter_set(&"walker", Vector3(traveller.position.x, traveller.position.y, clampf(absf(traveller.velocity.x) / 430.0, 0.0, 1.0)))
 	for l in _layers:

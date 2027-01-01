@@ -36,3 +36,6 @@ Placed by `Stage.folk()` in `stage.py`: only flat dry ground, away from everythi
 ## For the lead
 - Before release, work with paid, credited Gond painters, and take advice before the words "Gond art" are used to sell the game (GI tag). **[REVIEW]**
 - Whether these mixes and creatures feel right.
+
+## Rows of dots in the earth and the trees (0.76)
+Since 0.76 rows of plain dots and short strokes follow the ground and the trunks where light falls on them. Only these two marks are used, in cream, ochre, red earth and leaf green; no figure, no scale, no wave, no seed. They have no stated meaning. They are made by a program after the shape of each thing, and copy no painter's work. **[REVIEW]** by a Gond painter: is it right that earth and trees are filled in this way?

@@ -23,6 +23,17 @@
 5. **Paint is rare.** Gond marks are on great trees, bridges, thresholds, houses and story stones, so that they are noticed.
 6. Never a dark sheet over the picture: the paint itself is dark.
 
+## The forest is the wall (0.76)
+Asked for by the lead on 1 Jan 2027, with a film of *Ori and the Blind Forest* and two remarks: the playable forest "does not look like the walls", and "a red-orange girl on orange-lit ground, with every surface equally bright".
+
+Measured: half of an Ori picture is darker than 0.06 to 0.16 and 2 to 10 % of it is bright. Ours: 0.27 to 0.31 and 25 to 40 %.
+1. **Heavy things are dark inside and lit at the edge.** Earth, by how deep it lies under its surface (`land_map`, made from the level's own ground line); bark, on the side of the sun; logs, on top; crowns, leaf by leaf (`mass` in `src/flora.gd`, `shaders/depth.gdshader`).
+2. **The fire in the brown is hers alone.** Red is taken out of bark, earth and crowns. A pale light goes with her.
+3. **In the dark lie rows of dots**, as on her grandmother's walls: along the ground, and up the trees with their bends. Light brings them out: hers, a lamp's, and a ring that runs outward when she lands. Far off they are only a breath.
+4. **What she does in the air is painted there** for a second: a leap, a glide, a swing of the staff (`src/brush_line.gd`).
+5. **Each level has an air of its own** (`RECIPES` in `src/world.gd`): gold, violet, river green, wet moss, bamboo, open sky, dusk, moon, plum, dust, night blue. None is red or orange.
+6. **Not near Baghdev**, and not in the scenes on the wall: both are as they were.
+
 ## Depth, from far to near
 Air, Hills (.90), Distance (.80: round trees), Far (.56: trees and stems), Near (.26: stems, crowns, thickets), the way she walks, then dark leaves against the lens. Each plane has less air over it than the one behind.
 
