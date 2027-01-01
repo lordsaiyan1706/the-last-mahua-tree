@@ -1,0 +1,2681 @@
+{
+ "atlas": [
+  2048,
+  1028
+ ],
+ "parts": [
+  {
+   "name": "staff",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    795,
+    324
+   ],
+   "k": 3,
+   "rect": [
+    6,
+    6,
+    35,
+    392
+   ]
+  },
+  {
+   "name": "staff",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    795,
+    327
+   ],
+   "k": 3,
+   "rect": [
+    47,
+    6,
+    34,
+    390
+   ]
+  },
+  {
+   "name": "arm",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    72,
+    15
+   ],
+   "k": 3,
+   "rect": [
+    804,
+    6,
+    32,
+    146
+   ]
+  },
+  {
+   "name": "arm",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    75,
+    18
+   ],
+   "k": 3,
+   "rect": [
+    842,
+    6,
+    30,
+    145
+   ]
+  },
+  {
+   "name": "leg",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    57,
+    6
+   ],
+   "k": 3,
+   "rect": [
+    711,
+    6,
+    41,
+    217
+   ]
+  },
+  {
+   "name": "leg",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    60,
+    6
+   ],
+   "k": 3,
+   "rect": [
+    758,
+    6,
+    40,
+    217
+   ]
+  },
+  {
+   "name": "fist",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    81,
+    30
+   ],
+   "k": 3,
+   "rect": [
+    903,
+    977,
+    28,
+    34
+   ]
+  },
+  {
+   "name": "fist",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    84,
+    33
+   ],
+   "k": 3,
+   "rect": [
+    937,
+    977,
+    26,
+    32
+   ]
+  },
+  {
+   "name": "palm",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    87,
+    30
+   ],
+   "k": 3,
+   "rect": [
+    81,
+    977,
+    25,
+    42
+   ]
+  },
+  {
+   "name": "palm",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    90,
+    33
+   ],
+   "k": 3,
+   "rect": [
+    543,
+    977,
+    24,
+    40
+   ]
+  },
+  {
+   "name": "neck",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    618,
+    408
+   ],
+   "k": 3,
+   "rect": [
+    413,
+    902,
+    33,
+    67
+   ]
+  },
+  {
+   "name": "neck",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    618,
+    411
+   ],
+   "k": 3,
+   "rect": [
+    452,
+    902,
+    32,
+    65
+   ]
+  },
+  {
+   "name": "braid",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    16,
+    54
+   ],
+   "k": 2,
+   "rect": [
+    1100,
+    902,
+    273,
+    45
+   ]
+  },
+  {
+   "name": "braid",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    18,
+    58
+   ],
+   "k": 2,
+   "rect": [
+    112,
+    977,
+    271,
+    42
+   ]
+  },
+  {
+   "name": "scarf",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    30,
+    28
+   ],
+   "k": 2,
+   "rect": [
+    1579,
+    811,
+    403,
+    72
+   ]
+  },
+  {
+   "name": "scarf",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    32,
+    30
+   ],
+   "k": 2,
+   "rect": [
+    6,
+    902,
+    401,
+    69
+   ]
+  },
+  {
+   "name": "sail",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    12,
+    12
+   ],
+   "k": 2,
+   "rect": [
+    87,
+    6,
+    618,
+    268
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    456,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    246,
+    515,
+    115,
+    100
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    367,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    488,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    609,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    730,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    851,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    972,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    1093,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    456,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    1214,
+    515,
+    115,
+    98
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 15,
+   "at": [
+    483,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    635,
+    623,
+    103,
+    87
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    1902,
+    719,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    6,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    113,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    220,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    327,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    434,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    541,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    648,
+    811,
+    101,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 30,
+   "at": [
+    492,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    744,
+    623,
+    98,
+    87
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    755,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    858,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    961,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    1064,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    1167,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    1270,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    1373,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    1476,
+    811,
+    97,
+    85
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 45,
+   "at": [
+    504,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    848,
+    623,
+    91,
+    87
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    1034,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    1129,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    1224,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    1319,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    1414,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    1509,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    1604,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    1699,
+    623,
+    89,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 60,
+   "at": [
+    522,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    945,
+    623,
+    83,
+    87
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    1794,
+    623,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    1882,
+    623,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    6,
+    719,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    94,
+    719,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    182,
+    719,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    270,
+    719,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    358,
+    719,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    446,
+    719,
+    82,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 75,
+   "at": [
+    534,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    460,
+    623,
+    82,
+    88
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    534,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    620,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    706,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    792,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    878,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    964,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    1050,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    1136,
+    719,
+    80,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": 90,
+   "at": [
+    546,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    548,
+    623,
+    81,
+    88
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    1222,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "curious",
+   "rect": [
+    1307,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "determined",
+   "rect": [
+    1392,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "joyful",
+   "rect": [
+    1477,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "worried",
+   "rect": [
+    1562,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "sad",
+   "rect": [
+    1647,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "effort",
+   "rect": [
+    1732,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "resting",
+   "rect": [
+    1817,
+    719,
+    79,
+    86
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": -15,
+   "at": [
+    483,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    1335,
+    515,
+    101,
+    92
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": -15,
+   "at": [
+    486,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    1902,
+    515,
+    99,
+    90
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": -30,
+   "at": [
+    492,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    1442,
+    515,
+    95,
+    92
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": -30,
+   "at": [
+    495,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    6,
+    623,
+    94,
+    90
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": -45,
+   "at": [
+    504,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    1543,
+    515,
+    89,
+    92
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": -45,
+   "at": [
+    507,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    106,
+    623,
+    88,
+    90
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": -60,
+   "at": [
+    522,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    1638,
+    515,
+    83,
+    92
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": -60,
+   "at": [
+    522,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    200,
+    623,
+    83,
+    90
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": -75,
+   "at": [
+    534,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    1727,
+    515,
+    82,
+    92
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": -75,
+   "at": [
+    537,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    289,
+    623,
+    80,
+    90
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "outline",
+   "view": -90,
+   "at": [
+    546,
+    273
+   ],
+   "k": 3,
+   "rect": [
+    1815,
+    515,
+    81,
+    92
+   ]
+  },
+  {
+   "name": "head",
+   "layer": "fill",
+   "view": -90,
+   "at": [
+    549,
+    276
+   ],
+   "k": 3,
+   "face": "neutral",
+   "rect": [
+    375,
+    623,
+    79,
+    90
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    582,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1164,
+    6,
+    57,
+    105
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    585,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    1150,
+    404,
+    55,
+    103
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    483,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    244,
+    404,
+    118,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    486,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1925,
+    404,
+    116,
+    102
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    558,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    796,
+    902,
+    72,
+    46
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    561,
+    501
+   ],
+   "k": 3,
+   "rect": [
+    1379,
+    902,
+    70,
+    44
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": 22,
+   "at": [
+    576,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1227,
+    6,
+    60,
+    105
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": 22,
+   "at": [
+    579,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    368,
+    404,
+    58,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": 22,
+   "at": [
+    489,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    432,
+    404,
+    116,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": 22,
+   "at": [
+    492,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    6,
+    515,
+    114,
+    102
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": 22,
+   "at": [
+    561,
+    501
+   ],
+   "k": 3,
+   "rect": [
+    874,
+    902,
+    70,
+    46
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": 22,
+   "at": [
+    564,
+    504
+   ],
+   "k": 3,
+   "rect": [
+    1455,
+    902,
+    69,
+    44
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": 45,
+   "at": [
+    573,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1293,
+    6,
+    62,
+    105
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    576,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    554,
+    404,
+    60,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": 45,
+   "at": [
+    498,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    1361,
+    6,
+    113,
+    105
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    498,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1211,
+    404,
+    113,
+    103
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": 45,
+   "at": [
+    564,
+    501
+   ],
+   "k": 3,
+   "rect": [
+    721,
+    902,
+    69,
+    47
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    564,
+    504
+   ],
+   "k": 3,
+   "rect": [
+    950,
+    902,
+    69,
+    46
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": 68,
+   "at": [
+    570,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    878,
+    6,
+    64,
+    106
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": 68,
+   "at": [
+    573,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    620,
+    404,
+    62,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": 68,
+   "at": [
+    498,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    1480,
+    6,
+    113,
+    105
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": 68,
+   "at": [
+    498,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1330,
+    404,
+    113,
+    103
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": 68,
+   "at": [
+    561,
+    501
+   ],
+   "k": 3,
+   "rect": [
+    567,
+    902,
+    71,
+    48
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": 68,
+   "at": [
+    564,
+    504
+   ],
+   "k": 3,
+   "rect": [
+    1025,
+    902,
+    69,
+    46
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": 90,
+   "at": [
+    567,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    948,
+    6,
+    67,
+    106
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    570,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    688,
+    404,
+    65,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": 90,
+   "at": [
+    498,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    1599,
+    6,
+    113,
+    105
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    498,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1449,
+    404,
+    113,
+    103
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": 90,
+   "at": [
+    561,
+    504
+   ],
+   "k": 3,
+   "rect": [
+    490,
+    902,
+    71,
+    49
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    561,
+    504
+   ],
+   "k": 3,
+   "rect": [
+    644,
+    902,
+    71,
+    48
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": -22,
+   "at": [
+    576,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1718,
+    6,
+    60,
+    105
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": -22,
+   "at": [
+    579,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    759,
+    404,
+    58,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": -22,
+   "at": [
+    489,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    823,
+    404,
+    116,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": -22,
+   "at": [
+    492,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    126,
+    515,
+    114,
+    102
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": -22,
+   "at": [
+    561,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    1530,
+    902,
+    71,
+    44
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": -22,
+   "at": [
+    564,
+    501
+   ],
+   "k": 3,
+   "rect": [
+    389,
+    977,
+    69,
+    42
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": -45,
+   "at": [
+    573,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1784,
+    6,
+    62,
+    105
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": -45,
+   "at": [
+    576,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    945,
+    404,
+    60,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": -45,
+   "at": [
+    498,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    1852,
+    6,
+    113,
+    105
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": -45,
+   "at": [
+    498,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1568,
+    404,
+    113,
+    103
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": -45,
+   "at": [
+    561,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    1607,
+    902,
+    71,
+    43
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": -45,
+   "at": [
+    564,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    1684,
+    902,
+    69,
+    43
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": -68,
+   "at": [
+    570,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1021,
+    6,
+    64,
+    106
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": -68,
+   "at": [
+    573,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    1011,
+    404,
+    62,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": -68,
+   "at": [
+    498,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    6,
+    404,
+    113,
+    105
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": -68,
+   "at": [
+    498,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1687,
+    404,
+    113,
+    103
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": -68,
+   "at": [
+    561,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    1759,
+    902,
+    71,
+    43
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": -68,
+   "at": [
+    564,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    1836,
+    902,
+    69,
+    43
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "outline",
+   "view": -90,
+   "at": [
+    567,
+    534
+   ],
+   "k": 3,
+   "rect": [
+    1091,
+    6,
+    67,
+    106
+   ]
+  },
+  {
+   "name": "torso",
+   "layer": "fill",
+   "view": -90,
+   "at": [
+    570,
+    537
+   ],
+   "k": 3,
+   "rect": [
+    1079,
+    404,
+    65,
+    104
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "outline",
+   "view": -90,
+   "at": [
+    498,
+    774
+   ],
+   "k": 3,
+   "rect": [
+    125,
+    404,
+    113,
+    105
+   ]
+  },
+  {
+   "name": "skirt",
+   "layer": "fill",
+   "view": -90,
+   "at": [
+    498,
+    777
+   ],
+   "k": 3,
+   "rect": [
+    1806,
+    404,
+    113,
+    103
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "outline",
+   "view": -90,
+   "at": [
+    561,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    1911,
+    902,
+    71,
+    43
+   ]
+  },
+  {
+   "name": "wrap",
+   "layer": "fill",
+   "view": -90,
+   "at": [
+    564,
+    498
+   ],
+   "k": 3,
+   "rect": [
+    6,
+    977,
+    69,
+    43
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "outline",
+   "view": 0,
+   "at": [
+    600,
+    1389
+   ],
+   "k": 3,
+   "rect": [
+    648,
+    977,
+    48,
+    38
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "fill",
+   "view": 0,
+   "at": [
+    603,
+    1392
+   ],
+   "k": 3,
+   "rect": [
+    778,
+    977,
+    47,
+    36
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "outline",
+   "view": 45,
+   "at": [
+    603,
+    1389
+   ],
+   "k": 3,
+   "rect": [
+    499,
+    977,
+    38,
+    41
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "fill",
+   "view": 45,
+   "at": [
+    606,
+    1392
+   ],
+   "k": 3,
+   "rect": [
+    606,
+    977,
+    36,
+    39
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "outline",
+   "view": 90,
+   "at": [
+    600,
+    1389
+   ],
+   "k": 3,
+   "rect": [
+    464,
+    977,
+    29,
+    42
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "fill",
+   "view": 90,
+   "at": [
+    603,
+    1392
+   ],
+   "k": 3,
+   "rect": [
+    573,
+    977,
+    27,
+    40
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "outline",
+   "view": -45,
+   "at": [
+    597,
+    1389
+   ],
+   "k": 3,
+   "rect": [
+    702,
+    977,
+    39,
+    38
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "fill",
+   "view": -45,
+   "at": [
+    600,
+    1392
+   ],
+   "k": 3,
+   "rect": [
+    831,
+    977,
+    37,
+    36
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "outline",
+   "view": -90,
+   "at": [
+    606,
+    1389
+   ],
+   "k": 3,
+   "rect": [
+    747,
+    977,
+    25,
+    38
+   ]
+  },
+  {
+   "name": "foot",
+   "layer": "fill",
+   "view": -90,
+   "at": [
+    609,
+    1392
+   ],
+   "k": 3,
+   "rect": [
+    874,
+    977,
+    23,
+    36
+   ]
+  }
+ ],
+ "joints": {
+  "root": [
+   null,
+   668.0,
+   850.0
+  ],
+  "thigh_near": [
+   "root",
+   646.0,
+   856.0
+  ],
+  "shin_near": [
+   "thigh_near",
+   654.0,
+   1146.0
+  ],
+  "foot_near": [
+   "shin_near",
+   642.0,
+   1424.0
+  ],
+  "thigh_far": [
+   "root",
+   692.0,
+   856.0
+  ],
+  "shin_far": [
+   "thigh_far",
+   700.0,
+   1146.0
+  ],
+  "foot_far": [
+   "shin_far",
+   688.0,
+   1424.0
+  ],
+  "spine": [
+   "root",
+   668.0,
+   806.0
+  ],
+  "skirt": [
+   "root",
+   668.0,
+   806.0
+  ],
+  "basket": [
+   "spine",
+   604.0,
+   630.0
+  ],
+  "scarf": [
+   "spine",
+   620.0,
+   560.0
+  ],
+  "neck": [
+   "spine",
+   662.0,
+   552.0
+  ],
+  "head": [
+   "neck",
+   672.0,
+   506.0
+  ],
+  "bun": [
+   "head",
+   512.0,
+   378.0
+  ],
+  "arm_near": [
+   "spine",
+   650.0,
+   596.0
+  ],
+  "forearm_near": [
+   "arm_near",
+   664.0,
+   768.0
+  ],
+  "staff": [
+   "forearm_near",
+   836.0,
+   848.0
+  ],
+  "arm_far": [
+   "spine",
+   698.0,
+   596.0
+  ],
+  "forearm_far": [
+   "arm_far",
+   714.0,
+   768.0
+  ]
+ },
+ "lines": {
+  "arm": [
+   60.0,
+   232.6,
+   424.0
+  ],
+  "leg": [
+   60.0,
+   350.0,
+   628.0
+  ],
+  "braid": 470.0,
+  "scarf": 760.0,
+  "sail": [
+   1260,
+   560
+  ]
+ }
+}

@@ -20,10 +20,7 @@ func still() -> void: for k: StringName in [&"move_left", &"move_right", &"move_
 
 
 func hand(near: bool) -> Vector2:
-	for s: Dictionary in she.puppet._sprites:
-		if s.layer == "fill" and not s.stowed and s.name == (&"forearm_near" if near else &"forearm_far"):
-			return (s.node as Sprite2D).global_transform * (((Vector2(836, 848) if near else Vector2(738, 966)) - s.at) / s.scale)
-	return Vector2.INF
+	return she.puppet.global_transform * (she.puppet._fists[0 if near else 1] - Vector2(668, 1492))
 
 
 func beside(rope, p: Vector2) -> float:

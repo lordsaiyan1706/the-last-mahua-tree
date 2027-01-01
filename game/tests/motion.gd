@@ -75,13 +75,13 @@ func _measure() -> void:
 			_run(q, Vector2(run_x, vy), STEP, s[3], s[4])
 			if flying and i == roundi(s[0] / STEP) - 1: q.land(vy)
 			for child in q.get_children():
-				if child is Sprite2D and child.visible and not String(child.name).contains("staff"):
-					var c: Vector2 = child.transform * ((child as Sprite2D).texture.get_size() * 0.5) * TravellerPuppet.UNIT
+				if child.visible and not ["staff", "sail", "scarf", "braid", "belt"].any(func(k: String) -> bool: return String(child.name).begins_with(k)):          # what is cloth, hair or wood goes its own way
+					var c := _middle(child)
 					if last.has(child.name) and last[child.name].distance_to(c) > worst_jump:
 						worst_jump = last[child.name].distance_to(c)
 						where = "%s in %s %s" % [child.name, s[4], s[1]]
 					last[child.name] = c
-	_check("largest part movement in one frame, px (%s)" % where, worst_jump, 30.0)
+	_check("largest part movement in one frame, px (%s)" % where, worst_jump, 42.0)          # her hand, as she throws it up to leap
 	q.free()
 
 
@@ -108,11 +108,10 @@ func _turning() -> void:
 				trailed = maxf(trailed, absf(p._yaw[1].x - p._trail.x))
 				past = maxf(past, (p._trail.x - p._yaw[1].x) * (1.0 if to < 0.0 else -1.0))
 				if absf(p._yaw[1].x - (0.0 if to > 0.0 else 180.0)) > 32.0: frames = i + 1
-				var top := (p.get_node(^"head_fill") as Sprite2D).get_transform()
+				var top := (p.get_node(^"head_fill") as Node2D).get_transform()
 				high = Vector2(minf(high.x, top.y.length()), maxf(high.y, top.y.length()))
-				for n: String in ["arm_near_fill", "arm_far_fill", "thigh_near_fill", "thigh_far_fill", "head_fill", "torso_fill", "skirt_fill", "staff_fill"]:
-					var s := p.get_node(NodePath(n)) as Sprite2D
-					var c: Vector2 = s.transform * (s.texture.get_size() * 0.5) * TravellerPuppet.UNIT
+				for n: String in ["arm_near_fill", "arm_far_fill", "leg_near_fill", "leg_far_fill", "head_fill", "torso_fill", "skirt_fill", "staff_fill"]:
+					var c := _middle(p.get_node(NodePath(n)))
 					if last.has(n): jump = maxf(jump, last[n].distance_to(c))
 					last[n] = c
 			var name_of := "%s, to the %s" % [what[0], "right" if to > 0.0 else "left"]
@@ -123,9 +122,9 @@ func _turning() -> void:
 			_check("turn %s: her head goes before her hips, but not far: %d degrees (25 to 70)" % [name_of, led], maxf(25.0 - led, led - 70.0), 0.0)
 			_check("turn %s: her shawl comes round after her, by degrees %d (at least 35)" % [name_of, trailed], 35.0 - trailed, 0.0)
 			_check("turn %s: and swings past, by degrees %d (3 to 60)" % [name_of, past], maxf(3.0 - past, past - 60.0), 0.0)
-			var at := {}
-			for s: Dictionary in p._sprites: if s.layer == "fill" and not s.stowed and s.name in [&"staff", &"forearm_near"]: at[s.name] = (s.node as Sprite2D).transform * ((TravellerPuppet.GRIP - s.at) / s.scale) * TravellerPuppet.UNIT
-			_check("turn %s: the staff is in her right hand, px" % name_of, at[&"staff"].distance_to(at[&"forearm_near"]), 2.5)          # it slides a little through her fist
+			var at := {&"hand": (p._fists[0] - TravellerPuppet.FOOT) * TravellerPuppet.UNIT}
+			for s: Dictionary in p._sprites: if s.layer == "fill" and not s.stowed and s.name == &"staff": at[s.name] = (s.node as Node2D).transform * TravellerPuppet.GRIP * TravellerPuppet.UNIT
+			_check("turn %s: the staff is in her right hand, px" % name_of, at[&"staff"].distance_to(at[&"hand"]), 2.5)          # it slides a little through her fist
 			p.free()
 	# standing, her feet step round one after the other: never both in the air, neither slides
 	for from: float in [1.0, -1.0]:
@@ -206,15 +205,22 @@ func _turning() -> void:
 				p.free()
 
 
+## The middle of a piece of her, where it is drawn now.
+func _middle(piece: Node) -> Vector2:
+	var sum := Vector2.ZERO
+	for q: Vector2 in piece.pts: sum += q
+	return (piece as Node2D).transform * (sum / piece.pts.size()) * TravellerPuppet.UNIT
+
+
 ## How far before the middle of her head the staff passes, at that height.
 func _staff_clear(p: TravellerPuppet, way: float) -> float:
 	var staff := Transform2D()
 	var head := Vector2.ZERO
 	for s: Dictionary in p._sprites:
 		if s.layer != "fill" or s.stowed: continue
-		var n := s.node as Sprite2D
-		if s.name == &"staff": staff = n.transform * Transform2D(0.0, Vector2.ONE / s.scale, 0.0, -s.at / s.scale)
-		elif s.name == &"head": head = n.transform * (n.get_rect().get_center())
+		var n := s.node as Node2D
+		if s.name == &"staff": staff = n.transform
+		elif s.name == &"head": head = _middle(n) / TravellerPuppet.UNIT
 	var a := staff * TravellerPuppet.TIP
 	var b := staff * TravellerPuppet.GRIP
 	return (a.lerp(b, (head.y - a.y) / (b.y - a.y)).x - head.x) * way

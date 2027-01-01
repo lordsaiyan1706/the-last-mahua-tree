@@ -459,8 +459,17 @@ func _struck(at: Vector2, radius: float, power: int) -> void:
 	for f in get_tree().get_nodes_in_group(&"foe"):
 		if (f.call(&"heart") as Vector2).distance_to(at) > radius + (60.0 if f is Choked else (95.0 if f is PaleMoth else 34.0)): continue
 		if f.call(&"take", traveller.position, power, round_her):
+			_hold_still(0.045 + 0.02 * power)
 			shake(4.0 + 2.0 * power, 0.2)
 			if not traveller.is_on_floor() and not traveller.swimming: traveller.velocity.y = minf(traveller.velocity.y, -260.0)      # a blow in the air holds her up
+
+
+## Where wood meets something, time stands for a moment: that is how heavy it was.
+func _hold_still(seconds: float) -> void:
+	if director != null or Engine.time_scale < 0.5: return
+	Engine.time_scale = 0.06
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	Engine.time_scale = TEMPO if director == null else 1.0
 
 
 func _arc() -> void:
@@ -471,7 +480,7 @@ func _arc() -> void:
 	s.position = traveller.position + Vector2(traveller.facing * 26.0, -104.0)
 	s.scale = Vector2(traveller.facing, 1.0 if turn != 1 else -1.0) * (0.86 if turn != 2 else 1.06)
 	s.rotation = traveller.facing * (-0.5 if turn == 0 else 0.5) + (traveller.velocity.angle() if traveller.swimming and traveller.velocity.length() > 60.0 and traveller.facing > 0.0 else 0.0)
-	s.modulate = Color(2.0, 1.6, 1.0, 1.0)
+	s.modulate = Color(0.80, 0.56, 0.28, 0.62)          # a breath of light along its way: what hits is the staff, not the light (0.87)
 	add_child(s)
 	move_child(s, traveller.get_index() + 1)
 	var t := s.create_tween().set_parallel()

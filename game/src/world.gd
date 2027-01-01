@@ -457,7 +457,7 @@ func _light_the_traveller(here: Dictionary) -> void:
 	c += light.on_her
 	var pale := Color("f2e2bd").lerp(here.near, 0.30)         # a pale edge all round, as of old: it lifts her off the dark
 	pale.a = 0.26
-	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / lerpf(1.12, 1.24, maxf(_own_air, 0.0))      # near a lamp she warms, and never burns out
+	var most := maxf(1.0, maxf(c.r, maxf(c.g, c.b)) / 1.18) / lerpf(1.06, 1.15, maxf(_own_air, 0.0))      # near a lamp she warms, and never burns out
 	traveller.puppet.light(Color(c.r / most, c.g / most, c.b / most), edge, pale, way)
 	_halo.position = traveller.between() + Vector2(0, -110)
 	_halo.modulate = Color((here.near as Color).lerp(here.away, 0.35), 0.17).lerp(Color((here.near as Color).lerp(Color("f4e6c6"), 0.45), 0.20), maxf(_own_air, 0.0))
@@ -565,7 +565,7 @@ const COMING := {&"gap": [Vector2(74, 62), 0.955], &"wall": [Vector2(40, -58), 0
 ## Before she reaches a gap, a wall or something that means her harm, the picture leans a little that way and opens a little. It says nothing; one only sees in time.
 func _look_forward(delta: float) -> void:
 	traveller.puppet.breeze = clampf(place.breeze, 0.0, 1.0)
-	traveller.puppet.wind = (place.breeze + 0.22 * place.air.level * (1.0 - 0.9 * place.air.shelter)) * place.air.way if get(&"silent") != true else 0.0
+	traveller.puppet.wind = (place.breeze + 0.34 * place.air.level * (1.0 - 0.9 * place.air.shelter)) * place.air.way if get(&"silent") != true and not traveller.swimming else 0.0          # no wind blows under water
 	var way := traveller.facing
 	var goes := absf(traveller.velocity.x) > 130.0 and signf(traveller.velocity.x) == way
 	var sees := focus == Vector2.INF and not traveller.held and not traveller.mounted and not traveller.swimming and not traveller.climbing and not calm_eye

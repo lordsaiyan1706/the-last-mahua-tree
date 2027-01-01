@@ -24,14 +24,13 @@ func _go() -> void:
 		for i in 60: await process_frame
 		Input.action_press(&"move_right")
 		for i in 60: await process_frame
-		var still := 0; var most := 0.0; var was: Transform2D = she.puppet.get_child(0).transform; var part: Node2D = null
-		for c: Node in she.puppet.get_children(): if c is Sprite2D and (c as Sprite2D).visible and (c.name as String).to_lower().contains("shin"): part = c
-		if part == null: part = she.puppet.get_child(3)
-		was = part.transform
+		var still := 0
+		var part: Node = she.puppet.get_node(^"leg_near_fill")
+		var was: PackedVector2Array = part.pts.duplicate()
 		for i in 90:
 			await process_frame
-			if part.transform.is_equal_approx(was): still += 1
-			was = part.transform
+			if part.pts[20].distance_to(was[20]) < 0.01: still += 1
+			was = part.pts.duplicate()
 		Input.action_release(&"move_right")
 		check(still <= 3, "on a fast screen her body moves in every picture: it stood still in %d of 90" % still)
 		quit(bad); return

@@ -17,3 +17,26 @@ Aim: light enough to answer at once, heavy enough to belong to the ground. No fo
 **Camera** (`world.gd`): lead 170 px on a spring; 150 px down in a long fall, 90 px up in a great throw; after 3.5 s of standing it opens by 5 %.
 
 Checked by `game/tests/flow.gd`. How she swings: [SWINGING.md](SWINGING.md). How she turns: [TURNING.md](TURNING.md).
+
+## Her body (0.87)
+Asked for by the lead with three reference sheets, 1 Jan 2027.
+
+**Why she looked like a paper puppet.** Not the timing: feet, turns and springs were good and stayed. Upper arm, forearm, thigh and shin were stiff pictures on hinges; the back was one board; the dress only leant; the bun never moved; the scarf she glides with was one thick line; and the poses were timid.
+
+| | Now |
+|---|---|
+| Arms, legs | each one picture, bent round elbow and knee (`_limb`). The flesh comes together inside the bend, the knee stands out |
+| Back | bends and twists; shoulders turn against hips |
+| Dress | its hem hangs on springs and lies over her knees |
+| Scarf, braid, belt ends | chains with weight (`strand.gd`). The braid is the heavier one: it moves later and less |
+| Elbow | bends one way only. In any change of pose it never takes the long way round |
+| Run, jump, stop, strike, push | drawn anew: deeper lean, longer stride; a strike winds up, swings, arrives, swings out and comes back |
+
+**The glide.** Her hands take the scarf up over her head, the front opens first and the wind runs down to the tail (0.42 s). Then it stands as a vault held in both fists: rounder when slow, long and low when fast. Each place on it is on a spring, firm at her hands and loose at the tail, so it lags when she steers. Landing, it comes down and is her scarf again (0.40 s).
+
+**A blow that meets something** holds time for 0.065 to 0.085 s. The light along the staff is weak on purpose: the staff is what hits.
+
+Push and pull keep their even speed (105 px/s), as the lead asked in 0.85.
+
+Checked by `game/tests/girl.gd`: no skin stretched beyond 2, no gap at wrist or ankle, hands on the cloth, no jump of hand or cloth between two pictures, three weathers.
+Cost here: 0.6 ms of the processor running and 0.9 ms gliding, against 0.2 and 0.3 ms before. Not measured on a phone.

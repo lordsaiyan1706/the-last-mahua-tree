@@ -88,7 +88,6 @@ func land(impact: float, hard: float) -> void:
 	Sound.play(LANDS[s], clampf(impact / 1000.0, 0.14, 0.8), lerpf(1.14, 0.90, hard) * randf_range(0.96, 1.04), 3)
 	if s == &"water": Sound.play(&"splash", 0.12 + 0.3 * hard, 1.15)
 	if s == &"leaf": Sound.play(&"leaf", 0.3 + 0.5 * hard, 0.85, 6)
-	if hard > (0.6 if spare else 0.25): Sound.play(&"basket", 0.25 + 0.4 * hard, randf_range(0.9, 1.05), 5, 0)
 
 
 func dust() -> Color: return DUST.get(surface(), Color(0.72, 0.56, 0.30))
@@ -143,6 +142,20 @@ func gust(force := 1.0) -> void:
 
 
 ## Has the newest gust just reached this place? For the ear: 0.33 s before it is there.
+## What the weather is like here, and how long it stays so: calm, breeze, strong. It changes by itself, slowly.
+const SKIES := {&"chapter1": [0.35, 0.50, 0.15], &"lamps": [0.55, 0.40, 0.05], &"chapter2": [0.35, 0.50, 0.15], &"stairs": [0.50, 0.42, 0.08], &"chapter3": [0.25, 0.50, 0.25], &"ridge": [0.05, 0.35, 0.60],
+	&"chapter4": [0.55, 0.40, 0.05], &"garden": [0.55, 0.40, 0.05], &"chapter5": [0.40, 0.50, 0.10], &"well": [0.30, 0.45, 0.25], &"chapter6": [0.40, 0.45, 0.15]}
+var _sky := 24.0
+func _weather(delta: float) -> void:
+	_sky -= delta
+	if _sky > 0.0: return
+	_sky = randf_range(26.0, 52.0)
+	if world.has_method(&"untouched") and world.call(&"untouched", world.traveller.position.x): return air.becomes(&"breeze")
+	var s: Array = SKIES.get(StringName(str(world.get(&"key"))), [0.4, 0.5, 0.1])
+	var r := randf()
+	air.becomes(&"calm" if r < s[0] else (&"breeze" if r < s[0] + s[1] else &"strong"))
+
+
 func gust_near(x: float) -> bool: return air.since(x) > -0.33 and air.since(x) < 1.0
 func gust_force() -> float: return air.newest().force
 func gust_way() -> float: return air.newest().way
@@ -153,7 +166,8 @@ func _wind(delta: float) -> void:
 	var hushed: bool = world.get(&"silent") == true
 	if windy:
 		_next_gust -= delta
-		if _next_gust <= 0.0 and rest < 0.1 and not hushed: _next_gust = randf_range(7.0, 15.0); gust(randf_range(0.45, 1.0))
+		_weather(delta)
+		if _next_gust <= 0.0 and rest < 0.1 and not hushed: _next_gust = air.next_gust(); gust(air.gust_of())
 	air.shelter = move_toward(air.shelter, clampf(sheltered * 3.0, 0.0, 1.0), delta * 0.8)
 	var winds := []
 	for w: Node in get_tree().get_nodes_in_group(&"wind_of_its_own"): if w.is_inside_tree(): winds.append(w.draft())

@@ -39,3 +39,14 @@ In software rendering (the only kind possible here) a picture takes about 0 to 1
 
 ## No mist (0.85)
 Sheets of mist and a light that reads the screen were tried in 0.84 and taken out: the lead did not want them, and nothing may read the screen before she is painted, or the water shows a picture without her.
+
+## Three weathers (0.87)
+`air_of.gd`, table `WEATHERS`. One wind for everything; the weather says how it is.
+
+| | The breeze | Gusts | What one sees |
+|---|---|---|---|
+| **calm** | 0.05 to 0.22 | weak, every 13 to 24 s | the end of the scarf, a thread of hair |
+| **breeze** | 0.38 to 0.85 | every 7 to 15 s | cloth flows, grass and flowers bow |
+| **strong** | 0.95 to 1.35 | hard, every 4 to 8 s | everything leans, leaves fly |
+
+It changes by itself every 26 to 52 s, slowly. How often each comes is a matter of the place (`SKIES` in `place.gd`): the ridge is mostly strong, the Lamp Road mostly calm. On call: `place.air.becomes(&"strong")`. On the way to Baghdev it is always the breeze of before, and near him the air stands.

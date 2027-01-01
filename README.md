@@ -63,7 +63,7 @@ python3 art/studio/build.py
 python3 art/studio/boards.py
 ```
 ```bash
-python3 art/studio/export_puppet.py
+python3 art/studio/export_maiden.py
 ```
 
 ## Documents

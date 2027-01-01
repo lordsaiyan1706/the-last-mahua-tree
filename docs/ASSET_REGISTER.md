@@ -108,7 +108,7 @@ Made by `baghdev_moves.py` from the approved rig, in `characters/baghdev/`, in e
 ## Second art direction, 28 Dec 2026
 | | Made by |
 |---|---|
-| The Traveller, second design, `characters/traveller` | `wanderer.py`, cut by `export_puppet.py` |
+| The Traveller, third design (cream dress, 0.87), `characters/traveller/maiden.webp` | `maiden.py`, faces from `wanderer.py`, laid out by `export_maiden.py` |
 | Old settlement, `environment/chapter5` | `chapter5.py` |
 | Heart, balance, inside of the tree, great bough, `environment/chapter6` | `chapter6.py` |
 | Sounds `mist`, `ting_0` to `ting_7`, `far_0` to `far_4` | `sound.py` |

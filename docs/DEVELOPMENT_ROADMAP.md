@@ -351,3 +351,15 @@ The lead: say what a checkpoint is, give its flower another colour, and give it 
 
 ## 0.48, 30 Dec 2026: her hand
 The bell on E / X is gone. She is heard touching moss, stone, bark, leaves and water ([SOUND_OF_THE_CHAPTERS.md](SOUND_OF_THE_CHAPTERS.md)). Next: the lead listens.
+
+## 0.87, 1 Jan 2027: a girl who bends, and a wind with three moods
+By the lead's three reference sheets and brief; the lead chose the cream dress and the braid.
+- **Her, painted anew:** cream dress, red belt, long braid, bare feet; face, red scarf and staff as before. Everywhere in the game, cinematics too ([TRAVELLER.md](characters/TRAVELLER.md#12-the-cream-dress-087)).
+- **No more paper puppet:** arms, legs and back bend as skins; dress, scarf, braid and belt are cloth and hair with weight; run, jump, landing, strike, push and pull drawn anew ([MOVING.md](characters/MOVING.md#her-body-087)).
+- **The glide:** she takes her scarf up over her head, it fills from the front to the tail, lags when she steers, and comes down again when she lands.
+- **Under water** scarf and hair float over her; no wind blows there.
+- **Calm, breeze, strong wind** ([WIND_AND_WEIGHT.md](WIND_AND_WEIGHT.md#three-weathers-087)).
+- A blow that meets something holds time for a moment; the light along the staff is much weaker.
+- The creak of the basket at a landing is gone with the basket.
+
+New test: `tests/girl.gd`. Next: the lead plays it. Open from the brief of 31 Dec: heavier water, the two brick levels painted anew, more story in the surroundings.

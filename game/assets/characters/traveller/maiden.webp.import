@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo368pixcb11j"
-path="res://.godot/imported/traveller_parts.webp-75d754fb4d45cb3c444ae935c7ce7fb6.ctex"
+uid="uid://d33k261kst602"
+path="res://.godot/imported/maiden.webp-77f81d30a1919b3e60c59b3258604827.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/traveller/traveller_parts.webp"
-dest_files=["res://.godot/imported/traveller_parts.webp-75d754fb4d45cb3c444ae935c7ce7fb6.ctex"]
+source_file="res://assets/characters/traveller/maiden.webp"
+dest_files=["res://.godot/imported/maiden.webp-77f81d30a1919b3e60c59b3258604827.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
