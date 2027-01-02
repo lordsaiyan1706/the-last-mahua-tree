@@ -29,7 +29,7 @@ const WHO := {
 	&"farwhoop": {of = 2, up = 420.0, loud = 0.42, far = 1.0, often = 1.0, pair = 0.20}, &"farhowl": {of = 2, up = 200.0, loud = 0.40, far = 1.0, often = 0.9, pair = 0.0}}
 
 const WILD := {&"day": [&"farbark", &"farhonk", &"farwhoop"], &"night": [&"farhowl", &"farbark", &"farhonk"]}
-const DARK_PLACES: Array[String] = ["lamps", "nest", "chapter4", "garden"]
+const DARK_PLACES: Array[String] = ["lamps", "nest", "deep", "chapter4", "garden"]
 
 const NIGHT: Array[StringName] = [&"owlet", &"scops", &"nightjar", &"jungle_nightjar"]
 const DAWN: Array[StringName] = [&"magpie_robin", &"bulbul", &"dove", &"iora", &"oriole", &"koel"]
@@ -41,6 +41,8 @@ const PLACES := {
 	# the evening of the first day. Night birds begin one after another
 	# one tree from before midnight to sunrise. Whoever lives in it is asleep; high up, and late, the first birds (nest.gd says when it is quiet)
 	"nest": {live = [[-200.0, 5200.0, [&"nightjar", &"scops"], &""]], pause = [[0.0, 10.0, 20.0]], music = [[300.0, 5200.0, &"score_tree", 0.44, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = []},
+	# night above; below nobody calls. What sounds down there are her steps, and what answers the light (deep.gd)
+	"deep": {live = [[-200.0, 1900.0, [&"nightjar", &"scops"], &""]], pause = [[0.0, 12.0, 24.0]], music = [[300.0, 5200.0, &"score_cave", 0.42, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = []},
 	"lamps": {live = [[-200.0, 2600.0, [&"dove", &"cuckoo"], &""], [300.0, 14600.0, [&"nightjar", &"scops"], &""], [3600.0, 14600.0, [&"owlet", &"jungle_nightjar", &"spotted_owlet"], &""], [7300.0, 10400.0, [&"skitterfrog"], &""]],
 		pause = [[0.0, 8.0, 16.0], [5000.0, 9.0, 18.0], [11000.0, 14.0, 26.0]], music = [[500.0, 13200.0, &"score_lamps", 0.50, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.22, -500.0, 15000.0]]},
 	# a wide river in the morning; where it is grey there is hardly anybody; with the water they come back

@@ -10,7 +10,7 @@ func check(ok: bool, what: String) -> void:
 
 
 func _go() -> void:
-	for level: String in ["chapter1", "lamps", "nest", "chapter2", "stairs", "chapter3", "ridge", "chapter4", "garden", "chapter5", "well", "chapter6"]:
+	for level: String in ["chapter1", "lamps", "nest", "chapter2", "stairs", "chapter3", "ridge", "deep", "chapter4", "garden", "chapter5", "well", "chapter6"]:
 		change_scene_to_file("res://scenes/%s.tscn" % level)
 		for i in 10: await process_frame
 		var g := current_scene

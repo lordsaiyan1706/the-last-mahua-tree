@@ -55,6 +55,7 @@ const RECIPES := {
 	&"chapter1": [Color("e0b866"), Color("1d3b34"), 0.35, 0.66, 0.50],       # gold, and green behind it
 	&"lamps": [Color("7a5cae"), Color("1c1433"), 0.45, 0.80, 0.62],         # violet: waiting for a flame
 	&"nest": [Color("7f8fc4"), Color("141c3c"), 0.35, 0.74, 0.66],          # blue night under the giant; above it the morning comes (nest.gd)
+	&"deep": [Color("7c8fc8"), Color("0e1430"), 0.35, 0.74, 0.62],          # night, and under it earth that only her light shows (deep.gd)
 	&"chapter2": [Color("8fd0b4"), Color("0d3038"), 0.62, 0.58, 0.55],       # river: cool and clear
 	&"stairs": [Color("cfdc8e"), Color("1b3d28"), 0.60, 0.60, 0.52],         # wet moss after rain
 	&"chapter3": [Color("b6e070"), Color("0b3322"), 0.55, 0.44, 0.46],       # light through bamboo

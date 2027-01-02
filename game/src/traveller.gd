@@ -474,6 +474,8 @@ var _gone := 0.0                        # px she has walked with it: her legs go
 
 
 func _something_to_touch() -> bool:
+	var basket: Node = get_tree().current_scene.get(&"basket") if get_tree().current_scene != null else null
+	if basket != null and basket.guest != null: return true
 	var w := get_parent()
 	return not w.has_method(&"_touchable") or w.call(&"_touchable") != &"" or w.get(&"holding") == true or w.get(&"near_wall") == true
 

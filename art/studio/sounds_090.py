@@ -51,3 +51,12 @@ if q("glide_air"): bed("glide_air", loop(even_out(soft(high(load("w90_slow_3"), 
 if q("glide_fast"): bed("glide_fast", loop(even_out(soft(high(load("w90_fast_1"), 110), 2400), .85), 2.5), -23)
 put("glide_turn_0", soft(part("open_2", .50, 1.60, .25, .5), 2200), -28); put("glide_turn_1", soft(part("open_2", 3.60, 4.70, .25, .5), 2200), -28)
 put("glide_close_0", soft(part("open_2", 7.75, 8.60, .08, .5), 2000), -28); put("glide_close_1", soft(slower(part("open_0", 3.55, 3.95, .05, .25), 1.5), 2000), -28)
+# ------------------------------------------------ The Hidden Sky
+warm = lambda a, b, by=1.0: ends(slower(part("wakes_1", a, b, .2, .5), by), .15, .5)
+put("swarm", both(soft(high(slower(part("down_1", 3.3, 4.3, .1, .4), .8), 200), 4200), bright(warm(3.0, 4.6, .55), 300, 2.2), 0, .22), -25)
+put("bell_takes", both(soft(slower(part("cap_1", 3.20, 3.48, .005, .1), 1.5), 2600), bright(warm(3.4, 5.4, .62), 300, 2.0), .12, .30), -24)
+put("cap_open", soft(slower(part("cap_1", 5.06, 5.40, .005, .12), 1.35), 2600), -26); put("cap_shut", soft(slower(part("cap_0", 3.3, 4.1, .03, .2), 1.25), 1900), -30)
+put("shy_shut", soft(slower(part("roots_0", 4.34, 5.98, .05, .2), 1.15), 3600), -22); put("shy_open", soft(slower(both(part("roots_1", 4.10, 5.65, .05, .2), part("roots_1", 6.06, 6.72, .03, .2), .9, .8), 1.15), 3000), -24)
+put("root_wakes", bright(part("wakes_1", .6, 10.5, .5, 3.5), 260, 1.8), -19)
+for n, a, b in (("hidden", .3, 61.0), ("hidden_wakes", 63.4, 109.0)):
+    if q(n): x = high(load("w90_hidden_0"), 50); x = ends(x[int(a * SR):int(b * SR)], .4, 4.0); save(n, limit(x * 10 ** ((-19 - lufs(x)) / 20), .7))

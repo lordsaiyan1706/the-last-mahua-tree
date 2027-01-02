@@ -2612,6 +2612,26 @@ centered = false
 offset = Vector2(-280, -496)
 material = SubResource("m29")
 
+[node name="Cover" type="Node2D" parent="Path"]
+
+[node name="Bark" type="Sprite2D" parent="Path/Cover"]
+position = Vector2(1400, -2800)
+texture = ExtResource("giant_2")
+centered = false
+material = SubResource("m25")
+
+[node name="Bark2" type="Sprite2D" parent="Path/Cover"]
+position = Vector2(1400, -3995)
+texture = ExtResource("giant_0")
+centered = false
+material = SubResource("m25")
+
+[node name="Bark3" type="Sprite2D" parent="Path/Cover"]
+position = Vector2(1400, -5190)
+texture = ExtResource("giant_1")
+centered = false
+material = SubResource("m25")
+
 [node name="Cracks" type="Node2D" parent="."]
 
 [node name="Door" type="Node2D" parent="Cracks"]

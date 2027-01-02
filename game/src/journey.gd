@@ -2,7 +2,7 @@ extends Node
 ## Where the player is in the whole story: which chapter comes next, saves, settings, and moving between scenes.
 
 const SETTINGS := "user://settings.cfg"
-const CHAPTERS := [["chapter1", "The Fading Bloom"], ["lamps", "The Lamp Road"], ["nest", "The Hornbill Tree"], ["chapter2", "The River's Memory"], ["stairs", "The Water Stairs"], ["chapter3", "The Bamboo Realm"], ["ridge", "The Ridge of Winds"], ["chapter4", "The Spirit Woods"], ["garden", "The Night Garden"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
+const CHAPTERS := [["chapter1", "The Fading Bloom"], ["lamps", "The Lamp Road"], ["nest", "The Hornbill Tree"], ["chapter2", "The River's Memory"], ["stairs", "The Water Stairs"], ["chapter3", "The Bamboo Realm"], ["ridge", "The Ridge of Winds"], ["deep", "The Hidden Sky"], ["chapter4", "The Spirit Woods"], ["garden", "The Night Garden"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
 
 
 ## The journey as it is told: each chapter and the levels that belong to it, [[chapter, [level, ...]], ...]. A level that is no chapter of its own comes

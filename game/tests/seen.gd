@@ -8,7 +8,7 @@ func _init() -> void: _go.call_deferred()
 func _go() -> void:
 	var failed := 0
 	var foes_seen := 0
-	for level: String in ["chapter1", "lamps", "nest", "chapter2", "stairs", "chapter3", "ridge", "chapter4", "garden", "chapter5", "well", "chapter6"]:
+	for level: String in ["chapter1", "lamps", "nest", "chapter2", "stairs", "chapter3", "ridge", "deep", "chapter4", "garden", "chapter5", "well", "chapter6"]:
 		var w: Node = (load("res://scenes/%s.tscn" % level) as PackedScene).instantiate()
 		var foes := w.get_node_or_null(^"Foes")
 		var behind := []

@@ -85,6 +85,9 @@ node("Clay", "Sprite2D", P, position="Vector2(2330, -7010)", texture=S.tex("crus
 for x, y, s, k in ((1000, -6900, 1.0, "canopy_a"), (4330, -7230, 1.05, "canopy_b"), (2600, -7560, 1.3, "canopy_a"), (1700, -7420, 1.0, "canopy_b"), (3550, -7480, 1.0, "canopy_a"), (400, -5900, .8, "canopy_b"), (4900, -5700, .8, "canopy_a"), (4700, -4700, .6, "canopy_b"), (700, -5100, .7, "canopy_a")): put(k, P, x, y, s, flip(), mat("depth", haze=.05, wind=4.0), name="Crown")
 # three stumps of broken limbs: old, hard, and as high as she is. What he strikes, holds him
 for i, (x, f) in enumerate(((1560, 0), (2980, 1), (3760, 0))): node("Stump", "Sprite2D", P, position=f"Vector2({x}, -6388)", scale=f"Vector2({-.46 if f else .46}, 0.52)", texture=S.tex("stump"), centered="false", offset=f"Vector2(-280, {-BOOK.get('stump', S.book['stump'])['foot'] if False else -S.book['stump']['foot']})", material=mat("depth"))
+# the bark over the hollow: from outside there is only a tree. It goes when she goes in (nest.gd)
+CV = node("Cover", "Node2D", P); y, k = -1400, 0
+while y > -4500: y -= 1400 - (0 if k == 0 else 205); k += 1; node("Bark", "Sprite2D", CV, position=f"Vector2(1400, {y})", texture=S.tex(f"giant_{(k + 1) % 3}"), centered="false", material=mat("depth", haze=.04))
 # thin places in the shell
 C_ = node("Cracks", "Node2D")
 for name, x, y, t in (("Door", 1735, -1790, 0), ("C1", 1735, -2500, 0), ("C2", 3465, -3290, 1), ("Out", 3465, -4440, 1)):

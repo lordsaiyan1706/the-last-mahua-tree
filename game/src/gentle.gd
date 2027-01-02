@@ -25,6 +25,7 @@ var _still := 0.0                        # how long she has been far away
 var _at := Vector2.ZERO
 var _as := []                            # how it looked: picture, frames, offset, size
 var _alarm := 0.0
+var _guest := false
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _process(delta: float) -> void:
 		return
 	if absf(gap) > 2400.0: return                       # nobody sees it
 	scale.y = _tall * (1.0 + 0.008 * sin(_t * 1.9))
+	if _guest: return                                    # it eats out of her hand (basket.gd)
 	_busy -= delta
 	_start = maxf(0.0, _start - delta)
 	var place: Node = get_tree().current_scene.get(&"place")
@@ -95,6 +97,9 @@ func _afraid(she: Node2D, gap: float, delta: float) -> void:
 	var fast := clampf(absf(she.velocity.x) / 430.0, 0.0, 1.3)
 	var thump: Vector4 = get_tree().current_scene._thump
 	var near := lerpf(125.0, 340.0, fast) + (160.0 if thump.z < 0.1 and thump.w > 0.5 else 0.0)
+	var basket: Node = get_tree().current_scene.get(&"basket")          # flowers in her basket: it smells them, and lets her nearer, if she does not run (0.90)
+	if basket != null and _kind in basket.EATS and basket.has() >= basket.MEAL and fast < 0.78: near *= 0.42
+	if basket != null and basket.guest == self and fast < 0.78: _alarm = 0.0; return
 	_alarm = maxf(0.0, _alarm + delta if absf(gap) < near else _alarm - delta * 0.5)
 	if _alarm > 0.16: _flee(-signf(gap) if gap != 0.0 else 1.0)
 

@@ -23,6 +23,7 @@ var air := {}                            # its air: that of a place that is not 
 var version := 1                         # saves from another version start over
 var land: Array = []
 var light_index := -1                    # the last crook she woke; -1 is the beginning
+var basket: Node = (load("res://src/basket.gd") as GDScript).new()          # what is in it, and who gets it (0.90)
 var gathered := {}                       # names of flowers and feathers she has taken
 const Living := preload("res://src/living.gd")
 var _living: Node                        # who lives here and speaks, what she brushes against, and the music (Chapter 1 has its own: wildwood.gd)
@@ -90,6 +91,8 @@ func begin(title: String, small: String) -> void:
 		v.body_entered.connect(func(b: Node2D) -> void: if b == traveller: traveller.climbable = v)
 		v.body_exited.connect(func(b: Node2D) -> void: if b == traveller and traveller.climbable == v: traveller.climbable = null)
 	traveller.reached.connect(_reached)
+	basket.world = self
+	add_child(basket)
 	traveller.struck.connect(_struck)
 	traveller.bloomed.connect(_bloomed)
 	traveller.dashed.connect(func() -> void: Sound.play(&"rush", 0.6, randf_range(0.95, 1.08)); _trail())
@@ -323,6 +326,7 @@ func _tone(m: Dictionary) -> Dictionary: return m if bloom == null else bloom.to
 func _reached() -> void:
 	if busy: return
 	var what := _touchable()
+	if what == &"" and basket.guest != null: basket.call(&"give"); return
 	if not traveller.peaceful: _hand_on(what)
 	if what != &"" and _word(what) == &"touch": page.met(&"touch")
 	_touch(what)
@@ -439,6 +443,12 @@ func _hints() -> void:
 	if busy: return
 	if _touchable() != &"":
 		if traveller.interacting <= 0.0 and _touchable() != &"wall": page.hint = _word(_touchable()); page.over = gold.over(_touchable()); page.about = _touchable(); page.does = _doing(_touchable())          # the wall has its own word, over her head
+		return
+	if basket.guest != null and traveller.interacting <= 0.0:
+		page.hint = &"touch"
+		page.over = basket.guest.position + Vector2(0, -190)
+		page.about = &"guest"
+		page.does = "Give it flowers"
 		return
 	if _lesson > 0.0: page.hint = &"checkpoint"; return
 	var own := _own_hint()
@@ -561,7 +571,7 @@ func let_go(at: Vector2, butterflies: int) -> void:
 		t.tween_callback(b.queue_free)
 
 
-const ARRIVE := {"lamps": &"arrive_dusk", "nest": &"arrive_night", "chapter2": &"arrive_river", "stairs": &"arrive_river", "chapter3": &"arrive_bamboo", "ridge": &"arrive_ridge", "chapter4": &"arrive_night", "garden": &"arrive_night", "chapter5": &"arrive_ruin", "well": &"arrive_ruin", "chapter6": &"arrive_heart"}
+const ARRIVE := {"lamps": &"arrive_dusk", "nest": &"arrive_night", "chapter2": &"arrive_river", "stairs": &"arrive_river", "chapter3": &"arrive_bamboo", "ridge": &"arrive_ridge", "deep": &"arrive_night", "chapter4": &"arrive_night", "garden": &"arrive_night", "chapter5": &"arrive_ruin", "well": &"arrive_ruin", "chapter6": &"arrive_heart"}
 
 
 ## The first notes of the Mahua's call, on the instrument of this place, while its name is shown. Not over the music of a scene.
@@ -652,7 +662,7 @@ func _back_at() -> Vector2: return _start if light_index < 0 else (_crooks[light
 
 func _save() -> void:
 	if not _saves: return
-	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes(), songs = _songs_done}
+	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes(), songs = _songs_done, given = basket.given, fed = basket.fed.keys()}
 	all.merge(_state())
 	Journey.write(key, all)
 	Journey.keep_times()
@@ -669,6 +679,8 @@ func _load() -> void:
 		var n := get_node_or_null(NodePath(k)) as Sprite2D
 		if n != null: gathered[k] = true; n.hide()
 	finished = from.get("finished", false)
+	basket.given = from.get("given", 0)
+	for k: String in from.get("fed", []): basket.fed[k] = true
 	_songs_done = from.get("songs", [])
 	for w: String in from.get("wisdom", []): if not traveller.wisdom.has(StringName(w)): traveller.wisdom.append(StringName(w))
 	for f: Node2D in get_tree().get_nodes_in_group(&"foe"): if String(f.name) in from.get("foes", []): f.set(&"gone", true); f.hide()

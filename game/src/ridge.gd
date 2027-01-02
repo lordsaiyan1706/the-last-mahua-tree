@@ -293,7 +293,7 @@ func _open_hands() -> void:
 	Sound.music_away(3.0)
 	page.bars(false)
 	_look_slow = 1.5
-	_the_end("The Ridge of Winds", "What is held too tightly cannot fly", "chapter4")
+	_the_end("The Ridge of Winds", "What is held too tightly cannot fly", "deep")
 
 
 ## Grass seeds, hundreds of them, going out over the land.

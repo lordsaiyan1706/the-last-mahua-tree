@@ -143,7 +143,7 @@ func gust(force := 1.0) -> void:
 
 ## Has the newest gust just reached this place? For the ear: 0.33 s before it is there.
 ## What the weather is like here, and how long it stays so: calm, breeze, strong. It changes by itself, slowly.
-const SKIES := {&"chapter1": [0.35, 0.50, 0.15], &"lamps": [0.55, 0.40, 0.05], &"nest": [0.30, 0.50, 0.20], &"chapter2": [0.35, 0.50, 0.15], &"stairs": [0.50, 0.42, 0.08], &"chapter3": [0.25, 0.50, 0.25], &"ridge": [0.05, 0.35, 0.60],
+const SKIES := {&"chapter1": [0.35, 0.50, 0.15], &"lamps": [0.55, 0.40, 0.05], &"nest": [0.30, 0.50, 0.20], &"deep": [0.60, 0.35, 0.05], &"chapter2": [0.35, 0.50, 0.15], &"stairs": [0.50, 0.42, 0.08], &"chapter3": [0.25, 0.50, 0.25], &"ridge": [0.05, 0.35, 0.60],
 	&"chapter4": [0.55, 0.40, 0.05], &"garden": [0.55, 0.40, 0.05], &"chapter5": [0.40, 0.50, 0.10], &"well": [0.30, 0.45, 0.25], &"chapter6": [0.40, 0.45, 0.15]}
 var _sky := 24.0
 func _weather(delta: float) -> void:

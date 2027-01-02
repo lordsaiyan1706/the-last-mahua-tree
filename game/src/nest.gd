@@ -45,6 +45,8 @@ var _hen: Sprite2D
 var _rays: Array[Control] = []
 var _clock := 0.0
 var _passed := 0
+var _inner: Array[Node2D] = []           # what is in the hollow: nobody can see it from outside
+var _in := 0.0
 var _flock: Array[Node2D] = []
 var _leaves_rise := 0.0                       # how far the sea of leaves comes up to meet them in the flight
 
@@ -86,6 +88,8 @@ func _ready() -> void:
 	_hen.hide()
 	begin("The Hornbill Tree", "Somebody fell out of the sky")
 	_settle()
+	for group: String in ["Flowers", "Feathers", "Lights"]:
+		for n: Node2D in get_node(group).get_children(): if n.position.x > 1830.0 and n.position.x < 3370.0 and n.position.y < -1660.0 and n.position.y > -4600.0: _inner.append(n)
 
 
 func _cinematic() -> Node: return null
@@ -174,8 +178,14 @@ func _process(delta: float) -> void:
 	_leaves_rise = move_toward(_leaves_rise, 1.0 if _flying and _flight > 4.0 else 0.0, delta * 0.12)
 	if _flying or freed >= 3: late = move_toward(late, 1.0, delta * (0.085 if _flying else 0.12))
 	else: late = move_toward(late, 0.20 * smoothstep(-4300.0, -6400.0, traveller.position.y) + 0.10 * freed, delta * 0.10)
+	edge.much = (1.0 - _inside()) * (1.0 - smoothstep(2.0, 4.0, _flight))
 	_chick(delta)
 	_sky()
+	_in = move_toward(_in, 1.0 if _inside() > 0.35 and not (_mode == &"none") else 0.0, delta * 1.8)
+	($Path/Cover as Node2D).modulate.a = 1.0 - smoothstep(0.0, 1.0, _in)
+	($Path/Cover as Node2D).visible = _in < 1.0
+	for n in _inner: if is_instance_valid(n): n.modulate.a = _in
+	for b in _rays: b.modulate.a = _in
 	finish_frame(delta)
 
 

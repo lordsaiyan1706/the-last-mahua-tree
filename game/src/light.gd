@@ -19,6 +19,7 @@ const PLACES := {
 	&"chapter3": [Color(0.24, 0.40, 0.30), 0.84, 0.80],                      # under bamboo
 	&"lamps": [Color(0.34, 0.27, 0.50), 0.80, 0.66],                         # violet: a flame has to have something to shine against
 	&"nest": [Color(0.30, 0.30, 0.46), 0.82, 0.74],                          # night blue, and warm bark in it
+	&"deep": [Color(0.24, 0.20, 0.26), 0.86, 0.80],                          # dark earth
 	&"garden": [Color(0.24, 0.32, 0.56), 0.74, 0.62],
 	&"chapter4": [Color(0.24, 0.32, 0.56), 0.74, 0.62],
 	&"chapter5": [Color(0.24, 0.40, 0.44), 0.84, 0.80],                      # cold stone
