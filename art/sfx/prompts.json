@@ -2282,5 +2282,39 @@
    "lyrics_type": "instrumental",
    "instrumental": true
   }
+ },
+ "A big round clay jar with a metal flame inside tumbles down a very deep rocky gorge at night: it drops, hits stone with a hollow clay knock, rolls, drops again further away, knocks again deeper down with long echo, rolls, a last far dull knock at the bottom and its lid falls shut, then silence, no music, no voice": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "lamp_falls"
+  ],
+  "recordings": {
+   "falls_0": "ykSytxMaoZDt1wOa8puM",
+   "falls_1": "mbCskpyaQYY7W4WwPdrA",
+   "falls_2": "W9ndMeV8QBEfCg5nclEC"
+  },
+  "parameters": {
+   "duration_seconds": 9,
+   "prompt_influence": 0.5
+  }
+ },
+ "Instrumental music for a girl carried slowly up out of a deep dark gorge at night on a giant living root, with one small oil lamp, until she rises above the whole forest and sees an old road light up lamp by lamp. 66 bpm. Begins with a deep low bowed string drone and a slow wooden pulse, then a breathy bamboo flute climbs step by step in a simple pentatonic melody, each phrase higher than the last, warm low strings and a plucked folk lute join, at 18 seconds it opens wide, warm and deeply moving, full of light, then it becomes calm and quiet and ends softly. Acoustic, human, intimate yet wide. No synthesizers, no choir, no piano, no guitar, no bells, no cymbals, not Hollywood, not Celtic": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "gorge_rise"
+  ],
+  "recordings": {
+   "rise_0": "Ryt0bOzHrtqTHwSLpy53",
+   "rise_1": "ire5uO0OFPgOG9bS9ArV"
+  },
+  "parameters": {
+   "duration_seconds": 45,
+   "lyrics_type": "instrumental",
+   "instrumental": true
+  }
  }
 }

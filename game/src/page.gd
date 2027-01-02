@@ -52,6 +52,7 @@ var says_now := 0.0
 var _thing := &""                        # the word over a thing: about what, for how long, and where it stands
 var _thing_for := 0.0
 var _thing_gone := 9.0
+var riding := 0.0                         # what she could touch goes up or down with her by this much
 var _spot := Vector2.INF
 var dark: ColorRect
 var hint := &""
@@ -471,6 +472,8 @@ func _write(delta: float) -> void:
 		return
 	if thing: _change(_bubble, (WORDS[&"look"][way] if _look != Vector2.INF else (WORDS[&"touch"][way].get_slice(" ", 0) + "  " + does if hint == &"touch" else WORDS[hint][way])), delta)
 	if _spot != Vector2.INF:
+		if riding != 0.0: _spot.y += riding
+		riding = 0.0
 		var p: Vector2 = get_viewport().get_canvas_transform() * _spot - Vector2(_bubble.size.x * 0.5, _bubble.size.y + 14.0)
 		_bubble.position = p.clamp(Vector2(40, 40), view - _bubble.size - Vector2(40, 130))
 	if not thing: _bubble.modulate.a = move_toward(_bubble.modulate.a, 0.0, delta * 1.9)

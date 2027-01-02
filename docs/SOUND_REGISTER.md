@@ -1,5 +1,8 @@
 
 
+## 0.93
+`art/studio/sounds_093.py`, from `art/sfx/w93_*.mp3`, same plan and rules as below, 2 Jan 2027, about 1,440 credits: `lamp_falls` (the lamp goes down the gorge) and `gorge_rise` (the music while the great root carries her), both in The Lamp Road.
+
 ## 0.90
 `art/studio/sounds_090.py`, from `art/sfx/w90_*.mp3`. ElevenLabs Sound Effects v3 and Music v2.5, Creator plan (commercial use), 2 Jan 2027, about 9,900 credits. Prompts and recording ids: `art/sfx/prompts.json`.
 

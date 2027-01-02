@@ -1,7 +1,7 @@
 extends Node
 ## Plays The Lamp Road from start to finish with the same keys a player has, and checks every step of it.
-##   godot --headless --fixed-fps 60 --path game res://tests/lamps.tscn        -- --from=bridge|thorns|pit|stream|last  starts at one part
-##   --from=clumsy  every lift, used by somebody who does not know how it works        --from=anywhere  can the lamp always be rolled on?
+##   godot --headless --fixed-fps 60 --path game res://tests/lamps.tscn        -- --from=bridge|thorns|gorge|stream|last  starts at one part
+##   --from=clumsy  every lift, used by somebody who does not know how it works        --from=odd  the gorge, by somebody who does everything else first        --from=anywhere  can the lamp always be rolled on?
 
 var game: Node2D
 var she: Traveller
@@ -12,7 +12,7 @@ var time := 0.0
 
 func _physics_process(delta: float) -> void:
 	time += delta
-	if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 30 == 0: print("%.1f she %s lamp %s open %s climbing %s lifts %s" % [time, she.position.round(), lamp.position.round(), lamp.open, she.climbing, ["LiftA", "LiftB", "LiftC"].map(func(q: String) -> float: return snappedf(lift(q).up, 0.01))])
+	if "--trace" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 30 == 0: print("%.1f she %s lamp %s open %s climbing %s lifts %s" % [time, she.position.round(), lamp.position.round(), lamp.open, she.climbing, ["LiftA", "LiftB", "LiftC", "Great"].map(func(q: String) -> float: return snappedf(lift(q).up, 0.01))])
 
 
 func _ready() -> void:
@@ -173,6 +173,7 @@ func behind() -> void:
 	for i in 4:
 		if she.position.x < lamp.position.x - 60.0: break
 		if she.position.x > lamp.position.x + 170.0: await run(lamp.position.x + 150.0, [], 4.0)
+		if game.gorge == 1 and game.in_the_gorge(she.position) and she.position.y < 2200.0: await run(lamp.position.x - 110.0, [], 3.0); await until(func() -> bool: return she.is_on_floor(), 2.0); continue          # on a root over it: she only walks off
 		await hop(lamp.position.x - 130.0)
 	await run(lamp.position.x - 100.0, [], 4.0)
 
@@ -191,7 +192,7 @@ func lift(n: String) -> Node2D: return game.get_node("Path/Lifts/" + n) as Node2
 func _clumsy() -> void:
 	game.taught = true
 	for i in 4: game.burning[i] = false
-	for n: String in ["LiftA", "LiftB", "LiftC"].filter(func(q: String) -> bool: return not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--only=") and a.get_slice("=", 1) != q)):
+	for n: String in ["LiftA", "LiftB"].filter(func(q: String) -> bool: return not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--only=") and a.get_slice("=", 1) != q)):
 		var l := lift(n)
 		var wall := l.position.x + 180.0
 		var upper: float = game.on_land(wall + 60.0)
@@ -207,12 +208,6 @@ func _clumsy() -> void:
 		# she just keeps pushing
 		await begin.call()
 		Input.action_press(&"move_right")
-		if n == "LiftC":
-			await until(func() -> bool: _hands(1.0); return l.up >= 1.0, 8.0)
-			still()
-			await frames(300)
-			await lid(false)
-			Input.action_press(&"move_right")
 		await until(func() -> bool: _hands(1.0); return lamp.position.x > wall + 70.0 and lamp.position.y < upper + 6.0, 12.0)
 		still()
 		await check(lamp.position.x > wall + 60.0 and she.position.y < upper + 20.0, n + ": only pushing, all the way")
@@ -232,7 +227,6 @@ func _clumsy() -> void:
 		await until(func() -> bool: return she.position.y > lower - 20.0 and she.is_on_floor(), 6.0)
 		still()
 		await until(func() -> bool: return l.up <= 0.0, 14.0)
-		if n == "LiftC": lamp.open = false
 		await climb(wall)
 		await check(she.position.y < upper + 20.0 and she.position.x > wall, n + ": up the vine, although the lamp lay at its top")
 		await behind()
@@ -293,7 +287,7 @@ func _anywhere() -> void:
 	var of := 0
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--third="): which = a.get_slice("=", 1).to_int()
 	var places: Array[float] = []
-	for r: Vector2 in [Vector2(200, 1440), Vector2(1680, 2230), Vector2(3912, 5230), Vector2(5480, 5920), Vector2(6060, 6880), Vector2(7120, 7440), Vector2(10470, 10830), Vector2(11922, 12330)]:
+	for r: Vector2 in [Vector2(200, 1440), Vector2(1680, 2230), Vector2(3912, 5230), Vector2(5480, 5920), Vector2(7120, 7440), Vector2(10470, 10830), Vector2(11922, 12330)]:
 		var x := r.x
 		while x <= r.y: places.append(x); x += 62.0
 	for i in places.size():
@@ -320,8 +314,9 @@ func _play() -> void:
 	await frames(40)
 	var part := ""
 	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--from="): part = arg.get_slice("=", 1)
-	var all := ["first", "bridge", "thorns", "pit", "stream", "last"]
+	var all := ["first", "bridge", "thorns", "gorge", "stream", "last"]
 	if part == "clumsy": await _clumsy(); get_tree().quit(); return
+	if part == "odd": await _odd(); get_tree().quit(); return
 	if part == "anywhere": await _anywhere(); get_tree().quit(); return
 	if part != "": _start_at(part); await frames(30)
 	for p: String in all.slice(maxi(0, all.find(part))): await call("_" + p)
@@ -330,13 +325,14 @@ func _play() -> void:
 
 
 func _start_at(part: String) -> void:
-	var i := ["bridge", "thorns", "pit", "stream", "last"].find(part)
+	var i := ["bridge", "thorns", "gorge", "stream", "last"].find(part)
 	game.taught = true
 	lamp.open = true
 	for k in i: game.burning[k] = true
-	game.light_index = i
+	if i > 2: game.gorge = 2; i += 1; game._settle(); game.light_index = i
+	else: game.light_index = i
 	game._woke(i)
-	var x: float = [1760.0, 3990.0, 5700.0, 7170.0, 10480.0][i]
+	var x: float = [1760.0, 3990.0, 5700.0, 7170.0, 10480.0][i if i < 3 else i - 1]
 	she.place(Vector2(x, game.on_land(x) - 4.0))
 	x += 110.0
 	lamp.put(Vector2(x, game.on_land(x)))
@@ -403,35 +399,169 @@ func _thorns() -> void:
 	await check(game.burning[2], "the third post burns")
 
 
-func _pit() -> void:
+func _gorge() -> void:
 	await behind()
-	await roll(6070, 12.0)
-	await until(func() -> bool: return lamp.is_on_floor() and lamp.position.y > 600.0, 4.0)
-	await check(lamp.position.y > 600.0 and lamp.open, "the lamp has rolled down into the pit, still burning")
+	Input.action_press(&"move_right")
+	await until(func() -> bool: _hands(1.0); return game.gorge == 1, 12.0)
+	still()
+	await check(game.busy and she.position.x < 6000.0, "the roots that should bridge the gorge give way, and the lamp falls. She does not")
+	await until(func() -> bool: return not game.busy, 20.0)
+	await check(lamp.position.y > 2290.0 and not lamp.open, "it lies at the bottom, dark")
+	# down after it, from stone to stone under her scarf
+	for a: Array in [[6700.0, 560.0], [6120.0, 940.0], [6720.0, 1330.0], [6420.0, 1700.0]]:
+		await down(a[0])
+		await check(absf(she.position.y - float(a[1])) < 30.0, "down to %d" % a[1])
+	await down(6100.0)
+	await check(she.position.y > 2280.0 and game.light_index == 4, "at the bottom, and the old light there wakes")
+	await behind()
+	await lid(true)
+	await settle()
+	await check(game.found and lamp.open, "the lamp burns again, and the great root is seen")
 	# its light holds the roots above it: up to the feather, while it lies there
-	await until(func() -> bool: return she.is_on_floor(), 4.0)
-	await behind()
-	await roll(6330, 6.0)
-	await run(6240)
-	await hop(6330)
-	await hop(6440)
-	await hop(6480)
-	await check(game.count("Feathers") >= 1 and game.gathered.has("Feathers/Feather2"), "the feather that needs the lamp to stay below")
-	await run(6200, [], 3.0)
-	await until(func() -> bool: return she.is_on_floor() and she.position.y > 600.0, 5.0)
+	await run(6420, [6180], 3.0)
+	await hop(6420)
+	await run(6330, [], 2.0)
+	await hop(6140)
+	await hop(6112)
+	await check(game.gathered.has("Feathers/Feather2"), "the feather that needs the lamp to stay below")
+	await run(6400.0, [], 3.0)
+	await until(func() -> bool: return she.is_on_floor() and she.position.y > 2100.0, 5.0)
 	await behind()
 	await roll(6720)
-	await until(func() -> bool: return lift("LiftC").up >= 1.0, 6.0)
-	await check(she.position.y < 200.0, "up the third root")
-	await frames(30)
-	await check((game.get_node(^"Growth/Briar3") as Node2D).up > 0.9, "thorns at its top: the light that lifts her closes the way")
+	await until(func() -> bool: return lift("LiftC").up >= 1.0, 8.0)
+	await check(she.position.y < 1740.0 and lamp.position.y < 1740.0, "the smaller root takes them up beside the head of the great one")
+	# now she has to get to its other side, and push it back the way it came
+	while lift("Great").up <= 0.0 and time < 900.0:
+		if she.position.x < lamp.position.x + 60.0: await hop(lamp.position.x + 125.0)
+		Input.action_press(&"move_left")
+		await until(func() -> bool: _hands(-1.0); return lift("Great").up > 0.0 or she.position.y > 1800.0, 6.0)
+		still()
+		await frames(2)
+		if she.position.y > 1800.0: break
+	await check(lamp.position.y < 1740.0 and she.position.y < 1740.0, "onto the great root")
+	var g := lift("Great")
+	await until(func() -> bool: return g.held, 14.0)
+	await frames(40)
+	await check(g.held and g.pace < 5.0 and g.top > 1000.0, "it carries them up, until the thorns over them close in the light")
+	await frames(240)
+	await check(g.top > 1000.0, "and there it waits")
+	await check(game._touchable() == &"lamp" and game._own_hint() == &"shut_lid", "the lamp is in reach, and the hint knows it")
+	await tap(&"interact", 30)
+	await until(func() -> bool: return g.top < 600.0, 8.0)
+	await check(g.top < 600.0 and not lamp.open, "in the dark the thorns let them through")
+	await tap(&"interact", 30)
+	await until(func() -> bool: return game.gorge == 2, 12.0)
+	await check(she.position.y < -400.0, "out of the gorge and over the wood")
+	await until(func() -> bool: return not game.busy, 40.0)
+	await check(absf(g.top - 180.0) < 8.0 and game._road.filter(func(p: Dictionary) -> bool: return bool(p.get("on", false))).size() == 7, "the road behind her burns, and the root stands between the banks")
+	await behind()
+	await roll(6860, 12.0)
 	await lid(false)
+	await frames(150)
+	await check(she.position.y < 200.0, "the lengths to the other bank hold in the dark")
+	await roll(6990, 12.0)
+	await check(lamp.position.x > 6980.0 and lamp.position.y < 200.0, "over the last lengths to the other bank")
 	await roll(7090, 6.0)
-	await check(lamp.position.x > 7080.0 and lamp.position.y < 200.0, "lid shut, and through before the root sank")
 	await lid(true)
 	await roll(7290)
 	await frames(20)
 	await check(game.burning[3], "the fourth post burns")
+
+
+## Steps off towards x and glides down.
+func down(x: float) -> void:
+	var from := she.position.y
+	var end := time + 14.0
+	while time < end and (she.is_on_floor() and she.position.y < from + 40.0 or not she.is_on_floor()):
+		_go_to(x)
+		if she.velocity.y > 260.0: Input.action_press(&"jump")
+		elif she.is_on_floor(): Input.action_release(&"jump")
+		await frames(1)
+	still()
+	await frames(10)
+
+
+## The gorge, and everything one should not do there.
+func _odd() -> void:
+	game.taught = true
+	game.light_index = 3
+	var g := lift("Great")
+	var bottom := func(lit: bool) -> void:
+		still()
+		game.gorge = 1; game.found = true; game.light_index = 4; game.busy = false; she.held = false
+		g.rest = -1.0; g.set_now(0.0); lift("LiftC").set_now(0.0)
+		lamp.open = lit
+		lamp.put(Vector2(6420, 1700)); she.place(Vector2(6540, 1696))
+	# she jumps in before the lamp has fallen: there is nothing for her down there
+	lamp.put(Vector2(5700, game.on_land(5700.0))); game._home = lamp.position; game._save()
+	she.place(Vector2(6200, 200))
+	await until(func() -> bool: return she.position.x < 5600.0 and she.is_on_floor() and not game.busy, 14.0)
+	await check(she.position.x < 5600.0 and she.position.y < 200.0 and game.gorge == 0, "she falls in before the lamp does: back at her light")
+	# the lamp shut: the great root sleeps
+	await bottom.call(false)
+	await frames(90)
+	await check(g.up <= 0.0, "with the lid shut it sleeps")
+	# on the way up she steps off, and is waited for
+	lamp.open = true
+	await until(func() -> bool: return g.top < 1380.0, 6.0)
+	she.place(Vector2(6784, 1326))
+	await frames(200)
+	var at: float = g.top
+	await frames(60)
+	await check(absf(g.top - at) < 3.0 and she.position.y < 1340.0, "she steps off on the way: it waits for her")
+	# she goes all the way down: it comes for her
+	she.place(Vector2(6760, 2290))
+	await until(func() -> bool: return g.up <= 0.0, 12.0)
+	await check(g.up <= 0.0 and absf(lamp.position.y - 1700.0) < 8.0, "she has gone down: it comes back, with the lamp")
+	await run(6440.0, [], 4.0)
+	await hop(6440)
+	await run(6380.0, [], 2.0)
+	await hop(6180)
+	await run(6200.0, [], 2.0)
+	await hop(6300)
+	await check(absf(she.position.y - 1700.0) < 12.0 or g.up > 0.0, "and its light holds a way up to it")
+	await bottom.call(false)
+	she.place(Vector2(6760, 2290))
+	for y: float in [1300.0, 1450.0, 900.0]:
+		lamp.open = true
+		lamp.put(Vector2(6110 if y != 1300.0 else 6790, y))
+		await until(func() -> bool: return lamp.position.y > 2290.0 or g.bears(), 9.0)
+		await check(lamp.position.y > 2290.0 or g.bears(), "whatever it falls on at %d, it does not stay there" % y)
+	# the lamp is rolled off its back
+	lamp.put(Vector2(6130, 1650))
+	await until(func() -> bool: return lamp.position.y > 2290.0, 6.0)
+	await check(lamp.position.y < 2310.0 and lamp.position.x > 6050.0, "the lamp falls off it: it lies on the floor, and can be used again")
+	await frames(60)
+	await behind()
+	await roll(6720)
+	await until(func() -> bool: return lift("LiftC").up >= 1.0, 9.0)
+	await check(lamp.position.y < 1740.0 and she.position.y < 1740.0, "and goes up once more")
+	# the lid shut already before the thorns: they never close
+	await bottom.call(true)
+	await until(func() -> bool: return g.top < 1500.0, 6.0)
+	await tap(&"interact", 10)
+	var held := [false]
+	await until(func() -> bool: held[0] = held[0] or g.held; return game.gorge == 2, 14.0)
+	await check(game.gorge == 2 and not held[0], "who shuts the lid in time is not stopped at all")
+	await until(func() -> bool: return not game.busy, 40.0)
+	# it stands between the banks now. She falls in, and the lamp after her
+	lamp.put(Vector2(6800, 400))
+	she.place(Vector2(6280, 620))
+	await until(func() -> bool: return she.position.y < 200.0 and she.is_on_floor() and not game.busy, 14.0)
+	await check(absf(she.position.x - 6300.0) < 80.0 and absf(she.position.y - 180.0) < 12.0, "she falls in beside it: back on its back")
+	await until(func() -> bool: return lamp.is_on_floor() and lamp.position.y < 200.0, 6.0)
+	await check(absf(lamp.position.x - 6420.0) < 12.0, "and the lamp too")
+	await run(6020.0, [6260.0], 5.0)
+	await check(she.position.y < 200.0 and she.position.x < 6030.0, "back to the western bank with one leap")
+	# a save from before there was a gorge
+	game.gorge = 0
+	game.light_index = 4
+	game._restore({burning = [true, true, true, true, false], taught = true, open = true, home = Vector2(7270, 181)})
+	await check(game.light_index == 5 and game.gorge == 2, "an old save from beyond the pit goes on beyond the gorge")
+	game.light_index = 3
+	game._restore({burning = [true, true, true, false, false], taught = true, open = true, home = Vector2(6300, 640)})
+	await check(game.gorge == 0 and game._home.x < 5900.0, "and one from before it has its lamp on the near bank")
+	print("odd ok")
 
 
 func _stream() -> void:

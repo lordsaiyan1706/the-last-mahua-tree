@@ -1,5 +1,7 @@
 # The Last Mahua Tree: overhaul, version 0.90
 
+**0.93, The Lamp Road:** the road breaks over a deep gorge, the lamp falls into it, and a giant root carries her and the lamp out of it and over the forest. New art, one new sound, one new piece of music. Files: `lamps.gd`, `grower.gd`, `lamp_road.py`, `scene_lamps.py`, `sounds_093.py`. Tested: `tests/lamps.tscn` with `--from=gorge` and `--from=odd`.
+
 **0.92, two faults you found:** after a fall, everything since the last "Game saved" is gone, so flowers hang there again; and every next level begins at its beginning. Files: `chapter.gd`, `journey.gd`, `foe.gd`, `basket.gd`. Tested: `tests/rollback.gd`, 16 checks.
 
 **0.91, asked for by you:** The Hornbill Tree now comes **after Chapter 3**, before The Ridge of Winds. The chick no longer lends a second leap: that is the Bamboo Realm's gift. A journey saved at the tree in 0.90 goes on at Chapter 2, and the tree comes later. Files: `journey.gd`, `lamps.gd`, `chapter3.gd`, `nest.gd`. Tested: `joined`, `nest`, `menus`.

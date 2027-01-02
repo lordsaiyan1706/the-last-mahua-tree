@@ -1,6 +1,6 @@
-# The Last Mahua Tree: the whole journey (0.92)
+# The Last Mahua Tree: the whole journey (0.93)
 
-What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.92 from beginning to end yet, only the automated players have.
+What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.93 from beginning to end yet, only the automated players have.
 
 Controls: keyboard / gamepad / phone. Walk A D / stick / left thumb. Leap Space / A. Scarf: hold leap in the air. **Dive (new): lean down under the open scarf, let go to swoop up.** Touch E / X. Push or pull L / RT. Strike J / B. Rush K / RB. Bloom, send light, remember: B / Y.
 
@@ -26,6 +26,8 @@ An old woman paints the walls of a village and leaves one corner empty. The morn
 
 ## The Lamp Road
 She rolls an old lamp along the road that once was lit every evening. Roots rise where its light falls; thorns close in it, so sometimes you shut the lid. The lamp floats away on a stream and you run above it. At the end the fire runs back along the whole road. *Three feathers; each makes the lamp shine further.*
+
+**The gorge (x 6000).** The bridge of roots gives way and the lamp falls. Glide down after it, open its lid, ride the small root up, get to the *right* side of the lamp and push it *left* onto the giant root. When thorns close over you, shut the lid. At the top, the whole road behind you begins to burn. Secret: while the lamp still lies on the floor, its light holds the roots up to a feather.
 
 ## Chapter 2: The River's Memory
 Swim in the calm pool, then the gorge behind a great old fish. In the well, bring a sleeping lotus into the sun, touch the Mahua's root, ride the flower up. Cross the grey lake. Free the river stone, and **the whole river comes back: ride the flood** on a log, over the falls. Still water shows the Mahua in bloom, upside down.

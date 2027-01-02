@@ -396,3 +396,7 @@ Two faults the lead found.
 - Rounds won against the Pale Moth stay won, on purpose.
 
 New test: `tests/rollback.gd`.
+
+## 0.93, 2 Jan 2027: the gorge in The Lamp Road
+First of the older levels to get one great idea of its own (the lead chose the order). The road breaks, the lamp falls 2,100 deep, she goes after it, and a root as old as the wood carries them both over the crowns, where the road behind her takes the fire. See [The Lamp Road](THE_LAMP_ROAD.md). Two new tests: `lamps.tscn -- --from=gorge` and `-- --from=odd`.
+Proposed next, not begun: a ruined tower in Chapter 5, climbed through two times; a drowned forest in Chapter 2.

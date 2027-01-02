@@ -5,7 +5,7 @@ patterns of the forest begin to fade, and a young traveller sets out to learn wh
 
 ![Chapter 1, painted in gouache, in the engine](art/concepts/evolution/gouache.webp)
 
-**Status (2 Jan 2027, 0.92):** playable from the title screen to the end ([the whole journey](GAMEPLAY_WALKTHROUGH.md), [what is new](GAME_OVERHAUL_CHANGELOG.md)), six chapters with [The Lamp Road](docs/THE_LAMP_ROAD.md), [The Hornbill Tree](docs/THE_HORNBILL_TREE.md), [The Hidden Sky](docs/THE_HIDDEN_SKY.md), [The Water Stairs](docs/THE_WATER_STAIRS.md), [The Ridge of Winds](docs/THE_RIDGE_OF_WINDS.md), [The Night Garden](docs/THE_NIGHT_GARDEN.md) and [The Stepped Well](docs/THE_STEPPED_WELL.md), on Mac, [Windows](docs/WINDOWS.md), Linux and [Android](docs/ANDROID.md). Every place, creature and character is painted in one style: see the [art direction](docs/ART_DIRECTION.md) and the [asset library](docs/ASSET_LIBRARY.md).
+**Status (2 Jan 2027, 0.93):** playable from the title screen to the end ([the whole journey](GAMEPLAY_WALKTHROUGH.md), [what is new](GAME_OVERHAUL_CHANGELOG.md)), six chapters with [The Lamp Road](docs/THE_LAMP_ROAD.md), [The Hornbill Tree](docs/THE_HORNBILL_TREE.md), [The Hidden Sky](docs/THE_HIDDEN_SKY.md), [The Water Stairs](docs/THE_WATER_STAIRS.md), [The Ridge of Winds](docs/THE_RIDGE_OF_WINDS.md), [The Night Garden](docs/THE_NIGHT_GARDEN.md) and [The Stepped Well](docs/THE_STEPPED_WELL.md), on Mac, [Windows](docs/WINDOWS.md), Linux and [Android](docs/ANDROID.md). Every place, creature and character is painted in one style: see the [art direction](docs/ART_DIRECTION.md) and the [asset library](docs/ASSET_LIBRARY.md).
 
 ## See it running
 

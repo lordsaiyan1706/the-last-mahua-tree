@@ -11,7 +11,7 @@ var _was := 0.0
 func _ready() -> void:
 	super()
 	pace = 1.7
-	lost_below = 1500.0
+	lost_below = 3200.0
 	_was = position.x
 
 

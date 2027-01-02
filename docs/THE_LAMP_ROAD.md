@@ -11,7 +11,7 @@ First version, 29 Dec 2026: Chapter 1's pattern bridge, seed lamps and pushed st
 | Step | What she does |
 |---|---|
 | safe | rolls the lamp onto a root: it lifts the lamp, and her with it |
-| costly | a bridge that is only there where the lamp is: she has to stay with it |
+| costly | the gorge (0.93, below) |
 | turned round | thorns that close in the light: shut the lid and push on in the dark |
 | costly | the lamp left lying in a pit holds the roots to a feather; the root out of the pit is closed by thorns at its top, so: shut the lid up there. The root holds as long as she stands on it |
 | set piece | the lamp floats away down a stream, and she runs above it from root to root, in its light |
@@ -30,4 +30,17 @@ First version, 29 Dec 2026: Chapter 1's pattern bridge, seed lamps and pushed st
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/lamps.tscn
 ```
-`-- --from=bridge|thorns|pit|stream|last` starts at one part. `-- --from=clumsy` uses every lift as somebody does who does not know how it works; `-- --from=anywhere` puts the lamp in nearly a hundred places and rolls it on from each. The automated player needs 2 min 34 s with the end. **One person has played it, as far as we know not to the end.** How it joins the journey: `tests/joined.gd`. Somebody who presses anything at all: `tests/monkey.gd`.
+`-- --from=bridge|thorns|gorge|stream|last` starts at one part. `-- --from=clumsy` uses every lift as somebody does who does not know how it works; `-- --from=anywhere` puts the lamp in nearly a hundred places and rolls it on from each. The automated player needs 2 min 34 s with the end. **One person has played it, as far as we know not to the end.** How it joins the journey: `tests/joined.gd`. Somebody who presses anything at all: `tests/monkey.gd`.
+
+## The gorge (0.93)
+The pit in the middle of the road is now 2,100 deep. Each step asks for a new thought:
+
+1. Roots reach out over the gap in the lamp's light, as they did before. This time they give way: the lamp falls, knock by knock, and its lid shuts far below.
+2. She goes after it in the dark, from stone to stone under her scarf. An old light waits at the bottom.
+3. The lamp burns again and shows what has been standing beside her: the head of a great root. While the lamp lies on the floor it holds the way to a feather.
+4. A smaller root lifts them beside that head. To get the lamp onto it she has to go round the lamp and push it back the other way.
+5. The great root wakes when both are on it, and carries them up. It waits if she steps off, and comes down for her if she falls. Roots unfold from the walls as the light goes by.
+6. At 760 thorns close over them, because of the light. Lid shut, they let her through. Who shuts it in time is not stopped at all.
+7. It lifts her over the wood. Behind her the road takes the fire, lamp by lamp, back to the beginning; before her it is dark. Then it bends down to the road and stays there as a bridge.
+
+Nothing in the gorge can lose the lamp: what falls on a stone rolls off it, and from above it comes back. `-- --from=gorge` plays it, `-- --from=odd` does everything wrong there. Art: `lamp_road.py` (`giant`, `crown`, `shaft`), walls and stones shared with The Hidden Sky. Sound: `sounds_093.py`. A save from before 0.93 goes on where it was.

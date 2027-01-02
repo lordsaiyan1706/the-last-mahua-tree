@@ -7,11 +7,13 @@ from multiprocessing import Pool
 import chapter5 as V5
 from chapter5 import *
 import heroine as Q
+from PIL import Image
 OUT = f"{ROOT}/game/assets/environment/lamps"; RG = np.random.default_rng
 C.WORLD, C.MAHUA_X, C.ROCKS, C.VAULT = 14400, -1e6, [], (-9e5, -8e5, -7e5, -6e5)
-# the road: bank, ledge, a gap, thorns, a ledge, a pit, a stream in its cut, the last gap, the hill of the tree
+# the road: bank, ledge, a gap, thorns, a ledge, the gorge (0.93: what is down there is placed by scene_lamps.py), a stream in its cut, the last gap, the hill of the tree
 C.LAND = [[(-300, 900), (700, 904), (1496, 900, 1), (1508, 540, 1), (2000, 544), (2300, 540, 1)],
-          [(3700, 540, 1), (4300, 543), (5296, 540, 1), (5308, 180, 1), (5700, 184), (5990, 180, 1), (6002, 640, 1), (6450, 643), (6938, 640, 1), (6950, 180, 1), (7300, 183), (7500, 180, 1), (7512, 760, 1), (9000, 764), (10288, 760, 1), (10300, 240, 1), (10600, 244), (10900, 240, 1)],
+          [(3700, 540, 1), (4300, 543), (5296, 540, 1), (5308, 180, 1), (5700, 184), (6000, 180, 1)],
+          [(6948, 180, 1), (7300, 183), (7500, 180, 1), (7512, 760, 1), (9000, 764), (10288, 760, 1), (10300, 240, 1), (10600, 244), (10900, 240, 1)],
           [(11700, 240, 1), (12100, 226), (12600, 150), (13200, 120), (14700, 116)]]
 C.BOTTOM, C.DEEPEST, C.HANG, C.FADE = 2300, 1510, 1500, (900, 1500)          # painted as far down as the camera looks (floor_line)
 C.SOIL = [(36, 26, 24), (78, 56, 44), (130, 96, 66), (206, 160, 110)]
@@ -45,6 +47,58 @@ def lift():
     P = [(34, 44), (70, 24), (210, 18), (350, 24), (386, 44), (340, 78), (210, 92), (80, 78)]
     s.form(P, ROOTC, 30, lambda m: [G_.row(m, spline([(52, 48 + q), (210, 42 + q * 1.3), (368, 48 + q)], False), k_, c, rr, g, i) for i, (q, k_, c, rr, g) in enumerate(((0, "dot", W_, 3.2, 13), (13, "tooth", [Y_, O_], 6, 18), (27, "dot", T_, 3, 13)))], size=.6, rim=1, contour=1.0)
     foliage(a, [(x, 24 + 6 * abs(x - 210) / 180, 16, 6) for x in range(60, 370, 34)], 14, LEAF_GREEN, 4, .8, heart=0); return a, dict(top=26)
+
+
+GW = 460
+def strands():
+    """The roots that wind round each other up the great one: (depth, x at height y, width). They come round again every 1400, so the stem fits on itself."""
+    out = []
+    for k, (x0, w, sw, ph, n) in enumerate(((230, 190, 10, 0, 1), (120, 92, 34, 1.2, 1), (340, 96, 32, 4.0, 1), (226, 78, 96, 2.4, 1), (238, 66, 104, 5.4, 1), (90, 44, 26, 3.1, 2), (372, 46, 24, .6, 2), (230, 34, 128, .9, 1))): out.append((k, lambda y, x0=x0, sw=sw, ph=ph, n=n: x0 + sw * np.sin(2 * np.pi * n * np.asarray(y, float) / 1400 + ph), w))
+    return out
+
+
+def giant(gold):
+    """The stem of the great root of the gorge, as thick as a tree: 460 x 1400. gold: only the veins that light up in it, the same lines."""
+    w, h = GW, 1400; Y = np.arange(-140, h + 141, 70)
+    if not gold:
+        L = Layer(w, h)
+        for k, x, wd in strands(): L.tube([(float(x(y)), float(y)) for y in Y], [wd * (1 + .12 * math.sin(2 * math.pi * y / 700 + k)) for y in Y], ROOTC, 700 + k, 12, .30, plates=1.1, wobble=.35)
+        a = L.brushed(seed=71, length=34, width=10)
+        foliage(a, [(x, y, 26, 14) for x, y in ((90, 240), (350, 520), (130, 830), (370, 1130), (220, 1290))], 13, LEAF_GREEN, 7, .7, heart=.3); return a, {}
+    a = Art(w, h); Y = np.arange(-40, h + 41, 14)
+    for k, x, wd in strands()[1:]:
+        for m in range(2 if wd > 60 else 1):
+            o = (m - .5) * wd * .4 if wd > 60 else 0; v = np.stack([x(Y) + o + 4 * np.sin(2 * np.pi * Y / 350 + k + m), Y.astype(float)], 1); a.brush(v, [15] * 4, (255, 140, 40), .15); a.brush(v, [4] * 4, (255, 190, 90), .85); a.brush(v, [1.6] * 4, (255, 244, 210), .9)
+    return a, {}
+
+
+def crown(gold):
+    """Its head: the same roots, which open at the top and lie together as a table. 620 x 880, the back at y = 60; the stem goes on below, 80 to the right of the edge."""
+    w, h = 620, 880; L = Layer(w, h); r = RG(77); ways = []
+    for k, x, wd in strands():
+        low = [(80 + float(x(y)), 700 + float(y)) for y in range(-420, 351, 70)]; side = (-1, -1, 1, 1, -1, -1, 1, .5)[k]; x0, y0 = low[0]; reach = (60, 196, 196, 150, 120, 214, 214, 90)[k]
+        ways.append(([(310 + side * reach * 1.0, 84), (310 + side * reach * .86, 112), ((310 + side * reach * .55 + x0) / 2, 170), *low], [wd * .16, wd * .42, wd * .8] + [wd] * len(low), k))
+    if gold:
+        a = Art(w, h)
+        for P, W, k in ways[1:]:
+            v = spline(P, False)[2::3]; wd = W[-1]; deep = np.clip((v[:, 1] - 90) / 260, 0, 1)
+            for m in range(2 if wd > 60 else 1):
+                u = v.copy(); u[:, 0] += ((m - .5) * wd * .4 if wd > 60 else 0) * deep + 4 * np.sin(2 * np.pi * (v[:, 1] - 700) / 350 + k + m) * deep; u = u[:np.searchsorted(u[:, 1], 715)] if (np.diff(u[:, 1]) >= 0).all() else u[u[:, 1] < 715]
+                a.brush(u, [8, 15, 15, 15], (255, 140, 40), .15); a.brush(u, [1, 4, 4, 4], (255, 190, 90), .85); a.brush(u, [.6, 1.6, 1.6, 1.6], (255, 244, 210), .9)
+        return a, dict(top=60)
+    for P, W, k in ways: L.tube(P, W, ROOTC, 700 + k, 12, .30, plates=1.1, wobble=.35)
+    L.tube([(96, 92), (190, 76), (310, 74), (430, 76), (524, 92)], [20, 40, 46, 40, 20], ROOTC, 760, 11, .55, plates=.9, wobble=.3)
+    a = L.brushed(seed=72, length=26, width=8); m = Art(w, h); S_ = spline([(116, 84), (210, 76), (310, 74), (410, 76), (504, 84)], False); G_.row(m, S_, "dot", W_, 3.2, 14, 1); G_.row(m, S_ + (0, 13), "dash", Y_, 3, 17, 2); G_.lay(a, m, .9, .3, 3, floor=.6)
+    foliage(a, [(x, 64, 30, 9) for x in range(124, 510, 32)], 14, LEAF_GREEN, 9, .8, heart=.3)
+    for q in range(8): blades(a, 130 + 48 * q, 62, 16, 4, q)
+    X = np.arange(w)[None]; y = np.arange(h)[:, None]; f = np.clip((h - 10 - y - 60 * noise(X / 30 + np.zeros((h, 1)), y / 60 + np.zeros((1, w)), 5)) / 90, 0, 1)[..., None]; a.px[:] = (a.px * f).astype(np.uint8)          # it goes over into the stem
+    return a, dict(top=60)
+
+
+def shaft(k):
+    """The wall of the gorge (0.93), where the painted bank sinks into the dark: a wall of The Hidden Sky whose top fades into what is above it."""
+    a = Art(640, 1400); a.px[:] = np.array(Image.open(f"{ROOT}/game/assets/environment/deep/side_{k}.webp").convert("RGBA")); a.px[..., :3] = (a.px[..., :3] * (a.px[..., 3:4] / 255.0)).astype(np.uint8)
+    y = np.arange(1400)[:, None]; x = np.arange(640)[None]; f = np.clip((y - 60 * noise(x / 50 + np.zeros((1400, 1)), y / 50 + np.zeros((1, 640)), 3)) / 300, 0, 1)[..., None]; a.px[:] = (a.px * f).astype(np.uint8); return a, dict(wall=560)
 
 
 def bough(k):
@@ -117,7 +171,7 @@ def told(k):
     G_.lay(a, m, .98, .26, 95 + k, floor=.8); [foliage(a, [(x, 90 + 6 * math.sin(x), 20, 8)], 15, LEAF_GREEN if x % 3 else LEAF_GOLD, x, 1, heart=0) for x in range(40, 530, 26)]; rooted(a, 372, k + 5); return a, dict(foot=372)
 
 
-JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "lamp_shut": (lamp, 0), "lamp_open": (lamp, 1), "lift": (lift,), **{f"bough_{k}": (bough, k) for k in range(3)}, **{f"span_{k}": (span, k) for k in range(3)}, "briar_0": (briar, 0), "briar_1": (briar, 1), "post_0": (post, 0), "post_1": (post, 1), "great_0": (great, 0), "great_1": (great, 1), "road_0": (told, 0), "road_1": (told, 1)}
+JOBS = {**{f"ground_{i:02d}": (C.ground, i, a, b) for i, a, b in C.tiles()}, "lamp_shut": (lamp, 0), "lamp_open": (lamp, 1), "lift": (lift,), "giant": (giant, 0), "giant_gold": (giant, 1), "giant_head": (crown, 0), "giant_head_gold": (crown, 1), "shaft_0": (shaft, 0), "shaft_1": (shaft, 2), **{f"bough_{k}": (bough, k) for k in range(3)}, **{f"span_{k}": (span, k) for k in range(3)}, "briar_0": (briar, 0), "briar_1": (briar, 1), "post_0": (post, 0), "post_1": (post, 1), "great_0": (great, 0), "great_1": (great, 1), "road_0": (told, 0), "road_1": (told, 1)}
 
 
 def run(name): fn, *k = JOBS[name]; art, info = fn(*k); art.save(f"{OUT}/{name}.webp", quality=88); return {name: {**info, "size": [art.w, art.h]}}
