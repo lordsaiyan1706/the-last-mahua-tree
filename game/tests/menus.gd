@@ -61,7 +61,7 @@ func _gamepad() -> void:
 	await button(JOY_BUTTON_DPAD_DOWN)
 	check(chosen() == "Chapters", "the cross goes down to \"%s\"" % chosen())
 	await button(JOY_BUTTON_A)
-	check(words() == "The Fading Bloom | The Lamp Road | The Hornbill Tree | The River's Memory | The Bamboo Realm | The Spirit Woods | The Lost Patterns | The Heart of the Mahua | Back", "A opens the chapters, the first with what belongs to it: " + words())
+	check(words() == "The Fading Bloom | The Lamp Road | The River's Memory | The Bamboo Realm | The Spirit Woods | The Lost Patterns | The Heart of the Mahua | Back", "A opens the chapters, the first with what belongs to it: " + words())
 	await button(JOY_BUTTON_B)
 	check(words().begins_with("Continue"), "B goes back")
 	root.gui_release_focus()

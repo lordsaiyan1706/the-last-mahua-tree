@@ -1,6 +1,6 @@
 """Places "The Hornbill Tree" and writes game/scenes/nest.tscn.    python3 art/studio/scene_nest.py    (discards changes made by hand in Godot)
 One tree, 7900 px high, and then the sky. Outside (ground 900 to -1640), inside (to -4300), outside again in the crown (to -7000), and a flight to x 25600.
-She leaps 250 high; with the chick in her basket twice, 450 (used: 380 at most). y goes up into the negative."""
+She leaps 250 high; and since the Bamboo Realm twice, 450 (used: 380 at most). y goes up into the negative."""
 import json, math
 from stage import *
 J_ = lambda f: json.load(open(f"{ROOT}/game/assets/environment/{f}/pieces.json"))

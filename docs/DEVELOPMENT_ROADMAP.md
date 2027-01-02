@@ -385,3 +385,6 @@ The lead's master directive: fun first, height and depth, moments to remember. A
 - The old run is back, asked for by the lead. The basket is used. Dive and swoop. Four lookout trees. Storm and gliding sound anew.
 
 New tests: `nest`, `deep`, `secrets`, `lookout`, `basket`, `dive`. Next: the lead plays it. Open: the two brick levels painted anew, new ground for the seven levels that have none yet, a real phone, a Gond person's view on the hornbill and the root.
+
+## 0.91, 2 Jan 2027: The Hornbill Tree moved
+The lead: the second leap belongs to the Bamboo Realm. The level now follows Chapter 3; the chick lends nothing any more ([THE_HORNBILL_TREE.md](THE_HORNBILL_TREE.md)).

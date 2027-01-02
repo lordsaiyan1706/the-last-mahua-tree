@@ -2,7 +2,7 @@ extends Node
 ## Where the player is in the whole story: which chapter comes next, saves, settings, and moving between scenes.
 
 const SETTINGS := "user://settings.cfg"
-const CHAPTERS := [["chapter1", "The Fading Bloom"], ["lamps", "The Lamp Road"], ["nest", "The Hornbill Tree"], ["chapter2", "The River's Memory"], ["stairs", "The Water Stairs"], ["chapter3", "The Bamboo Realm"], ["ridge", "The Ridge of Winds"], ["deep", "The Hidden Sky"], ["chapter4", "The Spirit Woods"], ["garden", "The Night Garden"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
+const CHAPTERS := [["chapter1", "The Fading Bloom"], ["lamps", "The Lamp Road"], ["chapter2", "The River's Memory"], ["stairs", "The Water Stairs"], ["chapter3", "The Bamboo Realm"], ["nest", "The Hornbill Tree"], ["ridge", "The Ridge of Winds"], ["deep", "The Hidden Sky"], ["chapter4", "The Spirit Woods"], ["garden", "The Night Garden"], ["chapter5", "The Lost Patterns"], ["well", "The Stepped Well"], ["chapter6", "The Heart of the Mahua"]]
 
 
 ## The journey as it is told: each chapter and the levels that belong to it, [[chapter, [level, ...]], ...]. A level that is no chapter of its own comes
@@ -66,7 +66,11 @@ func write(section: String, values: Dictionary) -> void:
 
 
 func started() -> bool: return FileAccess.file_exists(SAVE)
-func current() -> String: return read("journey").get("chapter", "chapter1")
+func current() -> String:
+	var at := read("journey")
+	# in 0.90 The Hornbill Tree stood before Chapter 2. Who stopped there has not been in the Bamboo Realm yet: on to the river, and the tree comes in its time
+	if at.get("chapter", "") == "nest" and not at.has("order") and not read("chapter3").get("finished", false): return "chapter2"
+	return at.get("chapter", "chapter1")
 
 
 func new_journey() -> void:
@@ -81,7 +85,7 @@ func go(chapter: String, fresh := false) -> void:
 	if fresh and chapter == "chapter2": write("stairs", {})
 	if fresh and chapter == "chapter4": write("garden", {})          # it lies in the middle of that chapter
 	play_opening = read(chapter).is_empty()                # a chapter that has not been begun opens with its cinematic
-	write("journey", {chapter = chapter})
+	write("journey", {chapter = chapter, order = 2})
 	_change("res://scenes/%s.tscn" % chapter)
 
 

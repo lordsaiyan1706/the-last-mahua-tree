@@ -344,7 +344,7 @@ func _the_end_of_the_road() -> void:
 	Sound.music_away(3.0)
 	page.bars(false)
 	_look_slow = 1.5
-	_the_end("The Lamp Road", "Not everything that sleeps is waiting for the light", "nest")
+	_the_end("The Lamp Road", "Not everything that sleeps is waiting for the light", "chapter2")
 
 
 func _say(voice: String, words: String, seconds: float) -> void:

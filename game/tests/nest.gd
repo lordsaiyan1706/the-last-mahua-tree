@@ -222,7 +222,7 @@ func _play() -> void:
 		still(); await frames(10)
 		await check(game._touchable() == &"chick", "the chick is there")
 		await touch(); await settle()
-		await check(game.carried_up and she.puppet.rider == game.chick and she.wisdom.has(&"bamboo"), "it sits in her basket, and she can leap twice")
+		await check(game.carried_up and she.puppet.rider == game.chick, "it sits in her basket")
 		await climb([[1480, Vector2(1600, 560), true], [1740, Vector2(2010, 330), false], [2130, Vector2(2420, 70), true], [2520, Vector2(2890, -180), false], [3040, Vector2(3330, -480), true], [3230, Vector2(2960, -780), true], [2880, Vector2(2520, -1000), true], [2400, Vector2(2110, -1160), false], [2000, Vector2(1690, -1340), false], [1590, Vector2(1500, -1640), true]])
 		await check(game.light_index >= 2, "third light")
 		await check(game._passed > 0, "he came across the bark")
@@ -233,7 +233,7 @@ func _play() -> void:
 		await check(she.position.y > -1660 and she.position.x > 1900, "she is inside")
 		await climb([[3020, Vector2(3180, -1880), false], [3060, Vector2(2720, -2100), false], [2600, Vector2(2150, -2290), false]])
 	else:
-		game._take_up(true); game._seen = {&"tree": true, &"out": true}; game.light_index = 6 if from == "crown" else 4; game.fluttered = true
+		game._take_up(true); game._seen = {&"tree": true, &"out": true}; game.light_index = 6 if from == "crown" else 4
 		she.place(Vector2(3800, -4294) if from == "crown" else Vector2(2150, -2300)); await frames(20)
 	if from != "crown":
 		await over_bill("C1", 2040, Vector2(2420, -2900))
@@ -255,7 +255,7 @@ func _play() -> void:
 	await run(2480); await settle()
 	await check(game._touchable() == &"nest", "the nest")
 	await touch(); await settle()
-	await check(game.at_home and not she.wisdom.has(&"bamboo"), "the chick is home, and its wings with it")
+	await check(game.at_home and she.wisdom.has(&"bamboo"), "the chick is home; the second leap is hers and stays")
 	await _above()
 
 

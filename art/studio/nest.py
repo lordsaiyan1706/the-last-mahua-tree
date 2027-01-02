@@ -1,5 +1,5 @@
 """
-"The Hornbill Tree" (0.90), between The Lamp Road and Chapter 2: the ground at its roots, the giant tree outside and inside, what grows on it, and the walls of the nest.
+"The Hornbill Tree" (0.90), between Chapter 3 and The Ridge of Winds: the ground at its roots, the giant tree outside and inside, what grows on it, and the walls of the nest.
 An invented tree; the marks on it have no meaning.        python3 art/studio/nest.py [name-filter]
 """
 import json, sys, os

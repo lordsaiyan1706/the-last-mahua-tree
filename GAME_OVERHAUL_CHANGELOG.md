@@ -1,5 +1,7 @@
 # The Last Mahua Tree: overhaul, version 0.90
 
+**0.91, asked for by you:** The Hornbill Tree now comes **after Chapter 3**, before The Ridge of Winds. The chick no longer lends a second leap: that is the Bamboo Realm's gift. A journey saved at the tree in 0.90 goes on at Chapter 2, and the tree comes later. Files: `journey.gd`, `lamps.gd`, `chapter3.gd`, `nest.gd`. Tested: `joined`, `nest`, `menus`.
+
 2 January 2027. What was looked at, what was changed, where to see it, and what is **not** done.
 
 **Read this first**
@@ -23,7 +25,7 @@
 | Level | What I found | What was done in 0.90 |
 |---|---|---|
 | Chapter 1 | strongest old level: chase, hidden place, hollow. Ways at two heights exist | storm sound anew, basket, dive. Layout kept |
-| The Lamp Road | one good idea, well taught; almost all of it on one height | now leads into the tallest place of the game. Layout kept |
+| The Lamp Road | one good idea, well taught; almost all of it on one height | layout kept |
 | **The Hornbill Tree** | did not exist | **new** |
 | Chapter 2 | flood, well and falls already go up and down | layout kept. A lookout tree was tried at x 11,300 and **taken out again**: from it one could fly over the river stone and the flood |
 | The Water Stairs | climbs pool by pool; the walls look more like brick than the rest | not changed. Repainting them is still open |
@@ -40,12 +42,12 @@
 `chapter3`, `chapter4`, `garden`, `chapter6`: a lookout tree each.
 **File** `game/src/lookout.gd`, art `art/studio/lookout.py` → `game/assets/environment/lookout/`. **Why** flat places with no reason to look up. **Where** see table. **How to test** climb its seven boughs; stand in the crown. **Tested** yes, `tests/lookout.gd`, each of the four: climb, view, feather, sail down. **Limits** in Chapter 3 the far ridge is only faintly seen between the bamboo.
 
-`lamps` → next level is now `nest`; `ridge` → next is `deep`. Old saves stay valid; who is already further does not pass the new levels unless they choose them under **Chapters**.
+`chapter3` → next level is now `nest` (0.91); `ridge` → next is `deep`. Old saves stay valid; who is already further does not pass the new levels unless they choose them under **Chapters**.
 
 ## 3. New levels and sections
 | | Files | How to see it | Tested |
 |---|---|---|---|
-| **The Hornbill Tree**, 7,900 px up and 25,000 px through the sky | `game/scenes/nest.tscn`, `game/src/nest.gd`, `hornbill.gd`, `chick.gd`; `art/studio/nest.py`, `hornbill.py`, `scene_nest.py`. [docs/THE_HORNBILL_TREE.md](docs/THE_HORNBILL_TREE.md) | Chapters, under The Fading Bloom | yes, root to waterfall, 45 checks (`tests/nest.gd`) |
+| **The Hornbill Tree**, 7,900 px up and 25,000 px through the sky | `game/scenes/nest.tscn`, `game/src/nest.gd`, `hornbill.gd`, `chick.gd`; `art/studio/nest.py`, `hornbill.py`, `scene_nest.py`. [docs/THE_HORNBILL_TREE.md](docs/THE_HORNBILL_TREE.md) | Chapters, under The Bamboo Realm | yes, root to waterfall, 45 checks (`tests/nest.gd`) |
 | **The Hidden Sky**, 12,700 px down | `game/scenes/deep.tscn`, `game/src/deep.gd`; `art/studio/deep.py`, `scene_deep.py`. [docs/THE_HIDDEN_SKY.md](docs/THE_HIDDEN_SKY.md) | Chapters, under The Bamboo Realm | yes, also the wrong solution and back, 39 checks (`tests/deep.gd`) |
 
 An automated player that never hesitates needs 3½ and 3 minutes. People will need longer; how much is not known. **The game is not yet 3 to 4 hours long**, and I do not claim it is.
@@ -60,7 +62,6 @@ The Hornbill Tree outside, inside and in the crown; a side way over boughs at it
 | What | Where | File | Tested |
 |---|---|---|---|
 | A bill as a step: bait him to where you need it | Hornbill Tree | `nest.gd` (`CRACKS`, `_strike`) | yes |
-| A borrowed second leap while the chick is in the basket | Hornbill Tree | `nest.gd` | yes |
 | Carry light; leave it; it matters where | Hidden Sky | `deep.gd` | yes |
 | **Dive and swoop** under the scarf: lean down, let go; you get 44 % of the fall back, never more than 210 px | everywhere | `traveller.gd` | yes, `tests/dive.gd` |
 | **Feeding**: three flowers for a langur or deer, and leaves show the nearest hidden feather | wherever they live | `basket.gd`, `gentle.gd` | yes, in seven levels, `tests/basket.gd` |

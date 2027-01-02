@@ -1,6 +1,6 @@
-# The Last Mahua Tree: the whole journey (0.90)
+# The Last Mahua Tree: the whole journey (0.91)
 
-What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.90 from beginning to end yet, only the automated players have.
+What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.91 from beginning to end yet, only the automated players have.
 
 Controls: keyboard / gamepad / phone. Walk A D / stick / left thumb. Leap Space / A. Scarf: hold leap in the air. **Dive (new): lean down under the open scarf, let go to swoop up.** Touch E / X. Push or pull L / RT. Strike J / B. Rush K / RB. Bloom, send light, remember: B / Y.
 
@@ -27,21 +27,6 @@ An old woman paints the walls of a village and leaves one corner empty. The morn
 ## The Lamp Road
 She rolls an old lamp along the road that once was lit every evening. Roots rise where its light falls; thorns close in it, so sometimes you shut the lid. The lamp floats away on a stream and you run above it. At the end the fire runs back along the whole road. *Three feathers; each makes the lamp shine further.*
 
-## The Hornbill Tree (new)
-1. Walk right. **The picture climbs the tree**, and something circles up there.
-2. A **chick** has fallen out of the sky. Lift it: it sits in your basket, and its wings give you a **second leap**.
-3. Up the shelves of the bark. When you hear him, look where he is far away; then leap over him.
-   *Secret:* from the first shelf go **left**, over boughs, to a feather at (760, −660).
-4. On the mossy bough, stand still by the round scar. He breaks **the door** open.
-5. **Inside.** Stand near a scar: two knocks, then his bill bursts through and sticks. Leap on it, then up. Twice. *Secret:* a feather on the small shelf at the left, high up.
-6. The last scar lets you out: **the forest from above**, and your lamps in a line.
-7. Up the vine. On the shelf with the light **he sits down before you**.
-8. Leap to the nest, *Bring it home*. The second leap goes with the chick.
-9. **The limb.** Stand so that an old stump is behind you, seen from where he comes. He cannot stop. While he is stuck, *Pull it out*. Three times.
-   *Secret:* sail down from the left end of the limb: boughs there, a vine, and a feather at (1330, −6010).
-10. **The limb breaks.** Let it happen.
-11. **Fly.** Lean up, down, faster, slower. *A feather hangs high, at x 12,400.* Then through the waterfall.
-
 ## Chapter 2: The River's Memory
 Swim in the calm pool, then the gorge behind a great old fish. In the well, bring a sleeping lotus into the sun, touch the Mahua's root, ride the flower up. Cross the grey lake. Free the river stone, and **the whole river comes back: ride the flood** on a log, over the falls. Still water shows the Mahua in bloom, upside down.
 *Secret:* at the left of the river bed is a hole. Follow the fish (nobody tells you to) to a dry cave with a painting.
@@ -52,6 +37,21 @@ There is only one water, and wheels call it from pool to pool. Ferry stones on l
 ## Chapter 3: The Bamboo Realm
 The bamboo teaches her to **leap twice**. Swing over the chasm, past dead canes that spit, glide from deck to deck in the evening wind, climb the tower into the storm. The deer from the first morning lets her climb on: **the ride through thunder**, one great leap over the gorge, and **the Pale Moth**, which ate the realm's patterns (three rounds).
 *New secret:* **the lookout tree** at x 5,150. Seven boughs up; from its crown you see the ridge, and can sail over the canes.
+
+## The Hornbill Tree (new)
+1. Walk right. **The picture climbs the tree**, and something circles up there.
+2. A **chick** has fallen out of the sky. Lift it: it sits in your basket and flaps along.
+3. Up the shelves of the bark, with the **second leap** the bamboo taught you. When you hear him, look where he is far away; then leap over him.
+   *Secret:* from the first shelf go **left**, over boughs, to a feather at (760, −660).
+4. On the mossy bough, stand still by the round scar. He breaks **the door** open.
+5. **Inside.** Stand near a scar: two knocks, then his bill bursts through and sticks. Leap on it, then up. Twice. *Secret:* a feather on the small shelf at the left, high up.
+6. The last scar lets you out: **the forest from above**, and far back your lamps in a line.
+7. Up the vine. On the shelf with the light **he sits down before you**.
+8. Leap to the nest, *Bring it home*.
+9. **The limb.** Stand so that an old stump is behind you, seen from where he comes. He cannot stop. While he is stuck, *Pull it out*. Three times.
+   *Secret:* sail down from the left end of the limb: boughs there, a vine, and a feather at (1330, −6010).
+10. **The limb breaks.** Let it happen.
+11. **Fly.** Lean up, down, faster, slower. *A feather hangs high, at x 12,400.* Then through the waterfall, up to the ridge.
 
 ## The Ridge of Winds
 Woven screens send the wind along or up. Ride it, let canes bow into bridges, open a far gate and fly through it before it closes, run with a wave of canes. At the end the hollow canes hum over the whole ridge. She closes her hand on the petal. *"You can only open your hands."*

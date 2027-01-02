@@ -340,7 +340,7 @@ func freed_the_moth() -> void:
 		await wait(0.42 if _joined > 2 else 1.3)
 	await wait(3.6)
 	finished = true
-	_the_end("The Bamboo Realm", "End of Chapter Three", "ridge")
+	_the_end("The Bamboo Realm", "End of Chapter Three", "nest")
 
 
 # ------------------------------------------------------------------ saving

@@ -41,7 +41,7 @@ func _ready() -> void:
 	read_land("res://assets/environment/deep/pieces.json")
 	traveller.scarf_awake = true
 	traveller.peaceful = true
-	traveller.wisdom = [&"wind", &"water", &"bamboo"]
+	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo"]
 	_night = ($Dark/Night as ColorRect).material
 	_night.set_shader_parameter(&"night", Vector3(0.10, 0.12, 0.20))
 	_set_the_place()

@@ -1,8 +1,8 @@
 extends Chapter
-## The Hornbill Tree, between The Lamp Road and Chapter 2 (0.90). One tree, and it is 7900 px high.
-## A chick has fallen out of its nest. She carries it up in her basket, and its wings bear them both for a moment: a second leap, borrowed.
+## The Hornbill Tree, between Chapter 3 and The Ridge of Winds (0.90; until 0.91 it stood before Chapter 2). One tree, and it is 7900 px high.
+## A chick has fallen out of its nest. She carries it up in her basket. The second leap it takes to get up here she has learnt in the Bamboo Realm; the chick flaps along, and thinks it is flying.
 ## The Fade has been on its father: he knows nobody any more and strikes at whatever moves on his tree. His bill is the only thing that opens it, and where it sticks there is a step.
-## Up in the crown, without the chick, she lets him strike old wood and pulls the grey out of him. Then the limb breaks, and he catches her.
+## Up in the crown she lets him strike old wood and pulls the grey out of him. Then the limb breaks, and he catches her.
 
 const NIGHT := {near = Color("7f8fc4"), away = Color("141c3c"), shade = Color(0.70, 0.74, 0.96), sun = Vector2(0.74, 0.20), zoom = 0.80, lift = 10.0}
 const HEART := {near = Color("b87a48"), away = Color("1c110e"), shade = Color(0.86, 0.76, 0.70), sun = Vector2(0.50, 0.10), zoom = 0.84, lift = 20.0}
@@ -28,7 +28,7 @@ var at_home := false                     # and now in the nest
 var opened := {}
 var freed := 0                           # how much of the grey she has pulled out
 var late := 0.0                          # how far the sun is up
-var fluttered := false
+var _asked := 0.0                        # until it calls after her again
 var _mode := &"away"                     # away, comes, stuck, goes, sits, flies
 var _rest := 2.5
 var _waited := 0.0
@@ -62,7 +62,7 @@ func _ready() -> void:
 	read_land("res://assets/environment/nest/pieces.json")
 	traveller.scarf_awake = true
 	traveller.peaceful = true
-	traveller.wisdom = [&"wind"]
+	traveller.wisdom = [&"wind", &"root", &"river", &"light", &"bamboo"]
 	_set_the_place()
 	add_child(bird)
 	move_child(bird, traveller.get_index())
@@ -78,7 +78,7 @@ func _ready() -> void:
 	chick.position = FALLEN_AT
 	chick.connect(&"peeped", func(loud: float) -> void: Sound.play_at(&"chick_peep", chick.global_position, 0.50 * loud, randf_range(0.94, 1.10), 5, 1800.0))
 	traveller.leapt.connect(func() -> void:
-		fluttered = true
+		if not carried_up or at_home: return
 		chick.flutter()
 		chick.call_out(0.4, 0.8)
 		Sound.play(&"chick_wings", 0.5, randf_range(0.95, 1.08))
@@ -118,11 +118,10 @@ func _argument(arg: String) -> void:
 		"--freed": freed = arg.get_slice("=", 1).to_int()
 
 
-func _state() -> Dictionary: return {carried = carried_up, home = at_home, opened = opened.keys(), freed = freed, seen = _seen.keys(), fluttered = fluttered}
+func _state() -> Dictionary: return {carried = carried_up, home = at_home, opened = opened.keys(), freed = freed, seen = _seen.keys()}
 func _restore(from: Dictionary) -> void:
 	for k: String in from.get("opened", []): opened[k] = true
 	for k: String in from.get("seen", []): _seen[StringName(k)] = true
-	fluttered = from.get("fluttered", false)
 	freed = mini(2, from.get("freed", 0))
 	carried_up = from.get("carried", false)
 	at_home = from.get("home", false)
@@ -227,7 +226,14 @@ func _sky() -> void:
 func _physics_process(delta: float) -> void:
 	if director != null or busy or _flying: return
 	_first_times()
-	if not carried_up: return
+	if not carried_up:
+		# she can climb without it, but nothing would open up there: it calls after her, and the picture looks back at it
+		_asked -= delta
+		if _asked < 0.0 and traveller.position.y < 400.0 and traveller.is_on_floor():
+			_asked = 12.0
+			chick.call_out(1.1)
+			place.glance(traveller.position.lerp(chick.position, 0.55), 0.74, 3.2)
+		return
 	_rest -= delta
 	if _mode != &"away" or _rest > 0.0: return
 	if at_home:
@@ -257,7 +263,6 @@ func _take_up(now := false) -> void:
 	chick.scale = Vector2.ONE
 	traveller.puppet.rider = chick
 	traveller.puppet._order = ""
-	if not traveller.wisdom.has(&"bamboo"): traveller.wisdom.append(&"bamboo")          # its wings, not hers: in Chapter 3 she learns to do it alone
 	if now: return
 	chick.jolt(1.0)
 	chick.call_out(0.9)
@@ -274,7 +279,6 @@ func _lay_down(now := false) -> void:
 	chick.position = Vector2(2700, -6440)
 	chick.rotation = 0.0
 	chick.scale = Vector2.ONE
-	traveller.wisdom.erase(&"bamboo")
 	_hen.show()
 	if not now: chick.jolt(1.0); chick.call_out(1.2); _save()
 
@@ -329,11 +333,6 @@ func _touch(what: StringName) -> void:
 		&"chick": _lifted()
 		&"nest": _home()
 		&"burr": _pull()
-
-
-func _own_hint() -> StringName:
-	if carried_up and not fluttered and traveller.position.y > 300.0: return &"double"
-	return &""
 
 
 # ------------------------------------------------------------------ moments
@@ -917,7 +916,7 @@ func _leaves_up(at: Vector2) -> void:
 	Sound.play(&"rustle", 0.35, randf_range(0.9, 1.1), 3)
 
 
-## Through the falling water, and behind it lies the river.
+## Through the falling water, and up over the edge of the high land.
 func _through() -> void:
 	finished = true
 	_save()
@@ -934,7 +933,7 @@ func _through() -> void:
 	await t.finished
 	Sound.play(&"splash", 0.7, 0.8)
 	page.may_pause = true
-	_the_end("The Hornbill Tree", "And they sang all the way to the river", "chapter2")
+	_the_end("The Hornbill Tree", "And they sang all the way up to the ridge", "ridge")
 	await wait(2.0)
 	if is_instance_valid(wash): wash.create_tween().tween_property(wash, ^"color", Color(0.01, 0.03, 0.04, 1.0), 2.0)
 

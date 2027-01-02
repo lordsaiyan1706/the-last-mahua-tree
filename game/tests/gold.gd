@@ -2,7 +2,7 @@ extends SceneTree
 ## What can be used has a golden edge, what is hidden has none, and the keys are written so that nobody can miss them (src/gold.gd, src/hint_line.gd).
 ## The levels' own players prove the rest: gold.gd asserts that whatever can be touched has its edge.
 
-const LEVELS := ["chapter1", "lamps", "nest", "chapter2", "stairs", "chapter3", "ridge", "deep", "chapter4", "garden", "chapter5", "well", "chapter6"]
+const LEVELS := ["chapter1", "lamps", "chapter2", "stairs", "chapter3", "nest", "ridge", "deep", "chapter4", "garden", "chapter5", "well", "chapter6"]
 const KEYS := ["Space", "Shift", "A", "D", "W", "S", "E", "J", "K", "L", "B", "X", "Y", "RB", "RT", "Stick", "Up", "Down", "left mouse", "right mouse"]
 var failed := 0
 

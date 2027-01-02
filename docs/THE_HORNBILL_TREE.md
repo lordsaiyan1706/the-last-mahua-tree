@@ -1,6 +1,6 @@
 # The Hornbill Tree
 
-First version, 2 Jan 2027 (0.90). Between The Lamp Road and Chapter 2. `game/scenes/nest.tscn`, `game/src/nest.gd`, `hornbill.gd`, `chick.gd`. Art: `art/studio/nest.py`, `hornbill.py`, `scene_nest.py`.
+First version, 2 Jan 2027 (0.90). **Moved in 0.91:** it stood before Chapter 2 and lent her a second leap there. The lead: she gets that ability in the Bamboo Realm. Now it lies between Chapter 3 and The Ridge of Winds, she climbs with the leap she has learnt, and the flight brings her up to the ridge. `game/scenes/nest.tscn`, `game/src/nest.gd`, `hornbill.gd`, `chick.gd`. Art: `art/studio/nest.py`, `hornbill.py`, `scene_nest.py`.
 
 **One idea:** his bill is the only thing that opens this tree, and where it sticks there is a step. The one who attacks her is also her ladder, and at the end he carries her.
 
@@ -10,17 +10,17 @@ One tree, 7,900 px high, climbed from its roots at night to its crown before mor
 
 | Part | What she does | New thought |
 |---|---|---|
-| The roots | the picture climbs the trunk and something circles up there. A chick has fallen. She lifts it into her basket | its wings bear them both for a moment: a second leap, borrowed (her own comes in Chapter 3) |
+| The roots | the picture climbs the trunk and something circles up there. A chick has fallen. She lifts it into her basket | it flaps along at every second leap. Nothing opens up there without it: if she climbs alone it calls, and the picture looks back |
 | The bark | up bracket fungi. Her shadow on the bark draws him: he crosses far off first, then close | leap over him, or wait |
 | A way aside | boughs on the left that lead away from the tree | a feather for who looks the other way |
 | The door | she stands where the shell is thin. He hears her. He breaks it open | bait him |
 | The hollow | no way up. Two knocks, and his bill bursts through and sticks for 3.6 s | his bill is the step |
-| The crown | out of the dark: the forest is a sea, and the lamps she lit burn in a line far below | |
+| The crown | out of the dark: the forest is a sea, and the lamps she lit burn in a line, small and far back | |
 | He sits before her | for one moment there is colour round his eye | he is not an enemy |
-| The nest | the chick is home, and its wings with it | now without the second leap |
+| The nest | the chick is home | |
 | The limb | he dives. Old wood behind her holds his bill, and she pulls three knots of grey briar out of him | the same trick, as a fight. Nobody dies, there is no health bar |
 | The fall and the flight | the limb breaks. She falls past the whole tree, and he catches her. Then she leans and he flies, over the forest, at sunrise; the others come | |
-| The waterfall | through it, and behind it is the river: Chapter 2 | |
+| The waterfall | through it, and over the edge of the high land: The Ridge of Winds | |
 
 140 flowers (91 of them in the sky), 4 feathers, 9 lights.
 
