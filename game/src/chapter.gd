@@ -23,6 +23,7 @@ var air := {}                            # its air: that of a place that is not 
 var version := 1                         # saves from another version start over
 var land: Array = []
 var light_index := -1                    # the last crook she woke; -1 is the beginning
+const Lookout := preload("res://src/lookout.gd")
 var basket: Node = (load("res://src/basket.gd") as GDScript).new()          # what is in it, and who gets it (0.90)
 var gathered := {}                       # names of flowers and feathers she has taken
 const Living := preload("res://src/living.gd")
@@ -74,6 +75,7 @@ func read_land(pieces: String) -> void: land = (load(pieces) as JSON).data.land
 
 func begin(title: String, small: String) -> void:
 	_start = traveller.position
+	if Lookout.has(key): var l: Node = Lookout.new(); l.world = self; add_child(l); l.build()
 	open_world()
 	_glow = spot(Vector2.ZERO, Vector2(10, 10), Color(1.0, 0.72, 0.30, 0.7))
 	gold.world = self
