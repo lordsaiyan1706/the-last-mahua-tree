@@ -147,8 +147,10 @@ var _knees := Vector2.ZERO
 var _bun := Vector2.ZERO
 var _basket := Vector2.ZERO                  # it swings a little after her, and is heavy when it is full
 var furled := false                          # she dives: the sail is drawn in (traveller.gd)
+const BASKET := 1.26                         # so much larger than it was painted, from where it leans on her back
+const BACK_OF := Vector2(604.0, 690.0)
 var fill := 0.0                              # 0 empty, 1 as many flowers as it holds
-var rider: Node2D                            # who sits in it (chick.gd). Its place is the rim; +x is where she looks
+var rider: Node2D                            # who sits in it (chick.gd). Its place is the rim; it looks back
 var _bob := 0.0                               # running: 1 she sinks, -1 she rises
 var _sunk := 0.0
 var _lean := Vector2.ZERO
@@ -1454,13 +1456,14 @@ func _apply(delta: float) -> void:
 	at[&"bun"] = (at[&"head"] as Transform2D) * Transform2D(0.0, Vector2(on, 0.0)) * _about(tied, _bun.x * (0.35 + 0.65 * absf(ch)))
 	# her basket on her back, hung from its strap
 	var load_ := trunk * flip_c * _about(Vector2(AXIS - 64.0 * absf(cc), 630.0), _basket.x * absf(cc))
+	load_ = load_ * Transform2D(0.0, Vector2(-34.0 * absf(cc), 6.0)) * Transform2D(0.0, BACK_OF) * Transform2D(0.0, Vector2(BASKET, BASKET), 0.0, Vector2.ZERO) * Transform2D(0.0, -BACK_OF)          # large enough to be seen past her arm, and to carry something
 	var turned_: bool = _seen[&"basket"] != 0
 	at[&"basket"] = load_ * Transform2D(0.0, Vector2(-117.0 * absf(cc), -9.0 * (1.0 - absf(cc)))) if turned_ else load_
 	var lies := load_ * Transform2D(0.0, Vector2(127.0 * (1.0 - absf(cc)), 12.0 * (1.0 - absf(cc)))) * _about(Vector2(540.0, 656.0), 0.42 * (1.0 - absf(cc)))
 	at[&"heap_1"] = lies
 	at[&"heap_2"] = lies
 	for s: Dictionary in _named[&"heap_1"] + _named[&"heap_2"]: s.node.visible = fill > 0.04 and (fill > 0.55) == (s.name == &"heap_2")
-	if is_instance_valid(rider): rider.transform = Transform2D(0.0, -FOOT) * lies * Transform2D(0.0, Vector2(536.0, 640.0))
+	if is_instance_valid(rider): rider.transform = Transform2D(0.0, -FOOT) * lies * Transform2D(0.0, Vector2(-1.0 / BASKET, 1.0 / BASKET), 0.0, Vector2(474.0, 668.0))          # it looks out backwards: there is its face, past her hair
 	# stowed: slung across her back, its head up over the far shoulder
 	var slung := lerpf(-0.30, -0.42 - 0.62 * float(_weights[&"glide"]), absf(cc))
 	var stow: Transform2D = trunk * flip_c * Transform2D(slung, Vector2(AXIS - 112.0 * absf(cc), 720.0) - GRIP.rotated(slung))

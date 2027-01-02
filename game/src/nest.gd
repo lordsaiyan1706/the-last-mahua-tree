@@ -252,7 +252,7 @@ func _physics_process(delta: float) -> void:
 func _take_up(now := false) -> void:
 	carried_up = true
 	chick.reparent(traveller.puppet, false)
-	chick.size = 0.56 * 6.0          # her body is drawn six times as large as it is shown (puppet.gd, UNIT)
+	chick.size = 0.36 * 6.0          # her body is drawn six times as large as it is shown (puppet.gd, UNIT)
 	chick.hops = 0.0
 	chick.scale = Vector2.ONE
 	traveller.puppet.rider = chick

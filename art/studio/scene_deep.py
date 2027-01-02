@@ -78,7 +78,7 @@ for (a0, a1, up), (b0, b1, low) in zip(BANDS, BANDS[1:]):
     cuts = sorted({q for f in up + low for q in f})
     for x0, x1 in zip(cuts, cuts[1:]):
         m_ = (x0 + x1) / 2
-        if not solid_at(m_, up) and solid_at(m_, low): floor(x0, x1, a1)
+        if solid_at(m_, low) and (not solid_at(m_, up) or x1 - x0 <= 210): floor(x0, x1, a1)          # the earth goes on under a wall
         if solid_at(m_, up) and not solid_at(m_, low) and x1 - x0 > 20: ceiling(x0, x1, a1)
 for k in sorted(k for k in BOOK if k.startswith("ground_")): v = BOOK[k]; node("Ground", "Sprite2D", EG, position=V(*v["at"]), texture=S.tex(k), centered="false", material=mat("depth"))
 # ------------------------------------------------------------------ what one stands on

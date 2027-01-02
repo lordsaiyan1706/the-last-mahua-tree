@@ -2165,6 +2165,14 @@ region_enabled = true
 region_rect = Rect2(200, 0, 500, 240)
 material = SubResource("m28")
 
+[node name="Turf4" type="Sprite2D" parent="Path/Edges"]
+position = Vector2(2700, 3640)
+texture = ExtResource("turf_1")
+centered = false
+region_enabled = true
+region_rect = Rect2(300, 0, 200, 240)
+material = SubResource("m28")
+
 [node name="Roots3" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(1000, 4960)
 texture = ExtResource("roof_0")
@@ -2172,6 +2180,14 @@ centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 800, 420)
 material = SubResource("m29")
+
+[node name="Turf5" type="Sprite2D" parent="Path/Edges"]
+position = Vector2(1800, 4940)
+texture = ExtResource("turf_1")
+centered = false
+region_enabled = true
+region_rect = Rect2(200, 0, 200, 240)
+material = SubResource("m28")
 
 [node name="Roots4" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(2000, 4960)
@@ -2197,7 +2213,7 @@ region_enabled = true
 region_rect = Rect2(200, 0, 200, 420)
 material = SubResource("m29")
 
-[node name="Turf4" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf6" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(1500, 6240)
 texture = ExtResource("turf_0")
 centered = false
@@ -2205,7 +2221,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 1000, 240)
 material = SubResource("m28")
 
-[node name="Turf5" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf7" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(2500, 6240)
 texture = ExtResource("turf_1")
 centered = false
@@ -2213,7 +2229,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 1000, 240)
 material = SubResource("m28")
 
-[node name="Turf6" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf8" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(3500, 6240)
 texture = ExtResource("turf_0")
 centered = false
@@ -2245,6 +2261,14 @@ region_enabled = true
 region_rect = Rect2(0, 0, 900, 420)
 material = SubResource("m29")
 
+[node name="Turf9" type="Sprite2D" parent="Path/Edges"]
+position = Vector2(3400, 7540)
+texture = ExtResource("turf_1")
+centered = false
+region_enabled = true
+region_rect = Rect2(200, 0, 200, 240)
+material = SubResource("m28")
+
 [node name="Roots10" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(3600, 7560)
 texture = ExtResource("roof_0")
@@ -2253,7 +2277,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 800, 420)
 material = SubResource("m29")
 
-[node name="Turf7" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf10" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(2700, 8240)
 texture = ExtResource("turf_1")
 centered = false
@@ -2269,7 +2293,7 @@ region_enabled = true
 region_rect = Rect2(200, 0, 200, 420)
 material = SubResource("m29")
 
-[node name="Turf8" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf11" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(600, 8940)
 texture = ExtResource("turf_1")
 centered = false
@@ -2277,7 +2301,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 1000, 240)
 material = SubResource("m28")
 
-[node name="Turf9" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf12" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(1600, 8940)
 texture = ExtResource("turf_0")
 centered = false
@@ -2285,7 +2309,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 1000, 240)
 material = SubResource("m28")
 
-[node name="Turf10" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf13" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(2600, 8940)
 texture = ExtResource("turf_1")
 centered = false
@@ -2293,7 +2317,15 @@ region_enabled = true
 region_rect = Rect2(800, 0, 100, 240)
 material = SubResource("m28")
 
-[node name="Turf11" type="Sprite2D" parent="Path/Edges"]
+[node name="Turf14" type="Sprite2D" parent="Path/Edges"]
+position = Vector2(2700, 8940)
+texture = ExtResource("turf_1")
+centered = false
+region_enabled = true
+region_rect = Rect2(300, 0, 200, 240)
+material = SubResource("m28")
+
+[node name="Turf15" type="Sprite2D" parent="Path/Edges"]
 position = Vector2(2900, 8940)
 texture = ExtResource("turf_0")
 centered = false

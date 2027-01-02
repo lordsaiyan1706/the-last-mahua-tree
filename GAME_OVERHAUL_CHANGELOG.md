@@ -102,7 +102,7 @@ The storm is inspired by instruments of wood, clay and skin. **It is not Gondi m
 Not done: new beds of sound for the old levels; they were made anew in 0.82 to 0.84 and measured again only by the tests.
 
 ## 12. The basket
-It is on her back, woven, drawn in every direction she turns. Flowers lie in it: after 24 it is full. Full, it swings more slowly. Each flower makes a small sound in it, lower the fuller it is. Animals eat from it. The chick and the fireflies ride in it. Files: `basket.gd`, `puppet.gd`, `art/studio/maiden.py`.
+It is on her back, woven, drawn in every direction she turns, **a quarter larger than before and further out**, so that one sees it behind her arm and scarf. The chick looks out of it backwards. Flowers lie in it: after 24 it is full. Full, it swings more slowly. Each flower makes a small sound in it, lower the fuller it is. Animals eat from it. The chick and the fireflies ride in it. Files: `basket.gd`, `puppet.gd`, `art/studio/maiden.py`.
 
 ## 13. Visuals
 Painted for 0.90, all with our own brush (`art/studio`): the giant tree outside and inside, its shelves, the nest, the hornbills, the forest from above, two skies that turn into each other, a cliff with a waterfall, earth walls, caps, bells, roots, the great root with its veins, the lookout tree. Marks follow [docs/GOND_ART.md](docs/GOND_ART.md): dots and dashes, no meaning claimed.
