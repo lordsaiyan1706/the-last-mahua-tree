@@ -119,7 +119,7 @@ for x, y in ((1880, 20), (6112, 1740), (9060, 60)): put("feather", Y, x, y, .66,
 node("Foes", "Node2D"); node("Hints", "Node2D")
 S.folk([(80, 760), (3720, 4280), (5340, 5960), (10320, 10900), (11720, 13800)], ["porcupine", "fawn", "langur"], ["owl"], (0, 2, 1), 17, every=1300, avoid=(560, 4080, 800, 1990, 3850, 5620, 12560))
 node("Traveller", None, instance=S.scene("traveller"), position=f"Vector2(200, {ground(200):.0f})")
-node("Stream", "Node2D", position="Vector2(7512, 596)", script=S.script("water"), size="Vector2(2776, 170)", life=.7, flow=190.0, mirror=.7, murk=.0016)
+node("Stream", "Node2D", position="Vector2(7490, 596)", script=S.script("water"), size="Vector2(2822, 170)", life=.7, flow=190.0, mirror=.7, murk=.0016)
 node("Front", "Node2D", metadata__depth=-.32)
 S.dust("Pollen", 0, 0, 1300, 700, 50, 10.0, -3, 20, .04, .13, "1.2, 0.9, 0.6, 0.6"); S.dust("FallingLeaves", 0, -300, 1300, 260, 8, 11.0, 16, 30, .22, .40, "0.7, 0.66, 0.8, 1", S.tex("leaf"), 90, False, 14)
 S.dust("Fireflies", 0, 0, 1300, 420, 22, 6.0, -4, 34, .05, .13, "1.6, 1.2, 0.5, 0.8", sway=30)

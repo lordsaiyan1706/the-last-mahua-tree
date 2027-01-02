@@ -58,7 +58,7 @@ func _ready() -> void:
 	read_land("res://assets/environment/lamps/pieces.json")
 	_night = ($Dark/Night as ColorRect).material
 	(($Air/Stars as ColorRect).material as ShaderMaterial).set_shader_parameter(&"power", 0.5)
-	($Stream as Water).cut(land[1].filter(func(p: Array) -> bool: return p[1] > 560.0), [], 590.0)
+	($Stream as Water).cut([[BANKS.x - 21.0, 760.0], [BANKS.x + 30.0, 760.0], [9000.0, 764.0], [BANKS.y + 23.0, 760.0]], [], 590.0)          # from bank to bank, whatever pieces the land is painted in (0.94)
 	$Stream.remove_from_group(&"water")                    # too swift to swim in: it takes her to the last light
 	for g in $Growth.get_children() + $Path/Lifts.get_children(): g.world = self
 	_jar = spot(Vector2.ZERO, Vector2(520, 520), Color(1.0, 0.60, 0.22, 0.0))

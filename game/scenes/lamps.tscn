@@ -4889,9 +4889,9 @@ script = ExtResource("g_gentle")
 position = Vector2(200, 902)
 
 [node name="Stream" type="Node2D" parent="."]
-position = Vector2(7512, 596)
+position = Vector2(7490, 596)
 script = ExtResource("g_water")
-size = Vector2(2776, 170)
+size = Vector2(2822, 170)
 life = 0.7
 flow = 190.0
 mirror = 0.7
