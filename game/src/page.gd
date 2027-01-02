@@ -202,11 +202,26 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _shade != null and OS.get_cmdline_user_args().is_empty(): pause()       # another window came in front
 
 
-## Dark bars above and below, for scenes that play by themselves.
-func bars(on: bool, seconds := 1.2) -> void:
+## Dark bars above and below, for scenes that play by themselves. They are seen on every screen: until 0.97 a phone, which is long itself, had almost none.
+var _barred := false
+## How thick one of them is here. On 16:9 the picture between them is 1920 x 844; on anything longer each still takes its share of the height, and the storyteller's words stand in the lower one.
+func bar() -> float:
 	var view := get_viewport().get_visible_rect().size
-	var thick := clampf((view.y - view.x * 844.0 / 1920.0) * 0.5, 21.0, 118.0)      # the same picture on every screen: a long one hardly needs them
+	return clampf((view.y - view.x * 844.0 / 1920.0) * 0.5, view.y * 0.082, maxf(118.0, view.y * 0.109))
+
+
+## The phone has been turned, or its own bars have gone: they fit again at once.
+func _bars_fit() -> void:
+	if not _barred or _bars.is_empty(): return
+	_bars[0].offset_bottom = bar()
+	_bars[1].offset_top = -bar()
+
+
+func bars(on: bool, seconds := 1.2) -> void:
+	_barred = on
+	var thick := bar()
 	if _bars.is_empty():
+		get_viewport().size_changed.connect(_bars_fit)
 		for i in 2:
 			var b := ColorRect.new()
 			b.color = Color.BLACK
@@ -227,7 +242,7 @@ func may_skip(on: bool) -> void:
 		_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		_skip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_skip.offset_right = -60.0
-		_skip.offset_top = 40.0
+		_skip.offset_top = 40.0 if not _barred else clampf((bar() - 46.0) * 0.5, 14.0, 40.0)
 		_skip.modulate.a = 0.0
 		add_child(_skip)
 		_skip_ring = Control.new()
@@ -277,6 +292,7 @@ func say(text: String, seconds := 4.0) -> void:
 		_line.modulate.a = 0.0
 		add_child(_line)
 	if _saying != null: _saying.kill()
+	_line.offset_bottom = -34.0 if not _barred else -clampf((bar() - 60.0) * 0.5, 12.0, 34.0)          # in the middle of the dark bar
 	_line.text = text
 	_line.modulate.a = 0.0
 	_behind_words()
@@ -290,7 +306,7 @@ func say(text: String, seconds := 4.0) -> void:
 var _dusk: TextureRect
 
 func _behind_words() -> void:
-	var on_picture := not _bars.is_empty() and _bars[1].offset_top < -5.0 and _bars[1].offset_top > -80.0
+	var on_picture := _barred and bar() < 80.0
 	if _dusk == null:
 		if not on_picture: return
 		var ramp := GradientTexture2D.new()

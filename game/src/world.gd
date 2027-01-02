@@ -143,7 +143,9 @@ func open_world() -> void:
 ## where every place was composed: the long screen is filled by coming closer, not by showing what lies outside.
 func closer() -> float:
 	var view := get_viewport_rect().size
-	return clampf(view.x / view.y / (16.0 / 9.0), 1.0, 1.4)
+	var near := clampf(view.x / view.y / (16.0 / 9.0), 1.0, 1.4)
+	var page := get_node_or_null(^"Page")
+	return near * lerpf(1.0, 0.93, clampf((near - 1.0) / 0.2, 0.0, 1.0)) if page != null and page.get(&"_barred") else near          # the bars take a part of its height: a little further off, so that nobody's feet are cut (0.97)
 
 
 ## In play a phone comes nearer still: it is a small picture in the hand. A look at something particular keeps more of its height.

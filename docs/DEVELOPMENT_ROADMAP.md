@@ -412,3 +412,6 @@ Proposed next, not begun: a drowned forest in Chapter 2.
 
 ## 0.96, 2 Jan 2027: the lead's own track
 In the opening, in every memory, at the end, and from the top of the tower, in place of the plucked pieces. What goes where: [SOUND_REGISTER.md](SOUND_REGISTER.md). Found on the way: the tower's music of 0.95 was never heard; it is now, and the test listens for it.
+
+## 0.97, 2 Jan 2027: the dark bars on phones
+Found by the lead: no cinema bars on a phone. They were made for the shape 2.27:1, and a phone is nearly that itself, so 21 to 26 pixels were left. Now each takes 8.2 % of the height on any long screen (10.9 % on 16:9, as before), the storyteller's words stand in the lower one, and the picture steps back 7 % while they are there, so that nobody's feet are cut. They fit again if the screen changes its shape. Code: `bar()` in `page.gd`, `closer()` in `world.gd`. Test: `tests/bars.gd`, six shapes.

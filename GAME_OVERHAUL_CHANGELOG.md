@@ -1,5 +1,7 @@
 # The Last Mahua Tree: overhaul, version 0.90
 
+**0.97, a fault you found:** the cinema bars are there on phones too, sized to the screen, with the words inside the lower one. Tested: `tests/bars.gd`.
+
 **0.96, your own music:** in the opening, in every memory and at the end. Each memory starts the next melody from its first note. Tested: `tests/recall.gd`.
 
 **0.95, Chapter 5:** a ruined tower, climbed by changing between then and now. From its top she sees the dead valley, remembers, and the whole settlement is alive below her. New art, one new piece of music, one new sound. Files: `tower.gd`, `then_art.gd`, `tower.py`, `sounds_095.py`. Tested: `chapter5.tscn` with `--from=tower` and `--from=towerodd`.
