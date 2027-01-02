@@ -439,6 +439,15 @@ func _word(_what: StringName) -> StringName: return &"touch"
 func _doing(what: StringName) -> String: return "Wake the stone" if what in [&"root", &"light", &"bamboo", &"night"] else "Touch"          ## what her hand will do there, in two or three words
 
 
+func fled_from() -> bool: return get("fade") != null and (get("fade") as Node).get("running") == true          ## in a chase nobody is taught anything
+
+
+func _high_above() -> bool:
+	_sails_for = _sails_for + get_process_delta_time() if traveller.gliding else 0.0
+	return _sails_for > 1.1 and on_land(traveller.position.x) - traveller.position.y > 620.0
+
+
+var _sails_for := 0.0
 func _hints() -> void:
 	page.hint = ask
 	page.over = Vector2.INF
@@ -453,6 +462,7 @@ func _hints() -> void:
 		page.does = "Give it flowers"
 		return
 	if _lesson > 0.0: page.hint = &"checkpoint"; return
+	if traveller.gliding and not fled_from() and _high_above() and page._seen(&"swoop") < 1: page.hint = &"swoop"; return          # once, where there is room for it
 	var own := _own_hint()
 	if own != &"": page.hint = own; return
 	for h: Marker2D in $Hints.get_children():

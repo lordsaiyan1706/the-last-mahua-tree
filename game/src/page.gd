@@ -34,11 +34,12 @@ const WORDS := {   # keyboard, gamepad
 	&"no_light": ["It is awake. But it has no light of its own", "It is awake. But it has no light of its own"], &"seed_up": ["What its light opens stays open only while it is near", "What its light opens stays open only while it is near"], &"seed_down": ["It is up there now, and its light with it", "It is up there now, and its light with it"], &"knot": ["This root was thin once", "This root was thin once"],
 	&"look": ["[E]   Look closer", "[X]   Look closer"],
 	&"go_back": ["The stone behind you is still asleep", "The stone behind you is still asleep"],
+	&"swoop": ["[S]   to dive, then let go", "[Down]   to dive, then let go"],
 	&"touch": ["[E]   to touch", "[X]   to touch"], &"hold_it": ["Hold  [E]", "Hold  [X]"],
 }
 ## With thumbs nothing is written over the forest: the button itself is lit, and beside it stands what it does (touch.gd). First what is still said below, without a button; then the buttons.
 const THUMBS := {
-	&"move": ["Lean your left thumb to walk", {"A": "jump"}], &"jump": ["", {"A": "hold: higher"}], &"climb": ["Lean up to climb", {}], &"glide": ["", {"A": "hold in the air"}],
+	&"move": ["Lean your left thumb to walk", {"A": "jump"}], &"jump": ["", {"A": "hold: higher"}], &"climb": ["Lean up to climb", {}], &"glide": ["", {"A": "hold in the air"}], &"swoop": ["Lean down to dive, then let go", {}],
 	&"push": ["Lean to push or pull", {"RT": "hold"}], &"swim": ["Lean your left thumb to swim", {"A": "kick"}], &"strike": ["", {"B": "strike"}], &"behind": ["Its bark is in front", {"RB": "rush through", "B": "then strike"}],
 	&"bend": ["Lean up at the bamboo, and let it bow", {"A": "then let go"}], &"swing": ["Lean to swing", {"A": "let go"}], &"double": ["", {"A": "again in the air"}], &"mount": ["", {"X": "climb on"}],
 	&"gallop": ["", {"A": "leap", "B": "strike", "RB": "rush"}], &"stream": ["", {"X": "turn the water"}], &"send": ["", {"Y": "send your light"}], &"remember": ["", {"Y": "remember"}],

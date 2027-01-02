@@ -32,6 +32,8 @@ signal reached                          # her hand has arrived, half a second in
 signal jumped
 signal landed(impact: float)
 signal opened                           # the scarf
+signal dived
+signal swooped(how: float)              # out of a dive, up again: 0..1
 signal splashed(speed: float)
 signal surfaced
 signal out_of_air
@@ -108,6 +110,13 @@ func _ready() -> void:
 	platform_floor_layers = 0                                                  # she is carried by hand, see _move
 
 
+## Under the open scarf she may lean down: it folds, she falls fast and far; letting go it fills again, and throws her up by part of what she fell (0.90). Never as high as she was.
+const DIVE := 660.0                     # how fast she goes down
+const GIVES_BACK := 0.44                # so much of it she gets back, and
+const LIFTS := 210.0                    # at most so much
+var diving := false
+var _dived := 0.0
+var _swoop := 0.0                       # seconds of lift that are left
 var borne := Callable()
 var _was := Vector2.ZERO                # where she was one step of the physics ago
 
@@ -337,11 +346,21 @@ func _move(delta: float, wish: float, up: float) -> void:
 	var before := gliding
 	gliding = scarf_awake and not grounded and not held and _hop <= 0.0 and Input.is_action_pressed(&"jump") and (velocity.y > 20.0 or not drafts.is_empty() or (gliding and velocity.y > -500.0 and not _sprung))
 	if gliding and not before: opened.emit()
+	var down := gliding and up < -0.55 and drafts.is_empty() and water == null
+	if down and not diving: diving = true; _dived = 0.0; _swoop = 0.0; dived.emit()
+	elif diving and not down:
+		diving = false
+		if gliding and _dived > 70.0:
+			_swoop = minf(_dived * GIVES_BACK, LIFTS) / 400.0
+			swooped.emit(clampf(_dived / 450.0, 0.0, 1.0))
+	if diving: _dived += maxf(0.0, velocity.y) * delta
+	puppet.furled = diving
+	_swoop = maxf(0.0, _swoop - delta) if gliding else 0.0
 
 	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed * lightness)
 	if grounded and water != null and absf(wish) > 0.0: goal *= lerpf(1.0, 0.74, smoothstep(14.0, 110.0, position.y - water.surface()))          # wading: the water holds her back
 	if _hop > 0.0: goal = wish * 190.0
-	if gliding: goal = wish * glide_speed
+	if gliding: goal = wish * glide_speed * (1.26 if diving else (1.20 if _swoop > 0.0 else 1.0))
 	if not grounded: for w in gusts: goal += (w as Gust).force() * (1.0 if gliding else 0.45)
 	# quick off the mark, easing into her stride; letting go she loses most at once and rolls out the rest
 	var pace := clampf(absf(velocity.x) / run_speed, 0.0, 1.2)
@@ -361,6 +380,8 @@ func _move(delta: float, wish: float, up: float) -> void:
 	elif velocity.y < 0.0 and not Input.is_action_pressed(&"jump") and _hop <= 0.0 and not _sprung: gravity *= 2.6      # let go early: lower jump
 	elif not grounded: gravity *= lerpf(0.62, 1.0, smoothstep(0.0, 190.0, -velocity.y))      # a breath at the top
 	if gliding and not drafts.is_empty(): velocity.y = move_toward(velocity.y, -warm_air, 2400.0 * delta)
+	elif diving: velocity.y = move_toward(velocity.y, maxf(DIVE, glide_fall), 1900.0 * delta)
+	elif gliding and _swoop > 0.0: velocity.y = move_toward(velocity.y, -400.0, 5200.0 * delta)
 	elif gliding and velocity.y > 0.0: velocity.y = move_toward(velocity.y, glide_fall, (gravity if velocity.y < glide_fall else 4200.0) * delta)
 	else: velocity.y = minf(velocity.y + gravity * delta, max_fall)
 	if _gather > 0.0:                                                                     # knees bent: now she goes, wherever the ground is

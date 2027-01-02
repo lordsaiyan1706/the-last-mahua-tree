@@ -67,7 +67,7 @@ OUT = [(1600, 560, 0), (2010, 330, 1), (2420, 70, 1), (2890, -180, 0), (3330, -4
 for i, (x, y, k) in enumerate(OUT): shelf(x, y, k, i % 2 == 1)
 bough(1500, -1640, 2); ledge(1640, 1840, -1640)
 # a way for who looks the other way: boughs on the left, and what he keeps there
-bough(1180, 180, 1); bough(820, -60, 0, True); bough(1130, -420, 1); bough(700, -760, 1, True)
+bough(1180, 290, 1); bough(820, 50, 0, True); bough(1140, -220, 1); bough(760, -490, 1, True)
 # ------------------------------------------------------------------ inside: shelves that end too low. The missing step is his bill (nest.gd, CRACKS)
 IND = [(3180, -1880, 1), (2720, -2100, 1), (2150, -2290, 0), (2420, -2900, 0), (2980, -3090, 0), (2860, -3640, 1), (2400, -3800, 0), (2860, -4030, 1), (3180, -4220, 0)]
 for i, (x, y, k) in enumerate(IND): shelf(x, y, k, i % 2 == 0)
@@ -98,7 +98,7 @@ V = node("Vines", "Node2D")
 for x, y, n in ((4470, -5085, 1), (1290, -5800, 0)): v = ONE[f"vine_{n}"]; a = node("Vine", "Area2D", V, metadata__side=1.0, metadata__ledge="true", position=f"Vector2({x}, {y})"); node("Art", "Sprite2D", a, texture=S.tex(f"vine_{n}"), centered="false", offset=f"Vector2({-v['size'][0] / 2:.0f}, -10)", scale="Vector2(0.9, 0.9)", material=mat("depth", wind=3.0)); node("Shape", "CollisionShape2D", a, position=f"Vector2(0, {v['size'][1] * .45:.0f})", shape=S.box(70, v["size"][1] * .86))
 C = node("Lights", "Node2D")
 for x, y in ((620, None), (2990, -180), (2640, -1000), (1380, -1640), (2230, -2290), (2860, -3090), (3900, -4290), (3520, -5420), (1980, -6060), (2250, -6400)): c = node("Crook", "Node2D", C, position=f"Vector2({x}, {(ground(x) if y is None else y) + 5:.0f})"); put("crook", c, 0, 0, .8, False, mat("depth"), name="Asleep"); put("crook_light", c, 0, 0, .8, name="Awake", modulate="Color(1, 1, 1, 0)")
-K = node("Flowers", "Node2D"); FL = [(420, 740), (800, 740), (980, 740), (1600, 400), (1810, 250), (2010, 170), (2420, -90), (2660, -260), (3120, -500), (3330, -640), (2960, -940), (2740, -1060), (2310, -1200), (2110, -1320), (1690, -1500), (1180, 20), (820, -220), (1130, -580), (700, -920), (640, -920),
+K = node("Flowers", "Node2D"); FL = [(420, 740), (800, 740), (980, 740), (1600, 400), (1810, 250), (2010, 170), (2420, -90), (2660, -260), (3120, -500), (3330, -640), (2960, -940), (2740, -1060), (2310, -1200), (2110, -1320), (1690, -1500), (1180, 130), (820, -110), (1140, -380), (820, -650), (700, -650),
       (2100, -1790), (2600, -1790), (3180, -2040), (2720, -2260), (2150, -2460), (2420, -2760), (2700, -3100), (2980, -3250), (2860, -3800), (2620, -3900), (2400, -3960), (2860, -4190), (3040, -4330), (3700, -4450), (3900, -4450), (4110, -4560), (4330, -4680), (4440, -4860), (4640, -5150), (4180, -5370), (3880, -5500), (3350, -5640), (3110, -5780), (2860, -5920), (2620, -6050), (2340, -6130), (1330, -6000), (760, -5720), (1180, -5490)]
 x, k = 5400, 0                                                                                     # and in the sky: long lines that rise and sink
 while x < 23800:
@@ -106,7 +106,7 @@ while x < 23800:
     x += 7 * 130 + 620; k += 1
 for x, y in FL: put("flower", K, x, round(y), .62, name="Flower")
 Y = node("Feathers", "Node2D")
-for x, y in ((700, -930), (2050, -3700), (1330, -6010), (12400, -7900)): put("feather", Y, x, y, .66, name="Feather")
+for x, y in ((760, -660), (2050, -3700), (1330, -6010), (12400, -7900)): put("feather", Y, x, y, .66, name="Feather")
 node("Foes", "Node2D"); node("Hints", "Node2D")
 S.folk([(150, 900), (4200, 5000)], ["tortoise", "peacock"], ["parrot"], (1, 2, 0), 5, every=1500, avoid=(620,))
 node("Traveller", None, instance=S.scene("traveller"), position="Vector2(300, 896)")

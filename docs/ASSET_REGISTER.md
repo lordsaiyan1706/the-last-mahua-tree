@@ -189,3 +189,5 @@ Animals of Chapter 1: 21 field recordings from India (iNaturalist, CC BY 4.0 and
 Taken out: `foes/bark.webp`, the dead bark the old Watcher was made of.
 
 Added in 0.46: `chapter5/together.webp`, `together_art.webp` (`together()` in `art/studio/chapter5.py`), with `art/studio/watcher_pose.webp`, a picture of the game's own Watcher. All our own code.
+
+Added in 0.90, all our own code: `game/assets/environment/nest/` (`art/studio/nest.py`, `hornbill.py`), `deep/` (`deep.py`), `lookout/` (`lookout.py`); the basket and its flowers in `maiden.webp` (`maiden.py`, `export_maiden.py`).

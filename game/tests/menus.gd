@@ -196,7 +196,7 @@ func _chapters() -> void:
 	await opened(40)
 	await choose("Chapters")
 	await frames(20)
-	for i in 11: await press(&"ui_down")
+	for i in 20: if chosen() != "The Heart of the Mahua": await press(&"ui_down")
 	check(chosen() == "The Heart of the Mahua", "the last chapter")
 	await press(&"ui_accept")
 	await opened(90)

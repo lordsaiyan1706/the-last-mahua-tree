@@ -101,6 +101,12 @@ func open_world() -> void:
 	traveller.puppet.reset_cloth()
 	traveller.puppet.footstep.connect(_step)
 	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
+	traveller.dived.connect(func() -> void: Sound.play(&"glide_close", 0.34, 1.15, 2))
+	traveller.swooped.connect(func(how: float) -> void:
+		Sound.play(&"glide_open", 0.30 + 0.26 * how, lerpf(1.08, 0.86, how), 3)
+		if how > 0.5: Sound.play(&"wing_pass", 0.16 * how, 1.25)
+		if place.windy: place.gust(0.25 * how)
+		if get("page") != null: get("page").call(&"met", &"swoop"))
 	traveller.opened.connect(func() -> void: Sound.play(&"glide_open", 0.42, randf_range(0.95, 1.05), 3))
 	traveller.landed.connect(_touchdown)
 	traveller.splashed.connect(func(speed: float) -> void:

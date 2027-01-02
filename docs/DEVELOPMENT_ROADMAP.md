@@ -378,3 +378,10 @@ New test: `tests/thumbs.gd`, which plays with real touches beside the lamp; the 
 - **Heavier water** ([WIND_AND_WEIGHT.md](WIND_AND_WEIGHT.md#water-with-weight-089)).
 
 New tests: `tests/stride.gd`, `tests/heavy.gd`. Next: the lead plays it. Still open: the two brick levels painted anew, more story in the surroundings.
+
+## 0.90, 2 Jan 2027: the overhaul
+The lead's master directive: fun first, height and depth, moments to remember. All of it, with what is not done: [GAME_OVERHAUL_CHANGELOG.md](../GAME_OVERHAUL_CHANGELOG.md). The whole journey with every secret: [GAMEPLAY_WALKTHROUGH.md](../GAMEPLAY_WALKTHROUGH.md).
+- Two new levels: [The Hornbill Tree](THE_HORNBILL_TREE.md) and [The Hidden Sky](THE_HIDDEN_SKY.md).
+- The old run is back, asked for by the lead. The basket is used. Dive and swoop. Four lookout trees. Storm and gliding sound anew.
+
+New tests: `nest`, `deep`, `secrets`, `lookout`, `basket`, `dive`. Next: the lead plays it. Open: the two brick levels painted anew, new ground for the seven levels that have none yet, a real phone, a Gond person's view on the hornbill and the root.

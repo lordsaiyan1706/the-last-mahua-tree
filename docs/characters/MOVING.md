@@ -43,6 +43,10 @@ Checked by `game/tests/girl.gd`: no skin stretched beyond 2, no gap at wrist or 
 Cost here: 0.6 ms of the processor running and 0.9 ms gliding, against 0.2 and 0.3 ms before. Not measured on a phone.
 
 ## The run (0.89)
+
+**Taken back in 0.90.** The lead: "old running was better". She runs again as in 0.88; the sprint is gone. What follows is kept as a record of what was tried.
+
+**Dive (0.90).** Under the open scarf, leaning down: 660 px/s down, 26 % faster along. Letting go lifts her by 44 % of what she fell, at most 210 px. `traveller.gd`, `tests/dive.gd`.
 By the lead's running sheet (eight pictures: contact, down, passing, up, flight, and the same on the other foot).
 
 | | until 0.88 | now |

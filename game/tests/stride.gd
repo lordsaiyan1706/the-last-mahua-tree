@@ -1,5 +1,5 @@
 extends SceneTree
-## Her run in the real game (0.89): idle, walk, run, sprint and back, in Chapter 1 on real ground. Feet that stand do not slide; nothing jumps; a leap goes as far as it always did.
+## Her run in the real game (0.89; since 0.90 the old run again, asked for by the lead: no sprint): idle, walk, run and back, in Chapter 1 on real ground. Feet that stand do not slide; nothing jumps; a leap goes as far as it always did.
 var bad := 0
 func _init() -> void: _go.call_deferred()
 func check(ok: bool, what: String) -> void:
@@ -24,9 +24,9 @@ func _go() -> void:
 	road.add_child(box); road.position = Vector2(9000, -2970); road.collision_layer = 1; g.add_child(road)
 	g.fade.reset()
 	p.ground_height = func(_x: float) -> float: return -3000.0
-	var start := func(x: float) -> void: let_go(); she.place(Vector2(x, -3004)); she.facing = 1.0; she._stride = 0.0; await frames(40)
+	var start := func(x: float) -> void: let_go(); she.place(Vector2(x, -3004)); she.facing = 1.0; await frames(40)
 	# ---- feet and poses, in every pace
-	for pace: Array in [["walk", 130.0, 60, 90], ["run", 430.0, 34, 30], ["sprint", 490.0, 150, 60]]:
+	for pace: Array in [["walk", 130.0, 60, 90], ["run", 430.0, 34, 30]]:
 		await start.call(3000.0)
 		if pace[0] == "walk": Input.action_press(&"walk")
 		Input.action_press(&"move_right"); await frames(pace[2])
@@ -53,7 +53,7 @@ func _go() -> void:
 		check(absf(she.velocity.x - pace[1]) < 6.0, "%s: %d px/s" % [pace[0], she.velocity.x])
 		check(stood > 3 and slip < 3.2, "   a foot that stands stays: %.1f px at most" % slip)
 		var cycle: float = p._cycle_length(she.velocity.x) / she.velocity.x
-		if pace[0] != "walk": check(cycle > 0.48 and cycle < 0.67, "   eight pictures in %.2f s, as in the sheet" % cycle)
+		if pace[0] != "walk": check(cycle > 0.38 and cycle < 0.60, "   two steps in %.2f s" % cycle)
 	# ---- from standing to her fastest and back: no part of her jumps
 	await start.call(3000.0)
 	var most := 0.0
@@ -74,8 +74,8 @@ func _go() -> void:
 				if old.has(key) and at.distance_to(old[key]) > most: most = at.distance_to(old[key]); who = "%s in picture %d" % [n, i]
 				old[key] = at
 		lean = [minf(lean[0], p._pose[p.SPINE]), maxf(lean[1], p._pose[p.SPINE])]
-	check(most < 30.0, "idle, walk, run, sprint, stop: nothing jumps (%.0f px: %s)" % [most, who])
-	check(lean[1] > 0.55 and absf(she.velocity.x) < 1.0, "she leans into it: %.2f" % lean[1])
+	check(most < 30.0, "idle, walk, run, stop: nothing jumps (%.0f px: %s)" % [most, who])
+	check(lean[1] > 0.35 and absf(she.velocity.x) < 1.0, "she leans into it: %.2f" % lean[1])
 	# ---- both arms work, against the legs
 	await start.call(3000.0)
 	Input.action_press(&"move_right"); await frames(50)
@@ -83,9 +83,9 @@ func _go() -> void:
 	for i in 40: await physics_frame; arms[0].append(p._pose[p.ARM_N]); arms[1].append(p._pose[p.ARM_F]); arms[2].append(p._pose[p.FOOT_NX])
 	var with := 0.0
 	for i in 40: with += (arms[0][i] - 0.06) * arms[2][i]
-	check(arms[0].max() - arms[0].min() > 0.7 and arms[1].max() - arms[1].min() > 1.2, "her arms swing: %.2f and %.2f" % [arms[0].max() - arms[0].min(), arms[1].max() - arms[1].min()])
+	check(arms[0].max() - arms[0].min() > 0.45 and arms[1].max() - arms[1].min() > 1.2, "her arms swing: %.2f and %.2f" % [arms[0].max() - arms[0].min(), arms[1].max() - arms[1].min()])
 	check(with > 0.0, "the arm goes back as the leg of its side comes forward")
-	# ---- a leap out of the sprint is no longer than one out of the run
+	# ---- a leap is as long after a short run as after a long one
 	var far := []
 	for wait: int in [45, 150]:
 		await start.call(3000.0)
@@ -95,6 +95,6 @@ func _go() -> void:
 		var from := she.position.x
 		while not she.is_on_floor(): await physics_frame
 		far.append(she.position.x - from)
-	check(absf(far[1] - far[0]) < 0.05 * far[0], "a leap goes as far as before: %d px from the run, %d from the sprint" % far)
+	check(absf(far[1] - far[0]) < 0.05 * far[0], "a leap goes as far as before: %d px after a short run, %d after a long one" % far)
 	let_go()
 	print("stride: " + ("all well" if bad == 0 else "%d FAILED" % bad)); quit(bad)

@@ -18,6 +18,7 @@ func _go() -> void:
 	var g := current_scene
 	if g.director != null: g.director.queue_free(); g.director = null
 	g.busy = false; g.traveller.held = false; g._title_up = false
+	g.small.process_mode = Node.PROCESS_MODE_DISABLED          # fish that leap and a kingfisher that dives make waves of their own
 	var she: CharacterBody2D = g.traveller
 	var pool: Node2D = null
 	she.place(Vector2(1330.0, g.on_land(1330.0) - 4)); g.settle_camera(); await frames(20)

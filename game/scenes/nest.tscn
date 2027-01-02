@@ -2153,7 +2153,7 @@ shape = SubResource("box_200_26")
 one_way_collision = true
 
 [node name="Bough2" type="Sprite2D" parent="Path"]
-position = Vector2(1180, 180)
+position = Vector2(1180, 290)
 scale = Vector2(1, 1)
 texture = ExtResource("platform_1c")
 centered = false
@@ -2161,12 +2161,12 @@ offset = Vector2(-245, -62)
 material = SubResource("m32")
 
 [node name="Shape12" type="CollisionShape2D" parent="Path/Heights"]
-position = Vector2(1180, 193)
+position = Vector2(1180, 303)
 shape = SubResource("box_306_26")
 one_way_collision = true
 
 [node name="Bough3" type="Sprite2D" parent="Path"]
-position = Vector2(820, -60)
+position = Vector2(820, 50)
 scale = Vector2(-1, 1)
 texture = ExtResource("platform_0")
 centered = false
@@ -2174,12 +2174,12 @@ offset = Vector2(-310, -62)
 material = SubResource("m32")
 
 [node name="Shape13" type="CollisionShape2D" parent="Path/Heights"]
-position = Vector2(820, -47)
+position = Vector2(820, 63)
 shape = SubResource("box_436_26")
 one_way_collision = true
 
 [node name="Bough4" type="Sprite2D" parent="Path"]
-position = Vector2(1130, -420)
+position = Vector2(1140, -220)
 scale = Vector2(1, 1)
 texture = ExtResource("platform_1c")
 centered = false
@@ -2187,12 +2187,12 @@ offset = Vector2(-245, -62)
 material = SubResource("m32")
 
 [node name="Shape14" type="CollisionShape2D" parent="Path/Heights"]
-position = Vector2(1130, -407)
+position = Vector2(1140, -207)
 shape = SubResource("box_306_26")
 one_way_collision = true
 
 [node name="Bough5" type="Sprite2D" parent="Path"]
-position = Vector2(700, -760)
+position = Vector2(760, -490)
 scale = Vector2(-1, 1)
 texture = ExtResource("platform_1")
 centered = false
@@ -2200,7 +2200,7 @@ offset = Vector2(-245, -62)
 material = SubResource("m32")
 
 [node name="Shape15" type="CollisionShape2D" parent="Path/Heights"]
-position = Vector2(700, -747)
+position = Vector2(760, -477)
 shape = SubResource("box_306_26")
 one_way_collision = true
 
@@ -3036,35 +3036,35 @@ centered = false
 offset = Vector2(-55, 0)
 
 [node name="Flower16" type="Sprite2D" parent="Flowers"]
-position = Vector2(1180, 20)
+position = Vector2(1180, 130)
 scale = Vector2(0.620, 0.620)
 texture = ExtResource("flower")
 centered = false
 offset = Vector2(-55, 0)
 
 [node name="Flower17" type="Sprite2D" parent="Flowers"]
-position = Vector2(820, -220)
+position = Vector2(820, -110)
 scale = Vector2(0.620, 0.620)
 texture = ExtResource("flower")
 centered = false
 offset = Vector2(-55, 0)
 
 [node name="Flower18" type="Sprite2D" parent="Flowers"]
-position = Vector2(1130, -580)
+position = Vector2(1140, -380)
 scale = Vector2(0.620, 0.620)
 texture = ExtResource("flower")
 centered = false
 offset = Vector2(-55, 0)
 
 [node name="Flower19" type="Sprite2D" parent="Flowers"]
-position = Vector2(700, -920)
+position = Vector2(820, -650)
 scale = Vector2(0.620, 0.620)
 texture = ExtResource("flower")
 centered = false
 offset = Vector2(-55, 0)
 
 [node name="Flower20" type="Sprite2D" parent="Flowers"]
-position = Vector2(640, -920)
+position = Vector2(700, -650)
 scale = Vector2(0.620, 0.620)
 texture = ExtResource("flower")
 centered = false
@@ -3913,7 +3913,7 @@ offset = Vector2(-55, 0)
 [node name="Feathers" type="Node2D" parent="."]
 
 [node name="Feather" type="Sprite2D" parent="Feathers"]
-position = Vector2(700, -930)
+position = Vector2(760, -660)
 scale = Vector2(0.660, 0.660)
 texture = ExtResource("feather")
 centered = false

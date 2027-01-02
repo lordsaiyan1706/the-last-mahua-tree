@@ -1929,5 +1929,358 @@
   "plan": "Creator (paid)",
   "files": [],
   "recordings": {}
+ },
+ "One large hornbill in flight, close: heavy slow wingbeats, each a deep whooshing rush of air through stiff feathers, eight separate beats with a short silence between them, outdoors, dry, no voice, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "wing_beat_0",
+   "wing_beat_1",
+   "wing_beat_2",
+   "wing_pass",
+   "wing_open",
+   "horn_land"
+  ],
+  "recordings": {
+   "beat_0": "AEzK61mGWcSQ5XItWYI2",
+   "beat_1": "mLNHrEW2JhphjQoH6AMx"
+  },
+  "parameters": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5
+  }
+ },
+ "A huge old hornbill bird, angry: three separate harsh hoarse roaring cackles, deep and raucous like a pied hornbill alarm call but larger, two seconds of silence between each, natural forest echo, no music, no human voice": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "horn_cry",
+   "horn_scream",
+   "horn_cry_far"
+  ],
+  "recordings": {
+   "scream_0": "6OvfP13ulUV5R72Pldgh",
+   "scream_1": "jMHWw84a7mO9tVkv3lfC",
+   "scream_2": "3cPdx78HQq3vwgwHSuh6",
+   "scream_3": "71osoePRsYCyQxum7Yd8"
+  },
+  "parameters": {
+   "duration_seconds": 11,
+   "prompt_influence": 0.5
+  }
+ },
+ "A pair of hornbills at their nest, tender and calm: soft low clucks and short gentle honking coos, close, separate short calls with silence between them, quiet morning forest, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "horn_soft",
+   "hen_call"
+  ],
+  "recordings": {
+   "pair_0": "jbt8PElTZx283R3XGKTu",
+   "pair_1": "5elCv9gGBXv63buh0pQZ"
+  },
+  "parameters": {
+   "duration_seconds": 9,
+   "prompt_influence": 0.5
+  }
+ },
+ "A single baby bird with a big beak begging for food: short cute raspy peeps and chirrups, soft, not shrill, eight separate calls of different lengths with silence between each, close, dry, no other birds, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "chick_peep_0",
+   "chick_peep_1",
+   "chick_peep_2",
+   "chick_peep_3",
+   "chick_peep_4",
+   "chick_happy"
+  ],
+  "recordings": {
+   "chick_0": "OjMWB7NInGDnDkbERzHz",
+   "chick_1": "ZZG5Anbn5jdg75mR3MWu",
+   "chick_2": "WzieXEOty6dpookfqbE8",
+   "chick_3": "ISnE0cgqJfpEQ9nFf92L"
+  },
+  "parameters": {
+   "duration_seconds": 11,
+   "prompt_influence": 0.5
+  }
+ },
+ "Small downy wings of a chick fluttering very fast for half a second, soft feathery flutter, five separate short flutters with silence between each, close, dry, no voice, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "chick_wings",
+   "swarm"
+  ],
+  "recordings": {
+   "down_0": "ZBQyo5Fm480h4M6ESSmP",
+   "down_1": "OjgG2savwcCWWpJBuTjK"
+  },
+  "parameters": {
+   "duration_seconds": 8,
+   "prompt_influence": 0.5
+  }
+ },
+ "Inside a giant hollow tree: something huge knocks on the thick trunk from outside, two deep resonant wooden knocks, pause, then an enormous impact as thick old wood splinters and bursts inwards, chips of wood raining down, deep hollow resonance, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "horn_knock",
+   "horn_hit"
+  ],
+  "recordings": {
+   "hit_0": "n8rdbo2dIImm6wLrmGo3",
+   "hit_1": "DEbPzPJy7EiJ8e2QhAJf",
+   "hit_2": "SDhMoat33gelMF1krQrl",
+   "hit_3": "cl5WDtVayBCs3NuV1o8F"
+  },
+  "parameters": {
+   "duration_seconds": 8,
+   "prompt_influence": 0.5
+  }
+ },
+ "A bundle of dry thorny twigs pulled out with a jerk: crackle of brittle briar, a short tear, then a soft warm release of air, four separate times with silence between each, close, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "burr_out"
+  ],
+  "recordings": {
+   "burr_0": "iksAz1KMDC9MGKgQXVa1",
+   "burr_1": "KWMxHTVJN6Inn4sm3irY"
+  },
+  "parameters": {
+   "duration_seconds": 8,
+   "prompt_influence": 0.5
+  }
+ },
+ "A large silk cotton scarf caught by the wind and opening overhead: one soft rising whoosh ending in a gentle full billow of cloth, airy and round, no flapping, no snap, five separate times with silence between each, close, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "glide_open_0",
+   "glide_open_1",
+   "glide_open_2",
+   "glide_turn_0",
+   "glide_turn_1",
+   "glide_close_0",
+   "glide_close_1"
+  ],
+  "recordings": {
+   "open_0": "nP7EkH1kPp7uKuxGtmHU",
+   "open_1": "ssYbTkPjCPdC9WaKpRi2",
+   "open_2": "a3E9lDDqd5mSNzWomtxN",
+   "open_3": "TMQwKKKSTdrZhJul36Xc"
+  },
+  "parameters": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5
+  }
+ },
+ "Gliding slowly through warm night air under a light cloth: soft smooth airy wind with a faint breathy tone like blowing gently across a bamboo tube, round and low, very gentle slow swells, no hiss, no whistle, no flapping, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "glide_air"
+  ],
+  "recordings": {
+   "slow_0": "hAFtPpHaLIPj4vzw0cbv",
+   "slow_1": "4OH87eFnoLopZjvkO2Sm",
+   "slow_2": "OMRaKifoK1EUII4KeRFp",
+   "slow_3": "8UW0yQJbE76TMJrJLSfC"
+  },
+  "parameters": {
+   "duration_seconds": 20,
+   "prompt_influence": 0.5,
+   "loop": true
+  }
+ },
+ "Gliding very fast through open air high above a forest: full rushing wind round the ears, warm and deep, soft rumble underneath, steady with slow swells, no hiss, no whistle, no flapping, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "glide_fast"
+  ],
+  "recordings": {
+   "fast_0": "9F6LTvHVPCNaAoHBqWMq",
+   "fast_1": "6rCXbsWPvqNOCuOQIUyj"
+  },
+  "parameters": {
+   "duration_seconds": 20,
+   "prompt_influence": 0.5,
+   "loop": true
+  }
+ },
+ "A strange storm made of earth and dead leaves comes through a forest at night: deep groaning wind like breath through a hollow clay pot, thousands of dry leaves rolling, old trees creaking and bending, distant low rumble under the ground, dark, organic, no thunder, no rain, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "fade",
+   "air_fade"
+  ],
+  "recordings": {
+   "storm_0": "u1i9NuoaCUYEUnABbrWr",
+   "storm_1": "CddNI5NpC5QHuy0bsw9H",
+   "storm_2": "vFWUilCgD0e3LO5cwJzp",
+   "storm_3": "zO5S8i3z2Iivgh5I9pbw"
+  },
+  "parameters": {
+   "duration_seconds": 28,
+   "prompt_influence": 0.5,
+   "loop": true
+  }
+ },
+ "The voice of a storm waking in a forest: one long low swelling call like a huge wooden horn blown far away, turning into groaning wind and dry leaves, then falling silent, deep and earthy, no thunder, no synthesizer, no monster": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "storm_wakes",
+   "storm_call_0",
+   "storm_call_1",
+   "storm_call_2"
+  ],
+  "recordings": {
+   "horn_0": "vxMRxeAoPPB2KlHpsjIZ",
+   "horn_1": "bf0jttrgeuJ5BqQ2cDA4",
+   "horn_2": "AJ56f4JhDNgRfOCeHkBi",
+   "horn_3": "AngCxBvBPyhud29ywSlf"
+  },
+  "parameters": {
+   "duration_seconds": 8,
+   "prompt_influence": 0.5
+  }
+ },
+ "Instrumental chase music for a forest storm, 112 bpm in six eight, driven only by organic percussion recorded close in a dry open yard: large hand-played clay pot drums, a low barrel drum with loose skin, bamboo sticks struck together, dry seed rattles, wooden blocks, bare feet on earth. Underneath a deep bowed drone and the groan of a long wooden horn that answers from far away. No melody in front, no orchestra, no synthesizers, no choir, no epic trailer hits, no cymbals, no electric bass. It begins already running, grows in three steps, never stops, tense but warm, earthy, human, seamless from beginning to end": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "chase"
+  ],
+  "recordings": {
+   "chase_0": "lewH5dkx18paC4rpCXGq",
+   "chase_1": "cwrXthpoGvoJB5lwU09i"
+  },
+  "parameters": {
+   "duration_seconds": 80,
+   "lyrics_type": "instrumental",
+   "instrumental": true
+  }
+ },
+ "Instrumental music for a flight on the back of a great bird over an endless forest at sunrise, 84 bpm in three four. Begins with one held low bowed string and breath, then a wooden transverse flute opens a wide simple pentatonic melody, plucked folk lute and warm strings join, frame drum like slow wingbeats, the melody lifts higher and higher and bursts open at 25 seconds into full joy, soaring, tears in the eyes, then glides on lightly and comes gently to rest at the end. Acoustic, intimate yet wide, no synthesizers, no choir, no piano, no guitar, no cymbal crashes, not Celtic, not Hollywood": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "flight"
+  ],
+  "recordings": {
+   "flight_0": "BJNr51qQ6SnIfjhkryO8",
+   "flight_1": "FCffsDFALQDWY6KsmHUI"
+  },
+  "parameters": {
+   "duration_seconds": 75,
+   "lyrics_type": "instrumental",
+   "instrumental": true
+  }
+ },
+ "A small swarm of fireflies gathers close: soft warm airy flutter of tiny wings with a faint low glowing hum, gentle, four separate times with silence between each, close, no bells, no chimes, no sparkle, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [],
+  "recordings": {
+   "swarm_0": "5LUyfKXpxFmykn9Fgmgc",
+   "swarm_1": "4WzStFa8t7XR4w18ZwW7"
+  },
+  "parameters": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5
+  }
+ },
+ "A big soft mushroom cap unfolds in a cave: one short soft rubbery stretch and a low round pop of air, six separate times with silence between each, close, damp, no voice, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "cap_open",
+   "cap_shut",
+   "bell_takes"
+  ],
+  "recordings": {
+   "cap_0": "70KgqsQwGwZvAyzYRo4o",
+   "cap_1": "1NOGj5spUlhMFIqJFA0O"
+  },
+  "parameters": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5
+  }
+ },
+ "Thick old roots move by themselves in a cave: they creep together and twist shut, slow woody creaking and dry rubbing with crumbs of earth falling, four separate times of about one second with silence between each, close, no voice, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "shy_shut",
+   "shy_open"
+  ],
+  "recordings": {
+   "roots_0": "F5G8C1iamArXKAX3pPx0",
+   "roots_1": "QiQOIRSM86ID1Cx9SOqN"
+  },
+  "parameters": {
+   "duration_seconds": 10,
+   "prompt_influence": 0.5
+  }
+ },
+ "Something very old and very large wakes under the earth: one deep slow wooden groan far above in a gigantic cave, then a warm low resonance that grows and spreads through the whole space like breath, awe, no threat, no music, no voice": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "root_wakes",
+   "swarm",
+   "bell_takes"
+  ],
+  "recordings": {
+   "wakes_0": "CPLDh4HQTnNpcZ5OHAJ8",
+   "wakes_1": "ZPHHtiPFQSzZKcOakKSL"
+  },
+  "parameters": {
+   "duration_seconds": 12,
+   "prompt_influence": 0.5
+  }
+ },
+ "Instrumental music for a girl who drifts down alone into an enormous dark cave with one small light, and then a whole hidden sky of glow worms wakes around her. 60 bpm, free. First 24 seconds almost nothing: one breathy low bamboo flute note, long silence, a single plucked string with long natural echo. Then very slowly warm low bowed strings rise under it, a simple falling three note melody, a second flute answers, at 50 seconds it opens wide and bright and deeply moving, full of wonder, then it grows calm and floats away. Acoustic, human, intimate, huge space. No synthesizers, no choir, no piano, no guitar, no bells, no drums, not Hollywood": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "hidden",
+   "hidden_wakes"
+  ],
+  "recordings": {
+   "hidden_0": "70my7jksnCuWL9CpHJQs",
+   "hidden_1": "qb82bOvnttkGO2qjPwBC"
+  },
+  "parameters": {
+   "duration_seconds": 110,
+   "lyrics_type": "instrumental",
+   "instrumental": true
+  }
  }
 }

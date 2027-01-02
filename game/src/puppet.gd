@@ -146,6 +146,7 @@ var _stroke := 0.0
 var _knees := Vector2.ZERO
 var _bun := Vector2.ZERO
 var _basket := Vector2.ZERO                  # it swings a little after her, and is heavy when it is full
+var furled := false                          # she dives: the sail is drawn in (traveller.gd)
 var fill := 0.0                              # 0 empty, 1 as many flowers as it holds
 var rider: Node2D                            # who sits in it (chick.gd). Its place is the rim; +x is where she looks
 var _bob := 0.0                               # running: 1 she sinks, -1 she rises
@@ -467,7 +468,7 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	elif action == &"glide":                                                # under the scarf: her feet come after her, and swing through when she turns or stops
 		turn = facing * 0.075 * clampf(forward / 470.0, -1.0, 1.2) + _hangs.x
 	_hangs = _spring(_hangs, clampf(-_accel * 0.00022 + 0.10 * _blown.x, -0.26, 0.26) + 0.030 * sin(_time * 1.55) if action == &"glide" else 0.0, 15.0, 2.0, delta)
-	_sail = _spring(_sail, 1.0 if action == &"glide" else 0.0, 150.0, 8.5, delta)
+	_sail = _spring(_sail, (0.34 if furled else 1.0) if action == &"glide" else 0.0, 150.0, 8.5, delta)
 	_flying = maxf(0.0, _flying - delta)
 	if action == &"swing": _roll = _hung.lie                               # exactly: her hands are where it says
 	elif _flying > 0.0:                                                     # let go: she turns on a little, and rights herself
