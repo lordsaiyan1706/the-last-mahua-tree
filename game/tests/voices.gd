@@ -91,7 +91,7 @@ func _go() -> void:
 			s.company = 1.0
 			l._music(0.1, lerpf(m[0], m[1], 0.5), m[4])
 			check(s.score_part == 0.0 and s.scoring() == m[2], level + ": it steps back for a being of light, and is not lost")
-		check(s._want.get(&"scarf_air", 0.0) == 0.0, level + ": her scarf is quiet while she stands")
+		check(s._want.get(&"glide_air", 0.0) == 0.0, level + ": her scarf is quiet while she stands")
 		c.queue_free()
 		await process_frame
 		await process_frame

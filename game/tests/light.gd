@@ -29,7 +29,7 @@ func open(level: String, x: float) -> Node:
 
 func _go() -> void:
 	var known: Dictionary = (load("res://src/light.gd") as GDScript).get_script_constant_map().PLACES
-	for l: String in ["chapter1", "stairs", "chapter2", "ridge", "chapter3", "lamps", "garden", "chapter4", "chapter5", "well", "chapter6"]:
+	for l: String in ["chapter1", "stairs", "chapter2", "ridge", "chapter3", "lamps", "nest", "garden", "chapter4", "chapter5", "well", "chapter6"]:
 		var g := await open(l, 420.0)
 		check(known.has(StringName(g.key)) and g.light._lens != null, "%s has its own shadows" % l)
 		check(g.light._used >= 0 and g.light._spots.size() < 40, "%s: %d lights in sight" % [l, g.light._used])

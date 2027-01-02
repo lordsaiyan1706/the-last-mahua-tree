@@ -48,7 +48,7 @@ def one(job):
     """A part: [(layer, picture, place, px of the drawing for one of the picture)]."""
     n, y, f = job; w, h, k = M.W, M.H, 3
     fn = {"head": lambda a, p: T.head(a, p) if y == 0 else V.head_turned(a, y, f or "neutral"), "torso": lambda a, p: M.torso(a, y), "skirt": lambda a, p: M.skirt(a, y), "wrap": lambda a, p: M.wrap(a, y), "neck": lambda a, p: T.neck(a), "foot": lambda a, p: M.foot(a, y), "staff": lambda a, p: T.staff(a),
-          "fist": lambda a, p: M.hand(a, "fist"), "palm": lambda a, p: M.hand(a, "open"), "arm": lambda a, p: M.arm(a), "leg": lambda a, p: M.leg(a), "bun": lambda a, p: T.bun(a) if y == 0 else V.bun_turned(a, y), "scarf": lambda a, p: M.scarf(a), "sail": lambda a, p: M.sail(a)}[n]
+          "fist": lambda a, p: M.hand(a, "fist"), "palm": lambda a, p: M.hand(a, "open"), "arm": lambda a, p: M.arm(a), "leg": lambda a, p: M.leg(a), "basket": lambda a, p: T.basket(a) if y == 0 else V.basket_turned(a, y), "heap_1": lambda a, p: M.heap(a, False), "heap_2": lambda a, p: M.heap(a, True), "bun": lambda a, p: T.bun(a) if y == 0 else V.bun_turned(a, y), "scarf": lambda a, p: M.scarf(a), "sail": lambda a, p: M.sail(a)}[n]
     if n in ("fist", "palm", "arm", "leg"): w, h = 240, 720
     if n == "scarf": w, h, k = 900, 200, 2
     if n == "sail": w, h, k = *M.SAIL, 2
@@ -58,7 +58,7 @@ def one(job):
 
 
 def main():
-    F = list(T.EXPRESSIONS); jobs = [("staff", 0, None), ("arm", 0, None), ("leg", 0, None), ("fist", 0, None), ("palm", 0, None), ("neck", 0, None), ("scarf", 0, None), ("sail", 0, None)]
+    F = list(T.EXPRESSIONS); jobs = [("basket", 0, None), ("basket", 90, None), ("heap_1", 0, None), ("heap_2", 0, None), ("staff", 0, None), ("arm", 0, None), ("leg", 0, None), ("fist", 0, None), ("palm", 0, None), ("neck", 0, None), ("scarf", 0, None), ("sail", 0, None)]
     jobs += [("head", y, f) for y in (0, *V.HEADS) for f in (F if y >= 0 else ["neutral"])] + [(n, y, None) for y in (0, *V.BODIES) for n in ("torso", "skirt", "wrap")] + [("bun", y, None) for y in (0, *V.HEADS)] + [("foot", y, None) for y in (0, 45, 90, -45, -90)]
     with multiprocessing.get_context("fork").Pool(4) as pool: done = pool.map(one, jobs, 1)
     pics, parts = [], []

@@ -5,6 +5,7 @@ angles.py); new are the dress, her bare legs, the patterned scarf and what it be
     python3 art/studio/maiden.py look out.png
 """
 import sys
+import kit
 import wanderer as W_
 import angles as V
 from wanderer import *
@@ -111,6 +112,18 @@ def hand(a, kind):
 
 
 # ------------------------------------------------------------------ scarf: laid out straight to the right from x = 40, middle at y = 100
+
+def heap(a, full):
+    """Mahua flowers in her basket, as they lie over its rim: a handful, or as many as it holds. Painted over the basket, cut off along the rim."""
+    if a.mode == "ink": return
+    r = np.random.default_rng(3); rows = ((9, 6, 1.0), (7, 26, .98), (5, 44, .94)) if full else ((6, 6, .98),)
+    a.c.save(); a.c.clipPath(to_path(np.array([(440, 720), (474, 704), (500, 672), (540, 650), (580, 637), (616, 633), (640, 560), (560, 480), (430, 560)], float)), skia.ClipOp.kIntersect, True)
+    for n, up, s in rows[::-1]:
+        for i in range(n):
+            u = (i + .5) / n; w = .5 + (u - .5) * (1 - up / 130); x, y = 480 + 128 * w, 700 - 66 * w - 20 * math.sin(w * math.pi)
+            kit.blossom(a, x + r.normal(0, 3) - up * .42, y - up * .86 + 6, 50 * s, -115 + (w - .5) * 110 + r.normal(0, 14), glow=.0)
+    a.c.restore()
+
 
 def motifs(l, x0, x1, y0, y1, cols, rows, seed=0, k=1.0):
     """White on red, drawn by hand: stems with leaves, and dots round them, every one a little different. No sign of anything: only marks that belong to her cloth."""

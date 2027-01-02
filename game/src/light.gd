@@ -18,6 +18,7 @@ const PLACES := {
 	&"ridge": [Color(0.52, 0.32, 0.36), 0.62, 0.60],                         # warm stone against the sky: the lightest of all
 	&"chapter3": [Color(0.24, 0.40, 0.30), 0.84, 0.80],                      # under bamboo
 	&"lamps": [Color(0.34, 0.27, 0.50), 0.80, 0.66],                         # violet: a flame has to have something to shine against
+	&"nest": [Color(0.30, 0.30, 0.46), 0.82, 0.74],                          # night blue, and warm bark in it
 	&"garden": [Color(0.24, 0.32, 0.56), 0.74, 0.62],
 	&"chapter4": [Color(0.24, 0.32, 0.56), 0.74, 0.62],
 	&"chapter5": [Color(0.24, 0.40, 0.44), 0.84, 0.80],                      # cold stone

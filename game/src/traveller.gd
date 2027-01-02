@@ -108,6 +108,7 @@ func _ready() -> void:
 	platform_floor_layers = 0                                                  # she is carried by hand, see _move
 
 
+var borne := Callable()
 var _was := Vector2.ZERO                # where she was one step of the physics ago
 
 
@@ -149,6 +150,7 @@ func _physics_process(delta: float) -> void:
 	if before > 0.68 and interacting <= 0.68: reached.emit()
 	_flung = maxf(0.0, _flung - delta)
 	if not held and not mounted and collision_mask != 0: _not_in_rock(delta)
+	if borne.is_valid(): velocity = Vector2.ZERO; borne.call(delta); return          # something carries her: it says where she is and how she sits (nest.gd)
 	if rope != null: return _swing(delta, wish)
 	if bend != null: return _bow(delta, wish)
 	_feel_water(delta)
@@ -264,9 +266,6 @@ func _feel_water(delta: float) -> void:
 	if breath <= 0.0 and not held: out_of_air.emit()
 
 
-const SPRINT := 1.14                     # so much faster than her run
-const SPRINT_AFTER := 1.1               # seconds at a full run
-var _stride := 0.0
 var _plunge := 0.0                      # 1 just fallen in from high up, 0 swimming
 var _bears := 0.0                       # seconds that the water still throws her up
 var _pressed := 0.0
@@ -339,11 +338,7 @@ func _move(delta: float, wish: float, up: float) -> void:
 	gliding = scarf_awake and not grounded and not held and _hop <= 0.0 and Input.is_action_pressed(&"jump") and (velocity.y > 20.0 or not drafts.is_empty() or (gliding and velocity.y > -500.0 and not _sprung))
 	if gliding and not before: opened.emit()
 
-	# who runs on finds a longer stride (0.89). Only on the ground: a leap goes as far as it always did
-	if grounded and absf(wish) > 0.95 and velocity.x * wish > run_speed * 0.90 * lightness and not Input.is_action_pressed(&"walk") and water == null: _stride = minf(SPRINT_AFTER + 0.9, _stride + delta)
-	elif grounded or wish * velocity.x <= 0.0: _stride = maxf(0.0, _stride - delta * 4.0)
 	var goal := wish * (walk_speed if Input.is_action_pressed(&"walk") else run_speed * lightness)
-	if grounded: goal *= lerpf(1.0, SPRINT, smoothstep(SPRINT_AFTER, SPRINT_AFTER + 0.9, _stride))
 	if grounded and water != null and absf(wish) > 0.0: goal *= lerpf(1.0, 0.74, smoothstep(14.0, 110.0, position.y - water.surface()))          # wading: the water holds her back
 	if _hop > 0.0: goal = wish * 190.0
 	if gliding: goal = wish * glide_speed

@@ -561,7 +561,7 @@ func let_go(at: Vector2, butterflies: int) -> void:
 		t.tween_callback(b.queue_free)
 
 
-const ARRIVE := {"lamps": &"arrive_dusk", "chapter2": &"arrive_river", "stairs": &"arrive_river", "chapter3": &"arrive_bamboo", "ridge": &"arrive_ridge", "chapter4": &"arrive_night", "garden": &"arrive_night", "chapter5": &"arrive_ruin", "well": &"arrive_ruin", "chapter6": &"arrive_heart"}
+const ARRIVE := {"lamps": &"arrive_dusk", "nest": &"arrive_night", "chapter2": &"arrive_river", "stairs": &"arrive_river", "chapter3": &"arrive_bamboo", "ridge": &"arrive_ridge", "chapter4": &"arrive_night", "garden": &"arrive_night", "chapter5": &"arrive_ruin", "well": &"arrive_ruin", "chapter6": &"arrive_heart"}
 
 
 ## The first notes of the Mahua's call, on the instrument of this place, while its name is shown. Not over the music of a scene.

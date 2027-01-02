@@ -54,7 +54,6 @@ func _ready() -> void:
 		if p is Sprite2D and (n.begins_with("fern") or n.begins_with("sapling") or n.begins_with("bush")): _plants.append((p as Sprite2D).position.x)
 	_plants.sort()
 	world.hop = {sound = &"jump", loud = 0.50, of = 4}
-	world.cloth = &"scarf_air"
 	for k: StringName in KINDS: for i: int in KINDS[k].of: Sound._stream(StringName("%s_%d" % [k, i]))          # now, not in the middle of a leap
 	for piece: StringName in [&"score_wood", &"score_deep", &"score_tree", &"score_petal", &"found"]: Sound._stream(piece)
 	_was = world.traveller.position.x
@@ -225,6 +224,6 @@ func _music(delta: float, x: float) -> void:
 
 
 func _exit_tree() -> void:
-	for b: StringName in [&"tree_low", &"scarf_air"]: Sound.bed(b, 0.0)
+	for b: StringName in [&"tree_low", &"glide_air", &"glide_fast"]: Sound.bed(b, 0.0)
 	if not _done: Sound.score_away(2.0)
 	Sound.score_part = 1.0

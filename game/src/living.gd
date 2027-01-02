@@ -29,7 +29,7 @@ const WHO := {
 	&"farwhoop": {of = 2, up = 420.0, loud = 0.42, far = 1.0, often = 1.0, pair = 0.20}, &"farhowl": {of = 2, up = 200.0, loud = 0.40, far = 1.0, often = 0.9, pair = 0.0}}
 
 const WILD := {&"day": [&"farbark", &"farhonk", &"farwhoop"], &"night": [&"farhowl", &"farbark", &"farhonk"]}
-const DARK_PLACES: Array[String] = ["lamps", "chapter4", "garden"]
+const DARK_PLACES: Array[String] = ["lamps", "nest", "chapter4", "garden"]
 
 const NIGHT: Array[StringName] = [&"owlet", &"scops", &"nightjar", &"jungle_nightjar"]
 const DAWN: Array[StringName] = [&"magpie_robin", &"bulbul", &"dove", &"iora", &"oriole", &"koel"]
@@ -39,6 +39,8 @@ const DAWN: Array[StringName] = [&"magpie_robin", &"bulbul", &"dove", &"iora", &
 ## thin: [from, to, how much is left]: the place grows quiet before what matters
 const PLACES := {
 	# the evening of the first day. Night birds begin one after another
+	# one tree from before midnight to sunrise. Whoever lives in it is asleep; high up, and late, the first birds (nest.gd says when it is quiet)
+	"nest": {live = [[-200.0, 5200.0, [&"nightjar", &"scops"], &""]], pause = [[0.0, 10.0, 20.0]], music = [[300.0, 5200.0, &"score_tree", 0.44, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = []},
 	"lamps": {live = [[-200.0, 2600.0, [&"dove", &"cuckoo"], &""], [300.0, 14600.0, [&"nightjar", &"scops"], &""], [3600.0, 14600.0, [&"owlet", &"jungle_nightjar", &"spotted_owlet"], &""], [7300.0, 10400.0, [&"skitterfrog"], &""]],
 		pause = [[0.0, 8.0, 16.0], [5000.0, 9.0, 18.0], [11000.0, 14.0, 26.0]], music = [[500.0, 13200.0, &"score_lamps", 0.50, &""]], brush = &"brush", gust = &"leaf_gust_0", floor = [[&"floor", 4, 0.22, -500.0, 15000.0]]},
 	# a wide river in the morning; where it is grey there is hardly anybody; with the water they come back
@@ -105,7 +107,6 @@ func setup(w: Node2D, level: String) -> void:
 			elif p is Sprite2D and place.brush == &"hillgrass" and n.begins_with("tuft"): _plants.append((p as Sprite2D).position.x)
 	_plants.sort()
 	world.set(&"hop", {sound = &"jump", loud = 0.50, of = 4})
-	world.set(&"cloth", &"scarf_air")
 	for l: Array in place.live: for k: StringName in l[2]: for i: int in WHO[k].of: Sound._stream(StringName("%s_%d" % [k, i]))          # now, not in the middle of a leap
 	for m: Array in place.music: Sound._stream(m[2])
 	_was = world.traveller.position.x
@@ -277,6 +278,6 @@ func _music(delta: float, x: float, s: StringName) -> void:
 
 
 func _exit_tree() -> void:
-	Sound.bed(&"scarf_air", 0.0)
+	for b: StringName in [&"glide_air", &"glide_fast"]: Sound.bed(b, 0.0)
 	Sound.score_away(2.0)
 	Sound.score_part = 1.0

@@ -4,7 +4,7 @@ extends "res://src/wall_set.gd"
 
 const VILLAGE := Vector2(40000, 0)
 const MORNING := {near = Color("ffd68c"), away = Color("7d7a4a"), shade = Color(0.86, 0.80, 0.70), sun = Vector2(0.74, 0.20), zoom = 1.0, lift = 0.0}
-const CARD := {"well": ["The Stepped Well", "What was, is still under what is"], "lamps": ["The Lamp Road", "So that no one had to come home in the dark"], "ridge": ["The Ridge of Winds", "There is nothing up here to hold on to"], "chapter2": ["The River's Memory", "Chapter Two"], "chapter3": ["The Bamboo Realm", "Chapter Three"], "chapter4": ["The Spirit Woods", "Chapter Four"], "chapter5": ["The Lost Patterns", "Chapter Five"], "chapter6": ["The Heart of the Mahua", "Chapter Six"]}
+const CARD := {"well": ["The Stepped Well", "What was, is still under what is"], "lamps": ["The Lamp Road", "So that no one had to come home in the dark"], "nest": ["The Hornbill Tree", "Somebody fell out of the sky"], "ridge": ["The Ridge of Winds", "There is nothing up here to hold on to"], "chapter2": ["The River's Memory", "Chapter Two"], "chapter3": ["The Bamboo Realm", "Chapter Three"], "chapter4": ["The Spirit Woods", "Chapter Four"], "chapter5": ["The Lost Patterns", "Chapter Five"], "chapter6": ["The Heart of the Mahua", "Chapter Six"]}
 const MURAL := "res://assets/environment/village/"
 
 var ending := false                      # after the last chapter

@@ -69,7 +69,7 @@ func _go() -> void:
 	var fore := -999.0
 	for i in 220: await process_frame; fore = maxf(fore, she.puppet._scarf[10].x - she.position.x)
 	check(fore > 30.0, "a wind from behind carries the scarf before her (%.0f px)" % fore)
-	for n: String in ["scarf_up", "scarf_air", "scarf_down"]: check(ResourceLoader.exists("res://assets/sound/%s.ogg" % n), n + " is there")
+	for n: String in ["glide_open_0", "glide_air", "glide_fast", "glide_turn_0", "glide_close_0"]: check(ResourceLoader.exists("res://assets/sound/%s.ogg" % n), n + " is there")
 	# where nothing of this may be
 	g = await open("chapter4")
 	var calm := 0

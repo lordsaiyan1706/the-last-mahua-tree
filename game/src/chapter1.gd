@@ -41,6 +41,7 @@ var _card_up := false
 var _seeds := {}
 var _dread: Dictionary = {}              # the voice of the Fade: it comes from where the Fade is
 var _dread_leaves: Dictionary = {}
+var _calls := 0.0                        # until the storm calls again
 var _drafts: Array[Dictionary] = []
 var _flew := false                       # the scarf has carried her over the gully
 var _rested := false                     # she has reached the bough half way
@@ -213,12 +214,16 @@ func _chase() -> void:
 	if fade.running:
 		look_ahead = 330.0
 		_through_the_trees()
+		_calls -= get_process_delta_time()
+		if _calls < 0.0: _calls = randf_range(7.0, 11.0); Sound.play_at(&"storm_call", Vector2(fade.x - 500.0, traveller.position.y), 0.75, randf_range(0.92, 1.04), 3, 3600.0)          # it is heard where it is: behind her
 		shake(clampf(1.0 - (traveller.position.x - fade.x) / 900.0, 0.0, 1.0) * 5.0 + 1.0, 0.4)
 	else:
 		look_ahead = 170.0
 		if light_index <= CHASE_LIGHT and not busy and bridge_grown and traveller.position.x > CHASE_FROM and traveller.position.x < 22168.0:
 			light_index = CHASE_LIGHT                                 # however she came here: the storm always comes (0.86)
 			fade.start()
+			Sound.play(&"storm_wakes", 0.8)
+			_calls = 6.5
 			shake(14.0, 1.4)
 			place.gust(1.0)
 			place.glance(Vector2.INF, 0.86, 3.4)

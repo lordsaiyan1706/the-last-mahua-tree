@@ -116,6 +116,7 @@ const PLACES := {
 	&"chapter2": {land = 1.0, body = 1.0, water = 1.25},                              # a river, from a trickle to a flood
 	&"ridge": {land = 1.1, body = 0.70, wind = 1.5},                                  # she weighs little up here, and the wind much
 	&"chapter3": {land = 1.0, body = 1.05, events = 1.05},                            # storm, bamboo, and the deer under her
+	&"nest": {land = 0.8, body = 0.85, events = 1.1},
 	&"lamps": {land = 0.70, body = 0.75, events = 1.1},                               # night: small flames are the greatest thing there is
 	&"garden": {land = 0.60, body = 0.70},
 	&"chapter4": {land = 0.60, body = 0.65},

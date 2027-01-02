@@ -12,14 +12,14 @@ extends Node
 signal began(sound: StringName, volume: float, pitch: float)      # a short sound has begun, as loud as it is heard: the hands follow it (haptics.gd)
 
 const FOLDER := "res://assets/sound/"
-const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"cloth", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village", &"air_hidden", &"deer_near", &"wood_air", &"wood_insects", &"tree_low", &"scarf_air", &"night_insects", &"glide"]
+const BEDS: Array[StringName] = [&"mist", &"forest", &"lonely", &"deep", &"chase", &"fade", &"breath", &"glide_air", &"glide_fast", &"rolling", &"river", &"rapids", &"falls", &"under", &"battle", &"storm", &"gallop", &"morning", &"insects", &"leaves", &"dark", &"theme", &"spirit", &"dance", &"ride", &"ridge_wind", &"canes_sing", &"air_dawn", &"air_pale", &"air_cave", &"air_chasm", &"air_fade", &"air_bank", &"air_rapids", &"air_falls", &"air_bamboo", &"air_rain", &"air_night", &"air_high", &"air_ruin", &"air_village", &"air_hidden", &"deer_near", &"wood_air", &"wood_insects", &"tree_low", &"night_insects", &"glide"]
 const SONGS: Array[StringName] = [&"theme", &"dance", &"ride"]      # the lead's songs (art/studio/songs.py): the title and the last morning, the village remembered, the two great rides. "spirit" comes by itself
 const MUSIC: Array[StringName] = [&"prologue", &"story_2", &"story_3", &"story_4", &"story_5", &"story_6", &"story_7", &"story_l", &"story_l_end", &"story_r", &"story_r_end", &"returns", &"wall", &"story_w", &"whole", &"home"]      # made of the same songs, for the scenes that play by themselves. Walking through the forest she hears the forest
 const LINGER := 13.0                     # seconds
 const GROUPS: Array[StringName] = [&"Music", &"Forest", &"Effects", &"Voice"]        # what the player can turn up and down, each by itself
 const OF_MUSIC: Array[StringName] = [&"glide", &"theme", &"deer_near", &"spirit", &"dance", &"ride", &"chase", &"battle"]
-const OF_EFFECTS: Array[StringName] = [&"cloth", &"scarf_air", &"rolling", &"breath", &"gallop", &"fade"]      # beds that belong to something that happens. All others are the forest
-const QUICK: Array[StringName] = [&"cloth", &"scarf_air", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"]
+const OF_EFFECTS: Array[StringName] = [&"glide_air", &"glide_fast", &"rolling", &"breath", &"gallop", &"fade"]      # beds that belong to something that happens. All others are the forest
+const QUICK: Array[StringName] = [&"glide_air", &"glide_fast", &"rolling", &"breath", &"chase", &"fade", &"battle", &"gallop"]
 const TIMES: Array[StringName] = [&"glide", &"air_ruin", &"air_village", &"deer_near"]       # now and then: a memory lasts only a few breaths
 const AT_ONCE := {&"step": 3, &"ting": 4, &"far": 1, &"wings": 3, &"rustle": 3, &"drip": 3, &"wade": 3, &"moss": 3, &"leaf": 3, &"grass": 3, &"wood": 3, &"joint": 1, &"deer": 4}        # how many of a kind may sound together; one more would only be noise
 const LEVELS := [0.6, 0.25, 0.0]

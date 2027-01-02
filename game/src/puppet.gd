@@ -145,6 +145,9 @@ var _stroke := 0.0
 # springs: value, speed
 var _knees := Vector2.ZERO
 var _bun := Vector2.ZERO
+var _basket := Vector2.ZERO                  # it swings a little after her, and is heavy when it is full
+var fill := 0.0                              # 0 empty, 1 as many flowers as it holds
+var rider: Node2D                            # who sits in it (chick.gd). Its place is the rim; +x is where she looks
 var _bob := 0.0                               # running: 1 she sinks, -1 she rises
 var _sunk := 0.0
 var _lean := Vector2.ZERO
@@ -446,12 +449,13 @@ func advance(delta: float, velocity: Vector2, grounded: bool, facing: float, wis
 	_blown = _spring(_blown, clampf(wind, -1.2, 1.2), 26.0, 4.6, delta)
 	var push := _blown.x * facing                                         # above 0: the wind is at her back
 	var gust := 0.03 * sin(_time * 1.3) - 0.17 * push + 0.05 * absf(_blown.x) * sin(_time * 7.3)
-	_fold = _spring(_fold, -0.10 * _bob + clampf(-forward * 0.00034 - _accel * facing * 0.000045, -0.30, 0.20) + 0.16 * push + 0.035 * absf(_blown.x) * sin(_time * 5.1), 92.0, 7.2, delta)          # the cloth stays behind, and swings on
-	# what her body does up and down at every step goes on in all that hangs on her
-	var sank := (_pose[DROP] - _sunk) / delta
+	_fold = _spring(_fold, clampf(-forward * 0.00034 - _accel * facing * 0.000045, -0.30, 0.20) + 0.16 * push + 0.035 * absf(_blown.x) * sin(_time * 5.1), 92.0, 7.2, delta)          # the cloth stays behind, and swings on
+	_bun = _spring(_bun, clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 165.0, 6.6, delta)
+
+	var sank := (_pose[DROP] - _sunk) / delta                             # every step is felt in what she carries
 	_sunk = _pose[DROP]
-	_bob = lerpf(_bob, clampf(sank / 1400.0, -1.0, 1.0) * float(_weights[&"move"]) * _run_amount(speed), 1.0 - exp(-30.0 * delta))
-	_bun = _spring(_bun, 0.16 * _bob + clampf(forward * 0.0005 - velocity.y * 0.0002 + _accel * facing * 0.00006, -0.3, 0.34) + gust, 165.0, 6.6, delta)
+	_bob = lerpf(_bob, clampf(sank / 1400.0, -1.0, 1.0) * float(_weights[&"move"]), 1.0 - exp(-30.0 * delta))
+	_basket = _spring(_basket, clampf(_accel * facing * 0.00006 + velocity.y * 0.00012, -0.13, 0.15) + 0.05 * _bob - 0.030 * push, lerpf(130.0, 82.0, fill), lerpf(7.5, 5.0, fill), delta)          # full, it is slower and swings on
 
 	# in water her whole body turns the way she swims, about its middle
 	var turn := 0.0
@@ -510,6 +514,7 @@ func land(impact: float) -> void:
 	_whip = clampf(impact / 1000.0, 0.0, 1.0)
 	phase = 0.52                                                   # come down on the leading (far) foot, then run on
 	_bun.y -= impact * 0.006
+	_basket.y += impact * 0.0035
 
 
 ## Called as she decides to jump: a quick sink into the knees.
@@ -729,7 +734,7 @@ func _show_sides() -> void:
 	var h := _painted(_yaw[0].x)
 	var c := _painted(_yaw[1].x + _pose[TURN_C] * _side_c)
 	var p := _painted(_yaw[2].x + _pose[TURN_P] * _side_p)
-	var want := {&"head": _nearest(h, HEADS, _seen[&"head"]), &"bun": _nearest(h, HEADS, _seen[&"bun"]), &"torso": _nearest(c, BODIES, _seen[&"torso"]), &"wrap": _nearest(c, BODIES, _seen[&"wrap"]),
+	var want := {&"head": _nearest(h, HEADS, _seen[&"head"]), &"bun": _nearest(h, HEADS, _seen[&"bun"]), &"basket": 90 if absf(c) > 11.0 else 0, &"torso": _nearest(c, BODIES, _seen[&"torso"]), &"wrap": _nearest(c, BODIES, _seen[&"wrap"]),
 		&"skirt": _nearest(p, BODIES, _seen[&"skirt"]), &"foot_near": _nearest(_painted(_foot_yaw[0]), FEET, _seen[&"foot_near"]), &"foot_far": _nearest(_painted(_foot_yaw[1]), FEET, _seen[&"foot_far"])}
 	_bent[&"head"] = deg_to_rad(h - want[&"head"])
 	_bent[&"torso"] = deg_to_rad(c - want[&"torso"])
@@ -772,16 +777,16 @@ func _picture(s: Dictionary, view: int) -> Array:
 	return _views["%s/%s/%d/%s" % [s.name, s.layer, view, face]]
 
 
-const PARTS := {arm_r = [&"hand_near", &"arm_near"], arm_l = [&"hand_far", &"arm_far"], leg_r = [&"foot_near", &"leg_near"], leg_l = [&"foot_far", &"leg_far"], body = [&"torso"], skirt = [&"skirt"], neck = [&"neck"], wrap = [&"wrap"], bun = [&"bun"], head = [&"head"]}
+const PARTS := {arm_r = [&"hand_near", &"arm_near"], arm_l = [&"hand_far", &"arm_far"], leg_r = [&"foot_near", &"leg_near"], leg_l = [&"foot_far", &"leg_far"], body = [&"torso"], skirt = [&"skirt"], neck = [&"neck"], wrap = [&"wrap"], bun = [&"bun"], head = [&"head"], basket = [&"basket"], heap = [&"heap_1", &"heap_2"]}
 const ORDERS := {
-	right = ["sail_far", "arm_l", "leg_l", "stow", "scarf", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "staff", "arm_r"],
-	right_us = ["sail_far", "stow", "scarf", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "staff", "arm_r"],
-	us = ["sail_far", "stow", "scarf", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l", "staff", "arm_r"],
-	left_us = ["sail_far", "staff", "arm_r", "stow", "scarf", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l"],
-	left = ["sail_far", "staff", "arm_r", "leg_r", "stow", "scarf", "leg_l", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l"],
-	right_away = ["sail_far", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "scarf", "sail", "staff", "arm_r"],
-	away = ["sail_far", "staff", "arm_r", "arm_l", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "scarf", "sail"],
-	left_away = ["sail_far", "staff", "arm_r", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "scarf", "sail", "arm_l"]}
+	right = ["sail_far", "arm_l", "leg_l", "stow", "basket", "heap", "rider", "scarf", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "staff", "arm_r"],
+	right_us = ["sail_far", "stow", "basket", "heap", "rider", "scarf", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "staff", "arm_r"],
+	us = ["sail_far", "stow", "basket", "heap", "rider", "scarf", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l", "staff", "arm_r"],
+	left_us = ["sail_far", "staff", "arm_r", "stow", "basket", "heap", "rider", "scarf", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l"],
+	left = ["sail_far", "staff", "arm_r", "leg_r", "stow", "basket", "heap", "rider", "scarf", "leg_l", "body", "skirt", "belt", "neck", "wrap", "bun", "head", "sail", "arm_l"],
+	right_away = ["sail_far", "arm_l", "leg_l", "leg_r", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "basket", "heap", "rider", "scarf", "sail", "staff", "arm_r"],
+	away = ["sail_far", "staff", "arm_r", "arm_l", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "basket", "heap", "rider", "scarf", "sail"],
+	left_away = ["sail_far", "staff", "arm_r", "leg_r", "leg_l", "body", "skirt", "belt", "neck", "wrap", "head", "bun", "stow", "basket", "heap", "rider", "scarf", "sail", "arm_l"]}
 
 
 ## What lies over what, from this side.
@@ -807,6 +812,7 @@ func _arrange() -> void:
 	for g: String in ORDERS[o]:
 		match g:
 			"scarf": row.append(_ribbons[g][1])
+			"rider": if is_instance_valid(rider): row.append(rider)
 			"belt": row.append_array(_belt_skins)
 			"sail_far":
 				row.append(_sail_skins[0])
@@ -843,16 +849,12 @@ func _run_amount(speed: float) -> float:
 
 
 func _duty(speed: float) -> float:
-	return lerpf(lerpf(0.62, 0.305, _run_amount(speed)), 0.27, _sprint(speed))
-
-
-## 0 at her run, 1 at her fastest.
-func _sprint(speed: float) -> float: return smoothstep(run_speed * 1.01, run_speed * 1.13, speed)
+	return lerpf(0.62, 0.34, _run_amount(speed))
 
 
 ## Ground covered by one planted foot (drawing px). Short steps when slow, long when fast.
 func _stance(speed: float) -> float:
-	return lerpf(lerpf(120.0, 300.0, smoothstep(0.0, walk_speed, speed)), 425.0, _run_amount(speed)) + 45.0 * _sprint(speed)
+	return lerpf(lerpf(120.0, 300.0, smoothstep(0.0, walk_speed, speed)), 400.0, _run_amount(speed))
 
 
 func _cycle_length(speed: float) -> float:
@@ -870,7 +872,7 @@ func _foot(p: float, duty: float, stance: float, lift: float, strike: float, pus
 	var v2 := v * v
 	var v3 := v2 * v
 	var x := (2.0 * v3 - 3.0 * v2 + 1.0) * a.x + (v3 - 2.0 * v2 + v) * m + (3.0 * v2 - 2.0 * v3) * b.x + (v3 - v2) * m
-	var y := lerpf(a.y, b.y, smoothstep(0.0, 1.0, v)) - lift * sin(PI * pow(v, lerpf(0.78, 1.04, clampf((lift - 30.0) / 230.0, 0.0, 1.0))))          # running, the leg stays long behind her before it folds and comes through
+	var y := lerpf(a.y, b.y, smoothstep(0.0, 1.0, v)) - lift * sin(PI * pow(v, 0.78))
 	return Vector3(x, y, lerpf(push + 0.25 * sin(PI * minf(1.0, v * 2.2)), strike, smoothstep(0.15, 0.95, v)))
 
 
@@ -917,14 +919,13 @@ func _idle() -> PackedFloat32Array:
 func _gait(speed: float) -> PackedFloat32Array:
 	var q := _blank()
 	var r := _run_amount(speed)
-	var z := _sprint(speed)
 	var go := smoothstep(0.0, walk_speed, speed)
 	var duty := _duty(speed)
 	var stance := _stance(speed)
-	var lift := lerpf(lerpf(14.0, 30.0, go), 262.0 + 26.0 * z, r)
-	var strike := lerpf(-0.32 * go, -0.20, r)
-	var push := lerpf(0.80 * go, 1.28, r)
-	var centre := lerpf(4.0, -14.0 - 20.0 * z, r)                             # runners land closer under the body, and drive it from behind
+	var lift := lerpf(lerpf(14.0, 30.0, go), 236.0, r)
+	var strike := lerpf(-0.32 * go, -0.16, r)
+	var push := lerpf(0.80 * go, 1.22, r)
+	var centre := lerpf(4.0, -52.0, r)                             # runners land closer under the body, and drive it from behind
 	var near := _foot(phase, duty, stance, lift, strike, push)
 	var far := _foot(fposmod(phase + 0.5, 1.0), duty, stance, lift, strike, push)
 	q[FOOT_NX] = near.x + centre - 8.0 * _side_p
@@ -936,24 +937,20 @@ func _gait(speed: float) -> PackedFloat32Array:
 	# body height: a walk vaults over the standing leg; a run sinks into it, then flies
 	var step := phase * TAU * 2.0
 	var walk_bob := 12.0 * go * cos(step - duty * TAU * 0.10)
-	# down as soon as her foot has her weight (contact, down), up through the push (passing, up), and long in the air (flight)
-	var low := step - duty * TAU * 0.86
-	var run_bob := 54.0 * cos(low) + 11.0 * cos(2.0 * low + 0.9)
-	q[DROP] = lerpf(6.0 + 12.0 * go, 98.0 + 8.0 * z, r) + 14.0 * sin(PI * r) + lerpf(walk_bob, run_bob, r)
+	var run_bob := 44.0 * cos(step - duty * TAU)
+	q[DROP] = lerpf(6.0 + 12.0 * go, 74.0, r) + 14.0 * sin(PI * r) + lerpf(walk_bob, run_bob, r)
 	var swing := cos(phase * TAU)                                  # +1: near leg forward
 	# hips and shoulders turn against each other, and her back takes up what is left
-	q[TURN_P] = swing * lerpf(5.0 * go, 10.5, r)
-	q[TURN_C] = -swing * lerpf(7.0 * go, 13.0, r)          # more, and she would be painted from another side for a moment at every step
-	q[SHIFT] = 11.0 * r * sin(step + 0.5)
-	q[SPINE] = lerpf(0.06 * go, 0.58 + 0.15 * z, r) + sin(low + 0.5) * lerpf(0.016, 0.070, r)          # it folds a little over the foot that lands, and straightens as she pushes off
-	q[NECK] = lerpf(0.0, -0.19 - 0.05 * z, r)
-	q[HEAD] = lerpf(-0.03, -0.29 - 0.09 * z, r) - sin(step - 0.2) * lerpf(0.012, 0.045, r)          # her eyes stay on the way: the head gives back what the back does
-	# both arms work, against her legs: bent at the elbow, closer as they come forward, opener as they go back. The one with the staff a little less: it has something to carry
-	var beat := cos(phase * TAU - 0.16)                             # the arms come a moment after the hips
-	q[ARM_N] = lerpf(0.13 * swing * go, 0.06 + (0.60 + 0.12 * z) * beat, r)
-	q[FORE_N] = lerpf(0.05 * swing * go, -0.64 + 0.22 * beat, r)
-	q[ARM_F] = lerpf(0.06 - 0.50 * swing * go, 0.06 - (1.08 + 0.16 * z) * beat, r)
-	q[FORE_F] = lerpf(-0.20 - 0.20 * swing * go, -1.42 - 0.36 * beat, r)
+	q[TURN_P] = swing * lerpf(5.0 * go, 10.0, r)
+	q[TURN_C] = -swing * lerpf(7.0 * go, 13.0, r)
+	q[SHIFT] = 10.0 * r * sin(step + 0.5)
+	q[SPINE] = lerpf(0.06 * go, 0.43, r) + sin(step + 0.4) * lerpf(0.016, 0.055, r)
+	q[NECK] = lerpf(0.0, -0.13, r)
+	q[HEAD] = lerpf(-0.03, -0.21, r) - sin(step - 0.2) * lerpf(0.012, 0.045, r)          # her eyes stay on the way: the head gives back what the back does
+	q[ARM_N] = lerpf(0.13 * swing * go, -0.20 + 0.30 * swing, r)
+	q[FORE_N] = lerpf(0.05 * swing * go, 0.02 + 0.10 * sin(step), r)
+	q[ARM_F] = lerpf(0.06 - 0.50 * swing * go, 0.10 - 1.02 * swing, r)
+	q[FORE_F] = lerpf(-0.20 - 0.20 * swing * go, -1.32 - 0.34 * swing, r)
 	q[WRIST_F] = lerpf(0.10 * swing, -0.22, r)
 	# the staff walks too: planted for half the cycle, in step with the far leg
 	var sp := fposmod(phase + 0.5, 1.0)
@@ -964,8 +961,7 @@ func _gait(speed: float) -> PackedFloat32Array:
 		q[STAFF_X] = 220.0 + reach * lerpf(-0.88, 0.12, smoothstep(0.0, 1.0, v))
 		q[STAFF_Y] = -52.0 * go * sin(PI * v)
 	q[CARRY] = smoothstep(0.05, 0.6, r)
-	q[PALMS] = -r                                                 # running, her free hand is a fist
-	q[STAFF_A] = 1.46 + 0.07 * sin(step + 0.6) - 0.05 * swing
+	q[STAFF_A] = 1.42 + 0.10 * sin(step + 0.6)
 	return q
 
 
@@ -1455,6 +1451,15 @@ func _apply(delta: float) -> void:
 	var tied: Vector2 = _joints[&"bun"] if _seen[&"bun"] == 0 else Vector2(AXIS - 150.0 * absf(ch), 392.0)
 	var on := 0.0 if _seen[&"bun"] == 0 else -196.0 * (absf(ch) - cos(deg_to_rad(float(_seen[&"bun"]))))
 	at[&"bun"] = (at[&"head"] as Transform2D) * Transform2D(0.0, Vector2(on, 0.0)) * _about(tied, _bun.x * (0.35 + 0.65 * absf(ch)))
+	# her basket on her back, hung from its strap
+	var load_ := trunk * flip_c * _about(Vector2(AXIS - 64.0 * absf(cc), 630.0), _basket.x * absf(cc))
+	var turned_: bool = _seen[&"basket"] != 0
+	at[&"basket"] = load_ * Transform2D(0.0, Vector2(-117.0 * absf(cc), -9.0 * (1.0 - absf(cc)))) if turned_ else load_
+	var lies := load_ * Transform2D(0.0, Vector2(127.0 * (1.0 - absf(cc)), 12.0 * (1.0 - absf(cc)))) * _about(Vector2(540.0, 656.0), 0.42 * (1.0 - absf(cc)))
+	at[&"heap_1"] = lies
+	at[&"heap_2"] = lies
+	for s: Dictionary in _named[&"heap_1"] + _named[&"heap_2"]: s.node.visible = fill > 0.04 and (fill > 0.55) == (s.name == &"heap_2")
+	if is_instance_valid(rider): rider.transform = Transform2D(0.0, -FOOT) * lies * Transform2D(0.0, Vector2(536.0, 640.0))
 	# stowed: slung across her back, its head up over the far shoulder
 	var slung := lerpf(-0.30, -0.42 - 0.62 * float(_weights[&"glide"]), absf(cc))
 	var stow: Transform2D = trunk * flip_c * Transform2D(slung, Vector2(AXIS - 112.0 * absf(cc), 720.0) - GRIP.rotated(slung))
@@ -1660,8 +1665,6 @@ func _cloth(delta: float, nape: Vector2, away: Vector2, hip: Vector2) -> void:
 	_whip = move_toward(_whip, 0.0, delta * 7.0)
 	var jolt := Vector2(0.0, 5200.0 * _whip)                          # her landing runs down it like a wave
 	_scarf_chain.weight = lerpf(1180.0, 620.0, smoothstep(90.0, 380.0, rush)) + 3400.0 * (1.0 - calm_)          # cloth falls as soon as nothing carries it
-	var hangs_high := clampf((nape.y + 50.0 - _scarf_chain.pts[-1].y) / 70.0, 0.0, 1.0) * (1.0 - smoothstep(60.0, 260.0, rush)) * (1.0 - absf(_blown.x)) * (1.0 - float(_weights[&"air"]))
-	_scarf_chain.weight += 2600.0 * hangs_high                          # she stops: it catches up with her, and comes down
 	# in water nothing of her has weight: her scarf floats over her back and follows her
 	var wet: float = _weights[&"swim"]
 	if wet > 0.0:
@@ -1669,7 +1672,7 @@ func _cloth(delta: float, nape: Vector2, away: Vector2, hip: Vector2) -> void:
 		_scarf_chain.weight = lerpf(_scarf_chain.weight, -420.0, wet)
 		away = away.lerp(Vector2(-_side_c * 0.80, -0.60), flat).normalized()
 	_scarf_chain.step(delta, nape, away, func(u: float) -> Vector2:
-		return Vector2(-behind * (74.0 + 0.20 * rush + 46.0 * sin(_time * 1.3 - u * 3.0)) * gust, -52.0 * u * gust - 0.10 * rush * u + (46.0 + rush * 0.46 + 70.0 * breeze) * sin(_flutter - u * 5.2) + 0.30 * rush * sin(_flutter * 1.9 - u * 8.0) * u) * (0.1 + 1.5 * u * u) * calm_ + Vector2(lerpf(150.0, 560.0, carried) * _blown.x * (0.35 + u) * (0.82 + 0.18 * sin(_time * 3.1 - u * 2.0)), 420.0 * carried * (1.0 - 0.45 * u)) + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u), jolt)
+		return Vector2(-behind * (74.0 + 0.20 * rush + 46.0 * sin(_time * 1.3 - u * 3.0)) * gust, -52.0 * u * gust - 0.10 * rush * u + (46.0 + rush * 0.72 + 70.0 * breeze) * sin(_flutter - u * 5.2) + 0.30 * rush * sin(_flutter * 1.9 - u * 8.0) * u) * (0.1 + 1.5 * u * u) * calm_ + Vector2(lerpf(150.0, 560.0, carried) * _blown.x * (0.35 + u) * (0.82 + 0.18 * sin(_time * 3.1 - u * 2.0)), 420.0 * carried * (1.0 - 0.45 * u)) + Vector2(thrown * u * 1.4, -absf(thrown) * 0.25 * u), jolt)
 	for i in 2:
 		_belt[i].step(delta, hip + Vector2(3.0 * i * _facing, 1.0), Vector2(-0.35 * _facing, 0.94), func(u: float) -> Vector2:
 			return Vector2(300.0 * _blown.x * (0.4 + u) - 20.0 * behind, (rush * 0.16 + 30.0 * absf(_blown.x)) * sin(_flutter * 1.3 - u * 4.0 + i * 1.9) * u), jolt * 0.8)

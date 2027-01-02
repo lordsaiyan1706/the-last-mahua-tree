@@ -54,6 +54,7 @@ const Place := preload("res://src/place.gd")
 const RECIPES := {
 	&"chapter1": [Color("e0b866"), Color("1d3b34"), 0.35, 0.66, 0.50],       # gold, and green behind it
 	&"lamps": [Color("7a5cae"), Color("1c1433"), 0.45, 0.80, 0.62],         # violet: waiting for a flame
+	&"nest": [Color("7f8fc4"), Color("141c3c"), 0.35, 0.74, 0.66],          # blue night under the giant; above it the morning comes (nest.gd)
 	&"chapter2": [Color("8fd0b4"), Color("0d3038"), 0.62, 0.58, 0.55],       # river: cool and clear
 	&"stairs": [Color("cfdc8e"), Color("1b3d28"), 0.60, 0.60, 0.52],         # wet moss after rain
 	&"chapter3": [Color("b6e070"), Color("0b3322"), 0.55, 0.44, 0.46],       # light through bamboo
@@ -75,7 +76,8 @@ var light := Light.new()                 # what shines falls on things
 var habits: Habits = Habits.new()        # flowers that open, leaves that fall, dust of mushrooms, places to sit
 var small: Life = Life.new()              # butterflies, moths, dragonflies, a kingfisher, drops of rain: what the level asks for
 var hop := {sound = &"hop", loud = 0.45, of = 0}      # what a jump and the open scarf sound like; a chapter may have its own
-var cloth: StringName = &"cloth"
+var _sail_faced := 1.0
+var _sail_turn := 0.0
 var place: Place = Place.new()            # what this place does to the ear, the eye and the wind; empty lists change nothing
 
 @onready var camera: Camera2D = $Camera
@@ -98,7 +100,7 @@ func open_world() -> void:
 	traveller.puppet.reset_cloth()
 	traveller.puppet.footstep.connect(_step)
 	traveller.jumped.connect(func() -> void: Sound.play(hop.sound, hop.loud, randf_range(0.95, 1.08), hop.of))
-	traveller.opened.connect(func() -> void: Sound.play(&"scarf_up", 0.32, randf_range(0.97, 1.03)))
+	traveller.opened.connect(func() -> void: Sound.play(&"glide_open", 0.42, randf_range(0.95, 1.05), 3))
 	traveller.landed.connect(_touchdown)
 	traveller.splashed.connect(func(speed: float) -> void:
 		var how := clampf(absf(speed) / 900.0, 0.15, 1.2)
@@ -618,9 +620,16 @@ func move_camera(delta: float) -> void:
 	_run_off(delta)
 	_kick_up(delta)
 	# what her body sounds like from moment to moment
-	Sound.bed(cloth, (0.28 if cloth == &"cloth" else 0.10 + 0.20 * clampf(traveller.velocity.length() / 520.0, 0.0, 1.0)) if traveller.gliding else 0.0)
+	# the air under her scarf (0.90): slow it is a breath, fast it is a wind; it leans with her when she turns, and lets her down softly
+	var flies := traveller.gliding
+	var quick := smoothstep(330.0, 720.0, traveller.velocity.length()) if flies else 0.0
+	Sound.bed(&"glide_air", (0.34 - 0.16 * quick) * smoothstep(0.0, 0.30, _under_scarf) if flies else 0.0)
+	Sound.bed(&"glide_fast", 0.40 * quick if flies else 0.0)
+	_sail_turn -= delta
+	if flies and traveller.facing != _sail_faced: if _sail_turn <= 0.0 and _under_scarf > 0.3: _sail_turn = 0.6; Sound.play(&"glide_turn", 0.30, randf_range(0.94, 1.06), 2)
+	_sail_faced = traveller.facing
+	if _under_scarf > 0.35 and not flies: Sound.play(&"glide_close", 0.30, randf_range(0.95, 1.05), 2)
 	# under the open scarf the air itself begins to sound: only an open fifth, which goes with every piece (0.72)
-	if _under_scarf > 0.35 and not traveller.gliding: Sound.play(&"scarf_down", 0.20, randf_range(0.96, 1.05))
 	_under_scarf = _under_scarf + delta if traveller.gliding else 0.0
 	Sound.bed(&"glide", 0.18 if _under_scarf > 0.55 and place.life > 0.35 and get("silent") != true else 0.0)
 	if traveller.climbing:
