@@ -11,6 +11,7 @@ First version, 28 Dec 2026; the Watcher comes back since 0.33. `game/scenes/chap
 | 960 | The stone | she learns to remember |
 | 1750 | The passage | rubble now; an open gateway then |
 | 2300 to 3650 | The bridge | it stands only then |
+| 4060 to 4860 | **The tower** (0.95) | she climbs it through both times, and sees the whole place alive: see below |
 | 5050 to 6010 | The tank | dry and too deep now; full of water then. Swim up, leap out |
 | 6700 | The sapling | tend it then, and a great tree stands there now |
 | 8320 to 11080 | The slabs | now, then, now, then: she changes time in the middle of a leap (time slows a little) |
@@ -22,6 +23,22 @@ First version, 28 Dec 2026; the Watcher comes back since 0.33. `game/scenes/chap
 | 30090 | The last corner | a fifth picture paints itself: a well. She lays her hand on it (0.34) |
 
 She cannot let go of a memory while she stands inside something that is solid now: it waits for her.
+
+## The tower (0.95)
+It stands across the flat stretch between the bridge and the tank; there is no way round it. Earth walls and timber, no bricks. She leaps 258, and 488 with the second leap: each storey is higher than that, so each step is needed.
+
+| Storey | What she works out |
+|---|---|
+| 694 to 20 | steps stood here then |
+| 20 to -860 | half the way is then (two steps), half is now (a root, and the hole the years made in the ceiling). Between them a stone that stands in both |
+| -860 to -1640 | a hoist. Then, somebody pulls it up as soon as she stands on it, but a wall stands beside it. Let go up there: now the hoist hangs where she left it, and the wall is gone |
+| the top, -1640 | first she sees what is left of the place. She remembers, and all of it is there: houses, smoke, people, the full tank. Her breath lasts as long as she looks. Then it is gone again |
+
+- If she does not remember by herself it comes after nine seconds, or when she is about to leave. Nobody goes on without it.
+- Over the mast of then, one more feather: y -2270.
+- Who falls after that wakes on the top until she reaches the next light. A save from before 0.95 that is past it stays past it.
+- What the tower was for is not said. **[REVIEW]** The homes and people are those of the opening (docs/VILLAGE_RESEARCH.md); nobody prays, there is no shrine and no feast.
+- Code: `game/src/tower.gd`. Art: `art/studio/tower.py`. Music and rope: `art/studio/sounds_095.py`. Tests: `chapter5.tscn -- --from=tower` and `-- --from=towerodd`.
 
 ## The Watcher comes back (0.33)
 **One rule more: it follows light.** People once kept lamps burning here. She goes back in time, touches a lamp, and lets go: now it burns for 12 seconds, and the Watcher goes to look into it.

@@ -14,10 +14,12 @@ const CHASE_FROM := 22770.0
 const CHASE_LIGHT := 9
 const SAFE_LIGHT := 10
 const Watcher := preload("res://src/watcher.gd")
+const Tower := preload("res://src/tower.gd")
 
 var tended := false
 var door_open := false
 var watcher: Watcher
+var tower: Tower
 var fade: Fade
 var _stone: Dictionary
 var _dread: Dictionary = {}
@@ -48,6 +50,9 @@ func _ready() -> void:
 	add_child(watcher)
 	move_child(watcher, $Path.get_index())
 	watcher.caught.connect(_fallen.bind(true))
+	tower = Tower.new()
+	tower.world = self
+	add_child(tower)
 	fade = Fade.new()
 	add_child(fade)
 	fade.setup(self, load("res://assets/environment/cloud.tres"))
@@ -100,13 +105,15 @@ func _learn_quietly() -> void:
 	_stone.power = 0.8
 
 
-func _state() -> Dictionary: return {tended = tended, door = door_open, cube = $Cube.position.x, wall = broken, shown = shown, met = met}
+func _state() -> Dictionary: return {tended = tended, door = door_open, cube = $Cube.position.x, wall = broken, shown = shown, met = met, tower = tower.seen, hoist = tower.hoist.position.y}
 func _restore(from: Dictionary) -> void:
 	tended = from.get("tended", false)
 	door_open = from.get("door", false)
 	broken = from.get("wall", false)
 	shown = from.get("shown", false)
 	met = from.get("met", false)
+	tower.seen = from.get("tower", light_index > 2)          # who is past it has been past it
+	tower.place_hoist(from.get("hoist", Tower.LOW))
 	$Cube.position.x = from.get("cube", $Cube.position.x)
 	if traveller.wisdom.has(&"memory"): _learn_quietly()
 
@@ -114,6 +121,7 @@ func _restore(from: Dictionary) -> void:
 func _settle() -> void:
 	if met or light_index > 5: met = true; _flame = 0.0
 	if door_open: $Door.position.y -= 520.0
+	if light_index == 2 and tower.seen: traveller.place(tower.woke_at())
 	if not shown and not finished: return
 	_kept = 1.0
 	for k: String in ["Patterns/Tree", "Patterns/Deer", "Patterns/People", "Patterns/Birds", "Corner/Well"]: ((get_node(k) as Sprite2D).material as ShaderMaterial).set_shader_parameter(&"grown", 1.0)
@@ -394,6 +402,7 @@ func _woke(light: int) -> void:
 	if light == SAFE_LIGHT: fade.hold_back(); shake(9.0, 1.2)
 
 
+func _back_at() -> Vector2: return tower.woke_at() if light_index == 2 and tower.seen else super()
 func _lost() -> bool: return traveller.position.y > (1500.0 if traveller.position.x < 7000.0 else 1150.0)
 func _calm_down() -> void:
 	fade.reset()
@@ -559,6 +568,7 @@ func _corner() -> void:
 func _own_hint() -> StringName:
 	var x := traveller.position.x
 	if traveller.wisdom.has(&"memory"):
+		if tower.hint() != &"" and past < 0.3: return tower.hint()
 		if x > 1100.0 and x < 1480.0 and past < 0.3: return &"remember"
 		if x > 5060.0 and x < 6000.0 and traveller.position.y > 1000.0 and past < 0.3: return &"dry"
 		if x > 6300.0 and x < 7200.0 and not tended and traveller.position.y > 300.0: return &"sapling"
@@ -573,6 +583,7 @@ func _own_hint() -> StringName:
 
 ## Where the Watcher walks its whole height must be seen, light and all.
 func _nearness() -> float:
+	if tower != null and tower._up > 0.0: return super() * tower.opens()
 	return minf(super(), sqrt(closer())) if traveller.position.x > 11000.0 and traveller.position.x < 20000.0 else super()
 
 

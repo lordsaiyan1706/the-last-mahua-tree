@@ -1,5 +1,7 @@
 # The Last Mahua Tree: overhaul, version 0.90
 
+**0.95, Chapter 5:** a ruined tower, climbed by changing between then and now. From its top she sees the dead valley, remembers, and the whole settlement is alive below her. New art, one new piece of music, one new sound. Files: `tower.gd`, `then_art.gd`, `tower.py`, `sounds_095.py`. Tested: `chapter5.tscn` with `--from=tower` and `--from=towerodd`.
+
 **0.94, a fault you found:** the stream of The Lamp Road has its water again. Tested: `tests/waters.gd`, all 18 waters.
 
 **0.93, The Lamp Road:** the road breaks over a deep gorge, the lamp falls into it, and a giant root carries her and the lamp out of it and over the forest. New art, one new sound, one new piece of music. Files: `lamps.gd`, `grower.gd`, `lamp_road.py`, `scene_lamps.py`, `sounds_093.py`. Tested: `tests/lamps.tscn` with `--from=gorge` and `--from=odd`.

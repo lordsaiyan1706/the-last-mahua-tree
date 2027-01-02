@@ -404,3 +404,8 @@ Proposed next, not begun: a ruined tower in Chapter 5, climbed through two times
 ## 0.94, 2 Jan 2027: the stream of The Lamp Road
 Found by the lead on the phone: the stream after the gorge had no water. 0.93 had cut the ground into more pieces, and the water was still cut from the piece that used to hold it. It is now cut from its own banks. The water itself stays the heavier one of 0.89; the lead does not want the older one back.
 New test: `tests/waters.gd`, every water of every level, from bank to bank.
+
+## 0.95, 2 Jan 2027: the tower in Chapter 5
+Second of the older levels to get one great idea of its own. A ruined tower that is climbed through two times, and from its top the whole settlement, dead and then alive, with everybody in it. See [Chapter 5](CHAPTER_5.md).
+Also: a thin platform over her head no longer stops her from remembering (`then.gd`).
+Proposed next, not begun: a drowned forest in Chapter 2.

@@ -1,5 +1,8 @@
 
 
+## 0.95
+`art/studio/sounds_095.py`, from `art/sfx/w95_*.mp3`, same plan and rules as below, 2 Jan 2027, about 1,190 credits: `tower_then` (the music when the whole place is alive below her) and `hoist_rope` (the hoist), both in Chapter 5.
+
 ## 0.93
 `art/studio/sounds_093.py`, from `art/sfx/w93_*.mp3`, same plan and rules as below, 2 Jan 2027, about 1,440 credits: `lamp_falls` (the lamp goes down the gorge) and `gorge_rise` (the music while the great root carries her), both in The Lamp Road.
 

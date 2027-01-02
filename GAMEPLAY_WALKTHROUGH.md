@@ -1,6 +1,6 @@
-# The Last Mahua Tree: the whole journey (0.94)
+# The Last Mahua Tree: the whole journey (0.95)
 
-What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.94 from beginning to end yet, only the automated players have.
+What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.95 from beginning to end yet, only the automated players have.
 
 Controls: keyboard / gamepad / phone. Walk A D / stick / left thumb. Leap Space / A. Scarf: hold leap in the air. **Dive (new): lean down under the open scarf, let go to swoop up.** Touch E / X. Push or pull L / RT. Strike J / B. Rush K / RB. Bloom, send light, remember: B / Y.
 
@@ -78,6 +78,8 @@ Flowers keep her light; some boughs are there only in the dark; a moonflower on 
 ## Chapter 5: The Lost Patterns
 She learns to **remember**: for a few breaths the ruins are what they were. A bridge that stands only then, a tank full of water then, a sapling tended then that is a tree now. **The Watcher** wakes: stand behind a pillar when its eye comes. It follows light. A chase through both times, and a wall whose patterns come back.
 *Secret:* remember near the last wall (x 23,290) and someone who is painting turns round.
+
+**The tower (x 4060).** Ground floor: remember, and climb the steps. Second: two steps in a memory to the stone on the left, let go, then the root and the hole in the ceiling. Third: remember on the hoist, ride up, let go at the top, jump to the ledge on the right. On top: **remember once more.** Secret: a feather high over the mast, which only stands in a memory. Then glide down to the tank.
 
 ## The Stepped Well
 A dry well with three ways. Water one seedling then and climb its tree now; carry a stone through both times; turn the wheel that is broken now. When three lamps burn, the water is here again.

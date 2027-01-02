@@ -16,6 +16,7 @@ var _motes: Array[Sprite2D] = []
 var _slow := 0.0
 var _time := 0.0
 var _was_pressed := false
+var holds_on := false                    # a memory that stays, whatever else goes on (the top of the tower)
 
 
 ## After begin().
@@ -30,6 +31,7 @@ func start_remembering() -> void:
 func breath_time() -> float: return BREATH * (1.5 if Journey.easy else 1.0)
 func done(_what: StringName) -> bool: return true          ## has this been done yet? For things that wait for something
 func forget() -> void:
+	holds_on = false
 	remembering = false
 	past = 0.0
 	held_breath = 1.0
@@ -51,10 +53,11 @@ func _remember(delta: float) -> void:
 	var pressed := Input.is_action_pressed(&"bloom")
 	var now := pressed and not _was_pressed
 	_was_pressed = pressed
+	if holds_on: held_breath = 1.0
 	if now and not busy and traveller.wisdom.has(&"memory"):
 		if remembering: _let_go()
 		elif held_breath > 0.16: _go_back()
-	if busy and remembering and not finished: remembering = false
+	if busy and remembering and not finished and not holds_on: remembering = false
 	if remembering:
 		held_breath -= delta / breath_time()
 		if held_breath <= 0.0 and not _inside(false): held_breath = 0.0; _let_go()

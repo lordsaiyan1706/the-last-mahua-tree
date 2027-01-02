@@ -44,7 +44,7 @@ func holds(at: Vector2) -> bool:
 	if _not_here(): return false
 	if collision_layer == 2: return false                      # only stones mind it
 	for c in get_children():
-		if c is CollisionShape2D and c.shape is RectangleShape2D:
+		if c is CollisionShape2D and c.shape is RectangleShape2D and not c.one_way_collision:          # what she can jump up through cannot hold her
 			var r := Rect2(global_position + c.position - c.shape.size * 0.5, c.shape.size).grow_individual(20, 0, 20, 0)
 			if r.has_point(at) or r.has_point(at - Vector2(0, 90)) or r.has_point(at - Vector2(0, 185)): return true
 	return false

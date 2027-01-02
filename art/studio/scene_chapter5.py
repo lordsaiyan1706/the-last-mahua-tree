@@ -192,4 +192,63 @@ def cover():
 among("Cover", cover)
 Z = node("Corner", "Node2D", position=f"Vector2(29862, {land_(30090) + 10 - 797 * .74:.0f})", scale="Vector2(0.74, 0.74)"); node("Stone", "Sprite2D", Z, texture=S.tex("corner", "story"), centered="false", modulate="Color(0.78, 0.78, 0.80, 1)"); node("Well", "Sprite2D", Z, texture=S.tex("corner_well", "story"), centered="false", modulate="Color(0.92, 0.88, 0.82, 1)", material=mat("grow", True, grown=0.0))      # one more piece of the wall, by itself
 i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Traveller"); late = [n for n in S.nodes if HEAD.search(n)[1] in ("Told", "Told2", "Lamps", "Corner", "Together", "Left") or HEAD.search(n)[2].startswith(("Lamps", "Corner", "Together", "Left"))]; rest = [n for n in S.nodes if n not in late]; i = rest.index(next(n for n in rest if HEAD.search(n)[1] == "Traveller")); S.nodes[:] = rest[:i] + late + rest[i:]          # drawn behind her
+
+# ------------------------------------------------------------------ the tower (0.95): 4060 to 4860, in the flat stretch between the bridge and the tank. What she stands on in it: docs/CHAPTER_5.md
+TW = J_("tower"); S.where.update({k: "tower" for k in TW}); S.book.update(TW); LEFT, RIGHT, GROUND_, ONE_UP, TWO_UP, TOP = 4060, 4860, 694, 20, -860, -1640
+S.where["bough_1"] = "lamps"; S.book["bough_1"] = J_("lamps")["bough_1"]
+inside_it = lambda n: (q := AT.search(n)) and 3985 < float(q[1]) < 4985
+S.nodes[:] = [n for n in S.nodes if not (inside_it(n) and (HEAD.search(n)[2].startswith("Folk") or HEAD.search(n)[2] == "Path" and HEAD.search(n)[1].startswith(("Hut", "Trunk", "trunk")) or HEAD.search(n)[2] == "Path" and "trunk_" in n.split("material")[0]))]
+S.nodes[:] = [AT.sub("position = Vector2(3955, ", n) if HEAD.search(n)[2] == "Foes" and inside_it(n) else n for n in S.nodes]
+
+
+def strip(parent, piece, x, y0, y1, w, then=None, sx=1.0, name="Strip"):
+    """A piece cut to the height y0..y1 (its lower end at y1), stacked if it is too short. then: None it stands in both times, and only looks different."""
+    h_ = TW[piece + "_then"]["size"][1]; y = y1
+    while y > y0 + 1:
+        h = min(h_, y - y0)
+        for t in ((True, False) if then is None else (then,)): a = node(name, "Node2D", parent, position=f"Vector2({x}, {y - h})", script=S.script("then_art"), metadata__then="true" if t else "false"); node("Art", "Sprite2D", a, texture=S.tex(f"{piece}_{'then' if t else 'now'}"), centered="false", region_enabled="true", region_rect=f"Rect2(0, {h_ - h}, {w}, {h})", scale=f"Vector2({sx}, 1)", material=D())
+        y -= h
+
+
+def plank(parent, x0, x1, y, name="Floor"):
+    for t in (True, False): a = node(name, "Node2D", parent, position=f"Vector2({x0}, {y - 16})", script=S.script("then_art"), metadata__then="true" if t else "false"); node("Art", "Sprite2D", a, texture=S.tex(f"tw_boards_{'then' if t else 'now'}"), centered="false", region_enabled="true", region_rect=f"Rect2({0 if x0 < 4300 else 680 - (x1 - x0)}, 0, {x1 - x0}, 90)", material=D())
+
+
+k_ = len(S.nodes); U = node("Tower", "Node2D")
+for k, (a, b) in enumerate(((ONE_UP, GROUND_), (TWO_UP, ONE_UP), (TOP, TWO_UP))): strip(U, f"tw_room_{k}", 4120, a, b + 6, 680, name="Room")
+strip(U, "tw_side", LEFT - 25, TOP + 10, 394, 130); strip(U, "tw_side", RIGHT - 105, TOP + 10, GROUND_ + 14, 130)
+for x0, x1, y in ((4140, 4600, ONE_UP), (4140, 4500, TWO_UP), (4660, 4780, TWO_UP), (4040, 4560, TOP), (4755, 4880, TOP)): plank(U, x0, x1, y)
+for t in (True, False): a = node("Edge", "Node2D", U, position=f"Vector2(4040, {TOP})", script=S.script("then_art"), metadata__then="true" if t else "false"); node("Art", "Sprite2D", a, texture=S.tex(f"tw_edge_{'then' if t else 'now'}"), centered="false", offset="Vector2(0, -178)", region_enabled="true", region_rect="Rect2(0, 0, 540, 190)", material=D())
+b = node("Walls", "StaticBody2D", U); S.solid("West", b, [(LEFT, TOP), (LEFT + 80, TOP), (LEFT + 80, 394), (LEFT, 394)]); S.solid("East", b, [(RIGHT - 80, TOP), (RIGHT, TOP), (RIGHT, GROUND_ + 40), (RIGHT - 80, GROUND_ + 40)])
+for x0, x1, y in ((4140, 4600, ONE_UP), (4140, 4500, TWO_UP), (4660, 4780, TWO_UP), (4140, 4560, TOP)): S.solid("Floor", b, [(x0, y), (x1, y), (x1, y + 30), (x0, y + 30)])
+for x, y in ((4225, -500), (4650, -1372)): put("tw_stone", U, x, y, 1.0, x > 4500, mat("depth"), name="Stone") if False else node("Stone", "Sprite2D", U, position=f"Vector2({x}, {y})", texture=S.tex("tw_stone"), centered="false", offset="Vector2(-115, -20)", flip_h="true" if x > 4500 else "false", material=mat("depth")); S.solid("Ledge", b, [(x - 88, y), (x + 88, y), (x + 88, y + 24), (x - 88, y + 24)], True)
+h_ = node("Hoist", "StaticBody2D", U, position=f"Vector2(4250, {TWO_UP - 1})"); S.solid("Shape", h_, [(-104, 0), (104, 0), (104, 24), (-104, 24)], True)
+for n_, t in (("Then", "then"), ("Now", "now")): node(n_, "Sprite2D", h_, texture=S.tex(f"tw_hoist_{t}"), centered="false", offset="Vector2(-130, -300)", material=D())
+new_ = S.nodes[k_:]; del S.nodes[k_:]; i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Times"); S.nodes[i:i] = new_
+
+
+def steps():
+    for x, y in ((4240, 520), (4440, 390), (4665, 268), (4235, -160), (4440, -330), (4185, -1850)): thing("Step", True, x, y, "tw_step", (-115, -15), (198, 22), (0, 11), 1.0, True)
+    thing("Root", False, 4612, -620, "bough_1", (-165, -36), (212, 20), (0, 10), 1.0, True)
+    thing("Hatch", True, 4580, TWO_UP, None, None, (160, 30), (0, 15)); node("Art", "Sprite2D", "Times/Hatch", position="Vector2(-82, -16)", texture=S.tex("tw_boards_then"), centered="false", region_enabled="true", region_rect="Rect2(300, 0, 164, 90)", material=D())
+    thing("Partition", True, 4385, -1365, None, None, (36, 550)); node("Art", "Sprite2D", "Times/Partition", position="Vector2(-26, -275)", scale="Vector2(0.4, 0.611)", texture=S.tex("tw_side_then"), centered="false", material=D())
+    thing("Mast", True, 4185, TOP, None, None); node("Art", "Sprite2D", "Times/Mast", position="Vector2(-13, -206)", scale="Vector2(0.2, 0.24)", texture=S.tex("tw_side_then"), centered="false", material=D())
+
+
+among("Times", steps)
+def up_there():
+    for x, y in ((4240, 390), (4440, 260), (4225, -630), (4612, -750), (4250, -1060), (4250, -1380), (4650, -1500), (4980, -1560), (5130, -1180), (5250, -760), (5350, -330), (5430, 120), (5500, 520)): put("flower", F, x, y, .62, name="Flower")
+
+
+among("Flowers", up_there); among("Feathers", lambda: put("feather", Q, 4185, -2270, .66, name="Feather"))
+# the whole place from above, and the people in it (then)
+VS = 2.15; VX, VY = 4500 * (1 - .35) + MID * .35 - 1300 * VS, -1230 - 600 * VS
+k_ = len(S.nodes); w_ = node("View", "Node2D", metadata__depth=.35, modulate="Color(1, 1, 1, 0)", visible="false"); VV = J_("village")
+for n_, t in (("Now", "now"), ("Then", "then")): node(n_, "Sprite2D", w_, position=f"Vector2({VX:.0f}, {VY:.0f})", scale=f"Vector2({VS}, {VS})", texture=S.tex(f"tw_view_{t}"), centered="false")
+node("People", "Node2D", w_, position=f"Vector2({VX:.0f}, {VY:.0f})", scale=f"Vector2({VS}, {VS})")
+S.where.update({k: "village" for k in ("carrier", "carrier_b", "child", "boy", "elder", "gatherer", "gatherer_b", "cow", "painter")})
+for i, (piece, x, y, s, pace, f) in enumerate((("carrier", 1180, 905, .30, 15, 0), ("carrier_b", 1085, 842, .26, 14, 0), ("child", 760, 838, .27, 46, 0), ("boy", 700, 836, .27, 46, 0), ("elder", 900, 1000, .33, 0, 0), ("gatherer", 1420, 880, .29, 0, 0), ("gatherer_b", 1500, 894, .30, 0, 1), ("carrier", 1900, 846, .27, -14, 1), ("carrier_b", 1990, 850, .27, -14, 1),
+    ("child", 2160, 872, .27, -44, 1), ("painter", 2050, 720, .20, 0, 1), ("carrier", 1100, 690, .17, -8, 1), ("carrier", 1560, 740, .21, 9, 0), ("boy", 1620, 712, .19, 27, 0), ("cow", 930, 900, .22, 0, 0), ("cow", 1380, 770, .15, 0, 1), ("elder", 1480, 700, .18, 0, 1), ("gatherer", 1180, 740, .19, 0, 1), ("painter", 300, 1046, .36, 0, 1), ("carrier_b", 620, 1050, .36, 17, 0), ("child", 1000, 985, .33, -50, 1))):
+    v = VV[piece]; n = v.get("frames", 1); w = v["size"][0] / n; node("Someone", "Sprite2D", "View/People", position=f"Vector2({x}, {y})", scale=f"Vector2({s}, {s})", texture=S.tex(piece), hframes=n, centered="false", offset=f"Vector2({-w / 2:.0f}, {-v['foot']})", flip_h="true" if f else "false", modulate="Color(1.05, 0.96, 0.84, 1)", metadata__pace=float(pace))
+new_ = S.nodes[k_:]; del S.nodes[k_:]; i = next(k for k, n in enumerate(S.nodes) if HEAD.search(n)[1] == "Path"); S.nodes[i:i] = new_
 print(S.write("chapter5", "Chapter5", "chapter5"), "nodes")

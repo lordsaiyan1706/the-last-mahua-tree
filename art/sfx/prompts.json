@@ -2316,5 +2316,38 @@
    "lyrics_type": "instrumental",
    "instrumental": true
   }
+ },
+ "Instrumental music: a girl stands alone on top of a ruined earth tower over a dead overgrown village, and suddenly the whole village is alive again below her in golden evening light, people, smoke, children. 76 bpm. Begins at once with one warm held low bowed string and a single breathy bamboo flute note, at 3 seconds opens wide into a joyful, tender, dancing folk melody: bamboo flute, plucked folk lute, hand-clapped rhythm, small clay pot percussion, warm strings, like a whole village humming through work at dusk, happy and full of longing at once; at 26 seconds the instruments leave one after another until only the lone flute holds the last note and fades. Pentatonic, acoustic, human. No words, no choir, no synthesizers, no piano, no guitar, no bells, no cymbals, not Hollywood, not Celtic": {
+  "model": "eleven_music_v2_5",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "tower_then"
+  ],
+  "recordings": {
+   "then_0": "4rkef0PshJGQzTbGBBQe",
+   "then_1": "pX8a1KMWADAPWRjUaeGn"
+  },
+  "parameters": {
+   "duration_seconds": 38,
+   "lyrics_type": "instrumental",
+   "instrumental": true
+  }
+ },
+ "An old hand-built wooden hoist at work: a thick fibre rope creaks over a dry wooden pulley, the wood groans rhythmically under a load going slowly up, steady and low, close, dry, no metal, no motor, no voices, no music": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2027-01-02",
+  "plan": "Creator (paid)",
+  "files": [
+   "hoist_rope"
+  ],
+  "recordings": {
+   "hoist_0": "9OOzOXOO7bmNr1z3vCgM",
+   "hoist_1": "VHIMiN4Xr1nm76E8BHrv"
+  },
+  "parameters": {
+   "duration_seconds": 8,
+   "prompt_influence": 0.5
+  }
  }
 }

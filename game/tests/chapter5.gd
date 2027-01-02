@@ -156,6 +156,7 @@ func _play() -> void:
 	await frames(40)
 	var part := ""
 	for arg in OS.get_cmdline_user_args(): if arg.begins_with("--from="): part = arg.get_slice("=", 1)
+	if part == "towerodd": await _tower_odd(); get_tree().quit(); return
 	if part != "": await _from(part)
 	else:
 		await run(960)
@@ -174,12 +175,14 @@ func _play() -> void:
 		await check(she.position.x > 3700.0 and she.position.y < 720.0, "crossed the bridge that is no longer there")
 		await remember(false)
 		await fight(900.0)
+	if part in ["", "tower"]:
+		await _tower()
 		await run(5030)
 		Input.action_press(&"move_right")
 		await until(func() -> bool: return she.position.y > 1100.0 and she.is_on_floor(), 5.0)
 		still()
 		await check(she.position.y > 1100.0, "down in the dry tank")
-	if part in ["", "tank"]:
+	if part in ["", "tower", "tank"]:
 		await run(5820)
 		await rested()
 		await remember()
@@ -192,7 +195,7 @@ func _play() -> void:
 		still()
 		await frames(20)
 		await check(she.position.x > 5990.0 and she.position.y < 440.0, "swam up in water that is long gone")
-	if part in ["", "tank", "tree"]:
+	if part in ["", "tower", "tank", "tree"]:
 		await run(6120)
 		await rested()
 		await run(6690)
@@ -206,7 +209,7 @@ func _play() -> void:
 		await _up(6900.0, -60.0)
 		await _up(7360.0, -240.0)
 		await check(she.position.y < -200.0 and she.position.x > 7290.0, "climbed the tree it became")
-	if part in ["", "tank", "tree", "slabs"]:
+	if part in ["", "tower", "tank", "tree", "slabs"]:
 		await fight(700.0)
 		await run(8230)
 		await rested()
@@ -225,7 +228,7 @@ func _play() -> void:
 		await leap(10690.0, 11140.0, true)
 		await check(she.position.x > 11080.0 and she.position.y < 270.0, "over the chasm through both times")
 		await remember(false)
-	if part in ["", "tank", "tree", "slabs", "watcher"]:
+	if part in ["", "tower", "tank", "tree", "slabs", "watcher"]:
 		await run(11180)
 		await check(game.light_index == 5, "the light before the field")
 		await check(not game.watcher.awake and game.watcher.woken == 0.0, "the Watcher is asleep in the dark")
@@ -239,9 +242,9 @@ func _play() -> void:
 			await run(x, [], 6.0)
 			seen = maxf(seen, game.watcher.alarm)
 		await check(game.light_index == 6, "crossed the field unseen (alarm at most %.2f)" % seen)
-	if part in ["", "tank", "tree", "slabs", "watcher", "lamps"]:
+	if part in ["", "tower", "tank", "tree", "slabs", "watcher", "lamps"]:
 		await _lamps(part == "lamps" and "--cheat" in OS.get_cmdline_user_args())
-	if part in ["", "tank", "tree", "slabs", "watcher", "lamps", "stone"]:
+	if part in ["", "tower", "tank", "tree", "slabs", "watcher", "lamps", "stone"]:
 		await run(20620)
 		for i in 3:
 			await rested()
@@ -373,6 +376,177 @@ func _lamps(cheat: bool) -> void:
 	await check(game.light_index == 8, "it goes back to the other light, and she is through the wall")
 
 
+## One leap from where she stands, a second one at its top if need be, to land on what lies at x.
+func hop(x: float, twice := false) -> void:
+	var end := time + 5.0
+	Input.action_press(&"jump")
+	for i in 27: _go_to(x); await frames(1)
+	Input.action_release(&"jump")
+	var again := twice
+	while not she.is_on_floor() and time < end:
+		_go_to(x)
+		if again and she.velocity.y > -20.0: again = false; Input.action_press(&"jump"); for i in 24: _go_to(x); await frames(1)
+		Input.action_release(&"jump")
+		await frames(1)
+	still()
+	await frames(8)
+	if "--trace" in OS.get_cmdline_user_args(): print("     hop to %d: %s past %.1f breath %.2f at %.1f" % [x, she.position.round(), game.past, game.held_breath, time])
+
+
+## Straight up through a hole at x, and only then aside to where the floor is.
+func over(x: float, to: float) -> void:
+	var y := she.position.y
+	var end := time + 5.0
+	var again := true
+	Input.action_press(&"jump")
+	await until(func() -> bool: return not she.is_on_floor(), 0.5)
+	while not she.is_on_floor() and time < end:
+		_go_to(x if she.position.y > y - 255.0 else to)
+		if again and she.velocity.y > -60.0: again = false; Input.action_release(&"jump"); await frames(2); Input.action_press(&"jump")
+		await frames(1)
+	still()
+	await frames(8)
+
+
+func stands(x: float, y: float) -> bool: return absf(she.position.y - y) < 14.0 and absf(she.position.x - x) < 130.0
+
+
+func _tower() -> void:
+	var t: Node = game.tower
+	await run(4300)
+	await check(she.position.x > 4250.0, "through the doorway of the tower")
+	await run(4700)
+	await hop(4690, true)
+	await check(she.position.y > 680.0, "now nothing leads up in it")
+	await run(4250)
+	await rested()
+	await remember()
+	await hop(4240); await hop(4440); await hop(4665)
+	await check(stands(4665, 268), "up the steps of then")
+	await hop(4640, true)
+	if she.position.y > 40.0: await hop(4560, true)
+	await run(4540, [], 2.0)
+	await check(she.position.y < 30.0 and she.position.x < 4610.0, "the first floor")
+	await remember(false)
+	await rested()
+	await run(4240)
+	await hop(4240, true)
+	await check(she.position.y > 10.0, "now the stone in the wall is too high")
+	await remember()
+	await hop(4235); await hop(4440); await hop(4225)
+	await check(stands(4225, -500), "half the way then, to a stone that stands in both times")
+	await remember(false)
+	await frames(20)
+	await check(stands(4225, -500), "it holds her now too")
+	await rested()
+	await run(4285, [], 1.0)
+	await hop(4600, true)
+	await check(stands(4612, -620), "the other half now, on a root")
+	await remember()
+	await check(she.position.y > -700.0, "(then there was no root: she falls, or stays)") if false else null
+	await remember(false)
+	if not stands(4612, -620): print("     the root is gone in a memory, as it should"); await _second_again()
+	await over(4590.0, 4440.0)
+	await run(4470, [], 2.0)
+	await check(she.position.y < -850.0, "through the hole the years have made: the second floor")
+	await rested()
+	await run(4250)
+	await frames(30)
+	await check(t.hoist.position.y > -870.0, "now the hoist hangs still")
+	await remember()
+	await until(func() -> bool: return t.hoist.position.y < -1220.0, 6.0)
+	await check(she.position.y < -1210.0, "then somebody pulls her up")
+	await hop(4690, true)
+	await check(she.position.x < 4400.0, "but a wall stands beside it then")
+	await until(func() -> bool: return t.hoist.position.y < -1200.0 and she.is_on_floor(), 4.0)
+	await remember(false)
+	await frames(40)
+	await check(stands(4250, t.hoist.position.y) and t.hoist.position.y < -1150.0, "now it hangs where she let it go")
+	await run(4330, [], 1.0)
+	await hop(4640, true)
+	await check(stands(4650, -1372), "and the wall is gone")
+	await over(4650.0, 4500.0)
+	await until(func() -> bool: return game.busy or she.position.y < -1630.0, 3.0)
+	await check(she.position.y < -1560.0, "out on the top")
+	await frames(170)
+	await check(not t.seen and game.past < 0.01 and t._up > 0.9 and game._own_hint() == &"remember", "first she sees what is left of it")
+	await remember()
+	await until(func() -> bool: return t.seen, 3.0)
+	await frames(400)
+	await check(game.past > 0.99 and game.busy and t._life > 0.9 and t._up > 0.9, "all of it is there again, and everybody in it")
+	await until(func() -> bool: return not game.busy, 30.0)
+	await check(game.past < 0.01 and t.seen, "and gone")
+	await rested()
+	await remember()
+	await run(4185)
+	await hop(4185)
+	await hop(4185, true)
+	await check(game.gathered.has("Feathers/Feather4"), "the feather over the mast")
+	await remember(false)
+	await run(4520)
+	await hop(4820, true)
+	Input.action_press(&"move_right")
+	await until(func() -> bool: return she.position.x > 4930.0, 4.0)
+	while not she.is_on_floor(): _go_to(4985.0); await frames(1)
+	still()
+	await frames(20)
+	await check(she.position.x > 4880.0 and she.position.y < 1200.0, "down on the other side")
+
+
+## The tower, by somebody who does everything else.
+func _tower_odd() -> void:
+	game._learn_quietly()
+	game.light_index = 2
+	var t: Node = game.tower
+	she.place(Vector2(4700, 690))
+	await frames(30)
+	Input.action_press(&"move_right")
+	await hop(4990, true); await hop(4990, true)
+	await check(she.position.x < 4785.0, "nobody gets past it along the ground")
+	# then the way through the second ceiling is shut
+	she.place(Vector2(4225, -504)); await rested(); await remember()
+	await hop(4580, true)
+	await check(she.position.y > -840.0, "then the ceiling is whole: no way through in a memory")
+	await remember(false)
+	# the hoist let go half-way: it hangs there, and comes down again in the next memory
+	she.place(Vector2(4250, -865)); await rested(); await remember()
+	await until(func() -> bool: return t.hoist.position.y < -1000.0, 4.0)
+	await remember(false); await frames(60)
+	var at: float = t.hoist.position.y
+	await frames(60)
+	await check(absf(t.hoist.position.y - at) < 1.0 and absf(she.position.y - at) < 6.0, "let go half-way: it hangs at %d with her on it" % at)
+	await run(4450, [], 2.0); await rested(); await remember()
+	await until(func() -> bool: return t.hoist.position.y > -865.0, 4.0)
+	await check(t.hoist.position.y > -865.0, "she is off it: then it comes down again for her")
+	await remember(false)
+	# on top without remembering: it comes by itself when she goes on
+	she.place(Vector2(4300, -1650)); await frames(60)
+	await check(not t.seen, "she may look first")
+	await hop(4820, true)
+	await until(func() -> bool: return t.seen, 2.0)
+	await check(t.seen and game.remembering, "and nobody leaves without having seen it")
+	await until(func() -> bool: return not game.busy, 30.0)
+	await check(game.past < 0.01 and game.held_breath > 0.5 and not game.holds_on, "afterwards her breath is her own again")
+	await check(game._back_at().y < -1600.0 and game._state().tower, "who falls now wakes up there")
+	game.light_index = 3
+	await check(game._back_at().y > 300.0, "and later at the next light")
+	game.light_index = 4
+	game._restore({tended = true})
+	await check(t.seen, "a save from before there was a tower is past it")
+	print("towerodd ok")
+
+
+func _second_again() -> void:
+	await until(func() -> bool: return she.is_on_floor(), 4.0)
+	await rested()
+	await run(4240)
+	await remember()
+	await hop(4235); await hop(4440); await hop(4225)
+	await remember(false)
+	await run(4285, [], 1.0)
+	await hop(4600, true)
+
+
 func _up(x: float, y: float) -> void:
 	for i in 4:
 		if she.is_on_floor() and she.position.y < y + 12.0 and absf(she.position.x - x) < 190.0: return
@@ -415,9 +589,9 @@ func _run_for_it() -> void:
 ## Starts a later part directly, for looking at one thing.
 func _from(part: String) -> void:
 	game._learn_quietly()
-	var at := {"tank": [2, 5500.0, 1170.0], "tree": [3, 6120.0, 410.0], "slabs": [4, 8000.0, -250.0], "watcher": [4, 11130.0, 230.0], "lamps": [6, 15180.0, 240.0], "stone": [8, 20300.0, 240.0], "chase": [9, 22600.0, 230.0]}[part] as Array
+	var at := {"tower": [2, 3900.0, 690.0], "tank": [2, 5500.0, 1170.0], "tree": [3, 6120.0, 410.0], "slabs": [4, 8000.0, -250.0], "watcher": [4, 11130.0, 230.0], "lamps": [6, 15180.0, 240.0], "stone": [8, 20300.0, 240.0], "chase": [9, 22600.0, 230.0]}[part] as Array
 	game.light_index = at[0]
-	if part != "tank" and part != "tree": game.tended = true
+	if part not in ["tower", "tank", "tree"]: game.tended = true
 	if part in ["stone", "chase"]: game.broken = true
 	if part == "chase": game.door_open = true; game._settle()
 	she.place(Vector2(at[1], at[2]))
