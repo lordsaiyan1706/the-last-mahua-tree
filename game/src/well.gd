@@ -156,7 +156,7 @@ func _process(delta: float) -> void:
 	for i in _people.size(): _people[i].frame = int(_time * (2.2 if _people[i].hframes == 4 else 1.1) + i * 0.7) % _people[i].hframes
 	if _water.is_empty(): _water = Sound.thing(&"air_bank", Vector2.ZERO, 0.0, 1300.0)
 	place.along(_water, 6200.0, 8700.0, $Waters/Well.position.y, 0.75 if $Waters/Well.visible and not traveller.head_under else 0.0)          # and she hears how high it stands
-	Sound.bed(&"dance", 0.24 if remembering else 0.0)
+	Sound.bed(&"dance", 0.55 if remembering else 0.0)
 	Sound.bed(&"under", 0.75 if traveller.head_under else 0.0)
 	_patience(delta)
 	finish_frame(delta)

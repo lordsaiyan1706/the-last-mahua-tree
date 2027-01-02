@@ -36,7 +36,7 @@ A seed of light lies in a hollow root. It rises when the tree breathes out and s
 2. **The blossom** goes through the tree and then in a wave over the forest, from the tree back along the way she came.
 3. **They come (0.36, asked for by the lead).** The peacock, the moth, the old fish and the stag come as light and settle in their own colours.
 4. **Baghdev comes and sees it.** Their music has gone first; nothing sounds while he is there. He walks to the open bud, looks, closes his eyes once, turns and leaves. She stays on the other side of the tree: his rules hold ([BAGHDEV.md](characters/BAGHDEV.md), section 11).
-5. **She sits down** as on the title picture, and rests for the whole title song, 76 s, once. The camera goes in, stays, and goes out again. With "Music: off" it lasts 24 s. It can be skipped by holding.
+5. **She sits down** as on the title picture, and rests for a piece of 76 s, once (until 0.96 the title song, now the lead's own track). The camera goes in, stays, and goes out again. With "Music: off" it lasts 24 s. It can be skipped by holding.
 6. The last scene.
 
 Steps 3 to 5 are `game/src/morning.gd`. The view over the seven places of 0.35 is taken out: the lead did not like it, it was a map again.

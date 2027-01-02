@@ -409,3 +409,6 @@ New test: `tests/waters.gd`, every water of every level, from bank to bank.
 Second of the older levels to get one great idea of its own. A ruined tower that is climbed through two times, and from its top the whole settlement, dead and then alive, with everybody in it. See [Chapter 5](CHAPTER_5.md).
 Also: a thin platform over her head no longer stops her from remembering (`then.gd`).
 Proposed next, not begun: a drowned forest in Chapter 2.
+
+## 0.96, 2 Jan 2027: the lead's own track
+In the opening, in every memory, at the end, and from the top of the tower, in place of the plucked pieces. What goes where: [SOUND_REGISTER.md](SOUND_REGISTER.md). Found on the way: the tower's music of 0.95 was never heard; it is now, and the test listens for it.

@@ -442,6 +442,8 @@ func _gorge() -> void:
 	var g := lift("Great")
 	await until(func() -> bool: return g.held, 14.0)
 	await frames(40)
+	print("     the music of the ride: %s, %.2f of it" % [Sound.scoring(), Sound._part])
+	await check(Sound.scoring() == &"gorge_rise" and Sound._part > 0.3, "the music of the ride is heard")
 	await check(g.held and g.pace < 5.0 and g.top > 1000.0, "it carries them up, until the thorns over them close in the light")
 	await frames(240)
 	await check(g.top > 1000.0, "and there it waits")

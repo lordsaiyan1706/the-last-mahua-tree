@@ -426,7 +426,7 @@ func _beds() -> void:
 	_dread.loud = 0.7 * fade.power
 	Sound.bed(&"chase", 0.55 * hunted)
 	Sound.bed(&"fade", 0.5 * watcher.alarm * watched)
-	Sound.bed(&"dance", 0.26 if remembering and hunted < 0.05 else 0.0)          # somewhere behind it, they dance
+	Sound.bed(&"dance", 0.55 if remembering and hunted < 0.05 and not tower._shows else 0.0)          # a melody that was here then
 
 
 # ------------------------------------------------------------------ touching

@@ -387,6 +387,7 @@ func _own_feeling() -> StringName:
 func _beds() -> void:
 	Sound.bed(&"spirit", 0.55 * dawn if director == null and dawn > 0.0 and dawn < 1.0 else 0.0)          # those of light are on their way
 	Sound.bed(&"chase", 0.5 if climbing_out else 0.0)
+	Sound.bed(&"dance", 0.55 if remembering and not busy and not climbing_out and director == null else 0.0)
 	if _airs.is_empty():
 		for d: Array in DRAFTS: _airs.append(Sound.thing(&"breath", Vector2(d[0], 0.0), 0.0, 620.0))
 		_airs.append(Sound.thing(&"air_fade", Vector2.ZERO, 0.0, 1200.0))

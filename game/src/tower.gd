@@ -136,7 +136,7 @@ func _all_of_it() -> void:
 	world._look_slow = 0.8
 	world.traveller.velocity.x = 0.0
 	world.place.hush(0.4, 1.0)
-	Sound.score(&"tower_then", 0.66, 0.5)
+	Sound.play(&"tower_then", 0.80)                       # as the music of a scene: the score of a level is silent in a memory
 	world._joy = 9.0
 	await world.wait(2.6)
 	world.focus_zoom = 0.54
@@ -152,7 +152,7 @@ func _all_of_it() -> void:
 	world.held_breath = 1.0
 	Sound.play(&"remember_out", 0.8)
 	world._dust_of_time(1.0)
-	Sound.score_away(3.5)
+	Sound.music_away(3.5)
 	await world.wait(3.4)
 	_shows = false
 	world.place.hush(1.0, 4.0)

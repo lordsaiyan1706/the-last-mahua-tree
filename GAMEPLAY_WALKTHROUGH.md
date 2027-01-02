@@ -1,6 +1,6 @@
-# The Last Mahua Tree: the whole journey (0.95)
+# The Last Mahua Tree: the whole journey (0.96)
 
-What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.95 from beginning to end yet, only the automated players have.
+What you meet, in order, with the secrets. **Spoilers from the first line.** Places are given as x (from left to right) where that helps. Times are not promised: nobody has played 0.96 from beginning to end yet, only the automated players have.
 
 Controls: keyboard / gamepad / phone. Walk A D / stick / left thumb. Leap Space / A. Scarf: hold leap in the air. **Dive (new): lean down under the open scarf, let go to swoop up.** Touch E / X. Push or pull L / RT. Strike J / B. Rush K / RB. Bloom, send light, remember: B / Y.
 

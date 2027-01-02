@@ -473,6 +473,7 @@ func _tower() -> void:
 	await remember()
 	await until(func() -> bool: return t.seen, 3.0)
 	await frames(400)
+	await check(Sound._song.playing and Sound._song.stream.resource_path.ends_with("tower_then.ogg") and Sound._tap[&"Song"].volume_db > -3.0, "and its music is heard")
 	await check(game.past > 0.99 and game.busy and t._life > 0.9 and t._up > 0.9, "all of it is there again, and everybody in it")
 	await until(func() -> bool: return not game.busy, 30.0)
 	await check(game.past < 0.01 and t.seen, "and gone")
