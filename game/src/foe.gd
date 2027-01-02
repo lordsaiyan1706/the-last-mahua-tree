@@ -57,6 +57,18 @@ func _ready() -> void:
 func heart() -> Vector2: return position + (Vector2(0, -62) if kind == &"husk" else (Vector2(0, -170) if kind == &"stalk" else Vector2.ZERO))
 
 
+## She fell after she had freed it, and nothing had been saved since: here it is again.
+func come_back() -> void:
+	gone = false
+	if _parting != null: _parting.kill()
+	_art.scale = _shape
+	_art.modulate = Color.WHITE
+	show()
+	reset()
+
+
+var _parting: Tween
+var _shape := Vector2.ONE
 func reset() -> void:
 	if gone: return
 	position = _home
@@ -196,7 +208,9 @@ func _come_apart() -> void:
 	gone = true
 	world.let_go(heart(), 3)
 	Sound.play(&"free", 0.6, randf_range(0.95, 1.1))
+	_shape = _art.scale
 	var t := create_tween().set_parallel()
+	_parting = t
 	t.tween_property(_art, ^"modulate", Color(4, 3, 1.6, 0), 0.34)
 	t.tween_property(_art, ^"scale", _art.scale * 1.25, 0.34)
 	t.chain().tween_callback(hide)

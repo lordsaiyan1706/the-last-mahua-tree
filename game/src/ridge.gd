@@ -217,7 +217,6 @@ func _touch(what: StringName) -> void:
 	var s := screen(String(what))
 	s.turn()
 	_waited = 0.0
-	_save()
 	if what == &"ScreenC" and not s.up: ($Path/Rows/RowA as Node2D).start_over()
 	if _seen.has(what) or what in [&"ScreenE"]: return
 	_seen[what] = true

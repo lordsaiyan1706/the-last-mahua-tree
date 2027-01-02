@@ -124,12 +124,15 @@ func begin(title: String, small: String) -> void:
 	guide.set(&"world", self)
 	add_child(guide)
 	if _saves: _load()
+	_as_saved = _everything().duplicate(true)
 	for s in songs: if s.key in _songs_done: s.wake_quietly()
 	if light_index >= 0: bloom.alive_to(traveller.position.x + 300.0)
 	_arguments()
 	settle_camera()
 	_follow_air()
-	_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty() and not Journey.play_opening
+	var fell := Journey.fell                               # she only woke again at her light: no name of the place, no slow beginning
+	Journey.fell = false
+	_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty() and not Journey.play_opening and not fell
 	if Journey.play_opening or "--opening" in OS.get_cmdline_user_args():
 		Journey.play_opening = false
 		director = _cinematic()
@@ -137,9 +140,9 @@ func begin(title: String, small: String) -> void:
 			add_child(director)
 			director.play(self)
 	if director == null:
-		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty()
+		_title_up = light_index < 0 and OS.get_cmdline_user_args().is_empty() and not fell
 		if _title_up: page.title(title, small); arrive()
-		page.fade(0.0, 2.4)
+		page.fade(0.0, 0.45 if fell else 2.4)
 	Graphics.dress(self)
 	Engine.time_scale = TEMPO if director == null else 1.0
 
@@ -248,7 +251,6 @@ func every_frame(delta: float) -> void:
 			light_index = i
 			traveller.petals = Traveller.PETALS
 			Sound.play(&"checkpoint", 0.50, 1.0, 0, 2)
-			page.saved()
 			if _lesson <= 0.0 and key == "chapter1" and not _told and not Journey.read("told").get("checkpoint", false): _lesson = 5.0          # only where the journey begins
 			_joy = 2.6
 			bloom.wave(c.node.position.x, 900.0, 1100.0)
@@ -409,12 +411,14 @@ func _gather() -> void:
 			var middle_of := f.position + Vector2(0, 37)
 			if absf(middle_of.x - heart.x) > (90.0 if traveller.swimming else 62.0) or absf(middle_of.y - heart.y) > 125.0: continue
 			gathered[name_of] = true
+			f.set_meta(&"was", [Vector2(f.position.x, f.get_meta(&"home")), f.scale])
 			bloom.add(0.07)
 			bloom.wave(f.position.x, 1500.0 if gathered.size() == 1 else 560.0, 1250.0)
 			if gathered.size() == 1: Sound.play(&"sing", 0.32 if place.spare else 0.60, 1.0, 0, 2)          # the first flower of all: the forest wakes
 			if kind == $Flowers: _chime(); traveller.petals = minf(Traveller.PETALS, traveller.petals + 0.34)
 			else: Sound.play(&"feather", 0.55); _joy = 3.0
 			var t := f.create_tween().set_parallel()
+			f.set_meta(&"flies", t)
 			t.tween_property(f, ^"position", heart + Vector2(-20, -40), 0.35).set_ease(Tween.EASE_IN)
 			t.tween_property(f, ^"scale", f.scale * 0.35, 0.35)
 			t.chain().tween_property(f, ^"modulate:a", 0.0, 0.12)
@@ -627,7 +631,7 @@ func _moment_over() -> void:
 	focus = Vector2.INF
 	traveller.held = false
 	busy = false
-	_save()
+	if _moved_on(): _save()                                 # a moment that only showed something is nothing to save
 
 
 func wait(seconds: float) -> void: await get_tree().create_timer(seconds, false, true).timeout
@@ -635,7 +639,7 @@ func wait(seconds: float) -> void: await get_tree().create_timer(seconds, false,
 
 ## The card at the end of a chapter, then on to the next one (or back to the title).
 func _the_end(big: String, small: String, next: String) -> void:
-	_save()
+	_save(true)
 	page.title(big, small)
 	if next != "" and Sound._music == null: Sound.score(&"leave", 0.52, 0.4)
 	await wait(4.5)
@@ -644,7 +648,7 @@ func _the_end(big: String, small: String, next: String) -> void:
 	await page.fade(1.0, 1.6)
 	if Journey.demo: Journey.thanks = {flowers = [count("Flowers"), $Flowers.get_child_count()], feathers = [count("Feathers"), $Feathers.get_child_count()], songs = [_songs_done.size(), songs.size()]}
 	if next == "" or Journey.demo: Journey.title()
-	else: Journey.go(next)
+	else: Journey.go(next, not key in INSIDE)             # every level begins at its beginning, however far she once was in it (0.92)
 
 
 # ------------------------------------------------------------------ falling, saving
@@ -660,6 +664,7 @@ func _fallen(taken := false) -> void:
 	bloom.fallen()
 	for f in get_tree().get_nodes_in_group(&"foe"): f.call(&"reset")
 	_calm_down()
+	if _give_back(): return                                     # the level itself has changed since: it opens again as it was saved
 	traveller.place(_back_at())
 	settle_camera()
 	await wait(0.15)
@@ -672,12 +677,61 @@ func _fallen(taken := false) -> void:
 func _back_at() -> Vector2: return _start if light_index < 0 else (_crooks[light_index].node as Node2D).position + Vector2(-10, -8)
 
 
-func _save() -> void:
+## The one rule (0.92, asked for by the lead): what has happened since "Game saved" stood in the corner is gone when she falls. So every save says so, and holds everything.
+const INSIDE: Array[String] = ["stairs", "garden"]          # they lie in the middle of a chapter and lead back into it
+var _as_saved := {}                          # everything as it was last saved
+
+
+func _save(quiet := false) -> void:
+	_as_saved = _everything().duplicate(true)
+	if not quiet: page.saved()
 	if not _saves: return
+	Journey.write(key, _as_saved)
+	Journey.keep_times()
+
+
+func _everything() -> Dictionary:
 	var all := {version = version, light = light_index, gathered = gathered.keys(), finished = finished, wisdom = traveller.wisdom.map(func(w: StringName) -> String: return String(w)), foes = _gone_foes(), songs = _songs_done, given = basket.given, fed = basket.fed.keys()}
 	all.merge(_state())
-	Journey.write(key, all)
-	Journey.keep_times()
+	return all
+
+
+const LOOSE: Array[String] = ["gathered", "given", "fed", "foes", "light", "version"]          # what can be given back without opening the level again
+func _moved_on() -> bool:
+	var now := _everything()
+	for k: String in now: if not k in LOOSE and not _same(now[k], _as_saved.get(k)): return true
+	return false
+
+
+## As good as the same: things that float or settle never lie still to the last pixel.
+static func _same(a: Variant, b: Variant) -> bool:
+	if a is Dictionary and b is Dictionary: return a.size() == b.size() and a.keys().all(func(k: Variant) -> bool: return b.has(k) and _same(a[k], b[k]))
+	if a is Array and b is Array: return a.size() == b.size() and range(a.size()).all(func(i: int) -> bool: return _same(a[i], b[i]))
+	if a is Vector2 and b is Vector2: return a.distance_to(b) < 12.0
+	if a is float and b is float: return absf(a - b) < 12.0
+	return typeof(a) == typeof(b) and a == b
+
+
+## Gives back what she has taken since the last save. True: the whole level has to be opened again, and is.
+func _give_back() -> bool:
+	if _saves and _moved_on():
+		Journey.fell = true
+		Journey.write(key, _as_saved)
+		get_tree().reload_current_scene()
+		return true
+	for k: String in gathered.keys():
+		if k in _as_saved.gathered: continue
+		gathered.erase(k)
+		var f := get_node(NodePath(k)) as Sprite2D
+		if f == null or not f.has_meta(&"was"): continue
+		var t := f.get_meta(&"flies") as Tween
+		if t != null: t.kill()
+		f.position = f.get_meta(&"was")[0]
+		f.scale = f.get_meta(&"was")[1]
+		f.modulate.a = 1.0
+	basket.empty_to(_as_saved.given, _as_saved.fed)
+	for f in get_tree().get_nodes_in_group(&"foe"): if f.get(&"gone") and not String(f.name) in _as_saved.foes and f.has_method(&"come_back"): f.call(&"come_back")
+	return false
 
 
 func _gone_foes() -> Array: return get_tree().get_nodes_in_group(&"foe").filter(func(f: Node) -> bool: return f.get(&"gone")).map(func(f: Node) -> String: return String(f.name))

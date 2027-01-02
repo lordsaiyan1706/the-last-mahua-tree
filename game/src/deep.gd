@@ -182,7 +182,6 @@ func _join(w: String) -> void:
 	Sound.play(&"swarm", 0.5, randf_range(0.96, 1.04))
 	_joy = 2.0
 	traveller.puppet._bob += 1.0
-	_save()
 
 
 ## Caps open, roots close, bells glow: each in its own time, never at once.
@@ -300,7 +299,6 @@ func _touch(what: StringName) -> void:
 		carries = left_in[b]
 		left_in.erase(b)
 		Sound.play(&"swarm", 0.5)
-	_save()
 
 
 func _own_hint() -> StringName:

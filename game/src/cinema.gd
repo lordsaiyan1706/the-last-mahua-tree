@@ -121,5 +121,5 @@ func _hand_over() -> void:
 	world.page.skip_gone()
 	world._title_up = true
 	world.director = null
-	world._save()
+	world._save(true)
 	queue_free()

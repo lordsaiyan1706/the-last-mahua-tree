@@ -624,7 +624,7 @@ func _play() -> void:
 	await run(25968)
 	await run(25828, [25948])
 	await run(25688)
-	await check(game.count("Feathers") == 3, "took the third feather")
+	await check(game.gathered.has("Feathers/" + game.get_node(^"Feathers").get_child(2).name), "took the third feather (%d in all: what she took before a fall and had not saved hangs there again)" % game.count("Feathers"))
 	await run(26068)
 	await run(26648, [26253])
 	await check(she.position.y < 580 and game.light_index == 6, "last light woke")

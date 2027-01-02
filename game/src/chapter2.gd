@@ -491,7 +491,7 @@ func _toward_the_water() -> void:
 	await wait(2.0)
 	_save()
 	await page.fade(1.0, 1.4)
-	Journey.go("stairs")
+	Journey.go("stairs", true)
 
 
 func _own_feeling() -> StringName:

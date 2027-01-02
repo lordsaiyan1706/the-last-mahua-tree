@@ -388,3 +388,11 @@ New tests: `nest`, `deep`, `secrets`, `lookout`, `basket`, `dive`. Next: the lea
 
 ## 0.91, 2 Jan 2027: The Hornbill Tree moved
 The lead: the second leap belongs to the Bamboo Realm. The level now follows Chapter 3; the chick lends nothing any more ([THE_HORNBILL_TREE.md](THE_HORNBILL_TREE.md)).
+
+## 0.92, 2 Jan 2027: saves
+Two faults the lead found.
+- **A fall now takes back everything since "Game saved".** Before, she only woke at her light, and what she had taken stayed taken. Small things are given back at once; if the level itself has changed, it opens again as it was saved (under a second here).
+- **Every level begins at its beginning** when one comes into it from the level before, however far one once was in it. The Water Stairs and The Night Garden still give her back to the same light of their chapter, and *Continue* goes on where she was.
+- Rounds won against the Pale Moth stay won, on purpose.
+
+New test: `tests/rollback.gd`.

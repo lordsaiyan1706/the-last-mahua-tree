@@ -34,4 +34,5 @@ A player's review: the hints were too faint, and one could not see what can be u
 
 A level names what can be touched in `_things()`. Whatever `_touchable()` finds and `_things()` does not is an error in every test run (an `assert` in gold.gd), so a new thing cannot be forgotten.
 - **Reaching for nothing (0.84):** everything near her that can be used shows its edge for a second and a half.
+- **"Game saved" means what it says (0.92).** Whatever happens after it is gone when she falls: flowers, feathers, freed grey ones, who was fed, and what was moved or turned. It now stands in the corner at every save, also after a story moment or a solved step (`_save()`, `_give_back()` in chapter.gd; `tests/rollback.gd`).
 - **"Game saved" (0.84):** three seconds in the corner at a checkpoint, never in the middle (`saved()` in page.gd).

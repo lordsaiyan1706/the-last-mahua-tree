@@ -1,5 +1,7 @@
 # The Last Mahua Tree: overhaul, version 0.90
 
+**0.92, two faults you found:** after a fall, everything since the last "Game saved" is gone, so flowers hang there again; and every next level begins at its beginning. Files: `chapter.gd`, `journey.gd`, `foe.gd`, `basket.gd`. Tested: `tests/rollback.gd`, 16 checks.
+
 **0.91, asked for by you:** The Hornbill Tree now comes **after Chapter 3**, before The Ridge of Winds. The chick no longer lends a second leap: that is the Bamboo Realm's gift. A journey saved at the tree in 0.90 goes on at Chapter 2, and the tree comes later. Files: `journey.gd`, `lamps.gd`, `chapter3.gd`, `nest.gd`. Tested: `joined`, `nest`, `menus`.
 
 2 January 2027. What was looked at, what was changed, where to see it, and what is **not** done.

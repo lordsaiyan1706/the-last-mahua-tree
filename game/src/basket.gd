@@ -15,6 +15,14 @@ var guest: Sprite2D                      # who would take something from her now
 var _was := -1
 
 
+## Back to what was in it, and who had eaten, when it was last saved.
+func empty_to(given_: int, fed_: Array) -> void:
+	given = given_
+	fed.clear()
+	for k: String in fed_: fed[k] = true
+	_was = has()
+
+
 func has() -> int: return world.count("Flowers") - given
 
 
@@ -70,7 +78,6 @@ func give() -> void:
 	a.frame = 1
 	world.let_go(a.position + Vector2(0, -90), 1)
 	_shows(a)
-	world._save()
 	await world.wait(4.0)
 	if is_instance_valid(a): a.set(&"_guest", false)
 

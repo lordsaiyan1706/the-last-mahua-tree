@@ -16,6 +16,7 @@ static func told() -> Array:
 
 
 var play_opening := false
+var fell := false                        # a level opens again because she fell (chapter.gd, _give_back)
 var demo := OS.has_feature("demo") or OS.get_environment("MAHUA_DEMO") == "1"      ## the public demo: the opening and Chapter 1, nothing else
 var SAVE := "user://demo.cfg" if demo else "user://journey.cfg"                   # the demo never touches a real journey
 var thanks := {}                         # what she found, when the demo has just ended: the title screen says goodbye

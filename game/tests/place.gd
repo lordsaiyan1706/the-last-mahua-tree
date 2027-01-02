@@ -87,7 +87,8 @@ func _go() -> void:
 	Input.action_release(&"move_right")
 	for i in 900:
 		await process_frame
-		if not g.fade.running and not g.busy: break
+		if not is_instance_valid(g) and current_scene != null: g = current_scene; await wait(40)          # caught: the level has opened again as it was saved (0.92)
+		if is_instance_valid(g) and not g.fade.running and not g.busy: break
 	check(not g.fade.running and g.place.life_wish == 1.0, "caught, she stands at the light again, and the forest sounds")
 	print("place: ", "all well" if bad == 0 else "%d FAILED" % bad)
 	quit(bad)

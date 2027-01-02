@@ -564,7 +564,10 @@ func _process(delta: float) -> void:
 
 ## A checkpoint: three words and a petal, in the corner, and gone again. Never in the way, never a sound of its own.
 var _kept: HBoxContainer
+var _said := -10000
 func saved() -> void:
+	if Time.get_ticks_msec() - _said < 2500: return          # two saves in one breath say it once
+	_said = Time.get_ticks_msec()
 	if _kept == null:
 		_kept = HBoxContainer.new()
 		_kept.add_theme_constant_override(&"separation", 12)

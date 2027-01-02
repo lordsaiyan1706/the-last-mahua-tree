@@ -683,7 +683,7 @@ func _after_them() -> void:
 	await wait(1.8)
 	_save()
 	await page.fade(1.0, 1.4)
-	Journey.go("garden")
+	Journey.go("garden", true)
 
 
 func _lost() -> bool: return traveller.position.y > 1050.0
